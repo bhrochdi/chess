@@ -7,6 +7,7 @@ namespace LeCercle\Infra\Chat;
 use LeCercle\Chat\Room;
 use LeCercle\Chat\RoomRepository;
 use LeCercle\Infra\Db\SqlTime;
+use LeCercle\Infra\Db\UniqueViolation;
 use LeCercle\Shared\ConflictException;
 
 /** Salons stockés dans la table `rooms`. */
@@ -83,7 +84,7 @@ final class PdoRoomRepository implements RoomRepository
             $this->pdo->prepare($sql)->execute($params);
         } catch (\PDOException $e) {
             // Clé unique sur le nom : même réponse que le contrôle du service (créations simultanées).
-            if ($e->getCode() === '23000' && ($e->errorInfo[1] ?? null) === 1062) {
+            if (UniqueViolation::any($e)) {
                 throw new ConflictException('Ce nom de salon est déjà pris.', 0, $e);
             }
             throw $e;

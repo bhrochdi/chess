@@ -29,9 +29,12 @@ sans argument ou avec `'now'`. Les services (`Game`, `Chat`, `Tournament`,
 | `Shared\Millis` | Conversion entre `DateTimeImmutable` et millisecondes depuis l'époque Unix. |
 | `Shared\TimeControl` | Cadence `{base, inc}` en secondes (base 1 à 10 800, incrément 0 à 180), commune aux parties et aux tournois. |
 | `Infra\Db\SqlTime` | Format `DATETIME(3)` en UTC, dans les deux sens. |
-| `Infra\Db\DbConfig` | Configuration de la base : variables d'environnement (`DB_HOST`…) d'abord, sinon `api/config.php`. Refuse les valeurs qui modifieraient le DSN. |
-| `Infra\Db\PdoFactory` | Connexion PDO : exceptions, requêtes préparées natives, session MySQL en UTC. |
-| `Infra\Db\Migration`, `MigrationDirectory`, `Migrator` | Lecture de `sql/migrations/` et application des migrations pas encore enregistrées (`php bin/migrate.php`). |
+| `Infra\Db\DbConfig` | Configuration de la base : variables d'environnement (`DB_HOST`…, ou `DB_DRIVER=sqlite` et `DB_PATH`) d'abord, sinon `api/config.php` (`db_driver` et `db_path` pour SQLite). MySQL par défaut. Refuse les valeurs qui modifieraient le DSN. |
+| `Infra\Db\PdoFactory` | Connexion PDO : exceptions, requêtes préparées natives, session MySQL en UTC ; sous SQLite, une `SqlitePdo`. |
+| `Infra\Db\Driver` | Moteur de la connexion (`Driver::of($pdo)`) et les seuls écarts de SQL : `forUpdate()` (vide sous SQLite), dossier des migrations. Les deux upserts (`dm_reads`, `archived_stats`) choisissent leur forme par `match` sur le moteur. |
+| `Infra\Db\SqlitePdo` | Connexion SQLite : transactions en `BEGIN IMMEDIATE` (le verrou d'écriture de toute la base, pris dès le début, remplace `FOR UPDATE`), `busy_timeout` de 10 s, clés étrangères appliquées, collation `unicode_ci` et `LOWER()` Unicode (sans casse ni accents, comme `utf8mb4_unicode_ci`). Journal en mode `delete` : le WAL ne tient pas sur un disque réseau de mutualisé. |
+| `Infra\Db\UniqueViolation` | Violation d'une clé unique sous les deux moteurs : nom de la clé lu en fin de message MySQL (`for key 'users.uniq_pseudo'`), colonnes sous SQLite (`UNIQUE constraint failed: users.pseudo`). |
+| `Infra\Db\Migration`, `MigrationDirectory`, `Migrator` | Lecture de `sql/migrations/` (ou `sql/migrations-sqlite/`) et application des migrations pas encore enregistrées (`php bin/migrate.php`). Sous SQLite, `migrateIfBehind()` le fait aussi à la première connexion de chaque requête (voir ci-dessous). |
 | `Infra\Http\JsonRequest`, `JsonResponse` | Corps JSON `{"action": …}` lu avec des types stricts ; réponses `{"ok": true, …}` ou `{"ok": false, "error": …}`. |
 | `Infra\Http\ActionRouter`, `HttpKernel`, `ExceptionMapper`, `HttpException` | Routage par action, POST seulement, traduction des exceptions en statuts HTTP. |
 | `Infra\Infrastructure` | Briques partagées de la racine de composition (PDO, horloge, session, transactions, comptes, accès, journal d'administration, limite de débit), créées à la demande. |
@@ -87,10 +90,28 @@ supprime `kv_store` et `stat_records`, `501-nettoyage-utilisateurs` les colonnes
 `users.stats`, `legacy_salt` et `legacy_hash`. `503-limitation-de-debit` crée
 `throttle_hits`, la table du port `Throttle`.
 
+SQLite : `sql/migrations-sqlite/` a son propre historique.
+`503-schema-complet` y tient lieu des migrations MySQL 001 à 503 (même schéma,
+chaque `VARCHAR(n)` borné par un `CHECK (length(…) <= n)` comme en mode strict).
+Une migration MySQL ajoutée ensuite a sa jumelle SQLite, avec le même numéro et
+le même nom, écrite pour SQLite 3.27 (version du mutualisé OVH : ni `RETURNING`,
+ni `DROP COLUMN`). Sans SSH, aucune commande ne peut être lancée sur le serveur :
+`Infrastructure::pdo()` appelle `Migrator::migrateIfBehind()`, qui lit
+`PRAGMA user_version` (l'en-tête du fichier, sans toucher aux tables) et, s'il
+est en retard sur le dernier numéro du dossier, applique les migrations dans
+une transaction `BEGIN IMMEDIATE` puis pose le numéro. Le DDL de SQLite est
+transactionnel : une migration en échec ne laisse rien, et deux requêtes
+simultanées ne migrent qu'une fois. Une mise à jour se limite donc à envoyer le
+code.
+
 Tests d'intégration : `tests/Integration/` utilise la base `le_cercle_test`
 (créée par `docker/mysql/initdb/02-test-database.sh`) et refuse toute base dont
 le nom ne finit pas par `_test`, car chaque test vide les tables avant de
-s'exécuter.
+s'exécuter. Avec `DB_DRIVER=sqlite`, les mêmes tests tournent sur le fichier
+`le_cercle_test.sqlite` du dossier temporaire (ou `DB_PATH`, qui doit finir
+par `_test.sqlite`), recréé à chaque exécution, sans serveur MySQL. Les tests
+de verrou de ligne InnoDB sont propres à MySQL (`requireMysql()`) ;
+`SqlitePdoTest` vérifie le verrou de base de SQLite.
 
 Racine web : Apache sert `public/` et, sous l'alias `/api`, le
 dossier `api/` (`docker/php/apache-site.conf` ; hôte virtuel équivalent pour

@@ -39,6 +39,19 @@ final class MigrationDirectory
         return array_values($byNumber);
     }
 
+    /** Numéro de la dernière migration du dossier (0 s'il est vide), lu sur les seuls noms de fichiers. */
+    public static function latestNumber(string $directory): int
+    {
+        $latest = 0;
+        foreach (glob($directory . '/*.sql') ?: [] as $path) {
+            if (preg_match(self::FILE_NAME, basename($path), $match) === 1) {
+                $latest = max($latest, (int) $match[1]);
+            }
+        }
+
+        return $latest;
+    }
+
     /**
      * @return list<string>
      */

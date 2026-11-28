@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace LeCercle\Tests\Integration\Infra\Tournament;
 
 use LeCercle\Chess\Result;
+use LeCercle\Infra\Db\Driver;
 use LeCercle\Infra\Db\PdoFactory;
+use LeCercle\Infra\Db\SqlitePdo;
+use LeCercle\Infra\Db\UniqueViolation;
 use LeCercle\Infra\Tournament\PdoTournamentRepository;
 use LeCercle\Shared\ConflictException;
 use LeCercle\Shared\NotFoundException;
@@ -219,6 +222,7 @@ final class PdoTournamentRepositoryTest extends DatabaseTestCase
 
     public function testGetForUpdateReadsLikeGetAndLocksTheRow(): void
     {
+        self::requireMysql('verrou de ligne InnoDB (FOR UPDATE NOWAIT, innodb_lock_wait_timeout) ; SQLite verrouille toute la base dès BEGIN IMMEDIATE, vérifié par SqlitePdoTest');
         $repository = $this->repository();
         $t = $this->newTournament('t00000000000e', 'Verrou');
         $t->register('u1');
@@ -246,6 +250,7 @@ final class PdoTournamentRepositoryTest extends DatabaseTestCase
 
     public function testGetDoesNotLockTheRow(): void
     {
+        self::requireMysql('verrou de ligne InnoDB (FOR UPDATE NOWAIT, innodb_lock_wait_timeout) ; SQLite verrouille toute la base dès BEGIN IMMEDIATE, vérifié par SqlitePdoTest');
         $repository = $this->repository();
         $repository->add($this->newTournament('t00000000000f', 'Libre'));
 
@@ -437,7 +442,8 @@ final class PdoTournamentRepositoryTest extends DatabaseTestCase
         } catch (ConflictException) {
             self::fail('Seule la clé du nom devient « nom déjà pris ».');
         } catch (\PDOException $e) {
-            self::assertSame(1062, $e->errorInfo[1] ?? null);
+            self::assertTrue(UniqueViolation::any($e));
+            self::assertFalse(UniqueViolation::of($e, 'uniq_tournaments_name', 'tournaments.name'));
         }
     }
 
@@ -485,6 +491,11 @@ final class PdoTournamentRepositoryTest extends DatabaseTestCase
         $pdo->beginTransaction();
         try {
             self::assertSame('t0000000000e1', $repository->findByGameId('g0000000000e1')?->id());
+            if (TestDatabase::driver() === Driver::Sqlite) {
+                // Toute la base est réservée : une autre connexion, sans attente, ne peut pas écrire.
+                $this->expectException(\PDOException::class);
+                (new SqlitePdo(TestDatabase::config()->path, 0))->beginTransaction();
+            }
             $other = PdoFactory::create(TestDatabase::config());
             $other->beginTransaction();
             try {

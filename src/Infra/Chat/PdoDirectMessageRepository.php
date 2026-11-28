@@ -7,6 +7,7 @@ namespace LeCercle\Infra\Chat;
 use LeCercle\Chat\ChatMessage;
 use LeCercle\Chat\DirectMessageRepository;
 use LeCercle\Chat\ThreadSummary;
+use LeCercle\Infra\Db\Driver;
 use LeCercle\Infra\Db\SqlTime;
 
 /** Messages privés et marques de lecture (tables `direct_messages` et `dm_reads`). */
@@ -104,10 +105,12 @@ final class PdoDirectMessageRepository implements DirectMessageRepository
 
     public function markRead(string $userId, string $peerId, int $upToId): void
     {
-        $this->pdo->prepare(
-            'INSERT INTO dm_reads (user_id, peer_id, last_read_id) VALUES (?, ?, ?)
+        $this->pdo->prepare(match (Driver::of($this->pdo)) {
+            Driver::Mysql => 'INSERT INTO dm_reads (user_id, peer_id, last_read_id) VALUES (?, ?, ?)
              ON DUPLICATE KEY UPDATE last_read_id = GREATEST(last_read_id, VALUES(last_read_id))',
-        )->execute([$userId, $peerId, $upToId]);
+            Driver::Sqlite => 'INSERT INTO dm_reads (user_id, peer_id, last_read_id) VALUES (?, ?, ?)
+             ON CONFLICT (user_id, peer_id) DO UPDATE SET last_read_id = MAX(last_read_id, excluded.last_read_id)',
+        })->execute([$userId, $peerId, $upToId]);
     }
 
     /** @return array<string, int> non-lus par interlocuteur */

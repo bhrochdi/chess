@@ -19,3 +19,6 @@ Thumbs.db
 
 vendor/
 build/
+
+# Paramètres FTP de l'hébergement (identifiants, jamais versionnés)
+OVH FTP.txt

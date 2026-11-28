@@ -13,6 +13,7 @@ use PDO;
  * serveur est configuré dans une autre langue (lc_messages=fr_FR sous WampServer).
  * Mode SQL strict (valeur par défaut de MySQL 8) imposé pour la même raison :
  * WampServer livre sql_mode="" et tronquerait en silence une valeur trop longue.
+ * Sous SQLite, la connexion est une SqlitePdo (dates en texte UTC, sans fuseau).
  */
 final class PdoFactory
 {
@@ -21,6 +22,10 @@ final class PdoFactory
 
     public static function create(DbConfig $config): PDO
     {
+        if ($config->driver === Driver::Sqlite) {
+            return new SqlitePdo($config->path);
+        }
+
         return new PDO($config->dsn(), $config->user, $config->password, [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,

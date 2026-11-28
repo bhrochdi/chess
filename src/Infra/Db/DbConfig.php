@@ -9,7 +9,9 @@ use RuntimeException;
 
 /**
  * Paramètres de connexion à la base : variables d'environnement d'abord
- * (Docker), sinon api/config.php (WampServer).
+ * (Docker), sinon api/config.php (WampServer, hébergement mutualisé).
+ * MySQL par défaut ; SQLite avec db_driver = 'sqlite' et db_path, le chemin
+ * du fichier de la base (DB_DRIVER et DB_PATH dans l'environnement).
  */
 final readonly class DbConfig
 {
@@ -20,7 +22,12 @@ final readonly class DbConfig
         public string $user,
         public string $password,
         public string $charset = 'utf8mb4',
+        public Driver $driver = Driver::Mysql,
+        public string $path = '',
     ) {
+        if ($driver === Driver::Sqlite && preg_match('/\A[^\x00-\x1F]{1,4096}\z/', $path) !== 1) {
+            throw new InvalidArgumentException('Chemin de la base SQLite invalide.');
+        }
         // Ces valeurs finissent dans le DSN : tout caractère de contrôle (« ; », « = »,
         // espace, retour ligne) permettrait d'injecter une option.
         if (preg_match('/\A[A-Za-z0-9.-]{1,253}\z/', $host) !== 1) {
@@ -37,11 +44,26 @@ final readonly class DbConfig
         }
     }
 
+    /** Base SQLite dans le fichier $path (créé, avec son dossier, à la première connexion). */
+    public static function sqlite(string $path): self
+    {
+        return new self('localhost', 3306, 'sqlite', '', '', 'utf8mb4', Driver::Sqlite, $path);
+    }
+
     /**
      * @param array<string, string> $env
      */
     public static function fromEnvironment(array $env): ?self
     {
+        if (self::driverOf($env['DB_DRIVER'] ?? '') === Driver::Sqlite) {
+            $path = $env['DB_PATH'] ?? '';
+            if ($path === '') {
+                throw new InvalidArgumentException('DB_PATH est obligatoire avec DB_DRIVER=sqlite.');
+            }
+
+            return self::sqlite($path);
+        }
+
         $host = $env['DB_HOST'] ?? '';
         if ($host === '') {
             return null;
@@ -65,6 +87,18 @@ final readonly class DbConfig
         $data = require $path;
         if (!is_array($data)) {
             throw new InvalidArgumentException('Le fichier de configuration doit retourner un tableau.');
+        }
+
+        $driver = $data['db_driver'] ?? '';
+        if (!is_string($driver)) {
+            throw new InvalidArgumentException('Type de configuration invalide.');
+        }
+        if (self::driverOf($driver) === Driver::Sqlite) {
+            if (!isset($data['db_path']) || !is_string($data['db_path']) || $data['db_path'] === '') {
+                throw new InvalidArgumentException('Clé de configuration manquante : db_path.');
+            }
+
+            return self::sqlite($data['db_path']);
         }
 
         foreach (['db_host', 'db_name', 'db_user'] as $key) {
@@ -109,11 +143,22 @@ final readonly class DbConfig
 
     public function withName(string $name): self
     {
-        return new self($this->host, $this->port, $name, $this->user, $this->password, $this->charset);
+        return new self($this->host, $this->port, $name, $this->user, $this->password, $this->charset, $this->driver, $this->path);
     }
 
     public function dsn(): string
     {
+        if ($this->driver === Driver::Sqlite) {
+            return 'sqlite:' . $this->path;
+        }
+
         return sprintf('mysql:host=%s;port=%d;dbname=%s;charset=%s', $this->host, $this->port, $this->name, $this->charset);
+    }
+
+    /** Valeur de db_driver ou DB_DRIVER : vide pour MySQL, sinon « mysql » ou « sqlite ». */
+    private static function driverOf(string $value): Driver
+    {
+        return $value === '' ? Driver::Mysql : (Driver::tryFrom(strtolower($value))
+            ?? throw new InvalidArgumentException('Moteur de base inconnu : « mysql » ou « sqlite ».'));
     }
 }

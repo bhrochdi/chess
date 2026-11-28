@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LeCercle\Tests\Integration\Infra\Db;
 
+use LeCercle\Infra\Db\Driver;
 use LeCercle\Infra\Db\PdoFactory;
 use LeCercle\Infra\Db\PdoTransactionRunner;
 use LeCercle\Shared\ConflictException;
@@ -17,7 +18,7 @@ final class PdoTransactionRunnerTest extends DatabaseTestCase
     {
         parent::setUp();
         self::pdo()->exec('DROP TABLE IF EXISTS it_tx');
-        self::pdo()->exec('CREATE TABLE it_tx (v INT NOT NULL) ENGINE=InnoDB');
+        self::pdo()->exec('CREATE TABLE it_tx (v INT NOT NULL)' . (TestDatabase::driver() === Driver::Mysql ? ' ENGINE=InnoDB' : ''));
     }
 
     protected function tearDown(): void

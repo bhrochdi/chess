@@ -11,8 +11,9 @@ use LeCercle\Infra\Db\Migrator;
 use LeCercle\Infra\Db\PdoFactory;
 
 try {
-    $pdo = PdoFactory::create(DbConfig::load(getenv(), __DIR__ . '/../api/config.php'));
-    $applied = (new Migrator($pdo, __DIR__ . '/../sql/migrations'))->migrate();
+    $config = DbConfig::load(getenv(), __DIR__ . '/../api/config.php');
+    // sql/migrations (MySQL) ou sql/migrations-sqlite ; sous SQLite, le site migre aussi tout seul.
+    $applied = (new Migrator(PdoFactory::create($config), $config->driver->migrationsDirectory()))->migrate();
     foreach ($applied as $name) {
         echo "Appliquée : $name\n";
     }
