@@ -29,9 +29,10 @@ privé, commentent les parties en direct et disputent des tournois. Un
 administrateur gère les comptes, les salons, les parties et les tournois.
 
 Il tourne sur un hébergement PHP/MySQL ordinaire (WampServer, Apache ou
-Docker), sans framework ni service tiers à configurer : aucun compte à créer
-ailleurs, aucune clé d'API. Seules les polices de caractères sont chargées
-depuis Google Fonts.
+Docker), ou sans serveur de base de données sur un fichier SQLite (offre
+d'hébergement mutualisé sans base), sans framework ni service tiers à
+configurer : aucun compte à créer ailleurs, aucune clé d'API. Seules les
+polices de caractères sont chargées depuis Google Fonts.
 
 Le serveur est l'arbitre : coups légaux, pendule, résultats, appariements et
 droits d'administration sont décidés en PHP. Le navigateur affiche l'état reçu
@@ -147,6 +148,29 @@ docker compose exec db sh /docker-entrypoint-initdb.d/02-test-database.sh
 Une mise à jour se limite à récupérer le code puis relancer
 `php bin/migrate.php`.
 
+### Hébergement mutualisé OVH (sans SSH, avec ou sans base MySQL)
+
+Le mutualisé n'accepte ni hôte virtuel ni commande : `deploy/ovh/` fournit un
+`.htaccess` racine qui reproduit l'hôte virtuel (seuls `public/` et `/api`
+servis, HTTPS imposé), un `.ovhconfig` (PHP 8.3) et le script qui construit
+le paquet à envoyer par FTP :
+
+```
+php deploy/ovh/package.php            # build/ovh/ (+ build/ovh-base.sql pour MySQL)
+copy deploy\ovh\config.ovh.example.php build\ovh\api\config.php
+```
+
+Envoyer le contenu de `build/ovh/` dans le dossier racine du domaine
+(`www/`). Par défaut, la base est un fichier SQLite rangé dans
+`/home/<compte>/lecercle-data/`, hors de `www/` : le site le crée, avec ses
+tables, à la première visite, et le met à niveau de lui-même après chaque mise
+à jour du code. Avec une offre qui inclut MySQL, remplir la variante MySQL de
+`config.php` et importer `build/ovh-base.sql` dans phpMyAdmin.
+
+SQLite sert aussi ailleurs (`'db_driver' => 'sqlite'`, `'db_path' => …` dans
+`api/config.php`, voir `api/config.example.php`) ; le fichier doit rester hors
+de toute racine web.
+
 ## Structure du projet
 
 ```
@@ -186,6 +210,7 @@ $D composer lint             # PHP-CS-Fixer (PER-CS 2.0) puis PHPStan niveau 8
 
 DI="docker compose run --rm --user $(id -u):$(id -g) -e COMPOSER_HOME=/tmp/composer web"
 $DI composer test:integration   # contre MySQL, base le_cercle_test
+$D -e DB_DRIVER=sqlite composer test:integration   # mêmes tests sur SQLite, sans MySQL
 
 tests/http/smoke.sh http://localhost:8080   # contrôle HTTP de l'application démarrée
 node tests/front/unit/run.mjs               # calculs du front

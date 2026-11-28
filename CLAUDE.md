@@ -14,10 +14,11 @@ et dessine l'état reçu : ne jamais y remettre une règle métier.
 - Front (`public/`) : HTML/CSS/JS sans framework ni dépendance npm, en scripts
   classiques à portée globale. L'ordre de chargement est fixé par `index.html` :
   un fichier ne voit que ce que déclarent ceux chargés avant lui.
-- Back : PHP ≥ 8.3, PDO, MySQL 8. Aucune dépendance Composer à l'exécution
+- Back : PHP ≥ 8.3, PDO, MySQL 8 ou SQLite ≥ 3.27. Aucune dépendance Composer à l'exécution
   (PHPUnit, PHPStan et PHP-CS-Fixer en développement seulement).
 - Hébergement : WampServer (hôte virtuel `le-cercle.localhost`, racine
-  `public/`, `api/` servi sous `/api`) ou Docker (`http://localhost:8080/`).
+  `public/`, `api/` servi sous `/api`), Docker (`http://localhost:8080/`) ou
+  mutualisé OVH sur SQLite (`deploy/ovh/`, https://le-cercle.space/).
 
 ## Architecture (à lire avant toute modification)
 
@@ -36,8 +37,9 @@ src/User/        comptes, connexion, invités, présence
 src/Admin/       journal et tableau de bord
 src/Shared/      ports communs : horloge, session, transactions, exceptions, accès
 src/Infra/       implémentations : PDO, HTTP, session PHP, liens entre modules
-sql/migrations/  migrations numérotées, seule source du schéma
-tests/           Unit/, Integration/ (MySQL), http/ (contrôle HTTP), front/
+sql/migrations/  migrations numérotées, seule source du schéma MySQL
+sql/migrations-sqlite/  leurs jumelles SQLite
+tests/           Unit/, Integration/ (MySQL ou SQLite), http/ (contrôle HTTP), front/
 ```
 
 Règles de dépendance, vérifiées par `tests/Unit/ArchitectureTest` :
@@ -57,8 +59,15 @@ un contrôleur de `src/Infra/Http/Api/`. Les erreurs sont des exceptions de
 `Shared` traduites en statut HTTP (422, 403, 404, 409, 429).
 
 Schéma : une modification passe par un nouveau fichier `sql/migrations/NNN-nom.sql`
-(règles d'écriture et plages de numéros en tête de `001-schema-initial.sql`).
+(règles d'écriture et plages de numéros en tête de `001-schema-initial.sql`)
+**et** par sa jumelle SQLite `sql/migrations-sqlite/NNN-nom.sql`, même numéro,
+écrite pour SQLite 3.27 (règles en tête de `503-schema-complet.sql`).
 Ne jamais modifier une migration déjà appliquée.
+
+Deux moteurs : MySQL par défaut, SQLite (`db_driver`/`db_path`) pour les
+hébergements sans serveur de base. Les écarts de SQL restent dans `Infra`
+(`Infra\Db\Driver`, `SqlitePdo`, `UniqueViolation`) ; une requête nouvelle
+s'écrit en SQL commun aux deux, ou passe par `Driver::of($pdo)`.
 
 Le « temps réel » est un polling (2,5 s pour une partie, 3 s pour les salons et
 messages, 5 à 8 s ailleurs, 25 s pour la présence) : conserver ces cadences.
@@ -107,8 +116,12 @@ php bin/migrate.php           # applique les migrations
 ```
 
 - Les tests d'intégration (`composer test:integration`) vident leurs tables :
-  ils visent la base `le_cercle_test` et lisent `DB_HOST`, `DB_PORT`, `DB_USER`
-  et `DB_PASS` dans l'environnement. Sans ces variables, les lancer par Docker.
+  ils visent la base `le_cercle_test` et lisent `DB_HOST`, `DB_PORT`, `DB_USER`,
+  `DB_PASS` et `DB_NAME` dans l'environnement. Sans ces variables, les lancer par
+  Docker, ou sur SQLite avec `DB_DRIVER=sqlite composer test:integration` (aucun
+  serveur nécessaire). Une modification de `src/Infra/` se vérifie sur les deux.
+- Mise en ligne sur le mutualisé OVH : `php deploy/ovh/package.php`, puis envoi
+  de `build/ovh/` (voir README).
 - Fins de ligne : `.gitattributes` impose LF pour tout le texte du dépôt,
   quel que soit `core.autocrlf` ; `composer lint` passe donc aussi sous Windows.
 - Les commandes Docker et la CI sont décrites dans `README.md`.
