@@ -7,13 +7,26 @@ let pseudo = null;
 let currentUser = null;     // compte connecté tel que le serveur le décrit (invité compris)
 let authMode = 'login';     // 'login' | 'register'
 
+/* Bilan des parties en ligne terminées : trois compteurs et une barre empilée proportionnelle
+   (victoires, nulles, défaites). Sans partie, la barre reste vide. */
+function renderProfileStats(s) {
+  $('statW').textContent = s.w;
+  $('statD').textContent = s.d;
+  $('statL').textContent = s.l;
+  $('barW').style.flexGrow = s.w;
+  $('barD').style.flexGrow = s.d;
+  $('barL').style.flexGrow = s.l;
+}
+
 function refreshProfileUI() {
-  if (currentUser && currentUser.provider !== 'guest') {
+  const registered = !!currentUser && currentUser.provider !== 'guest';
+  $('profileStats').hidden = !registered;
+  if (registered) {
     const s = currentUser.stats || { w: 0, l: 0, d: 0 };
     const role = currentUser.role === 'admin' ? ' <span class="role-badge">ADMIN</span>' : '';
     $('profileLine').innerHTML = 'Connecté : <strong class="pseudo-tag">' + esc(pseudo) + '</strong>' + role + ' ' +
-      '<span class="small">(' + esc(currentUser.email || '—') + ') · ' +
-      s.w + ' V / ' + s.l + ' D / ' + s.d + ' N</span>';
+      '<span class="small">(' + esc(currentUser.email || '—') + ')</span>';
+    renderProfileStats(s);
     $('btnAuth').style.display = 'none';
     $('btnLogout').style.display = '';
   } else if (currentUser) {

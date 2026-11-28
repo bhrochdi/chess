@@ -43,12 +43,21 @@
 <!-- ================= ACCUEIL / LOBBY ================= -->
 <div class="view active" id="view-home">
   <div class="stack">
-    <div class="card" id="profileCard">
+    <div class="card profile-card" id="profileCard">
       <h2>Mon profil</h2>
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
         <span id="profileLine" class="small">Connecte-toi pour accéder aux fonctions en ligne.</span>
         <button class="primary" id="btnAuth">Connexion / Créer un compte</button>
         <button id="btnLogout" style="display:none">Déconnexion</button>
+      </div>
+      <!-- Bilan des parties en ligne terminées (comptes inscrits), rempli par auth.js -->
+      <div class="profile-stats" id="profileStats" hidden>
+        <div class="pstats">
+          <div class="pstat win"><span class="pstat-n" id="statW"></span><span class="pstat-l">Victoires</span></div>
+          <div class="pstat draw"><span class="pstat-n" id="statD"></span><span class="pstat-l">Nulles</span></div>
+          <div class="pstat loss"><span class="pstat-n" id="statL"></span><span class="pstat-l">Défaites</span></div>
+        </div>
+        <div class="pstat-bar" aria-hidden="true"><span class="win" id="barW"></span><span class="draw" id="barD"></span><span class="loss" id="barL"></span></div>
       </div>
       <p class="small" style="margin-top:10px">
         Les parties en ligne et les salons sont <strong>visibles par les autres joueurs</strong> ; les messages
@@ -60,24 +69,26 @@
     <div class="grid2">
       <div class="card">
         <h2>Créer une partie en ligne</h2>
-        <div class="stack" style="gap:10px">
-          <div>
+        <div class="stack" style="gap:18px">
+          <div class="choice">
             <label class="opt" for="newTc">Cadence</label>
-            <select id="newTc" style="width:100%">
-              <option value="180|2">Blitz — 3 min + 2 s</option>
-              <option value="300|0" selected>Blitz — 5 min</option>
-              <option value="600|0">Rapide — 10 min</option>
-              <option value="900|10">Rapide — 15 min + 10 s</option>
-              <option value="inf">Sans pendule</option>
+            <select id="newTc" class="visually-hidden">
+              <option value="180|2" data-tile="3+2" data-tile-sub="blitz">Blitz — 3 min + 2 s</option>
+              <option value="300|0" data-tile="5" data-tile-sub="blitz" selected>Blitz — 5 min</option>
+              <option value="600|0" data-tile="10" data-tile-sub="rapide">Rapide — 10 min</option>
+              <option value="900|10" data-tile="15+10" data-tile-sub="rapide">Rapide — 15 min + 10 s</option>
+              <option value="inf" data-tile="∞" data-tile-sub="sans pendule">Sans pendule</option>
             </select>
+            <div class="tiles tiles-tc" data-tiles-for="newTc"></div>
           </div>
-          <div>
+          <div class="choice">
             <label class="opt" for="newColor">Je joue</label>
-            <select id="newColor" style="width:100%">
-              <option value="random" selected>Couleur aléatoire</option>
-              <option value="w">Les Blancs</option>
-              <option value="b">Les Noirs</option>
+            <select id="newColor" class="visually-hidden">
+              <option value="w" data-tile="Blancs" data-tile-glyph="♔">Les Blancs</option>
+              <option value="random" data-tile="Aléatoire" data-tile-glyph="♔♚" selected>Couleur aléatoire</option>
+              <option value="b" data-tile="Noirs" data-tile-glyph="♚">Les Noirs</option>
             </select>
+            <div class="tiles tiles-pill" data-tiles-for="newColor"></div>
           </div>
           <button class="primary" id="btnCreateGame">Créer et attendre un adversaire</button>
         </div>
@@ -137,25 +148,27 @@
         <h2>Feuille de partie</h2>
         <div class="movelist" id="localMoves"></div>
       </div>
-      <div class="card stack" style="gap:10px">
-        <div>
+      <div class="card stack" style="gap:18px">
+        <div class="choice">
           <label class="opt" for="localMode">Adversaire</label>
-          <select id="localMode" style="width:100%">
-            <option value="human">Deux joueurs (même écran)</option>
-            <option value="ai-2">Ordinateur — débutant</option>
-            <option value="ai-3" selected>Ordinateur — club</option>
-            <option value="ai-4">Ordinateur — maître (réflexion longue)</option>
+          <select id="localMode" class="visually-hidden">
+            <option value="human" data-tile="Deux joueurs">Deux joueurs (même écran)</option>
+            <option value="ai-2" data-tile="Débutant">Ordinateur — débutant</option>
+            <option value="ai-3" data-tile="Club" selected>Ordinateur — club</option>
+            <option value="ai-4" data-tile="Maître">Ordinateur — maître (réflexion longue)</option>
           </select>
+          <div class="tiles tiles-seg" data-tiles-for="localMode"></div>
         </div>
-        <div>
+        <div class="choice">
           <label class="opt" for="localTc">Cadence</label>
-          <select id="localTc" style="width:100%">
-            <option value="inf" selected>Sans pendule</option>
-            <option value="180|2">3 min + 2 s</option>
-            <option value="300|0">5 min</option>
-            <option value="600|0">10 min</option>
-            <option value="900|10">15 min + 10 s</option>
+          <select id="localTc" class="visually-hidden">
+            <option value="inf" data-tile="∞" data-tile-sub="sans pendule" selected>Sans pendule</option>
+            <option value="180|2" data-tile="3+2" data-tile-sub="blitz">3 min + 2 s</option>
+            <option value="300|0" data-tile="5" data-tile-sub="blitz">5 min</option>
+            <option value="600|0" data-tile="10" data-tile-sub="rapide">10 min</option>
+            <option value="900|10" data-tile="15+10" data-tile-sub="rapide">15 min + 10 s</option>
           </select>
+          <div class="tiles tiles-tc" data-tiles-for="localTc"></div>
         </div>
         <div class="toolbar">
           <button class="primary" id="btnLocalNew">Nouvelle partie</button>
@@ -461,6 +474,7 @@
 <script src="js/core/game-state.js"></script>
 <script src="js/core/server-board.js"></script>
 <script src="js/core/navigation.js"></script>
+<script src="js/core/choice-tiles.js"></script>
 
 <!-- Vue Jeu local et IA -->
 <script src="js/views/local.js"></script>

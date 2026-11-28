@@ -104,6 +104,8 @@ async function enterLocal() {
     const game = (await api('games', 'get', { id: mine[0].id })).game;
     $('localMode').value = game.mode === 'ai' ? game.level : 'human';
     $('localTc').value = game.tc ? game.tc.base + '|' + game.tc.inc : 'inf';
+    syncChoiceTiles($('localMode'));
+    syncChoiceTiles($('localTc'));
     adopt(game);
   } catch (e) {
     renderLocal();

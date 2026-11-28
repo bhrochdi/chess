@@ -63,7 +63,7 @@ tel quel. Aucune réponse 500.
 1. Déconnecté, ouvrir **Jeu local & IA**.
    - Attendu : position de départ ; le statut invite à se connecter ou à jouer
      en invité.
-2. Connecté, choisir **Deux joueurs (même écran)** et **5 min**, puis
+2. Connecté, choisir **Deux joueurs** et la cadence **5** (blitz), puis
    **Nouvelle partie**.
    - Attendu : seuls les coups légaux sont proposés (pastilles) ; le roque, la
      prise en passant et la promotion (choix de la pièce) fonctionnent.
@@ -72,7 +72,7 @@ tel quel. Aucune réponse 500.
    - Attendu : le dernier coup disparaît.
 4. **⇅ Retourner**.
    - Attendu : l'échiquier et les coordonnées s'inversent.
-5. Choisir **Ordinateur — club**.
+5. Choisir l'adversaire **Club** (ordinateur).
    - Attendu : une nouvelle partie commence ; après chaque coup, « l'ordinateur
      réfléchit… », puis l'ordinateur répond.
    - Attendu : **↶ Annuler** retire le coup de l'ordinateur et le vôtre.
@@ -81,12 +81,18 @@ tel quel. Aucune réponse 500.
 7. **⤓ Export PGN**.
    - Attendu : un fichier `.pgn` se télécharge, avec les coups en notation
      algébrique.
-8. Partie en **3 min + 2 s** : jouer un coup, puis laisser tomber la pendule.
+8. Partie en **3+2** : jouer un coup, puis laisser tomber la pendule.
    - Attendu : à 0, la partie se termine au temps.
+9. **Au clavier** : Tab jusqu'au choix de l'adversaire, puis de la cadence.
+   - Attendu : un anneau entoure les tuiles ; les flèches changent la valeur,
+     la tuile active suit et une nouvelle partie commence, comme avec la souris.
+   - Attendu : après un rechargement (étape 6), les tuiles actives sont celles
+     de la partie reprise.
 
 ## 3. Partie en ligne
 
-1. **Alice** : **Accueil** → **Créer et attendre un adversaire** (Blitz — 5 min).
+1. **Alice** : **Accueil** → cadence **5** (blitz) → **Créer et attendre un
+   adversaire**.
    - Attendu : « En attente d'un adversaire… » ; à la place d'**Abandonner**
      et **Proposer nulle**, un bouton **✕ Annuler le défi**.
    - **✕ Annuler le défi** puis confirmer : retour à l'accueil, le défi a
@@ -114,11 +120,13 @@ tel quel. Aucune réponse 500.
      possible.
 7. **Commentaires en direct** : chacun écrit un message sous la partie.
    - Attendu : les autres le voient en 3 s au plus.
-8. Partie en 3 min + 2 s : laisser tomber la pendule d'un joueur.
+8. Partie en 3+2 : laisser tomber la pendule d'un joueur.
    - Attendu : fin au temps, des deux côtés, sans action de l'adversaire.
 9. Après quelques parties terminées, ouvrir **Mon profil**.
    - Attendu : victoires, défaites et nulles comptent les parties en ligne
      terminées seulement (pas les parties locales ni contre l'ordinateur).
+   - Attendu : la barre empilée a des segments proportionnels aux trois
+     compteurs ; elle n'apparaît pas pour un invité ni sans connexion.
 10. Partie terminée : utiliser ⏮ ◀ ▶ ⏭, les flèches ← → du clavier, puis
     cliquer sur un coup de la feuille de partie.
     - Attendu : l'échiquier, les pièces prises et les pendules montrent la
