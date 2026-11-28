@@ -130,7 +130,7 @@ function renderOnline() {
   const st = $('onlineStatus');
   const isPlayer = OR.yourColor === 'w' || OR.yourColor === 'b';
   if (OR.status === 'open') {
-    st.innerHTML = '⏳ En attente d’un adversaire… <span class="small">Partage le défi via le salon !</span>';
+    st.innerHTML = 'En attente d’un adversaire… <span class="small">Partage le défi via le salon !</span>';
   } else if (OR.status === 'finished') {
     const t = endText(OR);
     st.innerHTML = '<strong>' + esc(t.title) + '.</strong> ' + esc(t.detail) + ' (' + esc(OR.result || '') + ')';

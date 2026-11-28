@@ -1,54 +1,66 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="bois">
+<html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- Anti-flash : applique le thème mémorisé dès le 1er paint, avant toute feuille de style -->
-<script src="js/theme-init.js"></script>
 <title>Le Cercle — Plateforme d'Échecs en ligne</title>
+<link rel="icon" href="img/logo-marque.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
-<!-- Polices additionnelles des thèmes (Clair, Marbre, Nocturne) — cf. themes.css -->
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Hanken+Grotesk:wght@400;500;600;700&family=Jost:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
+<!-- Barre supérieure : marque, navigation, présence. Icônes : Lucide (ISC), en ligne. -->
 <header>
-  <div class="theme-switch" role="group" aria-label="Choisir un thème">
-    <button type="button" class="theme-opt" data-set-theme="bois"     title="Bois &amp; or">●</button>
-    <button type="button" class="theme-opt" data-set-theme="clair"    title="Clair">●</button>
-    <button type="button" class="theme-opt" data-set-theme="marbre"   title="Marbre &amp; laiton">●</button>
-    <button type="button" class="theme-opt" data-set-theme="nocturne" title="Nocturne">●</button>
-  </div>
-  <h1>Le<span class="knight">♞</span>Cercle</h1>
-  <p>Plateforme d'échecs en ligne</p>
-  <div class="rule"></div>
-</header>
+  <h1 class="brand">
+    <svg class="brand-mark" viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false">
+      <circle cx="20" cy="20" r="15" fill="none" stroke="#ffffff" stroke-opacity="0.24" stroke-width="6"/>
+      <circle cx="20" cy="20" r="15" fill="none" stroke="#ffffff" stroke-width="6" stroke-dasharray="11.781 11.781" transform="rotate(-90 20 20)"/>
+      <circle cx="20" cy="20" r="4.5" fill="#b597f5"/>
+    </svg>
+    <span class="brand-name"><span class="brand-le">le</span> <span class="brand-cercle">cercle</span></span>
+  </h1>
 
-<nav>
-  <button data-view="home" class="active">Accueil</button>
-  <button data-view="local">Jeu local &amp; IA</button>
-  <button data-view="online" id="navOnline">Partie en ligne</button>
-  <button data-view="salon">Salon <span class="badge" id="salonBadge" hidden></span></button>
-  <button data-view="dm">Messages <span class="badge" id="dmBadge" hidden></span></button>
-  <button data-view="tournois">Tournois</button>
-  <button data-view="admin" id="navAdmin" style="display:none">⚙ Admin</button>
-</nav>
+  <nav aria-label="Navigation principale">
+    <button data-view="home" class="active"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="nav-lbl">Accueil</span></button>
+    <button data-view="local"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg><span class="nav-lbl">Jeu local &amp; IA</span></button>
+    <button data-view="online" id="navOnline"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg><span class="nav-lbl">Partie en ligne</span></button>
+    <button data-view="salon"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg><span class="nav-lbl">Salon</span> <span class="badge" id="salonBadge" hidden></span></button>
+    <button data-view="dm"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="nav-lbl">Messages</span> <span class="badge" id="dmBadge" hidden></span></button>
+    <button data-view="tournois"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span class="nav-lbl">Tournois</span></button>
+    <button data-view="admin" id="navAdmin" style="display:none"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg><span class="nav-lbl">Admin</span></button>
+  </nav>
+
+  <div class="top-spacer"></div>
+  <!-- Emplacements à brancher : nombre de joueurs en ligne, compte connecté (initiales, pseudo). -->
+  <div class="top-online" id="topOnline" title="Joueurs en ligne" hidden><span class="top-dot" aria-hidden="true"></span><span id="topOnlineCount"></span></div>
+  <div class="top-user" id="topUser" hidden><span class="top-avatar" id="topAvatar" aria-hidden="true"></span><span class="top-pseudo" id="topPseudo"></span></div>
+</header>
 
 <!-- ================= ACCUEIL / LOBBY ================= -->
 <div class="view active" id="view-home">
   <div class="stack">
-    <div class="card" id="profileCard">
+    <div class="card profile-card" id="profileCard">
       <h2>Mon profil</h2>
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
         <span id="profileLine" class="small">Connecte-toi pour accéder aux fonctions en ligne.</span>
         <button class="primary" id="btnAuth">Connexion / Créer un compte</button>
         <button id="btnLogout" style="display:none">Déconnexion</button>
       </div>
+      <!-- Bilan des parties en ligne terminées (comptes inscrits), rempli par auth.js -->
+      <div class="profile-stats" id="profileStats" hidden>
+        <div class="pstats">
+          <div class="pstat win"><span class="pstat-n" id="statW"></span><span class="pstat-l">Victoires</span></div>
+          <div class="pstat draw"><span class="pstat-n" id="statD"></span><span class="pstat-l">Nulles</span></div>
+          <div class="pstat loss"><span class="pstat-n" id="statL"></span><span class="pstat-l">Défaites</span></div>
+        </div>
+        <div class="pstat-bar" aria-hidden="true"><span class="win" id="barW"></span><span class="draw" id="barD"></span><span class="loss" id="barL"></span></div>
+      </div>
       <p class="small" style="margin-top:10px">
-        ℹ️ Les parties en ligne et les salons sont <strong>visibles par les autres joueurs</strong> ; les messages
+        Les parties en ligne et les salons sont <strong>visibles par les autres joueurs</strong> ; les messages
         privés ne sont lus que par leurs deux correspondants, mais ne sont pas chiffrés.
         L'affichage se met à jour toutes les 2 à 3 secondes.
       </p>
@@ -57,26 +69,28 @@
     <div class="grid2">
       <div class="card">
         <h2>Créer une partie en ligne</h2>
-        <div class="stack" style="gap:10px">
-          <div>
+        <div class="stack" style="gap:18px">
+          <div class="choice">
             <label class="opt" for="newTc">Cadence</label>
-            <select id="newTc" style="width:100%">
-              <option value="180|2">Blitz — 3 min + 2 s</option>
-              <option value="300|0" selected>Blitz — 5 min</option>
-              <option value="600|0">Rapide — 10 min</option>
-              <option value="900|10">Rapide — 15 min + 10 s</option>
-              <option value="inf">Sans pendule</option>
+            <select id="newTc" class="visually-hidden">
+              <option value="180|2" data-tile="3+2" data-tile-sub="blitz">Blitz — 3 min + 2 s</option>
+              <option value="300|0" data-tile="5" data-tile-sub="blitz" selected>Blitz — 5 min</option>
+              <option value="600|0" data-tile="10" data-tile-sub="rapide">Rapide — 10 min</option>
+              <option value="900|10" data-tile="15+10" data-tile-sub="rapide">Rapide — 15 min + 10 s</option>
+              <option value="inf" data-tile="∞" data-tile-sub="sans pendule">Sans pendule</option>
             </select>
+            <div class="tiles tiles-tc" data-tiles-for="newTc"></div>
           </div>
-          <div>
+          <div class="choice">
             <label class="opt" for="newColor">Je joue</label>
-            <select id="newColor" style="width:100%">
-              <option value="random" selected>Couleur aléatoire</option>
-              <option value="w">Les Blancs</option>
-              <option value="b">Les Noirs</option>
+            <select id="newColor" class="visually-hidden">
+              <option value="w" data-tile="Blancs" data-tile-glyph="♔">Les Blancs</option>
+              <option value="random" data-tile="Aléatoire" data-tile-glyph="♔♚" selected>Couleur aléatoire</option>
+              <option value="b" data-tile="Noirs" data-tile-glyph="♚">Les Noirs</option>
             </select>
+            <div class="tiles tiles-pill" data-tiles-for="newColor"></div>
           </div>
-          <button class="primary" id="btnCreateGame">♟ Créer et attendre un adversaire</button>
+          <button class="primary" id="btnCreateGame">Créer et attendre un adversaire</button>
         </div>
       </div>
 
@@ -134,25 +148,27 @@
         <h2>Feuille de partie</h2>
         <div class="movelist" id="localMoves"></div>
       </div>
-      <div class="card stack" style="gap:10px">
-        <div>
+      <div class="card stack" style="gap:18px">
+        <div class="choice">
           <label class="opt" for="localMode">Adversaire</label>
-          <select id="localMode" style="width:100%">
-            <option value="human">Deux joueurs (même écran)</option>
-            <option value="ai-2">Ordinateur — débutant</option>
-            <option value="ai-3" selected>Ordinateur — club</option>
-            <option value="ai-4">Ordinateur — maître (réflexion longue)</option>
+          <select id="localMode" class="visually-hidden">
+            <option value="human" data-tile="Deux joueurs">Deux joueurs (même écran)</option>
+            <option value="ai-2" data-tile="Débutant">Ordinateur — débutant</option>
+            <option value="ai-3" data-tile="Club" selected>Ordinateur — club</option>
+            <option value="ai-4" data-tile="Maître">Ordinateur — maître (réflexion longue)</option>
           </select>
+          <div class="tiles tiles-seg" data-tiles-for="localMode"></div>
         </div>
-        <div>
+        <div class="choice">
           <label class="opt" for="localTc">Cadence</label>
-          <select id="localTc" style="width:100%">
-            <option value="inf" selected>Sans pendule</option>
-            <option value="180|2">3 min + 2 s</option>
-            <option value="300|0">5 min</option>
-            <option value="600|0">10 min</option>
-            <option value="900|10">15 min + 10 s</option>
+          <select id="localTc" class="visually-hidden">
+            <option value="inf" data-tile="∞" data-tile-sub="sans pendule" selected>Sans pendule</option>
+            <option value="180|2" data-tile="3+2" data-tile-sub="blitz">3 min + 2 s</option>
+            <option value="300|0" data-tile="5" data-tile-sub="blitz">5 min</option>
+            <option value="600|0" data-tile="10" data-tile-sub="rapide">10 min</option>
+            <option value="900|10" data-tile="15+10" data-tile-sub="rapide">15 min + 10 s</option>
           </select>
+          <div class="tiles tiles-tc" data-tiles-for="localTc"></div>
         </div>
         <div class="toolbar">
           <button class="primary" id="btnLocalNew">Nouvelle partie</button>
@@ -217,11 +233,11 @@
         </div>
       </div>
       <div class="card chatbox" style="min-height:240px">
-        <h2>💬 Commentaires en direct</h2>
+        <h2>Commentaires en direct</h2>
         <div class="chatlog" id="gameChatLog" data-empty="Joueurs et spectateurs peuvent commenter ici."></div>
         <div class="chatinput">
           <input type="text" id="gameChatInput" maxlength="240" placeholder="Commenter la partie…">
-          <button class="primary" id="gameChatSend">➤</button>
+          <button class="primary" id="gameChatSend" aria-label="Envoyer" title="Envoyer"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg></button>
         </div>
       </div>
     </div>
@@ -232,15 +248,15 @@
 <div class="view" id="view-salon">
   <div class="card chatbox" style="max-width:760px; margin:0 auto; min-height:480px">
     <h2 style="display:flex; align-items:center; gap:10px; flex-wrap:wrap">
-      <span>☕ Salon :</span>
-      <select id="salonRoomSel" style="font-size:13px; padding:4px 8px"></select>
+      <span>Salon :</span>
+      <select id="salonRoomSel"></select>
       <span class="small" id="salonOnline"></span>
     </h2>
     <p class="small" id="salonDesc" style="margin:-4px 0 8px"></p>
     <div class="chatlog" id="salonLog" style="max-height:430px" data-empty="Le salon est calme… Lance la conversation !"></div>
     <div class="chatinput">
       <input type="text" id="salonInput" maxlength="300" placeholder="Écrire au salon…">
-      <button class="primary" id="salonSend">➤</button>
+      <button class="primary" id="salonSend" aria-label="Envoyer" title="Envoyer"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg></button>
     </div>
   </div>
 </div>
@@ -248,7 +264,7 @@
 <!-- ================= MESSAGES PRIVÉS ================= -->
 <div class="view" id="view-dm">
   <div class="card">
-    <h2>✉️ Messagerie privée <span class="small">(non chiffrée)</span></h2>
+    <h2>Messagerie privée <span class="small">(non chiffrée)</span></h2>
     <div class="dm-layout">
       <div>
         <div style="display:flex; gap:8px; margin-bottom:10px">
@@ -262,7 +278,7 @@
         <div class="chatlog" id="dmLog" style="max-height:380px" data-empty=""></div>
         <div class="chatinput">
           <input type="text" id="dmInput" maxlength="300" placeholder="Message privé…" disabled>
-          <button class="primary" id="dmSend" disabled>➤</button>
+          <button class="primary" id="dmSend" aria-label="Envoyer" title="Envoyer" disabled><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg></button>
         </div>
       </div>
     </div>
@@ -273,7 +289,7 @@
 <div class="view" id="view-tournois">
   <div class="stack">
     <div class="card">
-      <h2>🏆 Tournois</h2>
+      <h2>Tournois</h2>
       <p class="small" id="tournLoginHint" style="display:none">Connecte-toi pour t'inscrire à un tournoi.</p>
       <div class="list" id="tournList" data-empty="Aucun tournoi pour le moment."></div>
     </div>
@@ -287,13 +303,13 @@
 <div class="view" id="view-admin">
   <div class="stack">
     <div class="card" id="adminDenied">
-      <h2>⚙ Administration</h2>
+      <h2>Administration</h2>
       <p class="small">Accès réservé aux administrateurs. Connecte-toi avec un compte disposant du rôle
         <strong>admin</strong> — le premier compte créé sur la plateforme reçoit ce rôle automatiquement.</p>
     </div>
 
     <div class="card" id="admClaimBox" style="display:none">
-      <h2>⚙ Initialisation</h2>
+      <h2>Initialisation</h2>
       <p class="small" style="margin-bottom:10px">Tant qu'aucun administrateur n'existe, un compte inscrit
         peut revendiquer ce rôle pour initialiser la plateforme.</p>
       <button class="primary" id="adminClaim">Devenir administrateur</button>
@@ -369,8 +385,8 @@
         <div class="card">
           <h2>Modération des salons</h2>
           <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px">
-            <select id="admModRoom" style="font-size:13px; padding:4px 8px; flex:1"></select>
-            <button id="admClearSalon" class="danger" style="padding:4px 10px; font-size:12px">Vider</button>
+            <select id="admModRoom" style="flex:1"></select>
+            <button id="admClearSalon" class="danger">Vider</button>
           </div>
           <div class="list" id="admSalon" data-empty="Aucun message." style="max-height:240px"></div>
         </div>
@@ -384,8 +400,8 @@
         <div class="card">
           <h2>Maintenance</h2>
           <div class="toolbar">
-            <button id="admPurge">🧹 Purger les parties terminées</button>
-            <button id="admPurgeGuests">🧹 Purger les invités inactifs</button>
+            <button id="admPurge">Purger les parties terminées</button>
+            <button id="admPurgeGuests">Purger les invités inactifs</button>
           </div>
         </div>
       </div>
@@ -458,6 +474,7 @@
 <script src="js/core/game-state.js"></script>
 <script src="js/core/server-board.js"></script>
 <script src="js/core/navigation.js"></script>
+<script src="js/core/choice-tiles.js"></script>
 
 <!-- Vue Jeu local et IA -->
 <script src="js/views/local.js"></script>
@@ -496,8 +513,5 @@
 
 <!-- Démarrage -->
 <script src="js/main.js"></script>
-
-<!-- ===================== Sélecteur de thème ===================== -->
-<script src="js/theme-switcher.js"></script>
 </body>
 </html>

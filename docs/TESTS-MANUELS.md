@@ -34,13 +34,13 @@ tel quel. Aucune réponse 500.
 
 1. **Connexion / Créer un compte** → **Créer un compte** : créer le premier
    compte (Alice).
-   - Attendu : connectée, rôle ADMIN, onglet **⚙ Admin** visible.
+   - Attendu : connectée, rôle ADMIN, onglet **Admin** visible.
 2. Recharger la page (F5).
    - Attendu : toujours connectée.
 3. **Déconnexion**, puis F5.
    - Attendu : déconnectée.
 4. Créer Bob dans le second navigateur.
-   - Attendu : utilisateur normal, pas d'onglet **⚙ Admin**.
+   - Attendu : utilisateur normal, pas d'onglet **Admin**.
 5. Recréer le pseudo `Alice` (casse quelconque).
    - Attendu : « Ce pseudo est déjà pris. »
 6. Réutiliser l'e-mail d'Alice.
@@ -63,7 +63,7 @@ tel quel. Aucune réponse 500.
 1. Déconnecté, ouvrir **Jeu local & IA**.
    - Attendu : position de départ ; le statut invite à se connecter ou à jouer
      en invité.
-2. Connecté, choisir **Deux joueurs (même écran)** et **5 min**, puis
+2. Connecté, choisir **Deux joueurs** et la cadence **5** (blitz), puis
    **Nouvelle partie**.
    - Attendu : seuls les coups légaux sont proposés (pastilles) ; le roque, la
      prise en passant et la promotion (choix de la pièce) fonctionnent.
@@ -72,7 +72,7 @@ tel quel. Aucune réponse 500.
    - Attendu : le dernier coup disparaît.
 4. **⇅ Retourner**.
    - Attendu : l'échiquier et les coordonnées s'inversent.
-5. Choisir **Ordinateur — club**.
+5. Choisir l'adversaire **Club** (ordinateur).
    - Attendu : une nouvelle partie commence ; après chaque coup, « l'ordinateur
      réfléchit… », puis l'ordinateur répond.
    - Attendu : **↶ Annuler** retire le coup de l'ordinateur et le vôtre.
@@ -81,12 +81,18 @@ tel quel. Aucune réponse 500.
 7. **⤓ Export PGN**.
    - Attendu : un fichier `.pgn` se télécharge, avec les coups en notation
      algébrique.
-8. Partie en **3 min + 2 s** : jouer un coup, puis laisser tomber la pendule.
+8. Partie en **3+2** : jouer un coup, puis laisser tomber la pendule.
    - Attendu : à 0, la partie se termine au temps.
+9. **Au clavier** : Tab jusqu'au choix de l'adversaire, puis de la cadence.
+   - Attendu : un anneau entoure les tuiles ; les flèches changent la valeur,
+     la tuile active suit et une nouvelle partie commence, comme avec la souris.
+   - Attendu : après un rechargement (étape 6), les tuiles actives sont celles
+     de la partie reprise.
 
 ## 3. Partie en ligne
 
-1. **Alice** : **Accueil** → **Créer et attendre un adversaire** (Blitz — 5 min).
+1. **Alice** : **Accueil** → cadence **5** (blitz) → **Créer et attendre un
+   adversaire**.
    - Attendu : « En attente d'un adversaire… » ; à la place d'**Abandonner**
      et **Proposer nulle**, un bouton **✕ Annuler le défi**.
    - **✕ Annuler le défi** puis confirmer : retour à l'accueil, le défi a
@@ -109,16 +115,18 @@ tel quel. Aucune réponse 500.
    - Attendu : la partie est perdue pour celui qui abandonne, chez les deux
      joueurs.
 6. Un troisième compte : **Accueil** → « Parties en cours — à regarder » →
-   **👁 Regarder**.
+   **Regarder**.
    - Attendu : l'échiquier suit la partie ; « mode spectateur » ; aucun coup
      possible.
 7. **Commentaires en direct** : chacun écrit un message sous la partie.
    - Attendu : les autres le voient en 3 s au plus.
-8. Partie en 3 min + 2 s : laisser tomber la pendule d'un joueur.
+8. Partie en 3+2 : laisser tomber la pendule d'un joueur.
    - Attendu : fin au temps, des deux côtés, sans action de l'adversaire.
 9. Après quelques parties terminées, ouvrir **Mon profil**.
    - Attendu : victoires, défaites et nulles comptent les parties en ligne
      terminées seulement (pas les parties locales ni contre l'ordinateur).
+   - Attendu : la barre empilée a des segments proportionnels aux trois
+     compteurs ; elle n'apparaît pas pour un invité ni sans connexion.
 10. Partie terminée : utiliser ⏮ ◀ ▶ ⏭, les flèches ← → du clavier, puis
     cliquer sur un coup de la feuille de partie.
     - Attendu : l'échiquier, les pièces prises et les pendules montrent la
@@ -157,7 +165,7 @@ tel quel. Aucune réponse 500.
 ## 5. Messages privés
 
 1. **Alice** : **Messages** → saisir `Bob` → **＋ Créer**, écrire un message.
-   - Variante : depuis l'**Accueil**, icône ✉️ en face de Bob dans « Joueurs en
+   - Variante : depuis l'**Accueil**, icône enveloppe en face de Bob dans « Joueurs en
      ligne ».
 2. **Bob** : **Messages**.
    - Attendu : la conversation avec Alice, avec un badge de non-lus ; l'ouvrir
@@ -174,7 +182,7 @@ tel quel. Aucune réponse 500.
 
 ### 6.1 Cycle de vie (Alice, administratrice)
 
-1. **⚙ Admin** → carte **Tournois** : créer « Open du Cercle » (round-robin,
+1. **Admin** → carte **Tournois** : créer « Open du Cercle » (round-robin,
    Blitz — 5 min).
    - Attendu : statut « Inscriptions ouvertes ».
    - Attendu : recréer le même nom donne « Ce nom de tournoi est déjà pris. »
@@ -205,7 +213,7 @@ tel quel. Aucune réponse 500.
      tant que les inscriptions sont ouvertes.
 2. Un invité tente de s'inscrire.
    - Attendu : « Un compte invité ne peut pas s'inscrire à un tournoi. »
-3. Après le lancement, chaque joueur voit **♟ Jouer ma partie (ronde N)**.
+3. Après le lancement, chaque joueur voit **Jouer ma partie (ronde N)**.
    - Attendu : le bouton ouvre la partie en ligne.
    - Attendu : la pendule ne démarre qu'au premier coup des Blancs.
 4. Terminer la partie (mat, abandon, nulle ou temps).
@@ -268,7 +276,7 @@ tel quel. Aucune réponse 500.
      depuis 30 jours et affiche leur nombre.
 9. **Journal d'administration** : chaque action ci-dessus y figure, avec son
    auteur et sa date.
-10. Bob (inscrit, non administrateur) : **⚙ Admin** → **Devenir
+10. Bob (inscrit, non administrateur) : **Admin** → **Devenir
     administrateur**.
     - Attendu : « Un administrateur existe déjà. », puis le bouton disparaît
       pour la session. Il n'accorde le rôle que s'il n'existe aucun

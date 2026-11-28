@@ -57,7 +57,7 @@ Le Cercle est un logiciel libre, sous [licence AGPL-3.0](#licence).
   clic, joueurs en ligne, statistiques calculées à partir des parties.
 - **Administration** : comptes (suspension, rôles, suppression), salons,
   parties, tournois, purges, et un journal de chaque action.
-- Interface en français, quatre thèmes (bois, clair, marbre, nocturne).
+- Interface en français, identité visuelle unique « encre & violet » (jetons dans `public/css/tokens.css`).
 
 Le rôle de chaque fonction et les règles que le serveur garantit sont décrits
 cas par cas dans [docs/architecture/cas-d-utilisation.md](docs/architecture/cas-d-utilisation.md).

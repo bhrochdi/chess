@@ -107,7 +107,9 @@ déclarent les fichiers chargés avant lui.
 - `js/core/` : utilitaires (`$`, `esc`), client d'API (`api.js`), échiquier
   piloté par le serveur (`server-board.js`), lecture FEN (`fen.js`), état
   affiché (`game-state.js` : pendule, état le plus récent, textes de fin),
-  navigation, compte, présence, affichage des tournois.
+  navigation, tuiles de choix (`choice-tiles.js` : habillage d'un `<select>`
+  masqué, qui reste la source de vérité), compte, présence, affichage des
+  tournois.
 - `js/views/` : une vue par fichier (accueil, jeu local, partie en ligne, salon,
   messages, tournois, administration).
 - `js/main.js` : démarrage.

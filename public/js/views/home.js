@@ -11,8 +11,11 @@ async function refreshLobby() {
     item.innerHTML = '<span><span class="dot"></span>' + esc(p) + (p === pseudo ? ' <span class="small">(moi)</span>' : '') + '</span>';
     if (p !== pseudo && pseudo) {
       const b = document.createElement('button');
-      b.textContent = '✉️';
+      b.innerHTML = '<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="16" x="2" y="4" rx="2"/>' +
+        '<path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>';
       b.title = 'Message privé';
+      b.setAttribute('aria-label', 'Message privé');
       b.addEventListener('click', () => { openThread(p); switchView('dm'); });
       item.appendChild(b);
     }
@@ -31,7 +34,7 @@ async function refreshLobby() {
       const item = document.createElement('div');
       item.className = 'item';
       const creator = (g.white || g.black).pseudo;
-      item.innerHTML = '<span>♟ <strong>' + esc(creator) + '</strong> <span class="small">— ' + tcTxt + '</span></span>';
+      item.innerHTML = '<span><strong>' + esc(creator) + '</strong> <span class="small">— ' + tcTxt + '</span></span>';
       const b = document.createElement('button');
       if (mine) {
         b.textContent = 'Reprendre';
@@ -58,9 +61,9 @@ async function refreshLobby() {
     } else if (g.status === 'playing') {
       const item = document.createElement('div');
       item.className = 'item';
-      item.innerHTML = '<span>⚔ <strong>' + esc(g.white.pseudo) + '</strong> vs <strong>' + esc(g.black.pseudo) + '</strong> <span class="small">— ' + tcTxt + '</span></span>';
+      item.innerHTML = '<span><strong>' + esc(g.white.pseudo) + '</strong> vs <strong>' + esc(g.black.pseudo) + '</strong> <span class="small">— ' + tcTxt + '</span></span>';
       const b = document.createElement('button');
-      b.textContent = mine ? 'Reprendre' : '👁 Regarder';
+      b.textContent = mine ? 'Reprendre' : 'Regarder';
       b.addEventListener('click', () => enterOnlineGame(g.id));
       item.appendChild(b);
       live.appendChild(item);
