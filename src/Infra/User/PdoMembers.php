@@ -22,7 +22,7 @@ final class PdoMembers implements Members
 
     public function findByPseudo(string $pseudo): ?Member
     {
-        // Insensible à la casse grâce à la collation de la colonne (utf8mb4_unicode_ci).
+        // Insensible à la casse grâce à la collation de la colonne (utf8mb4_unicode_ci, unicode_ci sous SQLite).
         return $this->fetch(' WHERE pseudo = ?', [$pseudo])[0] ?? null;
     }
 

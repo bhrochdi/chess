@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace LeCercle\Tests\Integration\Infra\Chat;
 
+use LeCercle\Infra\Db\Driver;
 use LeCercle\Tests\Integration\DatabaseTestCase;
+use LeCercle\Tests\Integration\TestDatabase;
 
 final class ChatMigrationsTest extends DatabaseTestCase
 {
@@ -19,7 +21,7 @@ final class ChatMigrationsTest extends DatabaseTestCase
 
     public function testChatTablesExist(): void
     {
-        $tables = self::column('SHOW TABLES');
+        $tables = self::tableNames();
 
         foreach (['rooms', 'room_messages', 'direct_messages', 'dm_reads', 'game_comments'] as $table) {
             self::assertContains($table, $tables);
@@ -29,16 +31,21 @@ final class ChatMigrationsTest extends DatabaseTestCase
     public function testMigrationsAreRecorded(): void
     {
         $names = self::column('SELECT name FROM schema_migrations');
+        // Sous SQLite, un seul fichier tient lieu des migrations MySQL 001 à 503.
+        $expected = TestDatabase::driver() === Driver::Sqlite
+            ? ['503-schema-complet']
+            : ['200-salons', '201-messages-prives', '202-commentaires-parties'];
 
-        foreach (['200-salons', '201-messages-prives', '202-commentaires-parties'] as $name) {
+        foreach ($expected as $name) {
             self::assertContains($name, $names);
         }
     }
 
     public function testGeneralSeedIsIdempotent(): void
     {
-        $sql = (string) file_get_contents(__DIR__ . '/../../../../sql/migrations/200-salons.sql');
-        self::assertSame(1, preg_match('/INSERT IGNORE INTO rooms.*?;/s', $sql, $match));
+        $file = TestDatabase::driver() === Driver::Sqlite ? '503-schema-complet.sql' : '200-salons.sql';
+        $sql = (string) file_get_contents(TestDatabase::driver()->migrationsDirectory() . '/' . $file);
+        self::assertSame(1, preg_match('/INSERT (?:OR )?IGNORE INTO rooms.*?;/s', $sql, $match));
         $seed = $match[0] ?? '';
 
         self::pdo()->exec($seed);

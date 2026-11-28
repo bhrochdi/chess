@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace LeCercle\Infra\User;
 
+use LeCercle\Infra\Db\Driver;
 use LeCercle\Infra\Db\SqlTime;
+use LeCercle\Infra\Db\UniqueViolation;
 use LeCercle\Shared\ConflictException;
 use LeCercle\Shared\Millis;
 use LeCercle\Shared\Role;
@@ -44,14 +46,12 @@ final class PdoUserRepository implements UserRepository
             ]);
         } catch (\PDOException $e) {
             // Deux inscriptions simultanées peuvent passer les contrôles du service : la base tranche.
-            throw match ($e->errorInfo[1] ?? null) {
-                1062 => match (self::duplicateKey($e)) {
-                    'uniq_pseudo' => new ConflictException('Ce pseudo est déjà pris.', 0, $e),
-                    'uniq_email' => new ConflictException('Un compte existe déjà avec cet e-mail.', 0, $e),
-                    default => $e,
-                },
-                // Deux premières inscriptions simultanées se verrouillent mutuellement (countRegistered() FOR UPDATE).
-                1213 => new ConflictException('Inscription simultanée, réessaie.', 0, $e),
+            throw match (true) {
+                UniqueViolation::of($e, 'uniq_pseudo', 'users.pseudo') => new ConflictException('Ce pseudo est déjà pris.', 0, $e),
+                UniqueViolation::of($e, 'uniq_email', 'users.email') => new ConflictException('Un compte existe déjà avec cet e-mail.', 0, $e),
+                // MySQL : deux premières inscriptions simultanées se verrouillent mutuellement
+                // (countRegistered() FOR UPDATE). SQLite les fait attendre l'une l'autre.
+                ($e->errorInfo[1] ?? null) === 1213 => new ConflictException('Inscription simultanée, réessaie.', 0, $e),
                 default => $e,
             };
         }
@@ -79,7 +79,8 @@ final class PdoUserRepository implements UserRepository
 
     public function findByLogin(string $identifier): ?User
     {
-        // Le pseudo est comparé en minuscules ; l'e-mail l'est par la collation de la colonne.
+        // Le pseudo est comparé en minuscules ; l'e-mail l'est par la collation de la colonne
+        // (utf8mb4_unicode_ci sous MySQL, unicode_ci sous SQLite).
         return $this->fetch(' WHERE LOWER(pseudo) = ? OR email = ? LIMIT 1', [$identifier, $identifier])[0] ?? null;
     }
 
@@ -96,11 +97,11 @@ final class PdoUserRepository implements UserRepository
     /**
      * Comptes inscrits, lignes verrouillées : sérialise deux premières inscriptions
      * simultanées. provider n'est pas indexé, donc le verrou couvre toute la table,
-     * même quand elle ne contient que des invités.
+     * même quand elle ne contient que des invités (SQLite : toute la base).
      */
     public function countRegistered(): int
     {
-        return $this->scalar("SELECT COUNT(*) FROM users WHERE provider <> 'guest' FOR UPDATE");
+        return $this->scalar("SELECT COUNT(*) FROM users WHERE provider <> 'guest'" . Driver::of($this->pdo)->forUpdate());
     }
 
     /**
@@ -110,7 +111,7 @@ final class PdoUserRepository implements UserRepository
      */
     public function countAdmins(): int
     {
-        return $this->scalar("SELECT COUNT(*) FROM users WHERE role = 'admin' AND banned = 0 FOR UPDATE");
+        return $this->scalar("SELECT COUNT(*) FROM users WHERE role = 'admin' AND banned = 0" . Driver::of($this->pdo)->forUpdate());
     }
 
     public function delete(string $id): void
@@ -145,20 +146,9 @@ final class PdoUserRepository implements UserRepository
         $this->pdo->prepare('UPDATE users SET last_seen_at = ? WHERE id = ?')->execute([SqlTime::format($now), $id]);
     }
 
-    /**
-     * Nom de la clé violée, lu en fin de message (« … for key 'users.uniq_pseudo' ») :
-     * la valeur dupliquée, citée plus tôt dans le message, ne peut pas l'imiter.
-     */
-    private static function duplicateKey(\PDOException $e): ?string
-    {
-        $message = $e->errorInfo[2] ?? $e->getMessage();
-
-        return \is_string($message) && preg_match("/for key '(?:users\\.)?(\\w+)'\\z/", $message, $m) === 1 ? $m[1] : null;
-    }
-
     private function exists(string $column, string $value): bool
     {
-        // Insensible à la casse grâce à la collation utf8mb4_unicode_ci.
+        // Insensible à la casse grâce à la collation de la colonne.
         $stmt = $this->pdo->prepare("SELECT 1 FROM users WHERE $column = ? LIMIT 1");
         $stmt->execute([$value]);
 

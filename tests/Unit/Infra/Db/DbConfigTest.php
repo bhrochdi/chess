@@ -6,6 +6,7 @@ namespace LeCercle\Tests\Unit\Infra\Db;
 
 use InvalidArgumentException;
 use LeCercle\Infra\Db\DbConfig;
+use LeCercle\Infra\Db\Driver;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -105,6 +106,54 @@ final class DbConfigTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         DbConfig::fromFile(self::FIXTURES . '/config-bad-port.php');
+    }
+
+    public function testSqliteFromEnvironment(): void
+    {
+        $config = DbConfig::fromEnvironment(['DB_DRIVER' => 'sqlite', 'DB_PATH' => '/data/le-cercle.sqlite', 'DB_HOST' => 'ignoré']);
+
+        self::assertNotNull($config);
+        self::assertSame(Driver::Sqlite, $config->driver);
+        self::assertSame('sqlite:/data/le-cercle.sqlite', $config->dsn());
+    }
+
+    public function testSqliteFromEnvironmentRequiresAPath(): void
+    {
+        $this->expectExceptionMessage('DB_PATH est obligatoire');
+        DbConfig::fromEnvironment(['DB_DRIVER' => 'sqlite']);
+    }
+
+    public function testSqliteFromFileIgnoresTheCaseOfTheDriver(): void
+    {
+        $config = DbConfig::load([], self::FIXTURES . '/config-sqlite.php');
+
+        self::assertSame(Driver::Sqlite, $config->driver);
+        self::assertSame('/home/club/lecercle-data/le-cercle.sqlite', $config->path);
+    }
+
+    public function testSqliteFromFileRequiresAPath(): void
+    {
+        $this->expectExceptionMessage('db_path');
+        DbConfig::fromFile(self::FIXTURES . '/config-sqlite-missing-path.php');
+    }
+
+    public function testMysqlRemainsTheDefaultAndCanBeNamed(): void
+    {
+        self::assertSame(Driver::Mysql, DbConfig::load([], self::FIXTURES . '/config-valid.php')->driver);
+        $config = DbConfig::fromEnvironment(['DB_DRIVER' => 'MySQL', 'DB_HOST' => 'db', 'DB_NAME' => 'x', 'DB_USER' => 'u']);
+        self::assertSame('mysql:host=db;port=3306;dbname=x;charset=utf8mb4', $config?->dsn());
+    }
+
+    public function testRejectsAnUnknownDriver(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        DbConfig::fromEnvironment(['DB_DRIVER' => 'postgres', 'DB_HOST' => 'db']);
+    }
+
+    public function testRejectsAControlCharacterInTheSqlitePath(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        DbConfig::sqlite("/data/base.sqlite\n");
     }
 
     public function testWithName(): void

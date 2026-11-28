@@ -91,6 +91,8 @@ jobs:
       - name: Migrations (second passage, rien à appliquer)
         run: docker compose run --rm web php bin/migrate.php | grep -qx 'Base à jour.'
       - run: docker compose run --rm web composer test:integration
+      - name: Tests d'intégration sur SQLite
+        run: docker compose run --rm --no-deps -e DB_DRIVER=sqlite web composer test:integration
       - run: docker compose up -d --wait
       - name: Contrôle HTTP
         run: tests/http/smoke.sh http://localhost:8080

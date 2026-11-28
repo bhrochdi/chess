@@ -18,6 +18,7 @@ use LeCercle\Game\GameSnapshot;
 use LeCercle\Game\GameStatus;
 use LeCercle\Game\GameSummary;
 use LeCercle\Game\PlayedMove;
+use LeCercle\Infra\Db\Driver;
 use LeCercle\Infra\Db\SqlTime;
 use LeCercle\Shared\NotFoundException;
 use LeCercle\Shared\TimeControl;
@@ -71,7 +72,7 @@ final class PdoGameRepository implements GameRepository
 
     public function getForUpdate(string $id): Game
     {
-        return $this->load($id, ' FOR UPDATE');
+        return $this->load($id, Driver::of($this->pdo)->forUpdate());
     }
 
     public function pulse(string $id): GamePulse
@@ -139,7 +140,7 @@ final class PdoGameRepository implements GameRepository
     public function finished(): array
     {
         return $this->summaries($this->pdo->prepare(
-            'SELECT ' . self::COLUMNS . " FROM games WHERE status = 'finished' ORDER BY id FOR UPDATE",
+            'SELECT ' . self::COLUMNS . " FROM games WHERE status = 'finished' ORDER BY id" . Driver::of($this->pdo)->forUpdate(),
         ));
     }
 

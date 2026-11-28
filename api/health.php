@@ -10,7 +10,7 @@ use LeCercle\Infra\Http\JsonRequest;
 use LeCercle\Infra\Http\JsonResponse;
 use LeCercle\Infra\Infrastructure;
 
-// Contrôle de santé : la pile HTTP et la connexion MySQL répondent.
+// Contrôle de santé : la pile HTTP et la base (MySQL ou SQLite) répondent.
 HttpKernel::serve(static function (): ActionRouter {
     $infra = Infrastructure::fromGlobals(__DIR__ . '/config.php');
 

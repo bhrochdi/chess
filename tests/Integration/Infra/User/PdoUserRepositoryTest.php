@@ -46,6 +46,8 @@ final class PdoUserRepositoryTest extends DatabaseTestCase
 
     public function testMigrationAddsLastSeen(): void
     {
+        self::assertContains('last_seen_at', self::columnNames('users'));
+        self::requireMysql('type DATETIME et migration 400-presence ; sous SQLite, date en texte (503-schema-complet)');
         $stmt = self::pdo()->query(
             "SELECT data_type FROM information_schema.columns
              WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'last_seen_at'",
@@ -298,6 +300,7 @@ final class PdoUserRepositoryTest extends DatabaseTestCase
 
     public function testCountAdminsTakesALockInsideTheCallersTransaction(): void
     {
+        self::requireMysql('verrou de ligne InnoDB (FOR UPDATE NOWAIT, innodb_lock_wait_timeout) ; SQLite verrouille toute la base dès BEGIN IMMEDIATE, vérifié par SqlitePdoTest');
         $this->repo()->add($this->alice('u000000000001', Role::Admin));
         $other = PdoFactory::create(TestDatabase::config());
         $other->exec('SET SESSION innodb_lock_wait_timeout = 1');
@@ -326,6 +329,7 @@ final class PdoUserRepositoryTest extends DatabaseTestCase
 
     public function testCountRegisteredTakesALockEvenWhenOnlyGuestsExist(): void
     {
+        self::requireMysql('verrou de ligne InnoDB (FOR UPDATE NOWAIT, innodb_lock_wait_timeout) ; SQLite verrouille toute la base dès BEGIN IMMEDIATE, vérifié par SqlitePdoTest');
         $this->repo()->add(User::guest('u000000000001', 'Invite_aaaaaaaa', $this->t0()));
         $other = PdoFactory::create(TestDatabase::config());
         $other->exec('SET SESSION innodb_lock_wait_timeout = 1');

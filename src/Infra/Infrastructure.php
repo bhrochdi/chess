@@ -6,6 +6,8 @@ namespace LeCercle\Infra;
 
 use LeCercle\Infra\Admin\PdoAdminJournal;
 use LeCercle\Infra\Db\DbConfig;
+use LeCercle\Infra\Db\Driver;
+use LeCercle\Infra\Db\Migrator;
 use LeCercle\Infra\Db\PdoFactory;
 use LeCercle\Infra\Db\PdoThrottle;
 use LeCercle\Infra\Db\PdoTransactionRunner;
@@ -60,9 +62,19 @@ final class Infrastructure
             || (string) ($server['SERVER_PORT'] ?? '') === '443';
     }
 
+    /** Sous SQLite, la première connexion de la requête met aussi le schéma à niveau (Migrator::migrateIfBehind). */
     public function pdo(): PDO
     {
-        return $this->pdo ??= PdoFactory::create(($this->config)());
+        if ($this->pdo === null) {
+            $config = ($this->config)();
+            $pdo = PdoFactory::create($config);
+            if ($config->driver === Driver::Sqlite) {
+                (new Migrator($pdo, Driver::Sqlite->migrationsDirectory()))->migrateIfBehind();
+            }
+            $this->pdo = $pdo;
+        }
+
+        return $this->pdo;
     }
 
     public function clock(): Clock

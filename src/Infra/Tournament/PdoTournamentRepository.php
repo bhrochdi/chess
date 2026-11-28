@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace LeCercle\Infra\Tournament;
 
 use LeCercle\Chess\Result;
+use LeCercle\Infra\Db\Driver;
 use LeCercle\Infra\Db\SqlTime;
+use LeCercle\Infra\Db\UniqueViolation;
 use LeCercle\Shared\ConflictException;
 use LeCercle\Shared\NotFoundException;
 use LeCercle\Shared\TimeControl;
@@ -62,7 +64,7 @@ final class PdoTournamentRepository implements TournamentRepository
 
     public function getForUpdate(string $id): Tournament
     {
-        return $this->load($id, ' FOR UPDATE');
+        return $this->load($id, Driver::of($this->pdo)->forUpdate());
     }
 
     public function findByGameId(string $gameId): ?Tournament
@@ -71,7 +73,7 @@ final class PdoTournamentRepository implements TournamentRepository
         $stmt->execute([$gameId]);
         $id = $stmt->fetchColumn();
 
-        return $id === false ? null : $this->load((string) $id, ' FOR UPDATE');
+        return $id === false ? null : $this->load((string) $id, Driver::of($this->pdo)->forUpdate());
     }
 
     public function save(Tournament $t): void
@@ -131,6 +133,7 @@ final class PdoTournamentRepository implements TournamentRepository
     public function nameTaken(string $name, ?string $exceptId = null): bool
     {
         // Sous utf8mb4_unicode_ci, la comparaison ignore aussi les accents et les espaces finaux.
+        // Pas sous SQLite (LOWER() n'y porte pas de collation) : la clé unique, en unicode_ci, tranche alors.
         $stmt = $this->pdo->prepare('SELECT COUNT(*) FROM tournaments WHERE LOWER(name) = LOWER(?) AND id <> ?');
         $stmt->execute([$name, $exceptId ?? '']);
 
@@ -226,11 +229,7 @@ final class PdoTournamentRepository implements TournamentRepository
         } catch (\PDOException $e) {
             // Deux créations simultanées passent le contrôle du service : la clé unique du nom
             // tranche, avec la même réponse que nameTaken(). Les autres doublons restent des erreurs.
-            if (
-                $e->getCode() === '23000'
-                && ($e->errorInfo[1] ?? null) === 1062
-                && preg_match("/for key '(?:tournaments\\.)?uniq_tournaments_name'\\z/", (string) ($e->errorInfo[2] ?? '')) === 1
-            ) {
+            if (UniqueViolation::of($e, 'uniq_tournaments_name', 'tournaments.name')) {
                 throw new ConflictException('Ce nom de tournoi est déjà pris.', 0, $e);
             }
             throw $e;

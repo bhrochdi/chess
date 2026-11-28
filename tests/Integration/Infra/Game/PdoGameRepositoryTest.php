@@ -252,6 +252,7 @@ final class PdoGameRepositoryTest extends DatabaseTestCase
 
     public function testGetForUpdateLocksTheRow(): void
     {
+        self::requireMysql('verrou de ligne InnoDB (FOR UPDATE NOWAIT, innodb_lock_wait_timeout) ; SQLite verrouille toute la base dès BEGIN IMMEDIATE, vérifié par SqlitePdoTest');
         $id = $this->repo->nextId();
         $this->repo->add($this->onlineGame($id, 'alice', self::t0()));
 
@@ -273,6 +274,7 @@ final class PdoGameRepositoryTest extends DatabaseTestCase
 
     public function testGetDoesNotLockTheRow(): void
     {
+        self::requireMysql('verrou de ligne InnoDB (FOR UPDATE NOWAIT, innodb_lock_wait_timeout) ; SQLite verrouille toute la base dès BEGIN IMMEDIATE, vérifié par SqlitePdoTest');
         $id = $this->repo->nextId();
         $this->repo->add($this->onlineGame($id, 'alice', self::t0()));
 

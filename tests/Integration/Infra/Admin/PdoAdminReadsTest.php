@@ -34,7 +34,7 @@ final class PdoAdminReadsTest extends DatabaseTestCase
         foreach ([['g1', 'online', 'open'], ['g2', 'online', 'playing'], ['g3', 'online', 'finished'], ['g4', 'online', 'finished'], ['g5', 'local', 'playing']] as $g) {
             $games->execute($g);
         }
-        $pdo->exec("INSERT IGNORE INTO rooms (id, name, description, position, archived, created_by, created_at) VALUES ('rtest0000001', 'Test', '', 9, 0, NULL, '2026-11-12 09:00:00.000')");
+        $pdo->exec("INSERT INTO rooms (id, name, description, position, archived, created_by, created_at) VALUES ('rtest0000001', 'Test', '', 9, 0, NULL, '2026-11-12 09:00:00.000')");
         $pdo->exec("INSERT INTO room_messages (room_id, author_id, body, created_at) VALUES ('rtest0000001', 'u1', 'salut', '2026-11-12 09:00:00.000')");
 
         $counts = (new PdoDashboardCounts($pdo))->counts(new \DateTimeImmutable('2026-11-12 09:59:00.000', new \DateTimeZone('UTC')));
