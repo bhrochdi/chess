@@ -71,7 +71,9 @@
   --lc-font-titre: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif;
   --lc-font: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --lc-font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  --lc-font-pieces: 'DejaVu Sans', 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Apple Symbols', serif;
+  /* Écart avec la maquette : Noto Sans Symbols 2 (Google Fonts) passe en tête. Segoe UI Symbol, seule
+     police disponible sous Windows, dessine ♚ et ♛ évidés, peu distincts des pièces blanches. */
+  --lc-font-pieces: 'Noto Sans Symbols 2', 'DejaVu Sans', 'Segoe UI Symbol', 'Apple Symbols', serif;
 
   --lc-r-xs: 6px;
   --lc-r-s: 10px;
