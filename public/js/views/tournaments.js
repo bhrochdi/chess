@@ -47,7 +47,7 @@ async function renderTournDetail() {
   if (T.myPairing && T.myPairing.gameId) {
     const bar = document.createElement('div'); bar.style.margin = '8px 0';
     const b = document.createElement('button'); b.className = 'primary';
-    b.textContent = '♟ Jouer ma partie (ronde ' + T.myPairing.round + ')';
+    b.textContent = 'Jouer ma partie (ronde ' + T.myPairing.round + ')';
     b.addEventListener('click', () => enterOnlineGame(T.myPairing.gameId));
     bar.appendChild(b);
     box.appendChild(bar);
@@ -55,7 +55,7 @@ async function renderTournDetail() {
   renderTournamentBody(box, T, (round, p, row) => {
     if (!p.gameId) return;
     const b = document.createElement('button');
-    b.textContent = p.result ? 'Revoir' : '👁 Suivre';
+    b.textContent = p.result ? 'Revoir' : 'Suivre';
     b.addEventListener('click', () => enterOnlineGame(p.gameId));
     row.appendChild(b);
   });

@@ -1,0 +1,90 @@
+/* Le Cercle — jetons de l'identité (indépendante)
+   Couleurs : encre (structure) · violet (action) · gris teintés.
+   Typo : Bricolage Grotesque (titres) · Geist (interface) · Geist Mono (données).
+   Formes : arrondis généreux, boutons en pilule — le cercle comme motif. */
+
+:root {
+  --lc-ink-50:  oklch(0.97 0.008 285);
+  --lc-ink-100: oklch(0.93 0.014 285);
+  --lc-ink-200: oklch(0.86 0.022 285);
+  --lc-ink-300: oklch(0.74 0.035 285);
+  --lc-ink-400: oklch(0.58 0.045 285);
+  --lc-ink-500: oklch(0.43 0.05 285);
+  --lc-ink-600: oklch(0.29 0.045 285);
+  --lc-ink-700: oklch(0.24 0.04 285);
+  --lc-ink-800: oklch(0.20 0.035 285);
+  --lc-ink-900: oklch(0.16 0.03 285);
+
+  --lc-violet-50:  oklch(0.97 0.018 295);
+  --lc-violet-100: oklch(0.93 0.045 295);
+  --lc-violet-200: oklch(0.86 0.085 295);
+  --lc-violet-300: oklch(0.76 0.14 295);
+  --lc-violet-400: oklch(0.66 0.19 295);
+  --lc-violet-500: oklch(0.57 0.22 295);
+  --lc-violet-600: oklch(0.49 0.20 295);
+  --lc-violet-700: oklch(0.41 0.17 295);
+
+  --lc-gris-25:  oklch(0.99 0.002 285);
+  --lc-gris-50:  oklch(0.975 0.004 285);
+  --lc-gris-100: oklch(0.955 0.006 285);
+  --lc-gris-200: oklch(0.915 0.008 285);
+  --lc-gris-300: oklch(0.85 0.010 285);
+  --lc-gris-400: oklch(0.70 0.012 285);
+  --lc-gris-500: oklch(0.55 0.014 285);
+  --lc-gris-600: oklch(0.45 0.015 285);
+  --lc-gris-700: oklch(0.36 0.016 285);
+  --lc-gris-800: oklch(0.26 0.016 285);
+  --lc-gris-900: oklch(0.18 0.016 285);
+
+  --lc-succes-50:  oklch(0.97 0.025 155);
+  --lc-succes-100: oklch(0.92 0.05 155);
+  --lc-succes-500: oklch(0.64 0.14 155);
+  --lc-succes-600: oklch(0.55 0.13 155);
+  --lc-alerte-50:  oklch(0.97 0.03 75);
+  --lc-alerte-500: oklch(0.74 0.15 70);
+  --lc-alerte-600: oklch(0.62 0.14 65);
+  --lc-danger-50:  oklch(0.96 0.025 25);
+  --lc-danger-100: oklch(0.91 0.05 25);
+  --lc-danger-500: oklch(0.60 0.19 25);
+  --lc-danger-600: oklch(0.53 0.18 25);
+
+  --lc-plateau-clair: oklch(0.95 0.016 295);
+  --lc-plateau-fonce: oklch(0.67 0.075 295);
+  --lc-coup:  oklch(0.87 0.15 100 / 0.55);
+  --lc-echec: oklch(0.60 0.20 25 / 0.6);
+
+  --lc-primary: var(--lc-violet-600);
+  --lc-primary-hover: var(--lc-violet-700);
+  --lc-accent: var(--lc-violet-500);
+  --lc-link: var(--lc-violet-600);
+  --lc-nav: var(--lc-ink-800);
+  --lc-page: var(--lc-gris-50);
+  --lc-card: #ffffff;
+  --lc-border: var(--lc-gris-200);
+  --lc-border-strong: var(--lc-gris-300);
+  --lc-text-strong: var(--lc-gris-900);
+  --lc-text-body: var(--lc-gris-700);
+  --lc-text-muted: var(--lc-gris-500);
+  --lc-text-subtle: var(--lc-gris-400);
+  --lc-text-on-nav: oklch(0.82 0.03 290);
+
+  --lc-font-titre: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif;
+  --lc-font: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --lc-font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --lc-font-pieces: 'DejaVu Sans', 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Apple Symbols', serif;
+
+  --lc-r-xs: 6px;
+  --lc-r-s: 10px;
+  --lc-r-m: 14px;
+  --lc-r-l: 20px;
+  --lc-r-pill: 999px;
+
+  --lc-nav-h: 60px;
+  --lc-max: 1320px;
+
+  --lc-ombre: 0 1px 2px oklch(0.2 0.03 285 / 0.05);
+  --lc-ombre-pop: 0 1px 2px oklch(0.2 0.03 285 / 0.08), 0 4px 12px oklch(0.2 0.03 285 / 0.06);
+  --lc-focus: 0 0 0 3px oklch(0.57 0.22 295 / 0.2);
+}
+
+::selection { background: var(--lc-violet-100); color: var(--lc-ink-800); }

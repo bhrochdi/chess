@@ -4,6 +4,21 @@
 
 const PIECE_VALUE = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0 };
 
+/* Pièce d'une case. Blancs : glyphe contour (♔…♙), posé sur le glyphe plein que la feuille de style dessine
+   depuis data-fill ; le texte de la case reste ainsi le glyphe de la pièce. Noirs : glyphe plein seul.
+   \uFE0E impose le rendu texte (♟ s'afficherait sinon en émoji). */
+function pieceEl(p) {
+  const pc = document.createElement('span');
+  pc.className = 'pc';
+  if (p.col === 'w') {
+    pc.textContent = GLYPH.w[p.t];
+    pc.dataset.fill = GLYPH.b[p.t] + '\uFE0E';
+  } else {
+    pc.textContent = GLYPH.b[p.t] + '\uFE0E';
+  }
+  return pc;
+}
+
 /* opts : { getGame, canMove() → bool, onMove(uci), flipped() } */
 function ServerBoard(boardEl, opts) {
   const frame = boardEl.closest('.board-frame');
@@ -68,7 +83,7 @@ function ServerBoard(boardEl, opts) {
       sq.setAttribute('role', 'gridcell');
       const p = pos.board[r][c];
       if (p) {
-        sq.textContent = GLYPH[p.col][p.t];
+        sq.appendChild(pieceEl(p));
         sq.classList.add(p.col === 'w' ? 'piece-w' : 'piece-b');
       }
       if (last.some(s => s.r === r && s.c === c)) sq.classList.add('lastmove');
