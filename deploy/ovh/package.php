@@ -10,11 +10,13 @@ declare(strict_types=1);
  *
  * Produit, dans build/ (ignoré par git) :
  *   build/ovh/           à envoyer par FTP dans le dossier racine du site ;
- *   build/ovh-base.sql   à importer dans phpMyAdmin (jamais envoyé par FTP).
+ *   build/ovh-base.sql   MySQL seulement : à importer dans phpMyAdmin (jamais
+ *                        envoyé par FTP). Sous SQLite, rien à importer : le
+ *                        site crée et met à niveau sa base tout seul.
  *
  * Le paquet ne contient aucun identifiant : api/config.php se crée à partir de
- * deploy/ovh/config.ovh.example.php. Un api/config.php déjà placé dans
- * build/ovh/ est conservé d'une construction à l'autre.
+ * deploy/ovh/config.ovh.example.php (SQLite par défaut). Un api/config.php
+ * déjà placé dans build/ovh/ est conservé d'une construction à l'autre.
  */
 
 use LeCercle\Infra\Db\MigrationDirectory;
@@ -97,7 +99,8 @@ foreach (MigrationDirectory::load($root . '/sql/migrations') as $migration) {
 file_put_contents($root . '/build/ovh-base.sql', implode("\n", $sql) . "\n");
 
 echo "\nPaquet prêt : build/ovh/\n";
-echo 'Script SQL : build/ovh-base.sql (' . count($names) . " migration(s)" . ($names === [] ? '' : ', ' . $names[0] . ' → ' . end($names)) . ")\n";
+echo 'Script SQL pour MySQL : build/ovh-base.sql (' . count($names) . " migration(s)" . ($names === [] ? '' : ', ' . $names[0] . ' → ' . end($names)) . ")\n";
+echo "Avec SQLite, rien à importer : la base se crée à la première visite.\n";
 if (!is_file($configFile)) {
     echo "À faire : copier deploy/ovh/config.ovh.example.php vers build/ovh/api/config.php et le remplir.\n";
 }
