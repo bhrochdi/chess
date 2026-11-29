@@ -111,7 +111,11 @@ déclarent les fichiers chargés avant lui.
   masqué, qui reste la source de vérité), sons (`sound.js`), compte, présence,
   affichage des tournois.
 - `js/views/` : une vue par fichier (accueil, jeu local, partie en ligne, salon,
-  messages, tournois, administration).
+  messages, tournois, aide, administration). L'aide est du contenu statique
+  d'`index.html` ; `help.js` n'y ajoute que la recherche dans les questions
+  fréquentes. Ses chiffres (limites de débit, cadences, longueur des
+  messages…) recopient des règles du serveur : une règle qui change met aussi
+  l'aide à jour.
 - `js/main.js` : démarrage.
 
 Le « temps réel » est un polling : salon d'attente 5 s, partie en ligne 2,5 s,

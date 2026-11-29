@@ -60,6 +60,8 @@ Le Cercle est un logiciel libre, sous [licence AGPL-3.0](#licence).
 - **Sons** : coups, prises, échecs, début et fin de partie, pendule sous
   10 secondes, nouveaux messages privés. Ils sont synthétisés par le navigateur
   (aucun fichier audio) et un bouton de la barre supérieure les coupe.
+- **Aide** intégrée : guide (premiers pas, jeu, règles et notation, cadences,
+  discussions, tournois, sons) et questions fréquentes avec recherche.
 - Interface en français, identité visuelle unique « encre & violet » (jetons dans `public/css/tokens.css`).
 
 Le rôle de chaque fonction et les règles que le serveur garantit sont décrits
@@ -180,7 +182,7 @@ de toute racine web.
 public/                   racine web : index.html, css/, js/ (affichage seulement)
   js/core/                noyau partagé : client d'API, échiquier, lecture FEN, compte, présence, sons
   js/views/               une vue par fichier : accueil, jeu local, partie en ligne, salon,
-                          messages, tournois, administration
+                          messages, tournois, aide, administration
 api/                      points d'entrée PHP, servis sous /api : auth, games, rooms,
                           direct-messages, game-comments, tournaments, admin, health
 src/

@@ -314,7 +314,26 @@ Haut-parleurs ou casque branchés, volume audible.
    - Attendu : icône barrée, plus aucun son, et le choix survit au rechargement.
    - Attendu : le réactiver joue un claquement de confirmation.
 
-## 9. Contrôles hors navigateur
+## 9. Aide
+
+1. Onglet **Aide**, ou lien « Le guide et les questions fréquentes » de la carte
+   profil de l'**Accueil**.
+   - Attendu : le sommaire à gauche reste visible en faisant défiler ; chaque
+     lien amène sa section sous la barre supérieure, sans la masquer.
+2. Recherche des questions fréquentes : « mot de passe », puis « pendule
+   ferme » (plusieurs mots, sans accents), puis « zzz », puis champ vidé.
+   - Attendu : seules les questions qui contiennent tous les mots restent ; trois
+     résultats ou moins s'ouvrent d'eux-mêmes ; « Aucune question ne
+     correspond. » pour « zzz » ; toutes les questions reviennent.
+3. Au clavier : Tab jusqu'à une question, Entrée.
+   - Attendu : la réponse s'ouvre et se referme.
+4. Largeur de téléphone (390 px).
+   - Attendu : une colonne, le sommaire en rangée de pastilles, aucun défilement
+     horizontal ; le tableau des cadences reste lisible.
+5. Comparer les chiffres de l'aide aux règles du serveur (limites de débit,
+   longueur des messages, cadences, pendule) : ils doivent concorder.
+
+## 10. Contrôles hors navigateur
 
 Avec `curl` sur l'application servie (`http://localhost:8080` sous Docker) :
 
@@ -330,7 +349,7 @@ Avec `curl` sur l'application servie (`http://localhost:8080` sous Docker) :
 
 `tests/http/smoke.sh <url>` rejoue ces contrôles et d'autres.
 
-## 10. Vérifications en base
+## 11. Vérifications en base
 
 ```
 SELECT name FROM schema_migrations ORDER BY name;

@@ -82,10 +82,20 @@ async function http() {
   await page.click('#authSubmit');
   await wait('#navAdmin', { state: 'visible' });
 
-  for (const v of ['home', 'local', 'online', 'salon', 'dm', 'tournois', 'admin']) {
+  for (const v of ['home', 'local', 'online', 'salon', 'dm', 'tournois', 'aide', 'admin']) {
     S('vue ' + v);
     await view(v);
   }
+
+  S('aide : recherche dans les questions fréquentes');
+  await view('aide');
+  await page.fill('#faqSearch', 'mot de passe');
+  await until(page, () => {
+    const items = [...document.querySelectorAll('#faqList .faq-item')];
+    const shown = items.filter((d) => !d.hidden);
+    return shown.length > 0 && shown.length < items.length;
+  }, null, { timeout: T });
+  await page.fill('#faqSearch', '');
 
   S('partie locale contre l\'ordinateur');
   await view('local');

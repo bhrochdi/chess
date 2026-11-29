@@ -166,7 +166,7 @@ button:focus-visible, .sq:focus-visible, [role="button"]:focus-visible {
 }
 
 /* ---------- Champs ---------- */
-input[type=text], input[type=password], input[type=number], select {
+input[type=text], input[type=password], input[type=number], input[type=search], select {
   height: 40px; padding: 0 16px;
   border: 1.5px solid var(--lc-border-strong);
   border-radius: var(--lc-r-pill);
@@ -574,6 +574,78 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
 }
 .pstat-bar span { flex: 0 1 0; }
 
+/* ---------- Lien en forme de texte (bouton) ---------- */
+button.link-btn {
+  display: inline; height: auto; padding: 0;
+  border: 0; border-radius: 0; background: none;
+  color: var(--lc-link); font: inherit; font-weight: 600;
+  text-decoration: underline; text-underline-offset: 2px; white-space: normal;
+}
+button.link-btn:hover:not(:disabled) { background: none; color: var(--lc-violet-700); }
+.profile-card button.link-btn,
+.profile-card button.link-btn:hover:not(:disabled) { border: 0; background: none; color: var(--lc-violet-300); }
+
+/* ---------- Aide : sommaire collant, sections, questions fréquentes ---------- */
+.help-layout {
+  display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 24px; align-items: start;
+  max-width: 1060px; margin: 0 auto;
+}
+.help-toc { position: sticky; top: calc(var(--lc-nav-h) + 24px); padding: 16px 12px; }
+.help-toc-title {
+  margin: 0 10px 8px;
+  font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--lc-text-muted);
+}
+.help-toc ol { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.help-toc a {
+  display: block; padding: 7px 10px; border-radius: var(--lc-r-s);
+  color: var(--lc-text-body); font-weight: 500; text-decoration: none;
+}
+.help-toc a:hover { background: var(--lc-violet-50); color: var(--lc-violet-700); }
+.help-toc a:focus-visible { outline: 2px solid var(--lc-accent); outline-offset: 1px; }
+
+.help-section { scroll-margin-top: calc(var(--lc-nav-h) + 16px); }
+.help-section h3 { margin: 20px 0 8px; font-size: 15.5px; font-weight: 600; }
+.help-section p, .help-section li, .help-section dd { font-size: 14px; line-height: 1.65; color: var(--lc-text-body); }
+.help-section p + p, .help-section ul + p, .help-section ol + p, .help-section dl + p,
+.help-section .help-table-wrap + p { margin-top: 10px; }
+.help-section ul, .help-section ol { display: flex; flex-direction: column; gap: 6px; padding-left: 22px; }
+.help-section li::marker { color: var(--lc-violet-500); font-weight: 600; }
+.help-section code, .help-section kbd { font-family: var(--lc-font-mono); font-size: 12.5px; }
+.help-section code { padding: 1px 5px; border-radius: var(--lc-r-xs); background: var(--lc-gris-100); color: var(--lc-text-strong); }
+.help-section kbd {
+  display: inline-block; min-width: 22px; padding: 0 6px;
+  border: 1px solid var(--lc-border-strong); border-bottom-width: 2px; border-radius: var(--lc-r-xs);
+  background: var(--lc-card); color: var(--lc-text-strong); text-align: center; line-height: 1.6;
+}
+.help-note {
+  margin-top: 12px; padding: 10px 14px;
+  border-left: 3px solid var(--lc-violet-500); border-radius: 0 var(--lc-r-s) var(--lc-r-s) 0;
+  background: var(--lc-violet-50);
+}
+.help-defs { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; }
+.help-defs dt { font-weight: 600; color: var(--lc-text-strong); font-size: 14px; line-height: 1.65; }
+.help-table-wrap { overflow-x: auto; margin-top: 12px; }
+.help-table td { font-variant-numeric: tabular-nums; }
+
+input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
+.faq-item { border-bottom: 1px solid var(--lc-gris-100); }
+.faq-item:last-child { border-bottom: 0; }
+.faq-item summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 13px 4px; list-style: none; cursor: pointer;
+  font-weight: 600; color: var(--lc-text-strong);
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+  content: '+'; flex-shrink: 0;
+  font-family: var(--lc-font-mono); font-size: 18px; font-weight: 500; line-height: 1; color: var(--lc-violet-600);
+}
+.faq-item[open] summary::after { content: '−'; }
+.faq-item summary:hover { color: var(--lc-violet-700); }
+.faq-item summary:focus-visible { outline: 2px solid var(--lc-accent); outline-offset: 2px; border-radius: var(--lc-r-xs); }
+.faq-a { padding: 0 4px 14px; }
+
 /* ---------- Adaptation à la largeur ---------- */
 @media (max-width: 1080px) {
   .top-online, .top-pseudo { display: none; }
@@ -583,11 +655,23 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
   /* L'échiquier tient dans la vue : marges de la vue (48 px), coordonnées et leur écart (23 px). */
   .board { --cell: min(calc((100vw - 71px) / 8), 46px); }
   .side { width: 100%; max-width: 500px; }
+  /* Aide : une colonne, le sommaire devient une rangée de liens au-dessus des sections. */
+  .help-layout { grid-template-columns: minmax(0, 1fr); }
+  .help-toc { position: static; }
+  .help-toc ol { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+  .help-toc a { padding: 5px 10px; background: var(--lc-gris-50); border-radius: var(--lc-r-pill); font-size: 13px; }
 }
-/* Sous 1020 px, les libellés ne tiennent plus dans la barre (sept onglets avec Admin). */
-@media (max-width: 1020px) {
+@media (max-width: 560px) {
+  .help-defs { grid-template-columns: 1fr; gap: 0; }
+  .help-defs dd { margin-bottom: 8px; }
+}
+/* Huit onglets avec Admin, plus le bouton des sons : les libellés demandent 1140 px, 1040 px une fois les
+   onglets resserrés (mesuré sous Edge). En dessous, icônes seules. */
+@media (max-width: 1160px) {
   header { gap: 12px; }
   nav button { padding: 0 10px; gap: 6px; }
+}
+@media (max-width: 1060px) {
   /* Icônes seules : le libellé reste lu par les lecteurs d'écran. */
   .nav-lbl {
     position: absolute; width: 1px; height: 1px; overflow: hidden;
