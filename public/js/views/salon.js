@@ -1,18 +1,13 @@
 'use strict';
 /* ============================================================
-   SALONS — lecture et envoi (api/rooms.php)
+   SALONS (#/club/salons) — lecture et envoi (api/rooms.php)
 ============================================================ */
 let salonRoomId = 'general';
 let salonLastId = null;      // dernier message affiché du salon actif
-let salonSeenId = null;      // dernier message vu dans la vue Salon (badge)
+let salonSeenId = null;      // dernier message vu dans le sous-onglet Salons (badge)
 let salonMessages = [];      // derniers messages reçus du salon actif
 let salonKnown = null;       // leur dernier identifiant, renvoyé au serveur : null avant la première réponse, 0 pour un salon vide
-
-defineRoute('salon', () => {
-  showView('salon');
-  updateSalonBadge(0);
-  refreshSalon();
-});
+let salonUnread = 0;         // nombre affiché par la pastille du sous-onglet (0 si masquée)
 
 function populateSalonSelector(rooms) {
   if (!rooms.some(r => r.id === salonRoomId)) salonRoomId = rooms.some(r => r.id === 'general') ? 'general' : (rooms[0] ? rooms[0].id : 'general');
@@ -46,7 +41,7 @@ async function refreshSalon() {
     salonLastId = last;
     renderChatLog($('salonLog'), chatEntries(messages));
   }
-  if (currentView === 'salon') salonSeenId = last;
+  if (inClub('salons')) salonSeenId = last;
   else if (salonSeenId !== null) updateSalonBadge(messages.filter(m => m.id > salonSeenId).length);
   else salonSeenId = last;
   $('salonOnline').textContent = '· ' + (await onlinePlayers()).length + ' en ligne';
@@ -54,10 +49,13 @@ async function refreshSalon() {
 
 function updateSalonBadge(n) {
   const b = $('salonBadge');
-  if (n > 0 && currentView !== 'salon') { b.textContent = n > 9 ? '9+' : n; b.hidden = false; }
+  salonUnread = n > 0 && !inClub('salons') ? n : 0;
+  if (salonUnread) { b.textContent = n > 9 ? '9+' : n; b.hidden = false; }
   else b.hidden = true;
+  renderClubBadge();
 }
-setInterval(() => { if (!document.hidden && (currentView === 'salon' || currentView === 'home')) refreshSalon(); }, 3000);
+/* Relu dans le sous-onglet Salons, et sur l'accueil pour que la pastille du Club y reste à jour. */
+setInterval(() => { if (!document.hidden && (inClub('salons') || currentView === 'play')) refreshSalon(); }, 3000);
 
 /* Changement de salon : on repart d'une base propre (pas de faux badge). */
 $('salonRoomSel').addEventListener('change', e => {

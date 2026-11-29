@@ -60,10 +60,10 @@ tel quel. Aucune réponse 500.
 
 ## 2. Jeu local et contre l'ordinateur
 
-1. Déconnecté, ouvrir **Jeu local & IA**.
+1. Déconnecté : **Jouer** → **Contre l'ordinateur**.
    - Attendu : position de départ ; le statut invite à se connecter ou à jouer
      en invité.
-2. Connecté, choisir **Deux joueurs** et la cadence **5** (blitz), puis
+2. Connecté : **Jouer** → **À deux, sur cet écran**, cadence **5** (blitz), puis
    **Nouvelle partie**.
    - Attendu : seuls les coups légaux sont proposés (pastilles) ; le roque, la
      prise en passant et la promotion (choix de la pièce) fonctionnent.
@@ -73,11 +73,14 @@ tel quel. Aucune réponse 500.
 4. **⇅ Retourner**.
    - Attendu : l'échiquier et les coordonnées s'inversent.
 5. Choisir l'adversaire **Club** (ordinateur).
-   - Attendu : une nouvelle partie commence ; après chaque coup, « l'ordinateur
-     réfléchit… », puis l'ordinateur répond.
+   - Attendu : une nouvelle partie commence, l'adresse passe à
+     `#/jouer/ordinateur` et le titre à « Contre l'ordinateur » ; après chaque
+     coup, « l'ordinateur réfléchit… », puis l'ordinateur répond.
    - Attendu : **↶ Annuler** retire le coup de l'ordinateur et le vôtre.
-6. Recharger la page, puis rouvrir **Jeu local & IA**.
-   - Attendu : la partie en cours reprend là où elle en était.
+6. Recharger la page ; puis **Jouer** → **À deux, sur cet écran**, et retour à
+   **Contre l'ordinateur**.
+   - Attendu : chaque page reprend sa dernière partie, là où elle en était.
+   - Attendu : sur **Jouer**, « Reprendre » liste une ligne pour chacune.
 7. **⤓ Export PGN**.
    - Attendu : un fichier `.pgn` se télécharge, avec les coups en notation
      algébrique.
@@ -91,16 +94,17 @@ tel quel. Aucune réponse 500.
 
 ## 3. Partie en ligne
 
-1. **Alice** : **Accueil** → cadence **5** (blitz) → **Créer et attendre un
-   adversaire**.
+1. **Alice** : **Jouer** → **En ligne** → cadence **5** (blitz) → **Créer et
+   attendre un adversaire**.
    - Attendu : « En attente d'un adversaire… » ; à la place d'**Abandonner**
      et **Proposer nulle**, un bouton **✕ Annuler le défi**.
-   - **✕ Annuler le défi** puis confirmer : retour à l'accueil, le défi a
-     disparu des « Parties ouvertes ». Recréer un défi pour la suite.
-   - Sur l'accueil, son propre défi porte aussi **✕ Annuler** ; celui des
-     autres porte seulement **Rejoindre**.
-2. **Bob** : la partie apparaît dans « Parties ouvertes — défis à relever » →
-   **Rejoindre**.
+   - **✕ Annuler le défi** puis confirmer : retour à **Jouer en ligne**, le défi
+     a disparu des « Défis à relever ». Recréer un défi pour la suite.
+   - Dans « Défis à relever », son propre défi porte aussi **✕ Annuler** ; celui
+     des autres porte seulement **Rejoindre**.
+   - Sur **Jouer**, « Reprendre » liste « Ton défi », avec **Ouvrir**.
+2. **Bob** : **Jouer** → **En ligne** : la partie apparaît dans « Défis à
+   relever » → **Rejoindre**.
    - Attendu : les deux écrans passent en partie en cours en quelques secondes
      (rafraîchissement toutes les 2,5 s).
 3. Jouer quelques coups chacun son tour.
@@ -114,15 +118,14 @@ tel quel. Aucune réponse 500.
 5. Nouvelle partie, puis **⚐ Abandonner** (confirmation).
    - Attendu : la partie est perdue pour celui qui abandonne, chez les deux
      joueurs.
-6. Un troisième compte : **Accueil** → « Parties en cours — à regarder » →
-   **Regarder**.
+6. Un troisième compte : **Regarder** → « Parties en cours » → **Regarder**.
    - Attendu : l'échiquier suit la partie ; « mode spectateur » ; aucun coup
      possible.
 7. **Commentaires en direct** : chacun écrit un message sous la partie.
    - Attendu : les autres le voient en 3 s au plus.
 8. Partie en 3+2 : laisser tomber la pendule d'un joueur.
    - Attendu : fin au temps, des deux côtés, sans action de l'adversaire.
-9. Après quelques parties terminées, ouvrir **Mon profil**.
+9. Après quelques parties terminées, ouvrir **Mon profil**, en haut de **Jouer**.
    - Attendu : victoires, défaites et nulles comptent les parties en ligne
      terminées seulement (pas les parties locales ni contre l'ordinateur).
    - Attendu : la barre empilée a des segments proportionnels aux trois
@@ -131,7 +134,7 @@ tel quel. Aucune réponse 500.
     cliquer sur un coup de la feuille de partie.
     - Attendu : l'échiquier, les pièces prises et les pendules montrent la
       position après le coup choisi ; « Coup n (Blancs/Noirs) · k/N » suit.
-11. **Accueil** → **Mes parties terminées** (connecté) : une ligne par partie
+11. **Regarder** → **Mes parties terminées** (connecté) : une ligne par partie
     en ligne terminée, la plus récente en haut ; **↺ Revoir** ouvre la
     relecture. Au-delà de 20 parties, **Parties plus anciennes** ajoute la
     page suivante.
@@ -148,10 +151,11 @@ tel quel. Aucune réponse 500.
 
 ## 4. Salons
 
-1. **Alice** et **Bob** : onglet **Salon**, salon « Général ».
+1. **Alice** et **Bob** : **Club** → **Salons**, salon « Général ».
    - Attendu : un message d'Alice apparaît chez Bob en 3 s au plus.
-2. Bob sur l'**Accueil** pendant qu'Alice écrit.
-   - Attendu : un badge de non-lus apparaît sur l'onglet **Salon**.
+2. Bob sur **Jouer** pendant qu'Alice écrit.
+   - Attendu : un badge de non-lus apparaît sur l'onglet **Club** ; dans le
+     Club, sur le sous-onglet **Salons**. Il disparaît à l'ouverture des Salons.
 3. Changer de salon dans le sélecteur.
    - Attendu : le titre, la description et le fil suivent le salon choisi ; les
      messages d'un salon n'apparaissent pas dans un autre.
@@ -164,10 +168,10 @@ tel quel. Aucune réponse 500.
 
 ## 5. Messages privés
 
-1. **Alice** : **Messages** → saisir `Bob` → **＋ Créer**, écrire un message.
-   - Variante : depuis l'**Accueil**, icône enveloppe en face de Bob dans « Joueurs en
-     ligne ».
-2. **Bob** : **Messages**.
+1. **Alice** : **Club** → **Messages** → saisir `Bob` → **＋**, écrire un message.
+   - Variante : **Club** → **Joueurs en ligne**, **Message** en face de Bob.
+   - Attendu : l'adresse devient `#/club/messages/Bob`.
+2. **Bob** : **Club** → **Messages**.
    - Attendu : la conversation avec Alice, avec un badge de non-lus ; l'ouvrir
      fait disparaître le badge.
 3. Bob répond.
@@ -289,7 +293,7 @@ Haut-parleurs ou casque branchés, volume audible.
 
 1. Charger la page sans cliquer, pendant qu'une partie que l'on regarde avance.
    - Attendu : aucun son tant que la page n'a reçu aucun clic ni aucune touche.
-2. **Jeu local & IA**, adversaire **Club** : jouer quelques coups.
+2. **Jouer** → **Contre l'ordinateur**, adversaire **Club** : jouer quelques coups.
    - Attendu : un claquement pour son coup et un pour la réponse de l'ordinateur ;
      plus appuyé pour une prise ; une note en plus pour un échec, un roque ou une
      promotion.
@@ -316,8 +320,8 @@ Haut-parleurs ou casque branchés, volume audible.
 
 ## 9. Aide
 
-1. Onglet **Aide**, ou lien « Le guide et les questions fréquentes » de la carte
-   profil de l'**Accueil**.
+1. Onglet **Aide**, ou lien « Le guide et les questions fréquentes » en bas de
+   **Jouer**.
    - Attendu : le sommaire à gauche reste visible en faisant défiler ; chaque
      lien amène sa section sous la barre supérieure, sans la masquer.
 2. Recherche des questions fréquentes : « mot de passe », puis « pendule
@@ -336,24 +340,33 @@ Haut-parleurs ou casque branchés, volume audible.
 ## 10. Adresses et bouton Retour
 
 1. Passer d'un onglet à l'autre, puis **Retour** et **Suivant** du navigateur.
-   - Attendu : chaque onglet a son adresse (`#/accueil`, `#/jeu-local`,
-     `#/salon`…) ; Retour et Suivant repassent par les mêmes vues, sans quitter
-     le site ; l'onglet du navigateur porte le titre de la vue.
+   - Attendu : chaque page a son adresse (`#/jouer`, `#/jouer/en-ligne`,
+     `#/regarder`, `#/club/salons`…) ; Retour et Suivant repassent par les
+     mêmes vues, sans quitter le site ; l'onglet du navigateur porte le titre de
+     la page.
+   - Attendu : l'onglet de la section est marqué, sous-pages comprises (une
+     partie qu'on joue sous **Jouer**, une partie regardée sous **Regarder**).
 2. Recharger la page sur **Tournois**, puis sur une partie en ligne.
    - Attendu : la même vue revient, la partie aussi (`#/partie/g…`).
 3. **Alice** ouvre un tournoi (**Voir**) et copie l'adresse ; **Bob** la colle
    dans son navigateur.
-   - Attendu : `#/tournoi/t…` ouvre la liste et le détail du tournoi ; Retour
-     referme le détail.
+   - Attendu : `#/tournoi/t…` ouvre la page du tournoi ; « ← Tous les
+     tournois » et Retour ramènent à la liste.
 4. **Alice** envoie à **Bob** l'adresse de sa partie en cours.
    - Attendu : Bob arrive sur la partie, en spectateur.
 5. Adresses fausses : `#/partie/g000000000000`, `#/tournoi/t000000000000`,
-   `#/messages/PersonneIci`, `#/nimporte`.
+   `#/club/messages/PersonneIci`, `#/nimporte`.
    - Attendu : « Partie introuvable » ; la liste des tournois ; le message
-     « Joueur introuvable. » puis `#/messages` ; l'accueil.
+     « Joueur introuvable. » puis `#/club/messages` ; l'accueil (`#/jouer`).
 6. Sommaire de l'**Aide**, puis Retour.
    - Attendu : chaque lien a son adresse (`#/aide/faq`…) ; Retour remonte à la
      section précédente.
+7. **Alice** ouvre une partie depuis **Jouer en ligne**, puis **← Retour**.
+   - Attendu : retour à **Jouer en ligne**. Arrivée directement sur la partie
+     (adresse collée), **← Retour** mène à **Jouer**.
+8. **Club**, sous-onglet **Messages** avec une conversation ouverte, puis
+   **Jouer**, puis l'onglet **Club**.
+   - Attendu : le Club rouvre la même conversation.
 
 ## 11. Contrôles hors navigateur
 

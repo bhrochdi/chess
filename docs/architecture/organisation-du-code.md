@@ -110,25 +110,34 @@ déclarent les fichiers chargés avant lui.
   navigation, tuiles de choix (`choice-tiles.js` : habillage d'un `<select>`
   masqué, qui reste la source de vérité), sons (`sound.js`), compte, présence,
   affichage des tournois.
-- `js/views/` : une vue par fichier (accueil, jeu local, partie en ligne, salon,
-  messages, tournois, aide, administration). L'aide est du contenu statique
+- `js/views/` : une vue par fichier, rangées en cinq sections : **Jouer**
+  (`play.js` : accueil et parties en ligne à créer ou rejoindre ; `local.js` :
+  contre l'ordinateur et à deux ; `online.js` : la page d'une partie),
+  **Regarder** (`watch.js`), **Tournois** (`tournaments.js`), **Club**
+  (`club.js` : sous-onglets et joueurs en ligne ; `salon.js`, `messages.js`)
+  et **Aide** (`help.js`), plus l'administration. L'aide est du contenu statique
   d'`index.html` ; `help.js` n'y ajoute que la recherche dans les questions
   fréquentes. Ses chiffres (limites de débit, cadences, longueur des
   messages…) recopient des règles du serveur : une règle qui change met aussi
   l'aide à jour.
 - `js/main.js` : démarrage.
 
-Chaque vue a son adresse dans le fragment de l'URL : `#/accueil`,
-`#/partie/<id>`, `#/tournoi/<id>`, `#/messages/<pseudo>`, `#/aide/<section>`…
+Chaque vue a son adresse dans le fragment de l'URL : `#/jouer` (l'accueil),
+`#/jouer/ordinateur`, `#/jouer/a-deux`, `#/jouer/en-ligne`, `#/partie/<id>`,
+`#/regarder`, `#/tournois`, `#/tournoi/<id>`, `#/club/salons`,
+`#/club/messages/<pseudo>`, `#/club/joueurs`, `#/aide/<section>`, `#/admin`.
 Une vue déclare les siennes avec `defineRoute()` (`navigation.js`) ; `go()` y
 mène en ajoutant une entrée à l'historique, si bien que Retour, Suivant, le
 rechargement et un lien partagé ramènent à la même vue. Au démarrage, la vue de
-l'adresse n'est affichée qu'une fois la session connue. L'adresse ne porte que
+l'adresse n'est affichée qu'une fois la session connue. Une partie n'a pas
+d'onglet : elle est rangée sous Jouer quand on y joue, sous Regarder sinon, et
+« ← Retour » revient à la page d'où l'on vient (`goBack()`). L'adresse ne porte que
 des identifiants publics, et le serveur décide toujours de ce qui s'affiche :
 une partie inconnue ou interdite répond 404, que la vue annonce
 (« Partie introuvable »).
 
-Le « temps réel » est un polling : salon d'attente 5 s, partie en ligne 2,5 s,
+Le « temps réel » est un polling : défis à relever, parties en cours, parties à
+reprendre et joueurs en ligne 5 s, chacun sur sa page ; partie en ligne 2,5 s,
 salon 3 s, messages privés 8 s (3 s pour la conversation ouverte), tournois
 6 s, présence 25 s. Entre deux réponses, la pendule affichée décompte à partir
 des valeurs du serveur ; à zéro, le navigateur relit la partie et le serveur

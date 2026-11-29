@@ -183,8 +183,9 @@ de toute racine web.
 ```
 public/                   racine web : index.html, css/, js/ (affichage seulement)
   js/core/                noyau partagé : client d'API, échiquier, lecture FEN, compte, présence, sons
-  js/views/               une vue par fichier : accueil, jeu local, partie en ligne, salon,
-                          messages, tournois, aide, administration
+  js/views/               une vue par fichier : jouer (accueil, en ligne), ordinateur et à deux,
+                          partie, regarder, club (salons, messages, joueurs), tournois, aide,
+                          administration
 api/                      points d'entrée PHP, servis sous /api : auth, games, rooms,
                           direct-messages, game-comments, tournaments, admin, health
 src/

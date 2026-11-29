@@ -54,9 +54,21 @@ const wait = (sel, opts = {}) => page.waitForSelector(sel, { timeout: T, ...opts
 const waitText = (sel, text) =>
   until(page, ([s, t]) => (document.querySelector(s)?.textContent || '').includes(t),
     [sel, text], { timeout: T });
-const view = async (v) => {
-  await page.click(`nav button[data-view=${v}]`);
+/* Onglet d'une section de la barre (jouer, regarder, tournois, club, aide, admin), puis attente de sa vue. */
+const nav = async (section, v) => {
+  await page.click(`.mainnav a[data-nav=${section}]`);
   await wait(`#view-${v}.active`);
+};
+/* Tuile de l'accueil : ordinateur, a-deux, en-ligne. */
+const tile = async (mode, v) => {
+  await nav('jouer', 'play');
+  await page.click(`.play-tile[href="#/jouer/${mode}"]`);
+  await wait(`#view-${v}.active`);
+};
+const clubTab = async (tab) => {
+  await nav('club', 'club');
+  await page.click(`.subnav a[data-club=${tab}]`);
+  await wait(`#club-${tab}:not([hidden])`);
 };
 const S = (name) => { step = name; };
 
@@ -82,10 +94,20 @@ async function http() {
   await page.click('#authSubmit');
   await wait('#navAdmin', { state: 'visible' });
 
-  for (const v of ['home', 'local', 'online', 'salon', 'dm', 'tournois', 'aide', 'admin']) {
-    S('vue ' + v);
-    await view(v);
+  for (const [section, v] of [['jouer', 'play'], ['regarder', 'watch'], ['tournois', 'tournois'], ['club', 'club'], ['aide', 'aide'], ['admin', 'admin']]) {
+    S('section ' + section);
+    await nav(section, v);
   }
+
+  S('pages de Jouer et du Club');
+  await tile('a-deux', 'local');
+  await waitText('#localTitle', 'À deux');
+  await tile('en-ligne', 'lobby');
+  for (const tab of ['messages', 'joueurs', 'salons']) await clubTab(tab);
+  await clubTab('joueurs');
+  await waitText('#playersList', 'Fumee');
+  await nav('aide', 'aide');
+  await nav('admin', 'admin');
 
   S('adresses : retour, suivant, rechargement');
   await page.goBack();
@@ -97,7 +119,7 @@ async function http() {
   await waitText('#admStats', 'Comptes');
 
   S('aide : sommaire');
-  await view('aide');
+  await nav('aide', 'aide');
   await page.click('.help-toc a[href="#/aide/faq"]');
   await until(page, () => location.hash === '#/aide/faq' && document.activeElement?.id === 'aide-faq', null, { timeout: T });
 
@@ -111,7 +133,7 @@ async function http() {
   await page.fill('#faqSearch', '');
 
   S('partie locale contre l\'ordinateur');
-  await view('local');
+  await tile('ordinateur', 'local');
   await waitText('#localStatus', 'Trait aux Blancs');   // partie reprise ou créée : l'échiquier attend un coup
   await page.locator('#localBoard .sq').nth(52).click();
   await page.locator('#localBoard .sq').nth(36).click();
@@ -126,7 +148,7 @@ async function http() {
     null, { timeout: T });
 
   S('partie en ligne');
-  await view('home');
+  await tile('en-ligne', 'lobby');
   await page.click('#btnCreateGame');
   await wait('#view-online.active');
   await waitText('#onlineStatus', 'attente');
@@ -137,8 +159,15 @@ async function http() {
   await page.click('#gameChatSend');
   await waitText('#gameChatLog', 'coucou partie');
   await page.click('#btnOnlineLeave');
+  await wait('#view-lobby.active');      // Retour : la page d'où l'on vient
 
-  S('annulation du défi depuis l\'accueil');
+  S('reprendre depuis l\'accueil');
+  await nav('jouer', 'play');
+  await waitText('#resumeList', 'Ton défi');
+  await waitText('#resumeList', 'ordinateur');
+  await tile('en-ligne', 'lobby');
+
+  S('annulation du défi depuis la liste');
   await page.locator('#openGames button', { hasText: 'Annuler' }).first().click();
   await page.click('#confirmYes');
   await until(page, () => !document.querySelector('#openGames button.danger'), null, { timeout: T });
@@ -149,17 +178,17 @@ async function http() {
   await wait('#btnCancelChallenge', { state: 'visible' });
   await page.click('#btnCancelChallenge');
   await page.click('#confirmYes');
-  await wait('#view-home.active');
+  await wait('#view-lobby.active');
   await until(page, () => !document.querySelector('#openGames button.danger'), null, { timeout: T });
 
   S('salon');
-  await view('salon');
+  await clubTab('salons');
   await page.fill('#salonInput', 'bonjour salon');
   await page.click('#salonSend');
   await waitText('#salonLog', 'bonjour salon');
 
   S('admin');
-  await view('admin');
+  await nav('admin', 'admin');
   await page.fill('#admRoomName', 'Analyses');
   await page.click('#admRoomCreate');
   await waitText('#admRooms', 'Analyses');
@@ -170,16 +199,18 @@ async function http() {
   await waitText('#admTournList', 'Tournoi fumée');
 
   S('tournois');
-  await view('tournois');
+  await nav('tournois', 'tournois');
   await waitText('#tournList', 'Tournoi fumée');
   await page.locator('#tournList button', { hasText: 'Voir' }).first().click();
   await until(page, () => /^#\/tournoi\/t[0-9a-f]+$/.test(location.hash), null, { timeout: T });
   await page.locator('button', { hasText: "M'inscrire" }).first().click();
   await page.locator('button', { hasText: 'Me désinscrire' }).first().waitFor({ timeout: T });
   await page.waitForTimeout(7000);
+  await page.click('.back-link[href="#/tournois"]');
+  await waitText('#tournList', 'Tournoi fumée');
 
   S('déconnexion');
-  await view('home');
+  await nav('jouer', 'play');
   await page.waitForTimeout(9000);
   await page.click('#btnLogout');
   await waitText('#profileLine', 'Connecte-toi');
@@ -226,6 +257,10 @@ async function duel() {
   await register(pageB, 'DuelNoir');
 
   S('défi');
+  for (const p of [pageA, pageB]) {
+    await p.click('.play-tile[href="#/jouer/en-ligne"]');
+    await p.waitForSelector('#view-lobby.active', { timeout: T });
+  }
   await pageA.selectOption('#newColor', 'w');
   await A.click('#btnCreateGame');
   await A.text('#onlineStatus', 'attente');
@@ -267,7 +302,7 @@ async function duel() {
   await A.text('#replayPos', '1/2');
 
   S('historique');
-  await pageB.click('nav button[data-view=home]');
+  await pageB.click('.mainnav a[data-nav=regarder]');
   await B.text('#historyList', 'DuelBlanc');
   await B.text('#historyList', 'Nulle');
   await pageB.locator('#historyList button', { hasText: 'Revoir' }).first().click();
@@ -275,14 +310,17 @@ async function duel() {
   await B.text('#replayPos', '2/2');
 
   S('messages privés');
-  await pageA.click('nav button[data-view=dm]');
+  for (const p of [pageA, pageB]) {
+    await p.click('.mainnav a[data-nav=club]');
+    await p.click('.subnav a[data-club=messages]');
+    await p.waitForSelector('#club-messages:not([hidden])', { timeout: T });
+  }
   await pageA.fill('#dmNewPeer', 'DuelNoir');
   await A.click('#dmNewBtn');
   await A.text('#dmTitle', 'DuelNoir');
   await pageA.fill('#dmInput', 'bien joué');
   await A.click('#dmSend');
   await A.text('#dmLog', 'bien joué');
-  await pageB.click('nav button[data-view=dm]');
   await B.text('#dmThreads', 'DuelBlanc');
   await pageB.locator('#dmThreads button', { hasText: 'DuelBlanc' }).click();
   await B.text('#dmLog', 'bien joué');
@@ -298,12 +336,12 @@ async function duel() {
   await pageR.fill('#authPass', 'fumee-123');
   await pageR.click('#authSubmit');
   await R.text('#profileLine', 'ADMIN');
-  await pageR.click('nav button[data-view=admin]');
+  await pageR.click('.mainnav a[data-nav=admin]');
   await pageR.fill('#admTournNom', 'Coupe duel');
   await pageR.click('#admTournCreate');
   await R.text('#admTournDetail', 'Coupe duel');
   for (const [p, X] of [[pageA, A], [pageB, B]]) {
-    await p.click('nav button[data-view=tournois]');
+    await p.click('.mainnav a[data-nav=tournois]');
     await X.text('#tournList', 'Coupe duel');
     await p.locator('#tournList .item', { hasText: 'Coupe duel' }).locator('button').click();
     await p.locator('button', { hasText: "M'inscrire" }).click();
@@ -317,8 +355,8 @@ async function duel() {
   await A.click('#btnResign');
   await A.click('#confirmYes');
   await A.text('#onlineStatus', 'Abandon');
-  await pageR.click('nav button[data-view=home]');
-  await pageR.click('nav button[data-view=admin]');
+  await pageR.click('.mainnav a[data-nav=jouer]');
+  await pageR.click('.mainnav a[data-nav=admin]');
   // Ligne du tournoi visé : déjà sélectionné, son bouton affiche « ✓ Géré » et non « Gérer ».
   await pageR.locator('#admTournList tr', { hasText: 'Coupe duel' }).locator('button', { hasText: /Gér/ }).click();
   await R.text('#admTournDetail', '0-1');
