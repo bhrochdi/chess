@@ -44,6 +44,35 @@ function historyOutcome(game, meId) {
   return { label: won ? 'Victoire' : 'Défaite', tone: won ? 'win' : 'loss', reason };
 }
 
+/* Son d'un coup, lu dans sa notation SAN : 'check' (échec ou mat), 'castle', 'promote', 'capture' ou 'move'. */
+function moveSoundOf(san) {
+  if (/[+#]$/.test(san)) return 'check';
+  if (san.startsWith('O-O')) return 'castle';
+  if (san.includes('=')) return 'promote';
+  return san.includes('x') ? 'capture' : 'move';
+}
+
+/* Son de fin de partie pour le visiteur : 'win', 'loss' ou 'draw' pour un joueur ; 'end' pour un spectateur
+   ou une partie à deux sur un même écran, sauf nulle. */
+function endSoundOf(game) {
+  if (game.result === '1/2-1/2') return 'draw';
+  if (game.yourColor !== 'w' && game.yourColor !== 'b') return 'end';
+  return (game.result === '1-0') === (game.yourColor === 'w') ? 'win' : 'loss';
+}
+
+/* Sons à jouer, dans l'ordre, quand l'affichage d'une même partie passe de before à after : coups nouveaux
+   (deux au plus : le coup du joueur et la réponse de l'ordinateur arrivent ensemble), arrivée de
+   l'adversaire, nulle proposée au joueur, fin de partie. Rien au premier affichage ni après une annulation. */
+function gameSoundCues(before, after) {
+  if (!before || before.id !== after.id) return [];
+  const cues = after.moves.slice(before.moves.length).slice(-2).map(moveSoundOf);
+  const player = after.yourColor === 'w' || after.yourColor === 'b';
+  if (before.status === 'open' && after.status === 'playing') cues.push('start');
+  if (player && after.drawOffer && after.drawOffer !== before.drawOffer && after.drawOffer !== after.yourColor) cues.push('notify');
+  if (before.status !== 'finished' && after.status === 'finished') cues.push(endSoundOf(after));
+  return cues;
+}
+
 function uciOf(from, to, promo) {
   const sq = p => FILES[p.c] + (8 - p.r);
   return sq(from) + sq(to) + (promo ? promo.toLowerCase() : '');

@@ -79,6 +79,16 @@ nav button.active,
 nav button.active:hover:not(:disabled) { background: rgba(255, 255, 255, .12); color: #fff; font-weight: 600; }
 
 .top-spacer { flex: 1; }
+/* Bouton rond à icône seule (sons). */
+.top-icon {
+  flex-shrink: 0; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: 50%;
+  background: transparent; color: var(--lc-text-on-nav);
+}
+.top-icon:hover:not(:disabled) { background: rgba(255, 255, 255, .12); color: #fff; }
+.top-icon .ic { width: 18px; height: 18px; }
+#btnSound[aria-pressed="false"] .ic-on,
+#btnSound[aria-pressed="true"] .ic-off { display: none; }
 .top-online {
   display: flex; align-items: center; gap: 8px; flex-shrink: 0;
   font-family: var(--lc-font-mono); font-size: 13px; font-variant-numeric: tabular-nums;

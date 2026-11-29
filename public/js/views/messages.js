@@ -4,11 +4,15 @@
 ============================================================ */
 let dmPeer = null;           // { id, pseudo }
 let dmLastId = null;         // dernier message affiché : null avant la première réponse, 0 pour une conversation vide
+let dmUnreadKnown = null;    // { userId, total } : non-lus au passage précédent ; une hausse sonne
 
 async function refreshThreads() {
   if (!currentUser) return;
   let data;
   try { data = await api('direct-messages', 'threads'); } catch (e) { return; }
+  if (!currentUser) return;
+  if (dmUnreadKnown && dmUnreadKnown.userId === currentUser.id && data.unreadTotal > dmUnreadKnown.total) playSound('notify');
+  dmUnreadKnown = { userId: currentUser.id, total: data.unreadTotal };
   const box = $('dmThreads');
   box.innerHTML = '';
   for (const t of data.threads) {
@@ -44,8 +48,11 @@ async function refreshDm() {
   let res;
   try { res = await api('direct-messages', 'conversation', dmLastId === null ? { peerId } : { peerId, known: dmLastId }); } catch (e) { return; }
   if (res.unchanged || !dmPeer || dmPeer.id !== peerId) return;
-  const last = res.messages.length ? res.messages[res.messages.length - 1].id : 0;
+  const newest = res.messages.length ? res.messages[res.messages.length - 1] : null;
+  const last = newest ? newest.id : 0;
   if (last === dmLastId) return;
+  /* Message reçu dans la conversation ouverte (pas au premier affichage, ni pour ses propres envois). */
+  if (dmLastId !== null && newest && newest.author.id !== (currentUser && currentUser.id)) playSound('notify');
   dmLastId = last;
   renderChatLog($('dmLog'), chatEntries(res.messages));
 }

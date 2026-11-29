@@ -29,13 +29,14 @@ function localSettings() {
 }
 
 function adopt(game) {
-  const wasPlaying = LG && LG.id === game.id && LG.status === 'playing';
+  const before = LG && LG.id === game.id ? LG : null;
   LG = game;
   lgReceivedAt = Date.now();
   flagAsked = false;
   localBoard.clearSel();
   renderLocal();
-  if (wasPlaying && game.status === 'finished') showServerEnd(game);
+  playSounds(gameSoundCues(before, game));
+  if (before && before.status === 'playing' && game.status === 'finished') showServerEnd(game);
 }
 
 /* Action sur la partie courante ; une partie qui a avancé ailleurs est relue. */
@@ -125,11 +126,15 @@ $('btnLocalPgn').addEventListener('click', async () => {
   try { await downloadPgn(LG.id); } catch (e) { alert(e.message); }
 });
 
-/* Pendule : affichage toutes les 250 ms ; à zéro, une relecture fait constater la chute par le serveur. */
+/* Pendule : affichage toutes les 250 ms, signal sonore sous 10 s (pas pour l'ordinateur) ; à zéro, une relecture
+   fait constater la chute par le serveur. */
 setInterval(async () => {
   if (currentView !== 'local' || !LG || LG.status !== 'playing' || !LG.clock || !LG.clock.running) return;
   renderServerClocks($('localClocks'), LG, { w: 'Blancs', b: LG.mode === 'ai' ? 'Ordinateur' : 'Noirs' }, lgReceivedAt);
-  if (!flagAsked && remainingMs(LG.clock, LG.clock.running, lgReceivedAt, Date.now()) <= 0) {
+  const running = LG.clock.running;
+  const left = remainingMs(LG.clock, running, lgReceivedAt, Date.now());
+  if (LG.yourColor === 'both' || LG.yourColor === running) warnLowTime(LG.id, running, left);
+  if (!flagAsked && left <= 0) {
     flagAsked = true;
     try { adopt((await api('games', 'get', { id: LG.id })).game); } catch (e) { /* prochain tic */ }
   }

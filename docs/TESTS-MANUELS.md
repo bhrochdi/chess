@@ -283,7 +283,38 @@ tel quel. Aucune réponse 500.
       administrateur.
     - Attendu : un invité n'a pas ce bouton.
 
-## 8. Contrôles hors navigateur
+## 8. Sons
+
+Haut-parleurs ou casque branchés, volume audible.
+
+1. Charger la page sans cliquer, pendant qu'une partie que l'on regarde avance.
+   - Attendu : aucun son tant que la page n'a reçu aucun clic ni aucune touche.
+2. **Jeu local & IA**, adversaire **Club** : jouer quelques coups.
+   - Attendu : un claquement pour son coup et un pour la réponse de l'ordinateur ;
+     plus appuyé pour une prise ; une note en plus pour un échec, un roque ou une
+     promotion.
+   - Attendu : **↶ Annuler** ne fait aucun son.
+3. Partie en ligne (section 3) : **Alice** crée un défi, **Bob** le rejoint.
+   - Attendu chez Alice : un carillon à l'arrivée de Bob ; chez les deux, un
+     claquement à chaque coup, le sien comme celui de l'adversaire.
+4. **Bob** propose la nulle.
+   - Attendu : une notification chez Alice, rien chez Bob.
+5. Fin de partie (mat, abandon, nulle ou temps).
+   - Attendu : arpège montant chez le gagnant, descendant chez le perdant, deux
+     notes égales pour une nulle ; deux notes neutres chez un spectateur.
+6. Partie en 3+2 : laisser la pendule de son camp passer sous 10 secondes.
+   - Attendu : un double bip, une seule fois ; rien quand c'est la pendule de
+     l'adversaire ou celle de l'ordinateur.
+7. Relecture d'une partie terminée (◀ ▶, flèches du clavier).
+   - Attendu : le son du coup à chaque pas.
+8. **Bob** écrit un message privé à Alice.
+   - Attendu : une notification chez Alice, qu'elle ait la conversation ouverte
+     ou non ; rien chez Bob pour son propre message.
+9. Bouton haut-parleur de la barre supérieure : couper, puis recharger la page.
+   - Attendu : icône barrée, plus aucun son, et le choix survit au rechargement.
+   - Attendu : le réactiver joue un claquement de confirmation.
+
+## 9. Contrôles hors navigateur
 
 Avec `curl` sur l'application servie (`http://localhost:8080` sous Docker) :
 
@@ -299,7 +330,7 @@ Avec `curl` sur l'application servie (`http://localhost:8080` sous Docker) :
 
 `tests/http/smoke.sh <url>` rejoue ces contrôles et d'autres.
 
-## 9. Vérifications en base
+## 10. Vérifications en base
 
 ```
 SELECT name FROM schema_migrations ORDER BY name;
