@@ -72,7 +72,12 @@ function requirePseudo() {
 function openAuth(mode = 'login') {
   setAuthMode(mode);
   $('authOverlay').classList.add('show');
-  setTimeout(() => $('authPseudo').focus(), 60);
+  /* Focus sur le premier champ, sauf si un champ de la fenêtre l'a déjà : la saisie en cours partirait sinon
+     dans le pseudo. */
+  setTimeout(() => {
+    const active = document.activeElement;
+    if (!(active && active.tagName === 'INPUT' && $('authOverlay').contains(active))) $('authPseudo').focus();
+  }, 60);
 }
 
 function setAuthMode(m) {
