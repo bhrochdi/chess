@@ -4,7 +4,7 @@
 ============================================================ */
 let salonRoomId = 'general';
 let salonLastId = null;      // dernier message affiché du salon actif
-let salonSeenId = null;      // dernier message vu dans le sous-onglet Salons (badge)
+let salonSeenId = null;      // dernier message vu dans le sous-onglet Salons (badge) : 0 pour un salon vide, null sans référence
 let salonMessages = [];      // derniers messages reçus du salon actif
 let salonKnown = null;       // leur dernier identifiant, renvoyé au serveur : null avant la première réponse, 0 pour un salon vide
 let salonUnread = 0;         // nombre affiché par la pastille du sous-onglet (0 si masquée)
@@ -36,7 +36,7 @@ async function refreshSalon() {
     }
   } catch (e) { return; }
   const messages = salonMessages;
-  const last = messages.length ? messages[messages.length - 1].id : null;
+  const last = messages.length ? messages[messages.length - 1].id : 0;
   if (last !== salonLastId) {
     salonLastId = last;
     renderChatLog($('salonLog'), chatEntries(messages));
