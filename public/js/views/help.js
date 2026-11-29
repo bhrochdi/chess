@@ -3,6 +3,16 @@
    AIDE — guide et questions fréquentes (contenu statique de index.html)
 ============================================================ */
 
+/* #/aide/<section> (liens du sommaire) : la section #aide-<section>, le haut de l'aide sinon. Le focus la suit,
+   pour que la lecture au clavier ou au lecteur d'écran reprenne là. */
+defineRoute('aide', ([section]) => {
+  showView('aide');
+  const target = section && $('aide-' + section);
+  if (!target) { window.scrollTo(0, 0); return; }
+  target.scrollIntoView({ block: 'start' });
+  target.focus({ preventScroll: true });
+});
+
 /* Texte comparable : minuscules, sans accents. */
 const foldText = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
@@ -18,7 +28,4 @@ function filterFaq() {
 }
 $('faqSearch').addEventListener('input', filterFaq);
 
-$('homeHelp').addEventListener('click', () => {
-  switchView('aide');
-  window.scrollTo(0, 0);
-});
+$('homeHelp').addEventListener('click', () => go('/aide'));

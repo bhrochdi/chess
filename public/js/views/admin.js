@@ -5,6 +5,11 @@
 ============================================================ */
 let adminClaimRefused = false;   // le serveur a répondu qu'un administrateur existe déjà
 
+defineRoute('admin', () => {
+  showView('admin');
+  refreshAdmin();
+});
+
 function isAdmin() { return !!(currentUser && currentUser.role === 'admin'); }
 
 function statCard(n, label) {

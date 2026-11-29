@@ -4,6 +4,15 @@
 ============================================================ */
 let tournSel = null;
 
+/* #/tournois : la liste ; #/tournoi/<id> : la liste et le détail de ce tournoi. */
+function showTournaments(id) {
+  tournSel = id || null;
+  showView('tournois');
+  refreshTournois();
+}
+defineRoute('tournois', () => showTournaments(null));
+defineRoute('tournoi', ([id]) => showTournaments(id));
+
 async function refreshTournois() {
   $('tournLoginHint').style.display = currentUser ? 'none' : '';
   let list;
@@ -16,7 +25,7 @@ async function refreshTournois() {
       statutLabelTourn(t.status) + ' · ' + t.playerCount + ' inscrits · ' + tcLabelTourn(t.tc) + '</span></span>';
     const b = document.createElement('button');
     b.textContent = tournSel === t.id ? '✓ Ouvert' : 'Voir';
-    b.addEventListener('click', () => { tournSel = t.id; refreshTournois(); });
+    b.addEventListener('click', () => go('/tournoi/' + encodeURIComponent(t.id)));
     item.appendChild(b);
     box.appendChild(item);
   }
@@ -26,9 +35,17 @@ async function refreshTournois() {
 async function renderTournDetail() {
   const card = $('tournDetailCard'), box = $('tournDetail');
   if (!tournSel) { card.style.display = 'none'; box.innerHTML = ''; return; }
+  const id = tournSel;
   let T;
-  try { T = (await api('tournaments', 'get', { id: tournSel })).tournament; }
-  catch (e) { tournSel = null; card.style.display = 'none'; return; }
+  try { T = (await api('tournaments', 'get', { id })).tournament; }
+  catch (e) {
+    /* Tournoi supprimé, ou adresse fausse : retour à la liste. */
+    if (tournSel !== id) return;
+    tournSel = null; card.style.display = 'none';
+    if (currentView === 'tournois') setRoute('/tournois');
+    return;
+  }
+  if (tournSel !== id) return;      // un autre tournoi a été ouvert entre-temps
   card.style.display = ''; box.innerHTML = '';
   box.appendChild(tournamentHeader(T));
   if (T.status === 'inscriptions') {

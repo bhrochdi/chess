@@ -4,7 +4,6 @@
 (async function boot() {
   await loadSession();
   if (pseudo) { heartbeat(); refreshThreads(); }
-  refreshLobby();
-  refreshHistory();
-  refreshSalon();
+  startRouting();     // vue de l'adresse d'arrivée, l'accueil par défaut
+  refreshSalon();     // pastille du salon, quelle que soit la vue
 })();

@@ -62,6 +62,8 @@ Le Cercle est un logiciel libre, sous [licence AGPL-3.0](#licence).
   (aucun fichier audio) et un bouton de la barre supérieure les coupe.
 - **Aide** intégrée : guide (premiers pas, jeu, règles et notation, cadences,
   discussions, tournois, sons) et questions fréquentes avec recherche.
+- **Une adresse par page** : le bouton Retour du navigateur fonctionne, et une
+  partie ou un tournoi se partage par son lien.
 - Interface en français, identité visuelle unique « encre & violet » (jetons dans `public/css/tokens.css`).
 
 Le rôle de chaque fonction et les règles que le serveur garantit sont décrits

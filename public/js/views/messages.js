@@ -6,6 +6,16 @@ let dmPeer = null;           // { id, pseudo }
 let dmLastId = null;         // dernier message affiché : null avant la première réponse, 0 pour une conversation vide
 let dmUnreadKnown = null;    // { userId, total } : non-lus au passage précédent ; une hausse sonne
 
+const dmPath = peerPseudo => '/messages/' + encodeURIComponent(peerPseudo);
+
+/* #/messages/<pseudo> : la conversation avec ce joueur ; #/messages seule garde la conversation ouverte. */
+defineRoute('messages', ([peer]) => {
+  showView('dm');
+  if (peer && !(dmPeer && dmPeer.pseudo.toLowerCase() === peer.toLowerCase())) openThread(peer);
+  else if (!peer && dmPeer) setRoute(dmPath(dmPeer.pseudo));
+  refreshThreads();
+});
+
 async function refreshThreads() {
   if (!currentUser) return;
   let data;
@@ -21,7 +31,7 @@ async function refreshThreads() {
     b.innerHTML = '<span><strong>' + esc(t.peer.pseudo) + '</strong><br><span class="small">' +
       esc(String(t.last.text).slice(0, 28)) + '</span></span>' +
       (t.unread ? '<span class="badge">' + t.unread + '</span>' : '');
-    b.addEventListener('click', () => openThread(t.peer.pseudo));
+    b.addEventListener('click', () => go(dmPath(t.peer.pseudo)));
     box.appendChild(b);
   }
   const badge = $('dmBadge');
@@ -30,10 +40,17 @@ async function refreshThreads() {
 }
 setInterval(() => { if (!document.hidden && currentUser) refreshThreads(); }, 8000);
 
+/* Ouvre la conversation avec peerPseudo ; l'adresse prend le pseudo tel que le serveur l'écrit, ou revient à
+   la conversation précédente si ce joueur n'existe pas. */
 async function openThread(peerPseudo) {
   if (!requirePseudo()) return;
   try { dmPeer = (await api('direct-messages', 'open', { pseudo: peerPseudo })).peer; }
-  catch (e) { alert(e.message); return; }
+  catch (e) {
+    alert(e.message);
+    if (currentView === 'dm') setRoute(dmPeer ? dmPath(dmPeer.pseudo) : '/messages');
+    return;
+  }
+  if (currentView === 'dm') setRoute(dmPath(dmPeer.pseudo));
   dmLastId = null;
   $('dmTitle').textContent = 'Conversation avec ' + dmPeer.pseudo;
   $('dmInput').disabled = false;
@@ -60,7 +77,7 @@ setInterval(() => { if (!document.hidden && currentView === 'dm' && dmPeer) refr
 
 $('dmNewBtn').addEventListener('click', () => {
   const v = $('dmNewPeer').value.trim();
-  if (v) { $('dmNewPeer').value = ''; openThread(v); }
+  if (v) { $('dmNewPeer').value = ''; go(dmPath(v)); }
 });
 $('dmSend').addEventListener('click', sendDm);
 $('dmInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendDm(); });
