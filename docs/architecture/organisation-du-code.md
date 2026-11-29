@@ -134,7 +134,10 @@ mène en ajoutant une entrée à l'historique, si bien que Retour, Suivant, le
 rechargement et un lien partagé ramènent à la même vue. Au démarrage, la vue de
 l'adresse n'est affichée qu'une fois la session connue. Une partie n'a pas
 d'onglet : elle est rangée sous Jouer quand on y joue, sous Regarder sinon, et
-« ← Retour » revient à la page d'où l'on vient (`goBack()`). L'adresse ne porte que
+« ← Retour » revient à la page d'où l'on vient (`goBack()`). Sous 820 px, les
+cinq onglets passent dans une barre fixée en bas de l'écran : le même élément
+`nav`, autrement mis en page par la feuille de style, sans doublon pour les
+lecteurs d'écran. L'adresse ne porte que
 des identifiants publics, et le serveur décide toujours de ce qui s'affiche :
 une partie inconnue ou interdite répond 404, que la vue annonce
 (« Partie introuvable »).

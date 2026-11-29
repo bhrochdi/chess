@@ -226,6 +226,13 @@ async function http() {
   await page.click('.back-link[href="#/tournois"]');
   await waitText('#tournList', 'Tournoi fumée');
 
+  S('téléphone : barre du bas');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await until(page, () => getComputedStyle(document.querySelector('.mainnav')).position === 'fixed', null, { timeout: T });
+  await nav('regarder', 'watch');
+  await nav('club', 'club');
+  await page.setViewportSize({ width: 1280, height: 720 });
+
   S('déconnexion');
   await nav('jouer', 'play');
   await page.waitForTimeout(9000);

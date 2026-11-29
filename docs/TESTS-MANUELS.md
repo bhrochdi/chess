@@ -386,7 +386,27 @@ Haut-parleurs ou casque branchés, volume audible.
    **Jouer**, puis l'onglet **Club**.
    - Attendu : le Club rouvre la même conversation.
 
-## 11. Contrôles hors navigateur
+## 11. Téléphone
+
+Outils du navigateur en mode appareil (390 × 844, puis 360 × 740), ou un vrai
+téléphone.
+
+1. Ouvrir le site, déconnecté puis connecté.
+   - Attendu : en haut, la marque, les sons, le nombre de joueurs en ligne (sauf
+     sous 380 px) et **Connexion** ou l'avatar ; en bas, une barre fixe avec
+     les cinq sections, icône et libellé.
+   - Attendu : aucun défilement horizontal.
+2. Passer d'une section à l'autre par la barre du bas.
+   - Attendu : l'onglet actif porte un trait violet ; la pastille du Club
+     reste lisible.
+3. Faire défiler jusqu'en bas de l'**Aide**, puis d'une partie.
+   - Attendu : rien n'est caché derrière la barre du bas.
+4. Ouvrir le menu du compte.
+   - Attendu : il tient dans l'écran.
+5. Élargir la fenêtre au-delà de 820 px.
+   - Attendu : les onglets remontent dans la barre du haut.
+
+## 12. Contrôles hors navigateur
 
 Avec `curl` sur l'application servie (`http://localhost:8080` sous Docker) :
 
@@ -402,7 +422,7 @@ Avec `curl` sur l'application servie (`http://localhost:8080` sous Docker) :
 
 `tests/http/smoke.sh <url>` rejoue ces contrôles et d'autres.
 
-## 12. Vérifications en base
+## 13. Vérifications en base
 
 ```
 SELECT name FROM schema_migrations ORDER BY name;

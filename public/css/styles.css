@@ -772,7 +772,7 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 }
 /* Barre : cinq onglets, sons, joueurs en ligne, compte. Mesuré sous Edge avec un pseudo de 16 caractères :
    981 px tout affiché ; sans le pseudo, 874 px connecté et 905 px déconnecté (bouton Connexion) ; 891 et
-   815 px une fois les onglets resserrés. En dessous, icônes seules. */
+   815 px une fois les onglets resserrés. En dessous, les onglets passent en bas de l'écran. */
 @media (max-width: 1000px) {
   .top-pseudo { display: none; }
 }
@@ -780,12 +780,40 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
   header { gap: 12px; }
   .mainnav a { padding: 0 10px; gap: 6px; }
 }
+/* Téléphone et petite tablette : la même navigation, fixée en bas de l'écran, à portée du pouce ; la barre du
+   haut garde la marque, les sons, les joueurs en ligne et le compte. */
 @media (max-width: 820px) {
-  /* Icônes seules : le libellé reste lu par les lecteurs d'écran. */
-  .nav-lbl {
-    position: absolute; width: 1px; height: 1px; overflow: hidden;
-    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  body { padding-bottom: calc(var(--lc-tab-h) + env(safe-area-inset-bottom, 0px)); }
+  .mainnav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+    justify-content: space-around; gap: 0;
+    height: calc(var(--lc-tab-h) + env(safe-area-inset-bottom, 0px));
+    padding: 0 4px env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    background: var(--lc-nav);
+    overflow: visible;
   }
+  .mainnav a {
+    flex: 1 1 0; flex-direction: column; justify-content: center; gap: 4px;
+    min-width: 0; height: 100%; padding: 0 2px;
+    border-radius: 0; font-size: 11px; font-weight: 500;
+  }
+  .mainnav a .ic { width: 20px; height: 20px; }
+  .mainnav a.active { background: transparent; color: #fff; font-weight: 600; }
+  /* Onglet actif : un trait violet au-dessus de l'icône. */
+  .mainnav a.active::before {
+    content: ''; position: absolute; top: 0; left: 28%; right: 28%; height: 3px;
+    border-radius: 0 0 3px 3px; background: var(--lc-violet-400);
+  }
+  .mainnav .badge { position: absolute; top: 6px; left: calc(50% + 6px); }
+}
+@media (max-width: 480px) {
+  header { padding: 0 16px; }
+}
+/* Déconnecté, la barre du haut demande 379 px avec le nombre de joueurs en ligne : en dessous, il s'efface
+   (la liste reste dans le Club). */
+@media (max-width: 380px) {
+  .top-online { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
