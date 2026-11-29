@@ -95,16 +95,54 @@ header {
 .top-icon .ic { width: 18px; height: 18px; }
 #btnSound[aria-pressed="false"] .ic-on,
 #btnSound[aria-pressed="true"] .ic-off { display: none; }
+/* Joueurs en ligne : un lien vers la liste du Club. */
 .top-online {
   display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+  height: 36px; padding: 0 10px; border-radius: var(--lc-r-pill);
   font-family: var(--lc-font-mono); font-size: 13px; font-variant-numeric: tabular-nums;
-  color: var(--lc-text-on-nav); white-space: nowrap;
+  color: var(--lc-text-on-nav); text-decoration: none; white-space: nowrap;
 }
+.top-online:hover { background: rgba(255, 255, 255, .12); color: #fff; }
 .top-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lc-succes-500); }
-.top-user {
-  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
-  font-size: 13.5px; font-weight: 600; color: #fff; white-space: nowrap;
+.top-login { flex-shrink: 0; height: 34px; padding: 0 16px; }
+
+/* Compte : avatar et pseudo ; dessous, le menu (profile.js). */
+.account { position: relative; flex-shrink: 0; }
+.account-btn {
+  height: 40px; padding: 0 8px 0 5px; gap: 8px;
+  border: 0; border-radius: var(--lc-r-pill);
+  background: transparent; color: #fff;
+  font-size: 13.5px; font-weight: 600;
 }
+.account-btn:hover:not(:disabled),
+.account-btn[aria-expanded="true"] { background: rgba(255, 255, 255, .12); }
+.account-btn > .ic { color: var(--lc-text-on-nav); transition: transform 120ms; }
+.account-btn[aria-expanded="true"] > .ic { transform: rotate(180deg); }
+.account-menu {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 6;
+  min-width: 240px; padding: 6px;
+  border: 1px solid var(--lc-border); border-radius: var(--lc-r-m);
+  background: var(--lc-card); box-shadow: var(--lc-ombre-pop);
+}
+.account-head {
+  display: flex; flex-direction: column; gap: 4px;
+  margin-bottom: 6px; padding: 10px 12px 12px;
+  border-bottom: 1px solid var(--lc-gris-100);
+}
+.account-head strong { font-size: 14px; color: var(--lc-text-strong); }
+.account-head .small { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.menu-item {
+  display: flex; align-items: center; justify-content: flex-start; gap: 10px;
+  width: 100%; height: 38px; padding: 0 12px;
+  border: 0; border-radius: var(--lc-r-s);
+  background: transparent; color: var(--lc-text-body);
+  font-size: 13.5px; font-weight: 500; text-decoration: none;
+}
+.menu-item:hover:not(:disabled) { background: var(--lc-gris-50); color: var(--lc-text-strong); }
+.menu-item .ic { color: var(--lc-text-muted); }
+.menu-item.danger { color: var(--lc-danger-600); }
+.menu-item.danger:hover:not(:disabled) { background: var(--lc-danger-50); color: var(--lc-danger-600); }
+.menu-item.danger .ic { color: currentColor; }
 .top-avatar {
   display: inline-flex; align-items: center; justify-content: center;
   width: 30px; height: 30px; border-radius: 50%;
@@ -580,7 +618,10 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
 }
 .pstat-bar span { flex: 0 1 0; }
 
-/* ---------- Accueil (#/jouer) : trois façons de jouer ---------- */
+/* ---------- Accueil (#/jouer) : invitation, trois façons de jouer ---------- */
+.welcome-card p { max-width: 62ch; font-size: 14px; line-height: 1.6; }
+.welcome-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.profile-wrap { max-width: 760px; margin: 0 auto; }
 .section-title { margin: 4px 0 14px; font-size: 18px; font-weight: 600; }
 .play-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .play-tile {
@@ -706,9 +747,6 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 .faq-a { padding: 0 4px 14px; }
 
 /* ---------- Adaptation à la largeur ---------- */
-@media (max-width: 1080px) {
-  .top-online, .top-pseudo { display: none; }
-}
 @media (max-width: 820px) {
   .grid2, .dm-layout { grid-template-columns: 1fr; }
   /* L'échiquier tient dans la vue : marges de la vue (48 px), coordonnées et leur écart (23 px). */
@@ -732,13 +770,17 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
   .help-defs { grid-template-columns: 1fr; gap: 0; }
   .help-defs dd { margin-bottom: 8px; }
 }
-/* Six onglets avec Admin, plus le bouton des sons : les libellés demandent 820 px, 740 px une fois les
-   onglets resserrés (mesuré sous Edge). En dessous, icônes seules. */
-@media (max-width: 860px) {
+/* Barre : cinq onglets, sons, joueurs en ligne, compte. Mesuré sous Edge avec un pseudo de 16 caractères :
+   981 px tout affiché ; sans le pseudo, 874 px connecté et 905 px déconnecté (bouton Connexion) ; 891 et
+   815 px une fois les onglets resserrés. En dessous, icônes seules. */
+@media (max-width: 1000px) {
+  .top-pseudo { display: none; }
+}
+@media (max-width: 920px) {
   header { gap: 12px; }
   .mainnav a { padding: 0 10px; gap: 6px; }
 }
-@media (max-width: 760px) {
+@media (max-width: 820px) {
   /* Icônes seules : le libellé reste lu par les lecteurs d'écran. */
   .nav-lbl {
     position: absolute; width: 1px; height: 1px; overflow: hidden;

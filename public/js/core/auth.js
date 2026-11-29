@@ -18,30 +18,47 @@ function renderProfileStats(s) {
   $('barL').style.flexGrow = s.l;
 }
 
+/* Initiales de l'avatar : la première lettre du pseudo, puis sa première majuscule suivante, ou sa deuxième
+   lettre (« DuelBlanc » → DB, « Alice » → AL). */
+function initialsOf(name) {
+  const rest = name.slice(1);
+  const second = (rest.match(/[A-Z]/) || [rest.charAt(0)])[0];
+  return (name.charAt(0) + second).toUpperCase();
+}
+
+/* Tout ce qui dépend du compte connecté : la barre (avatar et menu, ou bouton de connexion), l'invitation de
+   l'accueil et la page « Mon profil ». */
 function refreshProfileUI() {
   const registered = !!currentUser && currentUser.provider !== 'guest';
+  const admin = !!currentUser && currentUser.role === 'admin';
+  const role = admin ? ' <span class="role-badge">ADMIN</span>' : '';
+  $('topUser').hidden = !currentUser;
+  $('btnAuth').hidden = !!currentUser;
+  $('welcomeCard').hidden = !!currentUser;
+  if (currentUser) {
+    $('topAvatar').textContent = initialsOf(pseudo);
+    $('topPseudo').textContent = pseudo;
+    $('menuName').textContent = pseudo;
+    $('menuSub').innerHTML = (registered ? esc(currentUser.email || '') : 'Invité') + role;
+    $('menuAdmin').hidden = !admin;
+    $('menuRegister').hidden = registered;
+  } else {
+    closeAccountMenu();
+  }
   $('profileStats').hidden = !registered;
+  $('profileAuth').hidden = registered;
   if (registered) {
-    const s = currentUser.stats || { w: 0, l: 0, d: 0 };
-    const role = currentUser.role === 'admin' ? ' <span class="role-badge">ADMIN</span>' : '';
     $('profileLine').innerHTML = 'Connecté : <strong class="pseudo-tag">' + esc(pseudo) + '</strong>' + role + ' ' +
       '<span class="small">(' + esc(currentUser.email || '—') + ')</span>';
-    renderProfileStats(s);
-    $('btnAuth').style.display = 'none';
-    $('btnLogout').style.display = '';
+    renderProfileStats(currentUser.stats || { w: 0, l: 0, d: 0 });
   } else if (currentUser) {
     $('profileLine').innerHTML = 'Invité : <strong class="pseudo-tag">' + esc(pseudo) + '</strong> ' +
       '<span class="small">(crée un compte pour conserver tes statistiques)</span>';
-    $('btnAuth').style.display = '';
-    $('btnAuth').textContent = 'Créer un compte / Connexion';
-    $('btnLogout').style.display = '';
+    $('profileAuth').textContent = 'Créer un compte';
   } else {
     $('profileLine').textContent = 'Connecte-toi pour accéder aux fonctions en ligne.';
-    $('btnAuth').style.display = '';
-    $('btnAuth').textContent = 'Connexion / Créer un compte';
-    $('btnLogout').style.display = 'none';
+    $('profileAuth').textContent = 'Connexion / Créer un compte';
   }
-  $('navAdmin').style.display = (currentUser && currentUser.role === 'admin') ? '' : 'none';
 }
 
 /* Vrai si un compte (inscrit ou invité) est connecté ; sinon ouvre la fenêtre de connexion. */
@@ -51,8 +68,9 @@ function requirePseudo() {
   return true;
 }
 
-function openAuth() {
-  setAuthMode('login');
+/* Fenêtre de connexion, sur l'onglet mode : 'login' ou 'register'. */
+function openAuth(mode = 'login') {
+  setAuthMode(mode);
   $('authOverlay').classList.add('show');
   setTimeout(() => $('authPseudo').focus(), 60);
 }
@@ -68,7 +86,10 @@ function setAuthMode(m) {
 }
 $('tabLogin').addEventListener('click', () => setAuthMode('login'));
 $('tabRegister').addEventListener('click', () => setAuthMode('register'));
-$('btnAuth').addEventListener('click', openAuth);
+$('btnAuth').addEventListener('click', () => openAuth());
+$('welcomeAuth').addEventListener('click', () => openAuth());
+/* Invité connecté : son bouton ouvre la création de compte ; sinon, la connexion. */
+$('profileAuth').addEventListener('click', () => openAuth(currentUser ? 'register' : 'login'));
 $('authClose').addEventListener('click', () => $('authOverlay').classList.remove('show'));
 
 function finishLogin(user) {
@@ -108,6 +129,10 @@ $('authGuest').addEventListener('click', async () => {
   } catch (e) {
     $('authMsg').textContent = e.message;
   }
+});
+/* Depuis l'accueil, en un clic : le serveur choisit le pseudo (Invite_…). */
+$('welcomeGuest').addEventListener('click', async () => {
+  try { finishLogin((await api('auth', 'guest', {})).user); } catch (e) { alert(e.message); }
 });
 
 /* -------- Déconnexion -------- */
