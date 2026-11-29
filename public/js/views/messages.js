@@ -24,6 +24,25 @@ function showDmRoute() {
   if (inClub('messages')) { setRoute(path); rememberClubPath(); }
 }
 
+/* Changement de compte (déconnexion, connexion d'un autre compte) : rien de la messagerie du compte précédent
+   ne reste à l'écran, ni dans les liens vers le Club. */
+function resetMessages() {
+  dmPeer = null;
+  dmLastId = null;
+  dmUnreadKnown = null;
+  dmUnread = 0;
+  $('dmThreads').innerHTML = '';
+  $('dmLog').innerHTML = '';
+  $('dmTitle').textContent = 'Sélectionne une conversation';
+  $('dmInput').value = '';
+  $('dmInput').disabled = true;
+  $('dmSend').disabled = true;
+  $('dmBadge').hidden = true;
+  showDmRoute();
+  document.querySelector('.mainnav a[data-nav="club"]').setAttribute('href', '#/club');
+  renderClubBadge();
+}
+
 async function refreshThreads() {
   if (!currentUser) return;
   let data;

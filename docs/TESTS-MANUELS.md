@@ -181,6 +181,10 @@ tel quel. Aucune réponse 500.
    - Attendu : « Tu ne peux pas t’écrire à toi-même. »
 6. Bob suspendu par l'administration (section 7).
    - Attendu : Bob ne peut plus ni lire ni envoyer de messages privés.
+7. Alice, la conversation avec Bob ouverte, se déconnecte ; puis **Club** →
+   **Messages**.
+   - Attendu : ni la conversation ni la liste des conversations d'Alice ne
+     restent à l'écran ; aucune fenêtre de connexion ne s'ouvre d'elle-même.
 
 ## 6. Tournois
 

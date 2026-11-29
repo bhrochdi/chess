@@ -78,8 +78,9 @@ function finishLogin(user) {
   $('authPass').value = '';
   refreshProfileUI();
   heartbeat();
-  refreshThreads();
   LG = null;                // partie d'un autre compte (invité qui se connecte)
+  resetMessages();          // conversations d'un autre compte
+  refreshThreads();
   route(true);              // la vue affichée se relit pour ce compte
 }
 
@@ -116,6 +117,7 @@ $('btnLogout').addEventListener('click', async () => {
   currentUser = null;
   LG = null;
   renderLocal();
+  resetMessages();
   refreshProfileUI();
   go(DEFAULT_PATH);
 });
