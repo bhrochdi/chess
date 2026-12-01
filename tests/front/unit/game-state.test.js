@@ -13,6 +13,10 @@ test('état plus récent', () => {
   assertEqual(newer({ moves: [], status: 'playing' }, a), false, 'réponse en retard');
   assertEqual(newer({ moves: ['e4'], status: 'finished' }, a), true, 'statut changé');
   assertEqual(newer(a, null), true);
+  assertEqual(newer(a, { ...a, status: 'finished' }), false);
+  assertEqual(newer({ ...a, updatedAt: 10, drawOffer: 'b' }, { ...a, updatedAt: 11 }), false);
+  assertEqual(newer({ ...a, drawOffer: 'w' }, a), true);
+  assertEqual(newer({ ...a, drawOffer: 'b' }, { ...a, drawOffer: 'w' }), true);
 });
 
 test('coup UCI avec promotion', () => {
@@ -27,6 +31,7 @@ test('textes de fin', () => {
   assertEqual(endText(g('mat', '0-1', { mode: 'local' })), { title: 'Échec et mat', detail: 'Les Noirs remportent la partie en 2 coups.' });
   assertEqual(endText(g('abandon', '1-0')), { title: 'Abandon', detail: 'bob abandonne. alice gagne.' });
   assertEqual(endText(g('temps', '1-0', { mode: 'ai' })), { title: 'Temps écoulé', detail: 'Les Blancs gagnent au temps.' });
+  assertEqual(endText(g('temps', '1/2-1/2')).title, 'Partie nulle');
   assertEqual(endText(g('accord', '1/2-1/2')).title, 'Partie nulle');
   assertEqual(endText(g('pat', '1/2-1/2')).title, 'Pat');
   assertEqual(endText(g('50coups', '1/2-1/2')).detail, 'Règle des 50 coups : 50 coups sans prise ni mouvement de pion.');

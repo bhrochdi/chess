@@ -28,7 +28,7 @@ final class Arbiter
         if ($this->isThreefold($p, $repetitionKeys)) {
             return new Outcome(Result::Draw, EndReason::Threefold);
         }
-        if ($this->isInsufficientMaterial($p)) {
+        if (!self::hasMatingMaterial($p, Color::White) && !self::hasMatingMaterial($p, Color::Black)) {
             return new Outcome(Result::Draw, EndReason::InsufficientMaterial);
         }
 
@@ -49,29 +49,44 @@ final class Arbiter
         return $count >= 3;
     }
 
-    /** Ni pion, tour ou dame, et au plus un fou ou un cavalier en tout. */
-    private function isInsufficientMaterial(Position $p): bool
+    /** Possibilité matérielle de mater, y compris avec des pièces adverses bloquant leur propre roi. */
+    public static function hasMatingMaterial(Position $p, Color $side): bool
     {
-        $minors = 0;
+        $knights = 0;
+        $bishops = 0;
+        $bishopColours = [];
+        $pawnOrKnight = false;
+        $knightHelper = false;
         for ($i = 0; $i < 64; ++$i) {
-            $piece = $p->pieceAt(Square::fromIndex($i));
-            if ($piece === null) {
+            $square = Square::fromIndex($i);
+            $piece = $p->pieceAt($square);
+            if ($piece === null || $piece->type === PieceType::King) {
                 continue;
             }
-            switch ($piece->type) {
-                case PieceType::Pawn:
-                case PieceType::Rook:
-                case PieceType::Queen:
-                    return false;
-                case PieceType::Bishop:
-                case PieceType::Knight:
-                    ++$minors;
-                    break;
-                case PieceType::King:
-                    break;
+            $ours = $piece->color === $side;
+            if ($piece->type === PieceType::Bishop) {
+                $bishopColours[($square->file() + $square->rank()) % 2] = true;
+                if ($ours) {
+                    ++$bishops;
+                }
+            } elseif ($piece->type === PieceType::Knight) {
+                $pawnOrKnight = true;
+                if ($ours) {
+                    ++$knights;
+                }
+            } elseif ($ours) {
+                return true; // Pion promouvable, tour ou dame.
+            }
+            if (!$ours) {
+                $knightHelper = $knightHelper || $piece->type !== PieceType::Queen;
+                $pawnOrKnight = $pawnOrKnight || $piece->type === PieceType::Pawn;
             }
         }
 
-        return $minors <= 1;
+        if ($knights > 0) {
+            return $knights + $bishops >= 2 || $knightHelper;
+        }
+
+        return $bishops > 0 && ($pawnOrKnight || count($bishopColours) === 2);
     }
 }

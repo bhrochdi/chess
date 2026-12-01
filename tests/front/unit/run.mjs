@@ -13,6 +13,7 @@ let passed = 0;
 for (const file of readdirSync(here).filter((f) => f.endsWith('.test.js')).sort()) {
   const context = vm.createContext({ console });
   for (const src of sources) vm.runInContext(readFileSync(join(root, src), 'utf8'), context, { filename: src });
+  context.loadScript = src => vm.runInContext(readFileSync(join(root, src), 'utf8'), context, { filename: src });
   const tests = [];
   context.test = (name, fn) => tests.push([name, fn]);
   context.assertEqual = (actual, expected, label) => {
@@ -23,7 +24,7 @@ for (const file of readdirSync(here).filter((f) => f.endsWith('.test.js')).sort(
   vm.runInContext(readFileSync(join(here, file), 'utf8'), context, { filename: file });
   for (const [name, fn] of tests) {
     try {
-      fn();
+      await fn();
       passed++;
     } catch (e) {
       failed++;

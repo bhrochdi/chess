@@ -118,7 +118,10 @@ final class MoveGenerator
             if ($target !== null && $target->color !== $color) {
                 $this->addPawnMove($moves, $from, $to);
             } elseif ($target === null && $p->enPassant()?->index() === $to->index()) {
-                $moves[] = new Move($from, $to, MoveFlag::EnPassant);
+                $victim = $p->pieceAt(Square::at($to->file(), $from->rank()));
+                if ($victim?->type === PieceType::Pawn && $victim->color !== $color) {
+                    $moves[] = new Move($from, $to, MoveFlag::EnPassant);
+                }
             }
         }
 

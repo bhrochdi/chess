@@ -82,9 +82,28 @@ final class PositionTest extends TestCase
         self::assertSame('e1', $p->kingSquare(Color::White)?->toAlgebraic());
     }
 
-    public function testRepetitionKeyIsFirstFourFields(): void
+    public function testInitialRepetitionKey(): void
     {
         self::assertSame('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -', Position::initial()->repetitionKey());
+    }
+
+    #[DataProvider('enPassantKeys')]
+    public function testRepetitionKeyCountsOnlyLegalEnPassant(string $fen, string $expected): void
+    {
+        $position = Position::fromFen($fen);
+        self::assertSame($fen, $position->toFen());
+        self::assertSame($expected, explode(' ', $position->repetitionKey())[3]);
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function enPassantKeys(): iterable
+    {
+        yield 'aucun pion adjacent' => ['4k3/8/8/3p4/8/8/8/4K3 w - d6 0 2', '-'];
+        yield 'prise légale des blancs' => ['4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2', 'd6'];
+        yield 'prise légale des noirs' => ['4k3/8/8/8/3Pp3/8/8/4K3 b - d3 0 2', 'd3'];
+        yield 'pion cloué' => ['k3r3/8/8/3pP3/8/8/8/4K3 w - d6 0 2', '-'];
+        yield 'deux pions dont un cloué' => ['k3r3/8/8/2PpP3/8/8/8/4K3 w - d6 0 2', 'd6'];
+        yield 'prise découvrant la tour sur la rangée' => ['k7/8/8/r4pPK/8/8/8/8 w - f6 0 2', '-'];
     }
 
     public function testApplyDoublePush(): void

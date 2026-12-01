@@ -619,32 +619,87 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
 .pstat-bar span { flex: 0 1 0; }
 
 /* ---------- Accueil (#/jouer) : invitation, trois façons de jouer ---------- */
-.welcome-card p { max-width: 62ch; font-size: 14px; line-height: 1.6; }
-.welcome-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+#view-play { max-width: 1200px; }
+.club-hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: center; min-height: clamp(300px, 29vw, 380px);
+  border-radius: var(--lc-r-l); padding: clamp(28px, 5vw, 72px);
+  background: #240e22; color: #fff5ec;
+}
+.club-hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -2;
+  background: url("../img/salon-cavalier.webp") center right / cover no-repeat;
+}
+.hero-copy { max-width: 53%; }
+.hero-kicker {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+  color: #edcfee; font: 600 11px/1.4 var(--lc-font-mono);
+  letter-spacing: .14em; text-transform: uppercase;
+}
+.hero-kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+.club-hero h2 {
+  font: 500 clamp(52px, 6.2vw, 84px)/1 Georgia, serif;
+  letter-spacing: -.06em; color: inherit;
+}
+.club-hero em { font-weight: 400; color: #e9c9f0; }
+.hero-summary { max-width: 38ch; margin-top: 15px; font-size: 16px; line-height: 1.5; color: #f0e1ed; }
+.welcome-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 24px; }
+.welcome-actions .primary { background: #f3e3f4; border-color: transparent; color: #29172b; }
+.welcome-actions .primary:hover:not(:disabled) { background: #fff; color: #29172b; }
+.welcome-actions .primary span { margin-left: 5px; }
+#welcomeAuth { background: transparent; border-color: transparent; color: #fff5ec; text-decoration: underline; text-underline-offset: 4px; }
+.hero-copy button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .profile-wrap { max-width: 760px; margin: 0 auto; }
-.section-title { margin: 4px 0 14px; font-size: 18px; font-weight: 600; }
+.section-title { margin: 8px 0 16px; font-size: clamp(22px, 3vw, 30px); font-weight: 600; letter-spacing: -.045em; }
 .play-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .play-tile {
-  display: flex; flex-direction: column; gap: 6px;
-  padding: 22px;
-  border: 1.5px solid var(--lc-border); border-radius: var(--lc-r-l);
-  background: var(--lc-card); box-shadow: var(--lc-ombre);
+  --tile-ink: #614292; --tile-tint: #ede6fa;
+  position: relative; display: flex; flex-direction: column; gap: 6px;
+  padding: 24px; border: 1px solid var(--lc-border); border-radius: var(--lc-r-m);
+  background: linear-gradient(125deg, color-mix(in srgb, var(--tile-tint) 34%, white), white 78%);
   color: var(--lc-text-body); text-decoration: none;
-  transition: border-color 120ms, box-shadow 120ms;
 }
-.play-tile:hover { border-color: var(--lc-accent); box-shadow: var(--lc-ombre-pop); color: var(--lc-text-body); }
+.play-tile:nth-child(2) { --tile-ink: #31625d; --tile-tint: #dfefea; }
+.play-tile:nth-child(3) { --tile-ink: #875036; --tile-tint: #f7e8dc; }
+.play-tile::after {
+  content: ""; position: absolute; top: 24px; right: 23px;
+  width: 9px; height: 9px; border: solid var(--tile-ink); border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+.play-tile:hover, .play-tile:focus-visible { border-color: var(--tile-ink); color: var(--lc-text-body); }
 .play-tile-ic {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 48px; height: 48px; margin-bottom: 8px;
-  border-radius: 50%; background: var(--lc-violet-50); color: var(--lc-violet-600);
+  width: 46px; height: 46px; margin-bottom: 12px;
+  border-radius: var(--lc-r-m); background: var(--tile-tint); color: var(--tile-ink);
 }
-.play-tile-ic .ic { width: 24px; height: 24px; }
+.play-tile-ic .ic { width: 23px; height: 23px; }
 .play-tile-name {
-  font-family: var(--lc-font-titre); font-size: 19px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em;
+  font-family: var(--lc-font-titre); font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -.03em;
   color: var(--lc-text-strong);
 }
 .play-tile-sub { font-size: 13.5px; line-height: 1.5; color: var(--lc-text-muted); }
 .play-help { text-align: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .club-hero::before { animation: hero-reveal 1.1s ease-out both; }
+  .hero-copy, .overlay.show .modal { animation: club-enter 260ms ease-out both; }
+  .play-tiles { animation: club-enter 380ms 70ms ease-out backwards; }
+  .play-tile { transition: transform 180ms ease, border-color 180ms, box-shadow 180ms; }
+  .sq.selected .pc { transform: translateY(-5%) scale(1.06); }
+  .sq.move-hint::before, .sq.capture-hint::before { animation: hint-in 150ms ease-out; }
+  .sq.piece-arrives { z-index: 2; }
+  .piece-arrives .pc { animation: piece-arrives 200ms cubic-bezier(.22,.7,.25,1); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .play-tile:hover { transform: translateY(-4px); box-shadow: 0 9px 22px -13px var(--tile-ink); }
+}
+@keyframes hero-reveal { from { transform: scale(1.035); } to { transform: scale(1); } }
+@keyframes club-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes hint-in { from { opacity: 0; transform: scale(.6); } }
+@keyframes piece-arrives {
+  from { transform: translate(calc(var(--from-file) * var(--cell)), calc(var(--from-rank) * var(--cell))); }
+  to { transform: none; }
+}
 
 /* ---------- Retour vers la page parente (tournoi → liste) ---------- */
 .back-link {
@@ -762,6 +817,23 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
   .play-tile { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 16px; row-gap: 2px; align-items: center; padding: 16px 18px; }
   .play-tile-ic { grid-row: 1 / span 2; margin: 0; }
   .play-tile-name { font-size: 17px; }
+  .play-tile { padding-right: 40px; }
+  .play-tile::after { top: calc(50% - 4px); }
+}
+@media (max-width: 680px) {
+  #view-play { padding: 16px 14px 32px; }
+  .club-hero { align-items: flex-end; min-height: 0; padding: 142px 20px 24px; }
+  .club-hero::before { background-size: auto 230px; background-position: right top; }
+  .club-hero::after {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(to bottom, transparent 72px, #240e22 230px);
+  }
+  .hero-copy { max-width: 100%; }
+  .hero-kicker { margin-bottom: 8px; }
+  .club-hero h2 { font-size: clamp(46px, 9vw, 60px); }
+  .hero-summary { font-size: 14px; margin-top: 10px; }
+  .welcome-actions { margin-top: 15px; }
+  #welcomeAuth { padding-inline: 2px; font-size: 13px; }
 }
 @media (max-width: 480px) {
   .sub-long { display: none; }

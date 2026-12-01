@@ -4,15 +4,15 @@
 ============================================================ */
 let OR = null;              // partie reçue du serveur
 let orReceivedAt = 0;
-let onlineId = null;
+let onlinePage = null;      // nouvelle identité à chaque ouverture ou changement de compte
 let onlinePoll = null;
 let onlineBusy = false;
 let orFlagAsked = false;
-let orViewer = null;        // compte pour lequel OR a été reçu (yourColor et les coups légaux en dépendent)
 let lastChatId = null;      // dernier commentaire affiché : null avant la première réponse, 0 pour un fil vide
 
 const viewerId = () => (currentUser ? currentUser.id : null);
 
+const stillOpen = page => !!page && page === onlinePage && page.viewer === viewerId();
 const isMyTurn = () => !!OR && OR.status === 'playing' && OR.legalMoves.length > 0;
 const playerNames = () => ({ w: OR.white ? OR.white.pseudo : '— attente —', b: OR.black ? OR.black.pseudo : '— attente —' });
 
@@ -32,37 +32,45 @@ const onlineBoard = ServerBoard($('onlineBoard'), {
 });
 
 /* Garde l'état le plus récent : une réponse en retard ne fait pas reculer l'échiquier. */
-function adoptOnline(game, force) {
-  if (!force && OR && OR.id === game.id && !newer(game, OR) && game.drawOffer === OR.drawOffer && orViewer === viewerId()) return;
+function adoptOnline(page, game) {
+  if (!stillOpen(page) || game.id !== page.id || !newer(game, OR)) return;
   const before = OR && OR.id === game.id ? OR : null;
   OR = game;
-  orViewer = viewerId();
+  $('onlineLoading').hidden = true;
+  $('onlineGameUI').style.display = '';
   orReceivedAt = Date.now();
   orFlagAsked = false;
   onlineBoard.clearSel();
   renderOnline();
   playSounds(gameSoundCues(before, game));
-  if (before && before.status !== 'finished' && game.status === 'finished') showServerEnd(game);
+  if (before && before.status !== 'finished' && game.status === 'finished') showServerEnd(game, () => stillOpen(page) && currentView === 'online');
 }
 
 async function onlineRequest(action, payload = {}) {
-  if (!OR || onlineBusy) return;
+  const page = onlinePage;
+  if (!stillOpen(page) || OR?.id !== page.id || onlineBusy || currentView !== 'online') return;
   onlineBusy = true;
   try {
-    adoptOnline((await api('games', action, Object.assign({ id: OR.id }, payload))).game, true);
+    const res = await api('games', action, { ...payload, id: page.id });
+    adoptOnline(page, res.game);
   } catch (e) {
-    if (e.status === 409) { try { adoptOnline((await api('games', 'get', { id: OR.id })).game, true); } catch (_) { /* reste affichée */ } }
-    if (e.status !== 409 || !/avancé/.test(e.message)) alert(e.message);
+    if (!stillOpen(page)) return;
+    if (e.status === 409) {
+      try { adoptOnline(page, (await api('games', 'get', { id: page.id })).game); } catch (_) { /* prochain passage */ }
+    }
+    if (stillOpen(page) && (e.status !== 409 || !/avancé/.test(e.message))) alert(e.message);
   } finally {
-    onlineBusy = false;
-    renderOnline();
+    if (stillOpen(page)) {
+      onlineBusy = false;
+      renderOnline();
+    }
   }
 }
 
 /* #/partie/<id> : la partie, jouée, regardée ou revue. #/partie seule ramène à la partie ouverte, ou aux
    parties en cours. */
 defineRoute('partie', ([id]) => {
-  if (!id) { go(onlineId ? '/partie/' + encodeURIComponent(onlineId) : '/regarder', true); return; }
+  if (!id) { go(onlinePage ? '/partie/' + encodeURIComponent(onlinePage.id) : '/regarder', true); return; }
   showView('online');
   openOnlineGame(id);
 });
@@ -75,14 +83,18 @@ function enterOnlineGame(id) {
 /* Affiche la partie id et la relit toutes les 2,5 s ; déjà ouverte, elle est redessinée (onglet, titre) et
    relue. */
 function openOnlineGame(id) {
-  if (id === onlineId) { renderOnline(); syncOnline(); return; }
-  onlineId = id;
+  if (stillOpen(onlinePage) && onlinePage.id === id) { renderOnline(); syncOnline(); return; }
+  onlinePage = { id, viewer: viewerId() };
+  onlineBusy = false;
+  replayLoading = null;
   OR = null;
   replayFrames = null;
   lastChatId = null;
   $('gameChatLog').innerHTML = '';
+  $('onlineLoading').hidden = false;
   $('onlineEmpty').style.display = 'none';
-  $('onlineGameUI').style.display = '';
+  $('onlineGameUI').style.display = 'none';
+  $('gameChatInput').value = '';
   syncOnline();
   if (onlinePoll) clearInterval(onlinePoll);
   onlinePoll = setInterval(() => { if (!document.hidden) syncOnline(); }, 2500);
@@ -92,8 +104,9 @@ function openOnlineGame(id) {
    retiré, adresse fausse), la vue l'annonce. */
 function closeOnlineGame(missing) {
   if (onlinePoll) clearInterval(onlinePoll);
-  onlinePoll = null; OR = null; onlineId = null;
+  onlinePoll = null; OR = null; onlinePage = null; onlineBusy = false;
   $('onlineGameUI').style.display = 'none';
+  $('onlineLoading').hidden = true;
   $('onlineEmpty').style.display = missing ? '' : 'none';
   if (missing && currentView === 'online') { setNavSection(null); setTitle('Partie introuvable'); }
 }
@@ -105,8 +118,9 @@ function leaveOnlineGame() {
 }
 
 /* Retire un défi que personne n'a rejoint ; s'il vient d'être rejoint, le serveur refuse et la partie s'affiche. */
-async function cancelChallenge(id) {
+async function cancelChallenge(id, page = null) {
   if (!await askConfirm('Annuler le défi ?', 'Il disparaîtra de la liste des parties ouvertes.')) return false;
+  if (page && (!stillOpen(page) || currentView !== 'online')) return false;
   try {
     await api('games', 'cancel', { id });
     return true;
@@ -118,7 +132,10 @@ async function cancelChallenge(id) {
 
 $('btnCancelChallenge').addEventListener('click', async () => {
   if (!OR || OR.status !== 'open') return;
-  if (await cancelChallenge(OR.id)) leaveOnlineGame();
+  const page = onlinePage;
+  const cancelled = await cancelChallenge(OR.id, page);
+  if (!stillOpen(page) || currentView !== 'online') return;
+  if (cancelled) leaveOnlineGame();
   else syncOnline();
 });
 
@@ -129,18 +146,16 @@ $('btnOnlineLeave').addEventListener('click', () => {
 /* Relecture périodique : la version affichée est renvoyée au serveur, qui répond « unchanged » si rien
    n'a bougé. Elle ne vaut que pour la même partie et le même compte. */
 async function syncOnline() {
-  if (!onlineId) return;
-  const gameId = onlineId;
-  const known = OR && OR.id === gameId && orViewer === viewerId() ? OR.version : null;
+  const page = onlinePage;
+  if (!stillOpen(page)) return;
+  const known = OR?.version;
   try {
-    const res = await api('games', 'get', known ? { id: gameId, known } : { id: gameId });
-    if (gameId !== onlineId) return;      // une autre partie a été ouverte entre-temps
-    if (!res.unchanged) adoptOnline(res.game);
+    const res = await api('games', 'get', known ? { id: page.id, known } : { id: page.id });
+    if (!res.unchanged) adoptOnline(page, res.game);
   } catch (e) {
-    if (e.status === 404 && gameId === onlineId) { closeOnlineGame(true); return; }
-    /* sinon : prochain passage */
+    if (e.status === 404 && stillOpen(page)) { closeOnlineGame(true); return; }
   }
-  await syncGameChat();
+  if (stillOpen(page)) await syncGameChat();
 }
 
 function renderOnline() {
@@ -191,16 +206,17 @@ function renderOnline() {
 
 /* -------- Relecture coup par coup -------- */
 async function loadReplay(id) {
-  if (replayLoading === id) return;
-  replayLoading = id;
+  const page = onlinePage;
+  if (replayLoading === page) return;
+  replayLoading = page;
   try {
     const { replay } = await api('games', 'replay', { id });
-    if (!OR || OR.id !== id) return;
+    if (!stillOpen(page) || OR?.id !== id) return;
     replayFrames = replay;
     replayPly = replay.frames.length - 1;   // on arrive sur la position finale
     renderOnline();
   } catch (e) { /* la feuille de partie reste lisible ; nouvel essai au prochain affichage */ }
-  finally { if (replayLoading === id) replayLoading = null; }
+  finally { if (replayLoading === page) replayLoading = null; }
 }
 
 function goReplay(ply) {
@@ -245,17 +261,18 @@ setInterval(async () => {
   if (OR.yourColor === OR.clock.running) warnLowTime(OR.id, OR.clock.running, left);
   if (!orFlagAsked && left <= 0) {
     orFlagAsked = true;
-    const id = OR.id;
+    const page = onlinePage;
     try {
-      const { game } = await api('games', 'get', { id });
-      if (id === onlineId) adoptOnline(game);
+      const { game } = await api('games', 'get', { id: page.id });
+      adoptOnline(page, game);
     } catch (e) { /* prochain tic */ }
   }
 }, 300);
 
 $('btnResign').addEventListener('click', async () => {
   if (!OR || OR.status !== 'playing') return;
-  if (await askConfirm('Abandonner ?', 'La partie sera comptée perdue.')) onlineRequest('resign');
+  const page = onlinePage;
+  if (await askConfirm('Abandonner ?', 'La partie sera comptée perdue.') && stillOpen(page)) onlineRequest('resign');
 });
 $('btnDraw').addEventListener('click', () => onlineRequest('offerDraw'));
 $('btnOnlinePgn').addEventListener('click', async () => {
@@ -265,11 +282,12 @@ $('btnOnlinePgn').addEventListener('click', async () => {
 
 /* -------- Commentaires en direct sur la partie -------- */
 async function syncGameChat() {
-  if (!onlineId) return;
-  const gameId = onlineId;
+  const page = onlinePage;
+  if (!stillOpen(page)) return;
+  const gameId = page.id;
   let res;
   try { res = await api('game-comments', 'list', lastChatId === null ? { gameId } : { gameId, known: lastChatId }); } catch (e) { return; }
-  if (res.unchanged || gameId !== onlineId) return;
+  if (res.unchanged || !stillOpen(page)) return;
   const last = res.comments.length ? res.comments[res.comments.length - 1].id : 0;
   if (last === lastChatId) return;
   lastChatId = last;
@@ -278,11 +296,18 @@ async function syncGameChat() {
 $('gameChatSend').addEventListener('click', sendGameChat);
 $('gameChatInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendGameChat(); });
 async function sendGameChat() {
-  if (!requirePseudo() || !onlineId) return;
+  const page = onlinePage;
+  if (!requirePseudo() || !stillOpen(page)) return;
   const v = $('gameChatInput').value.trim();
   if (!v) return;
   $('gameChatInput').value = '';
   /* Commentaire refusé : le texte revient dans le champ. */
-  try { await api('game-comments', 'send', { gameId: onlineId, text: v }); } catch (e) { if (!$('gameChatInput').value) $('gameChatInput').value = v; alert(e.message); }
-  await syncGameChat();
+  try {
+    await api('game-comments', 'send', { gameId: page.id, text: v });
+  } catch (e) {
+    if (!stillOpen(page)) return;
+    if (!$('gameChatInput').value) $('gameChatInput').value = v;
+    alert(e.message);
+  }
+  if (stillOpen(page)) await syncGameChat();
 }

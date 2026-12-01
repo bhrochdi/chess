@@ -12,7 +12,12 @@ function remainingMs(clock, color, receivedAt, now) {
 /* Vrai si l'état a est plus récent que b (une réponse en retard ne fait pas reculer l'échiquier). */
 function newer(a, b) {
   if (!b) return true;
-  return a.moves.length > b.moves.length || a.status !== b.status;
+  if (a.moves.length !== b.moves.length) return a.moves.length > b.moves.length;
+  // Une partie en ligne avance de défi à partie en cours, puis à partie terminée.
+  if (a.status !== b.status) return b.status !== 'finished' && a.status !== 'open';
+  if (a.updatedAt !== b.updatedAt) return a.updatedAt > b.updatedAt;
+  // Une contre-proposition peut être enregistrée à la même milliseconde.
+  return !!a.drawOffer && a.drawOffer !== b.drawOffer;
 }
 
 /* Relecture : la partie telle qu'elle était après le demi-coup ply (0 = position de départ), à partir des
@@ -100,7 +105,9 @@ function endText(game) {
     case 'materiel': return { title: 'Partie nulle', detail: 'Matériel insuffisant pour mater.' };
     case 'accord': return { title: 'Partie nulle', detail: 'Nulle par accord mutuel.' };
     case 'abandon': return { title: 'Abandon', detail: verb(loser, 'abandonne', 'abandonnent') + '. ' + verb(winner, 'gagne', 'gagnent') + '.' };
-    case 'temps': return { title: 'Temps écoulé', detail: verb(winner, 'gagne', 'gagnent') + ' au temps.' };
+    case 'temps':
+      if (!winner) return { title: 'Partie nulle', detail: 'Temps écoulé. Le camp adverse manque de matériel pour mater.' };
+      return { title: 'Temps écoulé', detail: verb(winner, 'gagne', 'gagnent') + ' au temps.' };
     case 'admin': return { title: 'Partie close', detail: 'Clôturée par l’administration.' };
     default: return { title: 'Partie terminée', detail: '' };
   }

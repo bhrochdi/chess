@@ -91,6 +91,8 @@ async function http() {
   }
   await until(page, () => document.querySelectorAll('#localBoard .sq').length === 64, null, { timeout: T });
 
+  await wait('#welcomeTitle', { state: 'visible' });
+
   S('inscription');
   await page.click('#btnAuth');
   await page.click('#tabRegister');
@@ -157,6 +159,8 @@ async function http() {
   await until(page,
     () => [...document.querySelectorAll('#localMoves .ply')].filter((s) => s.textContent.trim()).length >= 2,
     null, { timeout: T });
+
+  await wait('#localBoard .piece-arrives .pc');
 
   S('annulation contre l\'ordinateur');
   await page.click('#btnLocalUndo');

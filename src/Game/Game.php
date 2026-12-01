@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LeCercle\Game;
 
 use LeCercle\Chess\Ai\AiLevel;
+use LeCercle\Chess\Arbiter;
 use LeCercle\Chess\Color;
 use LeCercle\Chess\Move;
 use LeCercle\Chess\MoveFlag;
@@ -259,7 +260,9 @@ final class Game
         if ($flagged === null) {
             return false;
         }
-        $this->finish(self::winOf($flagged->opponent()), FinishReason::Time, $now);
+        $opponent = $flagged->opponent();
+        $result = Arbiter::hasMatingMaterial($this->position, $opponent) ? self::winOf($opponent) : Result::Draw;
+        $this->finish($result, FinishReason::Time, $now);
 
         return true;
     }
