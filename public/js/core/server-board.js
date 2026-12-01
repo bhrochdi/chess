@@ -3,6 +3,7 @@
    Le serveur décide (coups légaux, pendule, fin) ; ce fichier dessine l'état reçu. */
 
 const PIECE_VALUE = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0 };
+const PLY_FLASH_MS = 900;   // durée de ply-flash (styles.css)
 
 /* Pièce d'une case. Blancs : glyphe contour (♔…♙), posé sur le glyphe plein que la feuille de style dessine
    depuis data-fill ; le texte de la case reste ainsi le glyphe de la pièce. Noirs : glyphe plein seul.
@@ -88,6 +89,14 @@ function ServerBoard(boardEl, opts) {
       }
     }
     const last = game.lastMove ? [squareOf(game.lastMove.from), squareOf(game.lastMove.to)] : [];
+    /* Un coup qui vient d'être joué (et lui seul, pas un simple redessin) anime le plateau : dernier coup qui
+       s'allume, éclat sur une prise, pouls sur le roi mis en échec. */
+    boardEl.classList.toggle('fresh', Boolean(advanced));
+    let captured = false;
+    if (advanced && last.length && previous.fen) {
+      const to = last[1];
+      captured = Boolean(parseFen(previous.fen).board[to.r][to.c]);
+    }
     for (let i = 0; i < 64; i++) {
       const vr = Math.floor(i / 8), vc = i % 8;
       const r = opts.flipped() ? 7 - vr : vr;
@@ -104,6 +113,7 @@ function ServerBoard(boardEl, opts) {
       if (last.some(s => s.r === r && s.c === c)) sq.classList.add('lastmove');
       if (selected && selected.r === r && selected.c === c) sq.classList.add('selected');
       if (king && king.r === r && king.c === c) sq.classList.add('in-check');
+      if (captured && last[1].r === r && last[1].c === c) sq.classList.add('capture-burst');
       if (targets.some(u => u.slice(2, 4) === nameOf(r, c))) sq.classList.add(p ? 'capture-hint' : 'move-hint');
       const act = () => onSquare(r, c);
       sq.addEventListener('click', act);
@@ -173,6 +183,17 @@ function renderServerMoves(el, game, onPick) {
       el.appendChild(ply);
     }
   }
+  /* Le coup qui vient de s'ajouter à la feuille s'allume. Un redessin sans nouveau coup ne rejoue rien ; s'il
+     survient pendant l'éclairage (la fin de la requête redessine aussitôt), l'animation reprend où elle en était. */
+  const key = (game.id || '') + ':' + game.moves.length;
+  const [shownId, shownN] = (el.dataset.plies || '').split(':');
+  if (shownId === String(game.id || '') && game.moves.length > +shownN) el.plyNew = { key, at: Date.now() };
+  el.dataset.plies = key;
+  const since = el.plyNew && el.plyNew.key === key ? Date.now() - el.plyNew.at : Infinity;
+  if (since < PLY_FLASH_MS && !replaying && currentEl) {
+    currentEl.classList.add('ply-new');
+    currentEl.style.animationDelay = -since + 'ms';
+  }
   if (replaying && currentEl) el.scrollTop = Math.max(0, currentEl.offsetTop - el.offsetTop - el.clientHeight / 2);
   else if (!replaying) el.scrollTop = el.scrollHeight;
 }
@@ -186,6 +207,12 @@ function renderServerClocks(el, game, names, receivedAt) {
     const ms = remainingMs(game.clock, col, receivedAt, Date.now());
     if (game.clock && game.status === 'playing' && game.clock.running === col) d.classList.add('running');
     if (ms !== null && ms <= 0) d.classList.add('flag');
+    /* Moins de 10 s : la pendule bat. La pendule est redessinée sans cesse : le battement est calé sur l'heure,
+       pour reprendre où il en était au lieu de repartir de zéro à chaque dessin. */
+    else if (d.classList.contains('running') && ms !== null && ms <= LOW_TIME_MS) {
+      d.classList.add('low');
+      d.style.animationDelay = -(Date.now() % 1000) + 'ms';
+    }
     d.innerHTML = '<span class="who">' + esc(names[col]) + '</span>' + fmtClock(ms === null ? null : ms / 1000);
     el.appendChild(d);
   }

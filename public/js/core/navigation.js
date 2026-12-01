@@ -26,6 +26,38 @@ function setNavSection(section) {
     if (on) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
+  placeNavInk();
+}
+
+/* Repère de l'onglet actif : une seule pastille (ou, sur téléphone, un trait) qui glisse d'un onglet à l'autre.
+   La feuille de style la place d'après --ink-x et --ink-w, mesurés ici. */
+const navEl = document.querySelector('.mainnav');
+const navInk = document.createElement('span');
+navInk.className = 'nav-ink';
+navInk.setAttribute('aria-hidden', 'true');
+navEl.prepend(navInk);
+navEl.classList.add('has-ink');
+
+function placeNavInk() {
+  const a = navEl.querySelector('a.active');
+  navInk.classList.toggle('off', !a);
+  if (!a) return;
+  navEl.style.setProperty('--ink-x', a.offsetLeft + 'px');
+  navEl.style.setProperty('--ink-w', a.offsetWidth + 'px');
+  /* Première pose sans glissement : la pastille n'arrive pas du bord gauche au chargement. */
+  if (!navInk.classList.contains('ready')) requestAnimationFrame(() => navInk.classList.add('ready'));
+}
+window.addEventListener('resize', placeNavInk);
+if (document.fonts) document.fonts.ready.then(placeNavInk);
+
+/* Entrée d'une vue : ses cartes et les lignes de ses listes arrivent en cascade (styles.css, .entering). La classe
+   ne dure qu'un instant : les listes redessinées par les rafraîchissements ne rejouent pas l'entrée. */
+let enteringTimer = null;
+function markEntering(el) {
+  document.querySelectorAll('.view.entering').forEach(x => x.classList.remove('entering'));
+  el.classList.add('entering');
+  clearTimeout(enteringTimer);
+  enteringTimer = setTimeout(() => el.classList.remove('entering'), 1400);
 }
 
 /* Titre de l'onglet du navigateur : « title — Le Cercle », ou le titre du site. */
@@ -36,9 +68,9 @@ function setTitle(title) {
 /* Affiche la vue v (élément #view-v) : sa section (data-nav) est marquée, son titre (data-title, ou title)
    donné à la page. */
 function showView(v, title) {
-  if (v !== currentView) window.scrollTo(0, 0);
-  currentView = v;
   const el = $('view-' + v);
+  if (v !== currentView) { window.scrollTo(0, 0); markEntering(el); }
+  currentView = v;
   document.querySelectorAll('.view').forEach(x => x.classList.toggle('active', x === el));
   setNavSection(el.dataset.nav || null);
   setTitle(title === undefined ? el.dataset.title : title);
