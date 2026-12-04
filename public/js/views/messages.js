@@ -1,20 +1,28 @@
 'use strict';
 /* ============================================================
-   MESSAGERIE PRIVÉE (api/direct-messages.php)
+   MESSAGERIE PRIVÉE (#/club/messages/<pseudo>) — api/direct-messages.php
 ============================================================ */
 let dmPeer = null;           // { id, pseudo }
 let dmLastId = null;         // dernier message affiché : null avant la première réponse, 0 pour une conversation vide
 let dmUnreadKnown = null;    // { userId, total } : non-lus au passage précédent ; une hausse sonne
+let dmUnread = 0;            // nombre affiché par la pastille du sous-onglet (0 si masquée)
 
-const dmPath = peerPseudo => '/messages/' + encodeURIComponent(peerPseudo);
+const dmPath = peerPseudo => '/club/messages/' + encodeURIComponent(peerPseudo);
 
-/* #/messages/<pseudo> : la conversation avec ce joueur ; #/messages seule garde la conversation ouverte. */
-defineRoute('messages', ([peer]) => {
-  showView('dm');
+/* Sous-onglet Messages du Club : la conversation avec peer ; sans peer, la conversation ouverte reste. */
+function showMessages(peer) {
   if (peer && !(dmPeer && dmPeer.pseudo.toLowerCase() === peer.toLowerCase())) openThread(peer);
-  else if (!peer && dmPeer) setRoute(dmPath(dmPeer.pseudo));
+  else if (!peer && dmPeer) showDmRoute();
   refreshThreads();
-});
+}
+
+/* L'adresse, le sous-onglet Messages et l'onglet Club mènent à la conversation ouverte, avec le pseudo
+   tel que le serveur l'écrit. */
+function showDmRoute() {
+  const path = dmPeer ? dmPath(dmPeer.pseudo) : '/club/messages';
+  document.querySelector('.subnav a[data-club="messages"]').setAttribute('href', '#' + path);
+  if (inClub('messages')) { setRoute(path); rememberClubPath(); }
+}
 
 async function refreshThreads() {
   if (!currentUser) return;
@@ -35,22 +43,24 @@ async function refreshThreads() {
     box.appendChild(b);
   }
   const badge = $('dmBadge');
-  if (data.unreadTotal > 0 && currentView !== 'dm') { badge.textContent = data.unreadTotal > 9 ? '9+' : data.unreadTotal; badge.hidden = false; }
+  dmUnread = data.unreadTotal > 0 && !inClub('messages') ? data.unreadTotal : 0;
+  if (dmUnread) { badge.textContent = dmUnread > 9 ? '9+' : dmUnread; badge.hidden = false; }
   else badge.hidden = true;
+  renderClubBadge();
 }
 setInterval(() => { if (!document.hidden && currentUser) refreshThreads(); }, 8000);
 
-/* Ouvre la conversation avec peerPseudo ; l'adresse prend le pseudo tel que le serveur l'écrit, ou revient à
-   la conversation précédente si ce joueur n'existe pas. */
+/* Ouvre la conversation avec peerPseudo ; si ce joueur n'existe pas, l'adresse revient à la conversation
+   précédente. */
 async function openThread(peerPseudo) {
   if (!requirePseudo()) return;
   try { dmPeer = (await api('direct-messages', 'open', { pseudo: peerPseudo })).peer; }
   catch (e) {
     alert(e.message);
-    if (currentView === 'dm') setRoute(dmPeer ? dmPath(dmPeer.pseudo) : '/messages');
+    showDmRoute();
     return;
   }
-  if (currentView === 'dm') setRoute(dmPath(dmPeer.pseudo));
+  showDmRoute();
   dmLastId = null;
   $('dmTitle').textContent = 'Conversation avec ' + dmPeer.pseudo;
   $('dmInput').disabled = false;
@@ -73,7 +83,7 @@ async function refreshDm() {
   dmLastId = last;
   renderChatLog($('dmLog'), chatEntries(res.messages));
 }
-setInterval(() => { if (!document.hidden && currentView === 'dm' && dmPeer) refreshDm(); }, 3000);
+setInterval(() => { if (!document.hidden && inClub('messages') && dmPeer) refreshDm(); }, 3000);
 
 $('dmNewBtn').addEventListener('click', () => {
   const v = $('dmNewPeer').value.trim();

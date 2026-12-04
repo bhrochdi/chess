@@ -25,7 +25,8 @@ le code qui la porte.
 
 ## UC1 — Jouer contre l'ordinateur ou à deux sur un écran
 
-**Acteur :** invité ou joueur inscrit. **Vue :** « Jeu local & IA ».
+**Acteur :** invité ou joueur inscrit. **Vues :** « Jouer » → « Contre l'ordinateur »
+(`#/jouer/ordinateur`) ou « À deux, sur cet écran » (`#/jouer/a-deux`).
 
 Le joueur choisit un adversaire (deux joueurs sur le même écran, ou l'ordinateur
 en niveau débutant, club ou maître) et une cadence (sans pendule, 3 min + 2 s,
@@ -51,11 +52,11 @@ joueur ; le niveau maître reste sous 10 s par coup.
 
 ## UC2 — Jouer en ligne
 
-**Acteur :** invité ou joueur inscrit. **Vues :** « Accueil », « Partie en
-ligne ».
+**Acteur :** invité ou joueur inscrit. **Vues :** « Jouer » → « En ligne »
+(`#/jouer/en-ligne`), puis la page de la partie (`#/partie/<id>`).
 
 Un joueur crée un défi (cadence, couleur ou tirage au sort) ; il apparaît dans
-« Parties ouvertes ». Tant que personne ne l'a rejoint, son auteur peut
+« Défis à relever ». Tant que personne ne l'a rejoint, son auteur peut
 l'annuler. Un autre le rejoint et la partie commence. Chacun joue à
 son tour, peut proposer la nulle, l'accepter ou abandonner. La pendule tourne
 pour le camp au trait ; à zéro, la partie est perdue au temps.
@@ -78,8 +79,8 @@ d'attente), `public/js/views/online.js`.
 
 ## UC3 — Regarder une partie
 
-**Acteur :** tout le monde, même sans compte. **Vue :** « Accueil » → « Parties
-en cours — à regarder ».
+**Acteur :** tout le monde, même sans compte. **Vue :** « Regarder »
+(`#/regarder`), puis la page de la partie.
 
 **Pourquoi :** suivre les parties des autres fait vivre le club et sert
 d'apprentissage. La lecture est publique ; seules les écritures demandent un
@@ -99,10 +100,10 @@ montre à chacun que ses propres parties.
 ## UC4 — Discuter en salon
 
 **Acteur :** invité ou joueur inscrit (lecture ouverte à tous). **Vue :**
-« Salon ».
+« Club » → « Salons » (`#/club/salons`).
 
 Plusieurs salons thématiques (« Général », « Débutants », « Analyses »…), un
-sélecteur, un badge de messages non lus sur l'onglet.
+sélecteur, un badge de messages non lus sur le sous-onglet et sur l'onglet Club.
 
 **Pourquoi :** un fil unique mélange tous les sujets ; des salons par thème
 gardent les échanges lisibles et permettent d'en archiver un sans perdre son
@@ -119,7 +120,8 @@ secondes, salons, messages privés et commentaires confondus.
 
 ## UC5 — Échanger en privé
 
-**Acteur :** invité ou joueur inscrit. **Vue :** « Messages ».
+**Acteur :** invité ou joueur inscrit. **Vue :** « Club » → « Messages »
+(`#/club/messages/<pseudo>`).
 
 **Pourquoi :** fixer une partie, discuter d'une analyse ou d'un tournoi avec une
 seule personne, sans encombrer les salons.
@@ -137,7 +139,7 @@ pas chiffrés, et la vue le dit.
 ## UC6 — Commenter une partie
 
 **Acteur :** invité ou joueur inscrit (lecture ouverte à tous). **Vue :**
-« Partie en ligne » → « Commentaires en direct ».
+page de la partie → « Commentaires en direct ».
 
 **Pourquoi :** joueurs et spectateurs réagissent à la partie à côté de
 l'échiquier, sans aller dans un salon.
@@ -203,7 +205,7 @@ rencontrent qu'une fois ; seuls les résultats de la ronde en cours se corrigent
 
 S'inscrire (pseudo, e-mail, mot de passe), se connecter par pseudo ou e-mail,
 continuer en invité, se déconnecter. La session survit au rechargement de la
-page. La liste « Joueurs en ligne » montre qui est là.
+page. La liste « Club » → « Joueurs en ligne » montre qui est là.
 
 **Pourquoi :** le compte porte l'identité de jeu, les statistiques et les droits.
 L'invité permet de jouer tout de suite, sans formulaire.

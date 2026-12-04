@@ -84,9 +84,8 @@ function finishLogin(user) {
   refreshProfileUI();
   heartbeat();
   refreshThreads();
-  refreshLobby();
-  refreshHistory();
-  if (currentView === 'local') { LG = null; enterLocal(); }
+  LG = null;                // partie d'un autre compte (invité qui se connecte)
+  route(true);              // la vue affichée se relit pour ce compte
 }
 
 async function authSubmitAction() {
@@ -123,8 +122,7 @@ $('btnLogout').addEventListener('click', async () => {
   LG = null;
   renderLocal();
   refreshProfileUI();
-  refreshLobby();
-  refreshHistory();
+  go(DEFAULT_PATH);
 });
 
 /* -------- Session (reconnexion automatique) -------- */

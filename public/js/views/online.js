@@ -59,12 +59,12 @@ async function onlineRequest(action, payload = {}) {
   }
 }
 
-/* #/partie/<id> : la partie, jouée, regardée ou revue. #/partie seule ramène à la partie ouverte, s'il y en a. */
+/* #/partie/<id> : la partie, jouée, regardée ou revue. #/partie seule ramène à la partie ouverte, ou aux
+   parties en cours. */
 defineRoute('partie', ([id]) => {
-  if (!id && onlineId) { go('/partie/' + encodeURIComponent(onlineId), true); return; }
+  if (!id) { go(onlineId ? '/partie/' + encodeURIComponent(onlineId) : '/regarder', true); return; }
   showView('online');
-  if (id) openOnlineGame(id);
-  else closeOnlineGame(false);      // aucune partie ouverte : le message par défaut
+  openOnlineGame(id);
 });
 
 /* Mène à la page d'une partie en ligne. */
@@ -72,9 +72,10 @@ function enterOnlineGame(id) {
   go('/partie/' + encodeURIComponent(id));
 }
 
-/* Affiche la partie id et la relit toutes les 2,5 s ; déjà affichée, elle est simplement relue. */
+/* Affiche la partie id et la relit toutes les 2,5 s ; déjà ouverte, elle est redessinée (onglet, titre) et
+   relue. */
 function openOnlineGame(id) {
-  if (id === onlineId) { syncOnline(); return; }
+  if (id === onlineId) { renderOnline(); syncOnline(); return; }
   onlineId = id;
   OR = null;
   replayFrames = null;
@@ -88,19 +89,19 @@ function openOnlineGame(id) {
 }
 
 /* Ferme la partie affichée et arrête sa relecture. missing : le serveur ne la connaît pas (supprimée, défi
-   retiré, adresse fausse). */
+   retiré, adresse fausse), la vue l'annonce. */
 function closeOnlineGame(missing) {
   if (onlinePoll) clearInterval(onlinePoll);
   onlinePoll = null; OR = null; onlineId = null;
   $('onlineGameUI').style.display = 'none';
-  $('onlineEmpty').style.display = '';
-  $('onlineNone').hidden = !!missing;
-  $('onlineMissing').hidden = !missing;
+  $('onlineEmpty').style.display = missing ? '' : 'none';
+  if (missing && currentView === 'online') { setNavSection(null); setTitle('Partie introuvable'); }
 }
 
+/* « ← Retour » : la page d'où l'on vient ; la partie continue sur le serveur, la pendule aussi. */
 function leaveOnlineGame() {
   closeOnlineGame(false);
-  go('/accueil');
+  goBack(DEFAULT_PATH);
 }
 
 /* Retire un défi que personne n'a rejoint ; s'il vient d'être rejoint, le serveur refuse et la partie s'affiche. */
@@ -152,10 +153,14 @@ function renderOnline() {
   renderServerClocks($('onlineClocks'), shown, playerNames(), orReceivedAt);
   renderReplayBar();
   const names = playerNames();
-  const tcTxt = OR.tc ? (OR.tc.base / 60) + ' min' + (OR.tc.inc ? ' + ' + OR.tc.inc + ' s' : '') : 'sans pendule';
-  $('onlineTitle').textContent = names.w + ' vs ' + names.b + ' — ' + tcTxt;
+  $('onlineTitle').textContent = names.w + ' vs ' + names.b + ' — ' + tcText(OR.tc);
   const st = $('onlineStatus');
   const isPlayer = OR.yourColor === 'w' || OR.yourColor === 'b';
+  /* Une partie qu'on joue est rangée sous Jouer ; regardée ou terminée, sous Regarder. */
+  if (currentView === 'online') {
+    setNavSection(isPlayer && OR.status !== 'finished' ? 'jouer' : 'regarder');
+    setTitle(OR.status === 'open' ? 'Défi en attente' : names.w + ' contre ' + names.b);
+  }
   if (OR.status === 'open') {
     st.innerHTML = 'En attente d’un adversaire… <span class="small">Partage le défi via le salon !</span>';
   } else if (OR.status === 'finished') {

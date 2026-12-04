@@ -4,31 +4,44 @@
    Chaque vue a son adresse, dans le fragment de l'URL : #/tournoi/t1a2b3c4d5e6f. Retour et Suivant, le
    rechargement et un lien partagé ramènent à la même vue. L'adresse ne porte que des identifiants publics
    (partie, tournoi, pseudo) : ce qui s'affiche reste décidé par le serveur.
-   Chaque vue déclare ses adresses avec defineRoute() ; go() y mène, en ajoutant une entrée à l'historique. */
-const DEFAULT_PATH = '/accueil';
+   Chaque vue déclare ses adresses avec defineRoute() ; go() y mène, en ajoutant une entrée à l'historique.
+   Les onglets de la barre sont des liens (<a href="#/…">) vers les cinq sections du site. */
+const DEFAULT_PATH = '/jouer';
 const HOME_TITLE = document.title;
 
 let currentView = null;
 let routedHash = null;      // fragment déjà affiché : Retour déclenche popstate puis hashchange, un seul compte
+let navIndex = 0;           // rang de l'entrée d'historique courante parmi celles du site (0 : arrivée sur le site)
 const routes = new Map();   // premier segment de l'adresse → fonction(segments suivants)
 
 function defineRoute(name, show) {
   routes.set(name, show);
 }
 
-/* Affiche la vue v (élément #view-v), marque son onglet et donne son titre à la page. */
-function showView(v) {
+/* Marque l'onglet de la section (jouer, regarder, tournois, club, aide, admin), ou aucun. */
+function setNavSection(section) {
+  document.querySelectorAll('.mainnav a').forEach(a => {
+    const on = a.dataset.nav === section;
+    a.classList.toggle('active', on);
+    if (on) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+}
+
+/* Titre de l'onglet du navigateur : « title — Le Cercle », ou le titre du site. */
+function setTitle(title) {
+  document.title = title ? title + ' — Le Cercle' : HOME_TITLE;
+}
+
+/* Affiche la vue v (élément #view-v) : sa section (data-nav) est marquée, son titre (data-title, ou title)
+   donné à la page. */
+function showView(v, title) {
   if (v !== currentView) window.scrollTo(0, 0);
   currentView = v;
-  document.querySelectorAll('nav button').forEach(b => {
-    const on = b.dataset.view === v;
-    b.classList.toggle('active', on);
-    if (on) b.setAttribute('aria-current', 'page');
-    else b.removeAttribute('aria-current');
-  });
-  document.querySelectorAll('.view').forEach(x => x.classList.toggle('active', x.id === 'view-' + v));
-  const title = $('view-' + v).dataset.title;
-  document.title = title ? title + ' — Le Cercle' : HOME_TITLE;
+  const el = $('view-' + v);
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('active', x === el));
+  setNavSection(el.dataset.nav || null);
+  setTitle(title === undefined ? el.dataset.title : title);
 }
 
 /* Segments de l'adresse courante, décodés ; une adresse mal formée n'en a aucun. */
@@ -51,29 +64,51 @@ function route(force) {
 }
 
 /* Va à l'adresse path (« /tournoi/t1a2… ») : nouvelle entrée d'historique, ou remplacement de la courante
-   avec replace. La vue est toujours réaffichée : un clic sur l'onglet ouvert la relit. */
+   avec replace. La vue est toujours réaffichée : rouvrir la page affichée la relit. */
 function go(path, replace) {
   const hash = '#' + path;
-  if (location.hash !== hash) history[replace ? 'replaceState' : 'pushState'](null, '', hash);
+  if (location.hash !== hash) {
+    if (replace) history.replaceState({ lcIndex: navIndex }, '', hash);
+    else history.pushState({ lcIndex: ++navIndex }, '', hash);
+  }
   route(true);
 }
 
-/* Corrige l'adresse affichée sans rien réafficher : la vue y est déjà (pseudo écrit autrement, partie
-   introuvable…). */
+/* Corrige l'adresse affichée sans rien réafficher : la vue y est déjà (pseudo écrit autrement, sous-onglet
+   par défaut…). */
 function setRoute(path) {
-  history.replaceState(null, '', '#' + path);
+  history.replaceState({ lcIndex: navIndex }, '', '#' + path);
   routedHash = location.hash;
+}
+
+/* Revient à la page précédente du site ; arrivé ici directement (lien partagé, favori), va à fallback. */
+function goBack(fallback) {
+  if (navIndex > 0) history.back();
+  else go(fallback);
 }
 
 /* Démarrage, une fois la session connue : affiche la vue de l'adresse d'arrivée, puis suit l'historique
    (Retour et Suivant, liens <a href="#/…">, adresse saisie à la main). */
 function startRouting() {
   history.scrollRestoration = 'manual';
-  window.addEventListener('popstate', () => route());
-  window.addEventListener('hashchange', () => route());
+  if (history.state && typeof history.state.lcIndex === 'number') navIndex = history.state.lcIndex;
+  else history.replaceState({ lcIndex: 0 }, '');
+  window.addEventListener('popstate', e => {
+    if (e.state && typeof e.state.lcIndex === 'number') navIndex = e.state.lcIndex;
+    route();
+  });
+  /* Lien ou adresse saisie : une entrée nouvelle, encore sans rang (popstate l'a déjà affichée). */
+  window.addEventListener('hashchange', () => {
+    if (!history.state) history.replaceState({ lcIndex: ++navIndex }, '');
+    route();
+  });
   route(true);
 }
 
-document.querySelectorAll('nav button').forEach(b => {
-  b.addEventListener('click', () => go(b.dataset.path));
+/* Un clic sur le lien de la page affichée la relit, comme l'ancien onglet : le navigateur, lui, ne ferait
+   rien pour un fragment inchangé. */
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href^="#/"]');
+  if (!a || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  if (a.getAttribute('href') === location.hash) { e.preventDefault(); route(true); }
 });

@@ -1,6 +1,7 @@
 'use strict';
 /* ============================================================
-   JEU LOCAL & CONTRE L'ORDINATEUR — parties tenues par le serveur
+   CONTRE L'ORDINATEUR (#/jouer/ordinateur) ET À DEUX SUR UN ÉCRAN (#/jouer/a-deux) — parties tenues par
+   le serveur. Une page par sorte de partie ; chacune reprend la dernière partie de sa sorte.
 ============================================================ */
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 let LG = null;              // partie reçue du serveur
@@ -10,6 +11,14 @@ let lgReceivedAt = 0;       // Date.now() à la réception de LG (décompte de l
 let localFlipped = false;
 let localBusy = false;      // requête en cours : l'échiquier attend la réponse
 let flagAsked = false;      // une seule relecture quand la pendule affiche 0
+let localKind = 'ai';       // sorte de partie de la page : 'ai' (ordinateur) ou 'local' (à deux)
+let lastAiLevel = 'ai-3';   // dernier niveau de l'ordinateur choisi, repris en revenant contre lui
+let localLoading = null;    // sorte de partie en cours de reprise : une seule demande à la fois
+let localCreating = 0;      // créations de partie en cours
+const LOCAL_PAGES = {
+  ai: { path: '/jouer/ordinateur', title: 'Contre l’ordinateur' },
+  local: { path: '/jouer/a-deux', title: 'À deux, sur cet écran' }
+};
 
 const localBoard = ServerBoard($('localBoard'), {
   getGame: () => LG || LOCAL_EMPTY,
@@ -61,7 +70,8 @@ function renderLocal() {
     renderServerSide($('view-local'), LOCAL_EMPTY);
     renderServerMoves($('localMoves'), LOCAL_EMPTY);
     $('localClocks').innerHTML = '';
-    $('localStatus').textContent = 'Connecte-toi ou joue en invité, puis clique sur « Nouvelle partie ».';
+    $('localStatus').textContent = localLoading || localCreating ? 'Préparation de la partie…'
+      : 'Connecte-toi ou joue en invité, puis clique sur « Nouvelle partie ».';
     $('btnLocalUndo').disabled = true;
     return;
   }
@@ -87,40 +97,85 @@ function renderLocal() {
 async function localNew() {
   if (!requirePseudo()) return;
   const s = localSettings();
+  LG = null;
+  localCreating++;
+  $('endOverlay').classList.remove('show');
+  renderLocal();
+  let game = null;
   try {
-    LG = null;
-    $('endOverlay').classList.remove('show');
-    adopt((await api('games', 'create', { mode: s.mode, level: s.level, tc: s.tc })).game);
+    game = (await api('games', 'create', { mode: s.mode, level: s.level, tc: s.tc })).game;
   } catch (e) {
     alert(e.message);
+  } finally {
+    localCreating--;
   }
+  if (game && game.mode === localKind) adopt(game);   // sinon la page a changé de sorte : la partie attend sur la sienne
+  else if (!LG) renderLocal();
 }
 
-defineRoute('jeu-local', () => {
-  showView('local');
+/* Page d'une sorte de partie : 'ai' (#/jouer/ordinateur) ou 'local' (#/jouer/a-deux). */
+function showLocal(kind) {
+  setLocalKind(kind);
+  showView('local', LOCAL_PAGES[kind].title);
   enterLocal();
-});
+}
 
-/* À l'ouverture de la vue : reprend la dernière partie locale ou contre l'ordinateur, sinon en crée une. */
+function setLocalKind(kind) {
+  localKind = kind;
+  $('localTitle').textContent = LOCAL_PAGES[kind].title;
+}
+
+/* Sélecteur d'adversaire réglé par programme (qui ne déclenche pas « change »). */
+function setLocalMode(value) {
+  if (value !== 'human') lastAiLevel = value;
+  $('localMode').value = value;
+  syncChoiceTiles($('localMode'));
+}
+
+/* Reprend la dernière partie de la sorte de la page, sinon en crée une. Le sélecteur d'adversaire suit :
+   « Deux joueurs », ou le dernier niveau de l'ordinateur choisi. */
 async function enterLocal() {
-  if (LG || !currentUser) { renderLocal(); return; }
+  const kind = localKind;
+  if (LG && LG.mode === kind) { renderLocal(); return; }
+  LG = null;
+  setLocalMode(kind === 'local' ? 'human' : lastAiLevel);
+  if (!currentUser || localLoading === kind) { renderLocal(); return; }
+  localLoading = kind;
+  renderLocal();
   try {
-    const mine = (await api('games', 'mine')).games.filter(g => g.mode === 'local' || g.mode === 'ai');
+    const mine = (await api('games', 'mine')).games.filter(g => g.mode === kind);
+    if (localKind !== kind) return;
     if (!mine.length) { await localNew(); return; }
     const game = (await api('games', 'get', { id: mine[0].id })).game;
-    $('localMode').value = game.mode === 'ai' ? game.level : 'human';
+    if (localKind !== kind) return;
+    if (game.mode === 'ai') setLocalMode(game.level);
     $('localTc').value = game.tc ? game.tc.base + '|' + game.tc.inc : 'inf';
-    syncChoiceTiles($('localMode'));
     syncChoiceTiles($('localTc'));
     adopt(game);
   } catch (e) {
-    renderLocal();
+    /* rien de plus : l'échiquier vide reste affiché */
+  } finally {
+    if (localLoading === kind) localLoading = null;
+    if (!LG) renderLocal();
   }
 }
 
 $('btnLocalNew').addEventListener('click', localNew);
-$('localMode').addEventListener('change', () => { if (LG) localNew(); });
-$('localTc').addEventListener('change', () => { if (LG) localNew(); });
+/* Changer d'adversaire ou de cadence lance une nouvelle partie (connecté), même si la précédente est encore
+   en préparation. Changer d'adversaire peut changer la sorte de partie : la page suit
+   (#/jouer/a-deux ↔ #/jouer/ordinateur), sans nouvelle entrée d'historique. */
+$('localMode').addEventListener('change', () => {
+  const value = $('localMode').value;
+  if (value !== 'human') lastAiLevel = value;
+  const kind = value === 'human' ? 'local' : 'ai';
+  if (kind !== localKind) {
+    setLocalKind(kind);
+    setRoute(LOCAL_PAGES[kind].path);
+    setTitle(LOCAL_PAGES[kind].title);
+  }
+  if (currentUser) localNew();
+});
+$('localTc').addEventListener('change', () => { if (currentUser) localNew(); });
 $('btnLocalFlip').addEventListener('click', () => { localFlipped = !localFlipped; renderLocal(); });
 $('btnLocalUndo').addEventListener('click', () => {
   $('endOverlay').classList.remove('show');

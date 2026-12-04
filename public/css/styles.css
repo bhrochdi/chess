@@ -40,6 +40,8 @@ h1, h2, h3 {
   color: var(--lc-text-strong);
 }
 strong { font-weight: 600; }
+a { color: var(--lc-link); text-underline-offset: 2px; }
+a:hover { color: var(--lc-violet-700); }
 
 .view { display: none; max-width: var(--lc-max); margin: 0 auto; padding: 32px 24px 56px; }
 .view.active { display: block; }
@@ -57,26 +59,30 @@ header {
   font-size: 20px; letter-spacing: -0.03em; line-height: 1; white-space: nowrap;
   color: #fff;
 }
+.brand-link { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; border-radius: var(--lc-r-s); }
+.brand-link:hover { color: inherit; }
 .brand-mark { width: 30px; height: 30px; flex-shrink: 0; }
 .brand-le { font-weight: 500; color: var(--lc-text-on-nav); }
 .brand-cercle { font-weight: 700; color: #fff; }
 
-nav {
+/* Onglets des cinq sections : des liens, l'adresse de chaque section (navigation.js). */
+.mainnav {
   display: flex; align-items: center; gap: 2px;
   min-width: 0; padding: 6px 2px;
   overflow-x: auto; scrollbar-width: none;
 }
-nav::-webkit-scrollbar { display: none; }
-nav button {
+.mainnav::-webkit-scrollbar { display: none; }
+.mainnav a {
   position: relative; flex-shrink: 0;
+  display: inline-flex; align-items: center; gap: 8px;
   height: 36px; padding: 0 14px;
-  border: 0; border-radius: var(--lc-r-pill);
-  background: transparent; color: var(--lc-text-on-nav);
-  font-size: 13.5px; font-weight: 500;
+  border-radius: var(--lc-r-pill);
+  color: var(--lc-text-on-nav); text-decoration: none;
+  font-size: 13.5px; font-weight: 500; line-height: 1; white-space: nowrap;
+  transition: background 120ms, color 120ms;
 }
-nav button:hover:not(:disabled) { background: transparent; color: #fff; }
-nav button.active,
-nav button.active:hover:not(:disabled) { background: rgba(255, 255, 255, .12); color: #fff; font-weight: 600; }
+.mainnav a:hover { color: #fff; }
+.mainnav a.active { background: rgba(255, 255, 255, .12); color: #fff; font-weight: 600; }
 
 .top-spacer { flex: 1; }
 /* Bouton rond à icône seule (sons). */
@@ -161,7 +167,7 @@ button.danger:hover:not(:disabled) { background: var(--lc-danger-50); }
 button:disabled { opacity: .45; cursor: not-allowed; }
 .ic { width: 16px; height: 16px; flex-shrink: 0; }
 
-button:focus-visible, .sq:focus-visible, [role="button"]:focus-visible {
+button:focus-visible, .sq:focus-visible, [role="button"]:focus-visible, a:focus-visible {
   outline: 2px solid var(--lc-accent); outline-offset: 2px;
 }
 
@@ -574,6 +580,57 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
 }
 .pstat-bar span { flex: 0 1 0; }
 
+/* ---------- Accueil (#/jouer) : trois façons de jouer ---------- */
+.section-title { margin: 4px 0 14px; font-size: 18px; font-weight: 600; }
+.play-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.play-tile {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 22px;
+  border: 1.5px solid var(--lc-border); border-radius: var(--lc-r-l);
+  background: var(--lc-card); box-shadow: var(--lc-ombre);
+  color: var(--lc-text-body); text-decoration: none;
+  transition: border-color 120ms, box-shadow 120ms;
+}
+.play-tile:hover { border-color: var(--lc-accent); box-shadow: var(--lc-ombre-pop); color: var(--lc-text-body); }
+.play-tile-ic {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px; margin-bottom: 8px;
+  border-radius: 50%; background: var(--lc-violet-50); color: var(--lc-violet-600);
+}
+.play-tile-ic .ic { width: 24px; height: 24px; }
+.play-tile-name {
+  font-family: var(--lc-font-titre); font-size: 19px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em;
+  color: var(--lc-text-strong);
+}
+.play-tile-sub { font-size: 13.5px; line-height: 1.5; color: var(--lc-text-muted); }
+.play-help { text-align: center; }
+
+/* ---------- Retour vers la page parente (tournoi → liste) ---------- */
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px;
+  font-size: 13.5px; font-weight: 600; text-decoration: none;
+}
+.back-link:hover { text-decoration: underline; }
+
+/* ---------- Club : sous-onglets en interrupteur segmenté, comme la connexion ---------- */
+.club-wrap { max-width: 980px; margin: 0 auto; }
+.subnav {
+  display: flex; gap: 4px; max-width: 520px; margin: 0 auto 24px; padding: 4px;
+  border-radius: var(--lc-r-pill); background: var(--lc-gris-100);
+}
+.subnav a {
+  flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 36px; padding: 0 12px;
+  border-radius: var(--lc-r-pill);
+  color: var(--lc-gris-600); text-decoration: none;
+  font-size: 13.5px; font-weight: 600; white-space: nowrap;
+}
+.subnav a:hover { color: var(--lc-ink-800); }
+.subnav a.active { background: var(--lc-card); color: var(--lc-ink-800); box-shadow: var(--lc-ombre-pop); }
+.list.players { max-height: none; }
+a.small { color: var(--lc-text-muted); text-decoration: none; }
+a.small:hover { color: var(--lc-violet-700); text-decoration: underline; }
+
 /* ---------- Lien en forme de texte (bouton) ---------- */
 button.link-btn {
   display: inline; height: auto; padding: 0;
@@ -662,18 +719,26 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
   .help-toc { position: static; }
   .help-toc ol { flex-direction: row; flex-wrap: wrap; gap: 4px; }
   .help-toc a { padding: 5px 10px; background: var(--lc-gris-50); border-radius: var(--lc-r-pill); font-size: 13px; }
+  /* Tuiles de l'accueil en une colonne, icône à gauche. */
+  .play-tiles { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .play-tile { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 16px; row-gap: 2px; align-items: center; padding: 16px 18px; }
+  .play-tile-ic { grid-row: 1 / span 2; margin: 0; }
+  .play-tile-name { font-size: 17px; }
+}
+@media (max-width: 480px) {
+  .sub-long { display: none; }
 }
 @media (max-width: 560px) {
   .help-defs { grid-template-columns: 1fr; gap: 0; }
   .help-defs dd { margin-bottom: 8px; }
 }
-/* Huit onglets avec Admin, plus le bouton des sons : les libellés demandent 1140 px, 1040 px une fois les
+/* Six onglets avec Admin, plus le bouton des sons : les libellés demandent 820 px, 740 px une fois les
    onglets resserrés (mesuré sous Edge). En dessous, icônes seules. */
-@media (max-width: 1160px) {
+@media (max-width: 860px) {
   header { gap: 12px; }
-  nav button { padding: 0 10px; gap: 6px; }
+  .mainnav a { padding: 0 10px; gap: 6px; }
 }
-@media (max-width: 1060px) {
+@media (max-width: 760px) {
   /* Icônes seules : le libellé reste lu par les lecteurs d'écran. */
   .nav-lbl {
     position: absolute; width: 1px; height: 1px; overflow: hidden;
