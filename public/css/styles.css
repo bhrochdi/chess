@@ -85,7 +85,7 @@ header {
 .mainnav a.active { background: rgba(255, 255, 255, .12); color: #fff; font-weight: 600; }
 
 .top-spacer { flex: 1; }
-/* Bouton rond à icône seule (sons). */
+/* Bouton rond à icône seule (sons, thème). */
 .top-icon {
   flex-shrink: 0; width: 36px; height: 36px; padding: 0;
   border: 0; border-radius: 50%;
@@ -94,7 +94,11 @@ header {
 .top-icon:hover:not(:disabled) { background: rgba(255, 255, 255, .12); color: #fff; }
 .top-icon .ic { width: 18px; height: 18px; }
 #btnSound[aria-pressed="false"] .ic-on,
-#btnSound[aria-pressed="true"] .ic-off { display: none; }
+#btnSound[aria-pressed="true"] .ic-off,
+#btnTheme[aria-pressed="false"] .ic-on,
+#btnTheme[aria-pressed="true"] .ic-off { display: none; }
+/* Décor du salon de nuit (nocturne.js) : n'apparaît qu'avec css/nocturne.css. */
+.night-dust { display: none; }
 /* Joueurs en ligne : un lien vers la liste du Club. */
 .top-online {
   display: flex; align-items: center; gap: 8px; flex-shrink: 0;
@@ -1050,8 +1054,11 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
   }
   .mainnav .badge { position: absolute; top: 6px; left: calc(50% + 6px); }
 }
+/* Sur téléphone, la barre du haut porte le logo, deux boutons ronds (sons, thème), les joueurs en ligne et le
+   compte : espacements resserrés pour tenir en 390 px. */
 @media (max-width: 480px) {
-  header { padding: 0 16px; }
+  header { padding: 0 16px; gap: 6px; }
+  .top-login { padding: 0 12px; }
 }
 /* Déconnecté, la barre du haut demande 379 px avec le nombre de joueurs en ligne : en dessous, il s'efface
    (la liste reste dans le Club). */

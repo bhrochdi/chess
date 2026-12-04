@@ -188,6 +188,13 @@ poussière dorée de l'accueil, la figure des tuiles, l'éclat doré du coup jou
 à un halo sur l'accueil et les tuiles ; il ne touche à aucun gestionnaire de
 clic ni à aucun état.
 
+Le bouton lune/soleil de la barre du haut (`btnTheme`) passe du thème sombre,
+par défaut, au thème clair. `js/theme.js` est le seul script chargé dans
+`<head>`, juste après `css/nocturne.css` : il lit le choix gardé dans le
+`localStorage` de ce navigateur (`lecercle.theme`) et désactive la feuille du
+salon de nuit avant le premier affichage, sans éclair de l'autre thème. Le
+thème clair est donc celui de `styles.css` seul.
+
 Les seules fonctions de calcul du navigateur (`fen.js`, `game-state.js`) sont
 testées par `node tests/front/unit/run.mjs`.
 
