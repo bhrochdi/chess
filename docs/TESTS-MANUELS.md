@@ -32,15 +32,19 @@ tel quel. Aucune réponse 500.
 
 ## 1. Comptes
 
-1. **Connexion / Créer un compte** → **Créer un compte** : créer le premier
+1. **Connexion** (en haut à droite) → **Créer un compte** : créer le premier
    compte (Alice).
-   - Attendu : connectée, rôle ADMIN, onglet **Admin** visible.
+   - Attendu : connectée ; en haut à droite, son avatar (initiales) et son
+     pseudo ; le menu du compte montre « ADMIN » et **Administration**.
+   - Attendu : l'invitation « Bienvenue au Cercle » de l'accueil disparaît.
 2. Recharger la page (F5).
    - Attendu : toujours connectée.
-3. **Déconnexion**, puis F5.
-   - Attendu : déconnectée.
+3. Menu du compte → **Déconnexion**, puis F5.
+   - Attendu : déconnectée, retour à l'accueil ; le bouton **Connexion** et
+     l'invitation reviennent.
 4. Créer Bob dans le second navigateur.
-   - Attendu : utilisateur normal, pas d'onglet **Admin**.
+   - Attendu : utilisateur normal, pas d'**Administration** dans le menu du
+     compte.
 5. Recréer le pseudo `Alice` (casse quelconque).
    - Attendu : « Ce pseudo est déjà pris. »
 6. Réutiliser l'e-mail d'Alice.
@@ -52,11 +56,19 @@ tel quel. Aucune réponse 500.
    - Attendu : « Trop de tentatives de connexion. Réessaie dans quelques
      minutes. » (HTTP 429), même avec le bon mot de passe.
    - Attendu : 15 minutes plus tard, la connexion réussit.
-9. Fenêtre privée : **Continuer en invité** sans pseudo.
+9. Fenêtre privée : **Jouer en invité**, sur l'accueil ; puis, dans une autre
+   fenêtre privée, **Connexion** → **Continuer en invité** sans pseudo.
    - Attendu : connecté sous `Invite_` suivi de 8 caractères hexadécimaux.
    - Attendu : F5 garde la session.
+   - Attendu : le menu du compte dit « Invité » et propose **Créer un compte**.
 10. Dans l'onglet réseau, la réponse de `me` ou de `login` ne contient aucune
     empreinte de mot de passe (`$2y$…`).
+11. Menu du compte : l'ouvrir à la souris, puis au clavier (Tab, Entrée).
+    - Attendu : Échap le referme et rend le focus à l'avatar ; un clic
+      ailleurs, un choix ou un changement de page le referment aussi.
+12. Le nombre de joueurs en ligne, à côté du compte.
+    - Attendu : il suit les connexions (25 s au plus) et mène à **Club** →
+      **Joueurs en ligne**.
 
 ## 2. Jeu local et contre l'ordinateur
 
@@ -125,7 +137,7 @@ tel quel. Aucune réponse 500.
    - Attendu : les autres le voient en 3 s au plus.
 8. Partie en 3+2 : laisser tomber la pendule d'un joueur.
    - Attendu : fin au temps, des deux côtés, sans action de l'adversaire.
-9. Après quelques parties terminées, ouvrir **Mon profil**, en haut de **Jouer**.
+9. Après quelques parties terminées, menu du compte → **Mon profil**.
    - Attendu : victoires, défaites et nulles comptent les parties en ligne
      terminées seulement (pas les parties locales ni contre l'ordinateur).
    - Attendu : la barre empilée a des segments proportionnels aux trois
@@ -181,13 +193,17 @@ tel quel. Aucune réponse 500.
    - Attendu : « Tu ne peux pas t’écrire à toi-même. »
 6. Bob suspendu par l'administration (section 7).
    - Attendu : Bob ne peut plus ni lire ni envoyer de messages privés.
+7. Alice, la conversation avec Bob ouverte, se déconnecte ; puis **Club** →
+   **Messages**.
+   - Attendu : ni la conversation ni la liste des conversations d'Alice ne
+     restent à l'écran ; aucune fenêtre de connexion ne s'ouvre d'elle-même.
 
 ## 6. Tournois
 
 ### 6.1 Cycle de vie (Alice, administratrice)
 
-1. **Admin** → carte **Tournois** : créer « Open du Cercle » (round-robin,
-   Blitz — 5 min).
+1. Menu du compte → **Administration** → carte **Tournois** : créer « Open du
+   Cercle » (round-robin, Blitz — 5 min).
    - Attendu : statut « Inscriptions ouvertes ».
    - Attendu : recréer le même nom donne « Ce nom de tournoi est déjà pris. »
 2. **Gérer** → **Lancer le tournoi** avec un seul inscrit.
@@ -246,6 +262,8 @@ tel quel. Aucune réponse 500.
 
 ## 7. Administration (Alice)
 
+Menu du compte → **Administration** (adresse `#/admin`).
+
 1. **Tableau de bord**.
    - Attendu : les compteurs (comptes, en ligne, défis ouverts, parties en
      cours, terminées, messages de salons) correspondent à ce qui a été fait.
@@ -280,7 +298,7 @@ tel quel. Aucune réponse 500.
      depuis 30 jours et affiche leur nombre.
 9. **Journal d'administration** : chaque action ci-dessus y figure, avec son
    auteur et sa date.
-10. Bob (inscrit, non administrateur) : **Admin** → **Devenir
+10. Bob (inscrit, non administrateur) : adresse `#/admin` → **Devenir
     administrateur**.
     - Attendu : « Un administrateur existe déjà. », puis le bouton disparaît
       pour la session. Il n'accorde le rôle que s'il n'existe aucun
@@ -368,7 +386,27 @@ Haut-parleurs ou casque branchés, volume audible.
    **Jouer**, puis l'onglet **Club**.
    - Attendu : le Club rouvre la même conversation.
 
-## 11. Contrôles hors navigateur
+## 11. Téléphone
+
+Outils du navigateur en mode appareil (390 × 844, puis 360 × 740), ou un vrai
+téléphone.
+
+1. Ouvrir le site, déconnecté puis connecté.
+   - Attendu : en haut, la marque, les sons, le nombre de joueurs en ligne (sauf
+     sous 380 px) et **Connexion** ou l'avatar ; en bas, une barre fixe avec
+     les cinq sections, icône et libellé.
+   - Attendu : aucun défilement horizontal.
+2. Passer d'une section à l'autre par la barre du bas.
+   - Attendu : l'onglet actif porte un trait violet ; la pastille du Club
+     reste lisible.
+3. Faire défiler jusqu'en bas de l'**Aide**, puis d'une partie.
+   - Attendu : rien n'est caché derrière la barre du bas.
+4. Ouvrir le menu du compte.
+   - Attendu : il tient dans l'écran.
+5. Élargir la fenêtre au-delà de 820 px.
+   - Attendu : les onglets remontent dans la barre du haut.
+
+## 12. Contrôles hors navigateur
 
 Avec `curl` sur l'application servie (`http://localhost:8080` sous Docker) :
 
@@ -384,7 +422,7 @@ Avec `curl` sur l'application servie (`http://localhost:8080` sous Docker) :
 
 `tests/http/smoke.sh <url>` rejoue ces contrôles et d'autres.
 
-## 12. Vérifications en base
+## 13. Vérifications en base
 
 ```
 SELECT name FROM schema_migrations ORDER BY name;

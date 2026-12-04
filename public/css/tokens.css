@@ -82,6 +82,7 @@
   --lc-r-pill: 999px;
 
   --lc-nav-h: 60px;
+  --lc-tab-h: 60px;    /* barre d'onglets du bas, sur téléphone */
   --lc-max: 1320px;
 
   --lc-ombre: 0 1px 2px oklch(0.2 0.03 285 / 0.05);

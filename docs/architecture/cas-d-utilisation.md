@@ -177,7 +177,8 @@ s'inscrit sur l'appariement dans la même transaction que la fin de partie.
 
 ## UC8 — Organiser un tournoi
 
-**Acteur :** administrateur. **Vue :** « Admin » → « Tournois ».
+**Acteur :** administrateur. **Vue :** menu du compte → « Administration »
+(`#/admin`) → « Tournois ».
 
 Créer un tournoi (nom, description, format, cadence, nombre de rondes en suisse),
 ouvrir ou fermer les inscriptions, lancer, saisir ou corriger un résultat de la
@@ -201,11 +202,15 @@ rencontrent qu'une fois ; seuls les résultats de la ronde en cours se corrigent
 
 ## UC9 — Entrer sur le site
 
-**Acteur :** visiteur. **Fenêtre :** « Connexion / Créer un compte ».
+**Acteur :** visiteur. **Fenêtre :** connexion et inscription (bouton
+« Connexion » de la barre), ou « Jouer en invité » sur l'accueil. Connecté, son
+avatar ouvre le menu du compte : « Mon profil » (`#/profil`), « Créer un
+compte » pour un invité, « Déconnexion ».
 
 S'inscrire (pseudo, e-mail, mot de passe), se connecter par pseudo ou e-mail,
 continuer en invité, se déconnecter. La session survit au rechargement de la
-page. La liste « Club » → « Joueurs en ligne » montre qui est là.
+page. Le nombre de joueurs en ligne, dans la barre, mène à la liste « Club »
+→ « Joueurs en ligne ».
 
 **Pourquoi :** le compte porte l'identité de jeu, les statistiques et les droits.
 L'invité permet de jouer tout de suite, sans formulaire.
@@ -226,7 +231,8 @@ purge des parties terminées les conserve.
 
 ## UC10 — Administrer le club
 
-**Acteur :** administrateur. **Vue :** « Admin ».
+**Acteur :** administrateur. **Vue :** menu du compte → « Administration »
+(`#/admin`).
 
 - Tableau de bord : comptes, joueurs en ligne, défis ouverts, parties en cours
   et terminées, messages de salons.

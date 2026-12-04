@@ -54,7 +54,9 @@ Le Cercle est un logiciel libre, sous [licence AGPL-3.0](#licence).
   rencontre est une partie en ligne, et son résultat s'inscrit au classement
   dès la fin de la partie.
 - **Comptes** : inscription, connexion par pseudo ou e-mail, accès invité en un
-  clic, joueurs en ligne, statistiques calculées à partir des parties.
+  clic depuis l'accueil, menu du compte sous l'avatar (profil et statistiques
+  calculées à partir des parties, administration), nombre de joueurs en ligne
+  dans la barre.
 - **Administration** : comptes (suspension, rôles, suppression), salons,
   parties, tournois, purges, et un journal de chaque action.
 - **Sons** : coups, prises, échecs, début et fin de partie, pendule sous
@@ -64,7 +66,8 @@ Le Cercle est un logiciel libre, sous [licence AGPL-3.0](#licence).
   discussions, tournois, sons) et questions fréquentes avec recherche.
 - **Une adresse par page** : le bouton Retour du navigateur fonctionne, et une
   partie ou un tournoi se partage par son lien.
-- Interface en français, identité visuelle unique « encre & violet » (jetons dans `public/css/tokens.css`).
+- Interface en français, adaptée au téléphone (les cinq sections dans une
+  barre en bas de l'écran), identité visuelle unique « encre & violet » (jetons dans `public/css/tokens.css`).
 
 Le rôle de chaque fonction et les règles que le serveur garantit sont décrits
 cas par cas dans [docs/architecture/cas-d-utilisation.md](docs/architecture/cas-d-utilisation.md).
@@ -185,7 +188,7 @@ public/                   racine web : index.html, css/, js/ (affichage seulemen
   js/core/                noyau partagé : client d'API, échiquier, lecture FEN, compte, présence, sons
   js/views/               une vue par fichier : jouer (accueil, en ligne), ordinateur et à deux,
                           partie, regarder, club (salons, messages, joueurs), tournois, aide,
-                          administration
+                          compte (menu, profil), administration
 api/                      points d'entrée PHP, servis sous /api : auth, games, rooms,
                           direct-messages, game-comments, tournaments, admin, health
 src/
