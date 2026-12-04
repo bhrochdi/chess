@@ -179,6 +179,15 @@ en était (`animation-delay` négatif) ; la pendule sous 10 s (`.clock.low`) cal
 de même son battement sur l'heure. La pastille de l'onglet actif (`.nav-ink`)
 est placée d'après la position de l'onglet, mesurée par `navigation.js`.
 
+Le thème « salon de nuit » tient dans `css/nocturne.css`, chargé après
+`styles.css` : il redéfinit les jetons de couleur (`--lc-*`) et habille
+l'accueil, les tuiles, l'échiquier, les pendules et la liste des tournois,
+sans toucher au mouvement de `styles.css`. Il n'y ajoute que des décors (la
+poussière dorée de l'accueil, la figure des tuiles, l'éclat doré du coup joué).
+`js/nocturne.js`, chargé en dernier, pose la poussière et fait suivre la souris
+à un halo sur l'accueil et les tuiles ; il ne touche à aucun gestionnaire de
+clic ni à aucun état.
+
 Les seules fonctions de calcul du navigateur (`fen.js`, `game-state.js`) sont
 testées par `node tests/front/unit/run.mjs`.
 
