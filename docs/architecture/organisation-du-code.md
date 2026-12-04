@@ -167,6 +167,18 @@ reçu. Le navigateur ne décide d'aucune règle : il ne fait que lire `moves`,
 qu'au premier geste sur la page, comme l'exigent les navigateurs ; le choix
 « sons coupés » reste dans le `localStorage` de ce navigateur.
 
+Les animations sont regroupées dans la section « Mouvement » de
+`css/styles.css`, sous `prefers-reduced-motion: no-preference` : qui demande
+moins d'animation garde un site immobile. Le polling redessine listes, fils,
+échiquier et pendules ; une animation posée sur eux rejouerait à chaque relève.
+Elles dépendent donc d'un événement que le JS marque : arrivée sur une vue
+(`.entering`, retirée après 1,4 s, `navigation.js`), coup joué (`.fresh` sur
+l'échiquier, `.capture-burst`, `.ply-new`, `server-board.js`), message arrivé
+(`.msg-new`, `chat-log.js`). Un redessin pendant l'animation la reprend où elle
+en était (`animation-delay` négatif) ; la pendule sous 10 s (`.clock.low`) cale
+de même son battement sur l'heure. La pastille de l'onglet actif (`.nav-ink`)
+est placée d'après la position de l'onglet, mesurée par `navigation.js`.
+
 Les seules fonctions de calcul du navigateur (`fen.js`, `game-state.js`) sont
 testées par `node tests/front/unit/run.mjs`.
 

@@ -1,8 +1,18 @@
 'use strict';
 
+/* Les fils sont redessinés à chaque relève : seuls les messages arrivés depuis le dernier dessin du même fil
+   (ceux qui suivent le dernier déjà affiché) glissent en place. Un redessin pendant leur entrée la poursuit. */
+const MSG_IN_MS = 380;   // durée de msg-in (styles.css)
+const chatKey = m => (m.from || '') + '|' + (m.ts || '') + '|' + m.text;
+
 function renderChatLog(el, log) {
+  const lastShown = el.dataset.lastKey;
+  const seen = lastShown ? log.findIndex(m => chatKey(m) === lastShown) : -1;
+  if (seen >= 0 && seen < log.length - 1) el.newMsgs = { keys: new Set(log.slice(seen + 1).map(chatKey)), at: Date.now() };
+  el.dataset.lastKey = log.length ? chatKey(log[log.length - 1]) : '';
+  const since = el.newMsgs ? Date.now() - el.newMsgs.at : Infinity;
   el.innerHTML = '';
-  for (const m of log) {
+  log.forEach(m => {
     const d = document.createElement('div');
     if (m.sys) {
       d.className = 'msg sys';
@@ -12,8 +22,12 @@ function renderChatLog(el, log) {
       d.innerHTML = '<span class="from' + (m.from === pseudo ? ' me' : '') + '">' + esc(m.from || '?') +
         '</span><span class="time">' + fmtTime(m.ts) + '</span><br>' + esc(m.text);
     }
+    if (since < MSG_IN_MS && el.newMsgs.keys.has(chatKey(m))) {
+      d.classList.add('msg-new');
+      d.style.animationDelay = -since + 'ms';
+    }
     el.appendChild(d);
-  }
+  });
   el.scrollTop = el.scrollHeight;
 }
 
