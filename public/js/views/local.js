@@ -96,6 +96,11 @@ async function localNew() {
   }
 }
 
+defineRoute('jeu-local', () => {
+  showView('local');
+  enterLocal();
+});
+
 /* À l'ouverture de la vue : reprend la dernière partie locale ou contre l'ordinateur, sinon en crée une. */
 async function enterLocal() {
   if (LG || !currentUser) { renderLocal(); return; }

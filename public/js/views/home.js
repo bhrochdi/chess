@@ -1,5 +1,11 @@
 'use strict';
 
+defineRoute('accueil', () => {
+  showView('home');
+  refreshLobby();
+  refreshHistory();
+});
+
 async function refreshLobby() {
   // Joueurs
   const players = await onlinePlayers();
@@ -16,7 +22,7 @@ async function refreshLobby() {
         '<path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>';
       b.title = 'Message privé';
       b.setAttribute('aria-label', 'Message privé');
-      b.addEventListener('click', () => { openThread(p); switchView('dm'); });
+      b.addEventListener('click', () => go('/messages/' + encodeURIComponent(p)));
       item.appendChild(b);
     }
     pl.appendChild(item);

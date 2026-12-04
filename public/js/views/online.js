@@ -59,13 +59,27 @@ async function onlineRequest(action, payload = {}) {
   }
 }
 
+/* #/partie/<id> : la partie, jouée, regardée ou revue. #/partie seule ramène à la partie ouverte, s'il y en a. */
+defineRoute('partie', ([id]) => {
+  if (!id && onlineId) { go('/partie/' + encodeURIComponent(onlineId), true); return; }
+  showView('online');
+  if (id) openOnlineGame(id);
+  else closeOnlineGame(false);      // aucune partie ouverte : le message par défaut
+});
+
+/* Mène à la page d'une partie en ligne. */
 function enterOnlineGame(id) {
+  go('/partie/' + encodeURIComponent(id));
+}
+
+/* Affiche la partie id et la relit toutes les 2,5 s ; déjà affichée, elle est simplement relue. */
+function openOnlineGame(id) {
+  if (id === onlineId) { syncOnline(); return; }
   onlineId = id;
   OR = null;
   replayFrames = null;
   lastChatId = null;
   $('gameChatLog').innerHTML = '';
-  switchView('online');
   $('onlineEmpty').style.display = 'none';
   $('onlineGameUI').style.display = '';
   syncOnline();
@@ -73,12 +87,20 @@ function enterOnlineGame(id) {
   onlinePoll = setInterval(() => { if (!document.hidden) syncOnline(); }, 2500);
 }
 
-function leaveOnlineGame() {
+/* Ferme la partie affichée et arrête sa relecture. missing : le serveur ne la connaît pas (supprimée, défi
+   retiré, adresse fausse). */
+function closeOnlineGame(missing) {
   if (onlinePoll) clearInterval(onlinePoll);
   onlinePoll = null; OR = null; onlineId = null;
   $('onlineGameUI').style.display = 'none';
   $('onlineEmpty').style.display = '';
-  switchView('home');
+  $('onlineNone').hidden = !!missing;
+  $('onlineMissing').hidden = !missing;
+}
+
+function leaveOnlineGame() {
+  closeOnlineGame(false);
+  go('/accueil');
 }
 
 /* Retire un défi que personne n'a rejoint ; s'il vient d'être rejoint, le serveur refuse et la partie s'affiche. */
@@ -107,11 +129,16 @@ $('btnOnlineLeave').addEventListener('click', () => {
    n'a bougé. Elle ne vaut que pour la même partie et le même compte. */
 async function syncOnline() {
   if (!onlineId) return;
-  const known = OR && OR.id === onlineId && orViewer === viewerId() ? OR.version : null;
+  const gameId = onlineId;
+  const known = OR && OR.id === gameId && orViewer === viewerId() ? OR.version : null;
   try {
-    const res = await api('games', 'get', known ? { id: onlineId, known } : { id: onlineId });
+    const res = await api('games', 'get', known ? { id: gameId, known } : { id: gameId });
+    if (gameId !== onlineId) return;      // une autre partie a été ouverte entre-temps
     if (!res.unchanged) adoptOnline(res.game);
-  } catch (e) { /* prochain passage */ }
+  } catch (e) {
+    if (e.status === 404 && gameId === onlineId) { closeOnlineGame(true); return; }
+    /* sinon : prochain passage */
+  }
   await syncGameChat();
 }
 
@@ -213,7 +240,11 @@ setInterval(async () => {
   if (OR.yourColor === OR.clock.running) warnLowTime(OR.id, OR.clock.running, left);
   if (!orFlagAsked && left <= 0) {
     orFlagAsked = true;
-    try { adoptOnline((await api('games', 'get', { id: OR.id })).game); } catch (e) { /* prochain tic */ }
+    const id = OR.id;
+    try {
+      const { game } = await api('games', 'get', { id });
+      if (id === onlineId) adoptOnline(game);
+    } catch (e) { /* prochain tic */ }
   }
 }, 300);
 

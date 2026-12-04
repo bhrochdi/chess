@@ -8,6 +8,12 @@ let salonSeenId = null;      // dernier message vu dans la vue Salon (badge)
 let salonMessages = [];      // derniers messages reçus du salon actif
 let salonKnown = null;       // leur dernier identifiant, renvoyé au serveur : null avant la première réponse, 0 pour un salon vide
 
+defineRoute('salon', () => {
+  showView('salon');
+  updateSalonBadge(0);
+  refreshSalon();
+});
+
 function populateSalonSelector(rooms) {
   if (!rooms.some(r => r.id === salonRoomId)) salonRoomId = rooms.some(r => r.id === 'general') ? 'general' : (rooms[0] ? rooms[0].id : 'general');
   const sel = $('salonRoomSel');

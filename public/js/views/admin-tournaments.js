@@ -28,13 +28,17 @@ async function tournamentAdmin(action, payload) {
   renderAdminTournois();
 }
 
+/* Le détail n'est vidé qu'à l'arrivée de la réponse : deux rafraîchissements qui se croisent (création, puis
+   relecture de l'administration) le dessineraient sinon deux fois. */
 async function renderAdminTournDetail() {
   const box = $('admTournDetail');
-  box.innerHTML = '';
-  if (!admTournSel) return;
+  const id = admTournSel;
+  if (!id) { box.innerHTML = ''; return; }
   let T;
-  try { T = (await api('tournaments', 'get', { id: admTournSel })).tournament; }
-  catch (e) { admTournSel = null; return; }
+  try { T = (await api('tournaments', 'get', { id })).tournament; }
+  catch (e) { if (admTournSel === id) { admTournSel = null; box.innerHTML = ''; } return; }
+  if (admTournSel !== id) return;   // un autre tournoi a été choisi entre-temps
+  box.innerHTML = '';
   box.appendChild(tournamentHeader(T));
   const bar = document.createElement('div'); bar.className = 'toolbar'; bar.style.margin = '8px 0';
   if (T.status === 'inscriptions') {

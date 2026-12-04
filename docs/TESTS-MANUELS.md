@@ -333,7 +333,29 @@ Haut-parleurs ou casque branchés, volume audible.
 5. Comparer les chiffres de l'aide aux règles du serveur (limites de débit,
    longueur des messages, cadences, pendule) : ils doivent concorder.
 
-## 10. Contrôles hors navigateur
+## 10. Adresses et bouton Retour
+
+1. Passer d'un onglet à l'autre, puis **Retour** et **Suivant** du navigateur.
+   - Attendu : chaque onglet a son adresse (`#/accueil`, `#/jeu-local`,
+     `#/salon`…) ; Retour et Suivant repassent par les mêmes vues, sans quitter
+     le site ; l'onglet du navigateur porte le titre de la vue.
+2. Recharger la page sur **Tournois**, puis sur une partie en ligne.
+   - Attendu : la même vue revient, la partie aussi (`#/partie/g…`).
+3. **Alice** ouvre un tournoi (**Voir**) et copie l'adresse ; **Bob** la colle
+   dans son navigateur.
+   - Attendu : `#/tournoi/t…` ouvre la liste et le détail du tournoi ; Retour
+     referme le détail.
+4. **Alice** envoie à **Bob** l'adresse de sa partie en cours.
+   - Attendu : Bob arrive sur la partie, en spectateur.
+5. Adresses fausses : `#/partie/g000000000000`, `#/tournoi/t000000000000`,
+   `#/messages/PersonneIci`, `#/nimporte`.
+   - Attendu : « Partie introuvable » ; la liste des tournois ; le message
+     « Joueur introuvable. » puis `#/messages` ; l'accueil.
+6. Sommaire de l'**Aide**, puis Retour.
+   - Attendu : chaque lien a son adresse (`#/aide/faq`…) ; Retour remonte à la
+     section précédente.
+
+## 11. Contrôles hors navigateur
 
 Avec `curl` sur l'application servie (`http://localhost:8080` sous Docker) :
 
@@ -349,7 +371,7 @@ Avec `curl` sur l'application servie (`http://localhost:8080` sous Docker) :
 
 `tests/http/smoke.sh <url>` rejoue ces contrôles et d'autres.
 
-## 11. Vérifications en base
+## 12. Vérifications en base
 
 ```
 SELECT name FROM schema_migrations ORDER BY name;

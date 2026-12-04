@@ -87,8 +87,21 @@ async function http() {
     await view(v);
   }
 
-  S('aide : recherche dans les questions fréquentes');
+  S('adresses : retour, suivant, rechargement');
+  await page.goBack();
+  await wait('#view-aide.active');
+  await page.goForward();
+  await wait('#view-admin.active');
+  await page.reload();
+  await wait('#view-admin.active');
+  await waitText('#admStats', 'Comptes');
+
+  S('aide : sommaire');
   await view('aide');
+  await page.click('.help-toc a[href="#/aide/faq"]');
+  await until(page, () => location.hash === '#/aide/faq' && document.activeElement?.id === 'aide-faq', null, { timeout: T });
+
+  S('aide : recherche dans les questions fréquentes');
   await page.fill('#faqSearch', 'mot de passe');
   await until(page, () => {
     const items = [...document.querySelectorAll('#faqList .faq-item')];
@@ -99,6 +112,7 @@ async function http() {
 
   S('partie locale contre l\'ordinateur');
   await view('local');
+  await waitText('#localStatus', 'Trait aux Blancs');   // partie reprise ou créée : l'échiquier attend un coup
   await page.locator('#localBoard .sq').nth(52).click();
   await page.locator('#localBoard .sq').nth(36).click();
   await until(page,
@@ -115,6 +129,9 @@ async function http() {
   await view('home');
   await page.click('#btnCreateGame');
   await wait('#view-online.active');
+  await waitText('#onlineStatus', 'attente');
+  if (!/#\/partie\/g[0-9a-f]+$/.test(page.url())) throw new Error('adresse de la partie attendue : ' + page.url());
+  await page.reload();
   await waitText('#onlineStatus', 'attente');
   await page.fill('#gameChatInput', 'coucou partie');
   await page.click('#gameChatSend');
@@ -156,6 +173,7 @@ async function http() {
   await view('tournois');
   await waitText('#tournList', 'Tournoi fumée');
   await page.locator('#tournList button', { hasText: 'Voir' }).first().click();
+  await until(page, () => /^#\/tournoi\/t[0-9a-f]+$/.test(location.hash), null, { timeout: T });
   await page.locator('button', { hasText: "M'inscrire" }).first().click();
   await page.locator('button', { hasText: 'Me désinscrire' }).first().waitFor({ timeout: T });
   await page.waitForTimeout(7000);

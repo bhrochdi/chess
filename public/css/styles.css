@@ -605,6 +605,8 @@ button.link-btn:hover:not(:disabled) { background: none; color: var(--lc-violet-
 .help-toc a:focus-visible { outline: 2px solid var(--lc-accent); outline-offset: 1px; }
 
 .help-section { scroll-margin-top: calc(var(--lc-nav-h) + 16px); }
+/* Focus posé par le sommaire (help.js) : il marque où reprendre la lecture, sans cadre autour de la carte. */
+.help-section:focus { outline: none; }
 .help-section h3 { margin: 20px 0 8px; font-size: 15.5px; font-weight: 600; }
 .help-section p, .help-section li, .help-section dd { font-size: 14px; line-height: 1.65; color: var(--lc-text-body); }
 .help-section p + p, .help-section ul + p, .help-section ol + p, .help-section dl + p,

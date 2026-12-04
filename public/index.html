@@ -25,14 +25,14 @@
   </h1>
 
   <nav aria-label="Navigation principale">
-    <button data-view="home" class="active"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="nav-lbl">Accueil</span></button>
-    <button data-view="local"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg><span class="nav-lbl">Jeu local &amp; IA</span></button>
-    <button data-view="online" id="navOnline"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg><span class="nav-lbl">Partie en ligne</span></button>
-    <button data-view="salon"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg><span class="nav-lbl">Salon</span> <span class="badge" id="salonBadge" hidden></span></button>
-    <button data-view="dm"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="nav-lbl">Messages</span> <span class="badge" id="dmBadge" hidden></span></button>
-    <button data-view="tournois"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span class="nav-lbl">Tournois</span></button>
-    <button data-view="aide"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span class="nav-lbl">Aide</span></button>
-    <button data-view="admin" id="navAdmin" style="display:none"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg><span class="nav-lbl">Admin</span></button>
+    <button data-view="home" data-path="/accueil"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="nav-lbl">Accueil</span></button>
+    <button data-view="local" data-path="/jeu-local"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg><span class="nav-lbl">Jeu local &amp; IA</span></button>
+    <button data-view="online" data-path="/partie" id="navOnline"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg><span class="nav-lbl">Partie en ligne</span></button>
+    <button data-view="salon" data-path="/salon"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg><span class="nav-lbl">Salon</span> <span class="badge" id="salonBadge" hidden></span></button>
+    <button data-view="dm" data-path="/messages"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="nav-lbl">Messages</span> <span class="badge" id="dmBadge" hidden></span></button>
+    <button data-view="tournois" data-path="/tournois"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span class="nav-lbl">Tournois</span></button>
+    <button data-view="aide" data-path="/aide"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span class="nav-lbl">Aide</span></button>
+    <button data-view="admin" data-path="/admin" id="navAdmin" style="display:none"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg><span class="nav-lbl">Admin</span></button>
   </nav>
 
   <div class="top-spacer"></div>
@@ -44,7 +44,7 @@
 </header>
 
 <!-- ================= ACCUEIL / LOBBY ================= -->
-<div class="view active" id="view-home">
+<div class="view" id="view-home">
   <div class="stack">
     <div class="card profile-card" id="profileCard">
       <h2>Mon profil</h2>
@@ -128,7 +128,7 @@
 </div>
 
 <!-- ================= JEU LOCAL ================= -->
-<div class="view" id="view-local">
+<div class="view" id="view-local" data-title="Jeu local et IA">
   <div class="game-layout">
     <div class="board-col">
       <div class="clockbar" id="localClocks"></div>
@@ -190,10 +190,11 @@
 </div>
 
 <!-- ================= PARTIE EN LIGNE ================= -->
-<div class="view" id="view-online">
+<div class="view" id="view-online" data-title="Partie en ligne">
   <div class="card" id="onlineEmpty">
     <h2>Partie en ligne</h2>
-    <p class="small">Aucune partie active. Va sur l'<strong>Accueil</strong> pour créer un défi, en rejoindre un, ou regarder une partie en cours.</p>
+    <p class="small" id="onlineNone">Aucune partie active. Va sur l'<strong>Accueil</strong> pour créer un défi, en rejoindre un, ou regarder une partie en cours.</p>
+    <p class="small" id="onlineMissing" hidden>Partie introuvable : elle a pu être supprimée, ou le défi retiré par son auteur. Vérifie aussi l'adresse.</p>
   </div>
   <div class="game-layout" id="onlineGameUI" style="display:none">
     <div class="board-col">
@@ -251,7 +252,7 @@
 </div>
 
 <!-- ================= SALON ================= -->
-<div class="view" id="view-salon">
+<div class="view" id="view-salon" data-title="Salon">
   <div class="card chatbox" style="max-width:760px; margin:0 auto; min-height:480px">
     <h2 style="display:flex; align-items:center; gap:10px; flex-wrap:wrap">
       <span>Salon :</span>
@@ -268,7 +269,7 @@
 </div>
 
 <!-- ================= MESSAGES PRIVÉS ================= -->
-<div class="view" id="view-dm">
+<div class="view" id="view-dm" data-title="Messages">
   <div class="card">
     <h2>Messagerie privée <span class="small">(non chiffrée)</span></h2>
     <div class="dm-layout">
@@ -292,7 +293,7 @@
 </div>
 
 <!-- ================= TOURNOIS ================= -->
-<div class="view" id="view-tournois">
+<div class="view" id="view-tournois" data-title="Tournois">
   <div class="stack">
     <div class="card">
       <h2>Tournois</h2>
@@ -308,25 +309,25 @@
 <!-- ================= AIDE =================
      Contenu statique. Chaque chiffre (limites, cadences, délais) est garanti par le serveur et décrit dans
      docs/architecture/ : une règle qui change là change aussi ici. -->
-<div class="view" id="view-aide">
+<div class="view" id="view-aide" data-title="Aide">
   <div class="help-layout">
     <aside class="card help-toc" aria-label="Sommaire de l'aide">
       <p class="help-toc-title">Sommaire</p>
       <ol>
-        <li><a href="#aide-demarrer">Bien démarrer</a></li>
-        <li><a href="#aide-jouer">Jouer une partie</a></li>
-        <li><a href="#aide-en-ligne">Jouer en ligne</a></li>
-        <li><a href="#aide-regles">Règles et notation</a></li>
-        <li><a href="#aide-cadences">Cadences et pendule</a></li>
-        <li><a href="#aide-discuter">Discuter</a></li>
-        <li><a href="#aide-tournois">Tournois</a></li>
-        <li><a href="#aide-sons">Sons</a></li>
-        <li><a href="#aide-faq">Questions fréquentes</a></li>
+        <li><a href="#/aide/demarrer">Bien démarrer</a></li>
+        <li><a href="#/aide/jouer">Jouer une partie</a></li>
+        <li><a href="#/aide/en-ligne">Jouer en ligne</a></li>
+        <li><a href="#/aide/regles">Règles et notation</a></li>
+        <li><a href="#/aide/cadences">Cadences et pendule</a></li>
+        <li><a href="#/aide/discuter">Discuter</a></li>
+        <li><a href="#/aide/tournois">Tournois</a></li>
+        <li><a href="#/aide/sons">Sons</a></li>
+        <li><a href="#/aide/faq">Questions fréquentes</a></li>
       </ol>
     </aside>
 
     <div class="stack help-body">
-      <section class="card help-section" id="aide-demarrer">
+      <section class="card help-section" id="aide-demarrer" tabindex="-1">
         <h2>Bien démarrer</h2>
         <p>Le Cercle est le site d'un club d'échecs : on y joue contre l'ordinateur, à deux sur le même écran ou
           en ligne, on y discute et on y dispute des tournois. Tout se passe dans le navigateur, sans rien installer.</p>
@@ -350,10 +351,12 @@
           <li><strong>Salon</strong> et <strong>Messages</strong> : les discussions publiques et privées.</li>
           <li><strong>Tournois</strong> : inscriptions, rondes et classements.</li>
         </ul>
-        <p>Inutile de recharger la page : l'affichage se met à jour tout seul, toutes les quelques secondes.</p>
+        <p>Chaque page a son adresse : les boutons Retour et Suivant du navigateur passent de l'une à l'autre,
+          et une page rechargée reste la même. Inutile d'ailleurs de recharger : l'affichage se met à jour tout
+          seul, toutes les quelques secondes.</p>
       </section>
 
-      <section class="card help-section" id="aide-jouer">
+      <section class="card help-section" id="aide-jouer" tabindex="-1">
         <h2>Jouer une partie</h2>
         <h3>Déplacer une pièce</h3>
         <p>Clique sur une de tes pièces : un point marque chaque case où elle peut aller, un anneau chaque pièce
@@ -373,7 +376,7 @@
           même compte, tu la retrouves là où tu l'avais laissée.</p>
       </section>
 
-      <section class="card help-section" id="aide-en-ligne">
+      <section class="card help-section" id="aide-en-ligne" tabindex="-1">
         <h2>Jouer en ligne</h2>
         <ol>
           <li>Sur l'<strong>Accueil</strong>, choisis une cadence et ta couleur (Blancs, Noirs ou aléatoire), puis
@@ -394,7 +397,7 @@
           <strong>↺ Revoir</strong>.</p>
       </section>
 
-      <section class="card help-section" id="aide-regles">
+      <section class="card help-section" id="aide-regles" tabindex="-1">
         <h2>Règles et notation</h2>
         <p>Le Cercle applique les règles officielles du jeu, roque, prise en passant et promotion compris. Le
           serveur vérifie chaque coup : l'échiquier ne propose jamais un coup illégal, et la fin de partie est
@@ -417,7 +420,7 @@
           notation internationale (K, Q, R, B, N).</p>
       </section>
 
-      <section class="card help-section" id="aide-cadences">
+      <section class="card help-section" id="aide-cadences" tabindex="-1">
         <h2>Cadences et pendule</h2>
         <p>Une cadence s'écrit « minutes + secondes ». En <strong>3+2</strong>, chaque joueur dispose de 3 minutes,
           et gagne 2 secondes après chacun de ses coups : c'est l'incrément.</p>
@@ -438,7 +441,7 @@
           locale, au premier coup. Sous 10 secondes, un signal sonore te prévient.</p>
       </section>
 
-      <section class="card help-section" id="aide-discuter">
+      <section class="card help-section" id="aide-discuter" tabindex="-1">
         <h2>Discuter</h2>
         <ul>
           <li><strong>Salon</strong> : les discussions publiques, par thème (« Général » et ceux qu'ouvre
@@ -456,7 +459,7 @@
           leurs deux correspondants, mais ils ne sont pas chiffrés : n'y mets rien de sensible.</p>
       </section>
 
-      <section class="card help-section" id="aide-tournois">
+      <section class="card help-section" id="aide-tournois" tabindex="-1">
         <h2>Tournois</h2>
         <p>L'administration du club organise les tournois ; tout joueur inscrit peut y participer, mais pas un
           compte invité.</p>
@@ -480,7 +483,7 @@
           passe devant. Un joueur sans adversaire pour une ronde (exempt) marque 1 point.</p>
       </section>
 
-      <section class="card help-section" id="aide-sons">
+      <section class="card help-section" id="aide-sons" tabindex="-1">
         <h2>Sons</h2>
         <p>Quelques sons discrets accompagnent le jeu. Ils sont produits par ton navigateur :</p>
         <ul>
@@ -496,7 +499,7 @@
           n'as rien cliqué, le site reste muet.</p>
       </section>
 
-      <section class="card help-section" id="aide-faq">
+      <section class="card help-section" id="aide-faq" tabindex="-1">
         <h2>Questions fréquentes</h2>
         <input type="search" id="faqSearch" class="faq-search" maxlength="60" placeholder="Rechercher une question…" aria-label="Rechercher dans les questions fréquentes" aria-controls="faqList">
         <p class="small" id="faqEmpty" role="status" hidden>Aucune question ne correspond. Essaie un autre mot.</p>
@@ -519,6 +522,10 @@
             <p>La partie continue sur le serveur, et ta pendule tourne. Pour revenir, ouvre l'Accueil : ta partie
               est dans « Parties en cours », bouton <strong>Reprendre</strong>. Si ta pendule arrive à zéro
               entre-temps, la partie est perdue au temps.</p></div></details>
+          <details class="faq-item"><summary>Comment montrer une partie ou un tournoi à quelqu'un ?</summary><div class="faq-a">
+            <p>Envoie-lui l'adresse de la page : chaque partie en ligne (<code>#/partie/…</code>) et chaque tournoi
+              (<code>#/tournoi/…</code>) a la sienne. Une partie en cours s'ouvre en spectateur pour qui n'y joue
+              pas ; une partie terminée, en relecture.</p></div></details>
           <details class="faq-item"><summary>Mon adversaire ne joue plus.</summary><div class="faq-a">
             <p>Avec une pendule, patiente : quand son temps est écoulé, la victoire t'est donnée automatiquement,
               même s'il a fermé sa page. Sans pendule, rien ne force la fin : propose la nulle, abandonne, ou demande
@@ -567,7 +574,7 @@
 </div>
 
 <!-- ================= ADMINISTRATION ================= -->
-<div class="view" id="view-admin">
+<div class="view" id="view-admin" data-title="Administration">
   <div class="stack">
     <div class="card" id="adminDenied">
       <h2>Administration</h2>

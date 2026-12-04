@@ -118,6 +118,16 @@ déclarent les fichiers chargés avant lui.
   l'aide à jour.
 - `js/main.js` : démarrage.
 
+Chaque vue a son adresse dans le fragment de l'URL : `#/accueil`,
+`#/partie/<id>`, `#/tournoi/<id>`, `#/messages/<pseudo>`, `#/aide/<section>`…
+Une vue déclare les siennes avec `defineRoute()` (`navigation.js`) ; `go()` y
+mène en ajoutant une entrée à l'historique, si bien que Retour, Suivant, le
+rechargement et un lien partagé ramènent à la même vue. Au démarrage, la vue de
+l'adresse n'est affichée qu'une fois la session connue. L'adresse ne porte que
+des identifiants publics, et le serveur décide toujours de ce qui s'affiche :
+une partie inconnue ou interdite répond 404, que la vue annonce
+(« Partie introuvable »).
+
 Le « temps réel » est un polling : salon d'attente 5 s, partie en ligne 2,5 s,
 salon 3 s, messages privés 8 s (3 s pour la conversation ouverte), tournois
 6 s, présence 25 s. Entre deux réponses, la pendule affichée décompte à partir
