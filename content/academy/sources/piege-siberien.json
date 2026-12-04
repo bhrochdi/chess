@@ -1,0 +1,10 @@
+{"id":"piege-siberien","kind":"piege","title":"Le piège sibérien","orientation":"black",
+"summary":"Dans le gambit Smith-Morra, un saut de cavalier menace à la fois la dame blanche et le mat en h2.",
+"steps":[
+{"text":"Tu joues les Noirs dans une défense sicilienne. Les Blancs offrent un pion pour se développer vite : c'est le gambit Smith-Morra. Tu acceptes.","play":"1.e4 c5 2.d4 cxd4 3.c3 dxc3 4.Nxc3 Nc6 5.Nf3 e6 6.Bc4 Qc7"},
+{"text":"Ta dame c7 vise la diagonale jusqu'en h2. Les Blancs roquent, et tu sautes en g4 avec ton cavalier : avec ta dame, il attaque h2.","play":"7.O-O Nf6 8.Qe2 Ng4"},
+{"text":"Les Blancs chassent le cavalier avec 9.h3, un coup naturel mais fautif.","play":"9.h3"},
+{"text":"À toi : ne retire pas le cavalier g4. Attaque la dame blanche.","find":{"accept":"Nd4","hint":"Ton cavalier c6 peut attaquer la dame e2.","then":"Nxd4"}},
+{"text":"Les Blancs ont pris ton cavalier. À toi : mate en un coup.","find":{"accept":"Qh2#","hint":"Ta dame et ton cavalier g4 visent la même case."}},
+{"text":"Échec et mat. Si la dame blanche avait fui en d1 ou en d3, c'était aussi Dh2#. Et si les Blancs prennent le cavalier g4 (10.hxg4), Cxe2+ gagne leur dame. À retenir : une pièce qui en attaque deux à la fois peut décider de la partie."}
+]}

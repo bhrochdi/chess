@@ -1,0 +1,14 @@
+{"id":"la-partie-du-siecle","kind":"partie","title":"La partie du siècle","orientation":"black",
+"summary":"New York, 1956 : Bobby Fischer, 13 ans, sacrifie sa dame contre Donald Byrne et mate avec ses pièces mineures.",
+"steps":[
+{"text":"New York, 1956. Bobby Fischer a 13 ans et joue les Noirs contre Donald Byrne, l'un des meilleurs joueurs américains. Les Blancs prennent le centre ; Fischer, en défense Grünfeld, attaque ce centre avec ses pièces.","play":"1.Nf3 Nf6 2.c4 g6 3.Nc3 Bg7 4.d4 O-O 5.Bf4 d5 6.Qb3 dxc4 7.Qxc4 c6 8.e4 Nbd7 9.Rd1 Nb6 10.Qc5 Bg4 11.Bg5"},
+{"text":"Le roi blanc est encore au centre. À toi : Fischer offre son cavalier pour éliminer un défenseur du pion e4.","find":{"accept":"Na4","hint":"Ton cavalier b6 attaque le cavalier c3.","then":"Qa3"}},
+{"text":"Fischer prend le cavalier c3, puis le pion e4. Les Blancs prennent le pion e7 et attaquent la tour f8.","play":"12...Nxc3 13.bxc3 Nxe4 14.Bxe7 Qb6 15.Bc4 Nxc3 16.Bc5 Rfe8+ 17.Kf1"},
+{"text":"Ta dame est attaquée par le fou c5. À toi : Fischer la laisse en prise et joue le coup le plus célèbre de la partie.","find":{"accept":"Be6","hint":"Ton fou g4 peut attaquer le fou c4 et ouvrir la colonne e vers le roi blanc.","then":"Bxb6"}},
+{"text":"Les Blancs ont pris la dame. À toi : commence l'attaque par un échec.","find":{"accept":"Bxc4+","hint":"Ton fou e6 prend le fou c4.","then":"Kg1"}},
+{"text":"Fischer joue un moulinet : son cavalier et son fou se relaient pour donner échec, le cavalier ramasse le pion d4, puis le pion a7 reprend enfin le fou b6.","play":"19...Ne2+ 20.Kf1 Nxd4+ 21.Kg1 Ne2+ 22.Kf1 Nc3+ 23.Kg1 axb6"},
+{"text":"Bilan : pour sa dame, Fischer a obtenu une tour, deux fous et des pions. Les Blancs n'arrivent pas à coordonner leurs pièces, et les Noirs ramassent encore du matériel.","play":"24.Qb4 Ra4 25.Qxb6 Nxd1 26.h3 Rxa2 27.Kh2 Nxf2 28.Re1 Rxe1 29.Qd8+ Bf8 30.Nxe1 Bd5 31.Nf3 Ne4 32.Qb8 b5 33.h4 h5 34.Ne5 Kg7"},
+{"text":"Les pièces noires traquent le roi blanc jusqu'au coin opposé.","play":"35.Kg1 Bc5+ 36.Kf1 Ng3+ 37.Ke1 Bb4+ 38.Kd1 Bb3+ 39.Kc1 Ne2+ 40.Kb1 Nc3+ 41.Kc1"},
+{"text":"À toi : mate en un coup.","find":{"accept":"Rc2# Ba3#","hint":"Ta tour a2 donne le dernier échec."}},
+{"text":"Échec et mat (Fa3 matait aussi). Le journaliste Hans Kmoch a appelé cette partie « la partie du siècle ». À retenir : une dame se donne si elle rapporte assez de pièces et une attaque qui dure."}
+]}

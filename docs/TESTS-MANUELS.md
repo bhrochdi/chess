@@ -394,7 +394,7 @@ téléphone.
 1. Ouvrir le site, déconnecté puis connecté.
    - Attendu : en haut, la marque, les sons, le nombre de joueurs en ligne (sauf
      sous 380 px) et **Connexion** ou l'avatar ; en bas, une barre fixe avec
-     les cinq sections, icône et libellé.
+     les six sections, icône et libellé.
    - Attendu : aucun défilement horizontal.
 2. Passer d'une section à l'autre par la barre du bas.
    - Attendu : l'onglet actif porte un trait violet ; la pastille du Club
@@ -403,7 +403,7 @@ téléphone.
    - Attendu : rien n'est caché derrière la barre du bas.
 4. Ouvrir le menu du compte.
    - Attendu : il tient dans l'écran.
-5. Élargir la fenêtre au-delà de 820 px.
+5. Élargir la fenêtre au-delà de 1000 px.
    - Attendu : les onglets remontent dans la barre du haut.
 
 ## 12. Contrôles hors navigateur
@@ -437,3 +437,41 @@ SELECT actor_id, action FROM admin_log ORDER BY id DESC LIMIT 10;
 - Attendu : `pass_hash` commence par `$2y$` ; un invité n'en a pas.
 - Attendu : `login_attempts` ne contient que des empreintes (`id:` ou `ip:` suivi
   de 64 caractères hexadécimaux), jamais un pseudo ni une adresse en clair.
+
+## 10. Académie
+
+1. Sans session, ouvrir **Académie**.
+   - Attendu : « Connecte-toi pour suivre l'Académie. » et le bouton de
+     connexion ; aucune leçon listée.
+2. En invité, ouvrir **Académie**.
+   - Attendu : « Crée un compte pour suivre l'Académie… ».
+3. Avec le compte de Bob : trois cartes (Cours, Parties de maîtres, Pièges),
+   chacune avec « 0 / n terminée ». Cliquer **Pièges**.
+   - Attendu : la liste des pièges, au moins dix, « Nouveau · n étapes », et
+     **← Toutes les catégories** qui ramène aux cartes.
+4. **Le piège de Légal** → **Commencer**. Passer les deux premières étapes
+   avec **Suivant**.
+   - Attendu : à l'étape 3, **Suivant** est grisé et l'échiquier accepte un coup.
+5. Jouer un autre coup que Cxe5 trois fois.
+   - Attendu : « Ce n'est pas le coup attendu. » ; **Voir la solution**
+     n'apparaît qu'après le troisième essai.
+6. **Indice**, puis **Voir la solution**.
+   - Attendu : l'indice s'affiche sous le texte ; la solution joue Cxe5 Fxd1 et
+     débloque l'étape suivante.
+7. Finir la leçon (Fxf7+, Cd5#, puis **Terminer**).
+   - Attendu : « Étape 6 / 6 · leçon terminée », **Recommencer** visible ;
+     **← Retour aux leçons** ramène à la liste des pièges, où la leçon est
+     « Terminée » ; **← Toutes les catégories**, puis la carte **Pièges**
+     affiche « 1 / n terminée ».
+8. Ouvrir la carte **Parties de maîtres**, commencer **La partie de l'Opéra**,
+   avancer de deux étapes, puis recharger la page.
+   - Attendu : l'adresse est `#/lecon/partie-de-l-opera` ; la leçon reprend à
+     l'étape 3. **← Retour aux leçons** : elle est « En cours · étape 3/n ».
+9. Menu du compte → **Mon profil**.
+   - Attendu : « Académie : 1 leçon terminée sur N », N étant le nombre total
+     de leçons.
+10. En base : `SELECT lesson_id, step_reached, solutions_shown, finished_at FROM academy_progress;`
+    - Attendu : une ligne par leçon ouverte ; `solutions_shown` = 1 pour le
+      piège de Légal.
+11. `GET /content/academy/catalogue.json`.
+    - Attendu : 404.

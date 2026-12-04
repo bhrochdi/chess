@@ -1,0 +1,11 @@
+{
+  "lessons": [
+    "mat-du-couloir", "la-fourchette", "le-clouage", "l-enfilade", "l-attaque-a-la-decouverte",
+    "le-mat-a-l-etouffee", "le-mat-de-l-escalier", "la-prise-en-passant", "la-promotion", "la-regle-du-carre",
+    "partie-de-l-opera", "l-immortelle", "la-toujours-jeune", "steinitz-von-bardeleben", "rotlewi-rubinstein",
+    "reti-tartakower", "la-chasse-au-roi", "levitsky-marshall", "botvinnik-capablanca", "la-partie-du-siecle",
+    "kasparov-topalov",
+    "le-mat-du-sot", "le-coup-du-berger", "piege-de-legal", "piege-de-blackburne", "piege-de-la-canne-a-peche",
+    "piege-siberien", "piege-de-l-elephant", "piege-de-l-arche-de-noe", "piege-de-lasker", "piege-de-l-englund"
+  ]
+}

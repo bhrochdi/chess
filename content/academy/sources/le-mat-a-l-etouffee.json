@@ -1,0 +1,11 @@
+{"id":"le-mat-a-l-etouffee","kind":"cours","title":"Le mat à l'étouffée",
+"fen":"r6k/pp1b2pp/1q6/6N1/2Q5/8/PP3PPP/5RK1 w - - 0 1",
+"summary":"Un cavalier mate un roi entouré de ses propres pièces, après un sacrifice de dame.",
+"steps":[
+{"text":"Le roi noir est dans le coin, derrière ses pions g7 et h7. Un roi aussi bien entouré n'a pas de case de fuite : un cavalier peut suffire à le mater. La dame c4 et le cavalier g5 vont travailler ensemble."},
+{"text":"À toi : commence par un échec de cavalier.","find":{"accept":"Nf7+","hint":"Le cavalier g5 attaque deux cases voisines du roi.","then":"Kg8"}},
+{"text":"Le roi a dû aller en g8. À toi : un échec double, du cavalier et de la dame à la fois.","find":{"accept":"Nh6+","hint":"En s'écartant, le cavalier découvre la diagonale de la dame c4 vers g8.","then":"Kh8"}},
+{"text":"Contre un échec double, seul le roi peut bouger. Il revient en h8 (en f8, Df7 serait mat). À toi : sacrifie ta dame.","find":{"accept":"Qg8+","mate":2,"hint":"Donne échec sur la seule case libre à côté du roi.","then":"Rxg8"}},
+{"text":"La tour a pris la dame, et le roi s'est enfermé tout seul. À toi : mate en un coup.","find":{"accept":"Nf7#","hint":"Le cavalier retourne sur une case d'où il attaque h8."}},
+{"text":"Échec et mat : le roi est entouré de sa tour et de ses pions, et personne ne peut prendre le cavalier. On appelle ce schéma le mat de Philidor, ou mat à l'étouffée. À retenir : un roi sans case de fuite est vulnérable aux échecs de cavalier."}
+]}

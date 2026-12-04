@@ -1,0 +1,10 @@
+{"id":"la-fourchette","kind":"cours","title":"La fourchette",
+"fen":"r3kb1r/pp3ppp/2n5/1N6/8/8/PPP2PPP/R3KB1R w KQkq - 0 1",
+"summary":"Une pièce qui en attaque deux à la fois gagne souvent du matériel. Le cavalier y excelle.",
+"steps":[
+{"text":"Une fourchette est une attaque simultanée contre deux pièces adverses. L'adversaire ne peut en sauver qu'une. Le cavalier est la pièce qui fait le plus souvent des fourchettes : ses attaques en L sont difficiles à voir venir."},
+{"text":"Le cavalier b5 est à un saut de c7, case vide du camp noir. Depuis c7, il attaquerait le roi e8 et la tour a8."},
+{"text":"À toi : joue la fourchette.","find":{"accept":"Nc7+","hint":"Cherche la case qui attaque à la fois le roi et la tour a8.","then":"Kd7"}},
+{"text":"Le roi est en échec : les Noirs doivent le sauver, et la tour reste en prise. À toi : prends-la.","find":{"accept":"Nxa8","hint":"La tour a8 est à portée du cavalier."}},
+{"text":"Les Blancs gagnent une tour. La fourchette la plus forte est celle qui donne échec : l'adversaire n'a pas le temps de protéger son autre pièce. À retenir : repère les cases d'où ton cavalier attaquerait deux cibles à la fois, et protège tes pièces des cases où le sien pourrait sauter."}
+]}

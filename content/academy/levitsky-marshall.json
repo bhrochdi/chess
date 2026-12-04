@@ -1,0 +1,36 @@
+{
+  "id": "levitsky-marshall",
+  "kind": "partie",
+  "title": "Levitsky contre Marshall",
+  "summary": "Breslau, 1912 : Frank Marshall offre sa dame sur trois cases à la fois, et les Blancs abandonnent.",
+  "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "orientation": "black",
+  "steps": [
+    {
+      "text": "Breslau, 1912. Frank Marshall joue les Noirs contre Stepan Levitsky. Les Noirs développent leurs pièces vite, quitte à accepter un pion isolé en d5.",
+      "play": ["d2d4", "e7e6", "e2e4", "d7d5", "b1c3", "c7c5", "g1f3", "b8c6", "e4d5", "e6d5", "f1e2", "g8f6", "e1g1", "f8e7", "c1g5", "e8g8", "d4c5", "c8e6", "f3d4", "e7c5", "d4e6", "f7e6"]
+    },
+    {
+      "text": "La colonne f est ouverte pour les tours noires. Le jeu s'anime, et les Noirs ramassent un pion.",
+      "play": ["e2g4", "d8d6", "g4h3", "a8e8", "d1d2", "c5b4", "g5f6", "f8f6", "a1d1", "d6c5", "d2e2", "b4c3", "b2c3", "c5c3", "d1d5", "c6d4", "e2h5", "e8f8", "d5e5", "f6h6", "h5g5"]
+    },
+    {
+      "text": "À toi : prends le fou h3.",
+      "find": {
+        "accept": ["h6h3"],
+        "hint": "Ta tour h6 est sur la colonne h.",
+        "then": ["e5c5"]
+      }
+    },
+    {
+      "text": "La tour blanche attaque ta dame. À toi : le coup de la « pluie d'or ».",
+      "find": {
+        "accept": ["c3g3"],
+        "hint": "Place ta dame là où trois pièces blanches peuvent la prendre."
+      }
+    },
+    {
+      "text": "Les Blancs abandonnent. Si 24.hxg3, Ce2# ; si 24.fxg3, Ce2+ 25.Rh1 Txf1# ; si 24.Dxg3, Ce2+ suivi de Cxg3 gagne une pièce. Selon la légende, les spectateurs ont jeté des pièces d'or sur l'échiquier. À retenir : un sacrifice se juge à ce qui arrive après chaque prise possible."
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "partie-de-l-opera",
+  "kind": "partie",
+  "title": "La partie de l'Opéra",
+  "summary": "Paris, 1858 : Paul Morphy bat le duc de Brunswick et le comte Isouard en développant ses pièces plus vite qu'eux.",
+  "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "orientation": "white",
+  "steps": [
+    {
+      "text": "Paris, 1858, dans une loge de l'Opéra pendant une représentation. Paul Morphy, avec les Blancs, affronte deux amateurs qui jouent ensemble. Les Noirs choisissent la défense Philidor (2...d6), solide mais passive.",
+      "play": ["e2e4", "e7e5", "g1f3", "d7d6"]
+    },
+    {
+      "text": "Les Noirs clouent le cavalier, puis l'échangent contre leur fou. Morphy reprend avec la dame : il a désormais deux fous et une dame active, et il est en avance de développement.",
+      "play": ["d2d4", "c8g4", "d4e5", "g4f3", "d1f3", "d6e5"]
+    },
+    {
+      "text": "Le fou c4 et la dame f3 menacent le mat en f7. Les Noirs parent en plaçant leur cavalier en f6, qui bouche la colonne f.",
+      "play": ["f1c4", "g8f6"]
+    },
+    {
+      "text": "À toi : Morphy joue un coup de dame qui attaque deux points faibles à la fois. Lequel ?",
+      "find": {
+        "accept": ["f3b3"],
+        "hint": "La dame peut viser f7 et b7 en même temps.",
+        "then": ["d8e7"]
+      }
+    },
+    {
+      "text": "Plutôt que de prendre le pion b7, Morphy continue à sortir ses pièces. Les Noirs, eux, jouent des coups de pions et n'ont toujours développé ni leur fou f8 ni leur cavalier b8.",
+      "play": ["b1c3", "c7c6", "c1g5", "b7b5"]
+    },
+    {
+      "text": "Morphy sacrifie un cavalier pour ouvrir les lignes vers le roi noir, resté au centre. Le fou donne échec et cloue le cavalier d7.",
+      "play": ["c3b5", "c6b5", "c4b5", "b8d7"]
+    },
+    {
+      "text": "À toi : en un seul coup, les Blancs mettent leur roi à l'abri et amènent une tour sur la colonne d ouverte.",
+      "find": {
+        "accept": ["e1c1"],
+        "hint": "Pense au roque, du côté de la dame.",
+        "then": ["a8d8"]
+      }
+    },
+    {
+      "text": "La tour prend en d7, la seconde tour la remplace aussitôt, puis le fou élimine le défenseur. Chaque pièce blanche participe à l'attaque.",
+      "play": ["d1d7", "d8d7", "h1d1", "e7e6", "b5d7", "f6d7"]
+    },
+    {
+      "text": "À toi : un sacrifice de dame force le mat. Quel est-il ?",
+      "find": {
+        "accept": ["b3b8"],
+        "hint": "Le cavalier d7 garde la case d8 : il faut le détourner.",
+        "then": ["d7b8"]
+      }
+    },
+    {
+      "text": "À toi : le coup final.",
+      "find": {
+        "accept": ["d1d8"],
+        "hint": "La tour descend sur la colonne d."
+      }
+    }
+  ]
+}

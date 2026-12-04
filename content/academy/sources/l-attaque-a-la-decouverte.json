@@ -1,0 +1,10 @@
+{"id":"l-attaque-a-la-decouverte","kind":"cours","title":"L'attaque à la découverte",
+"fen":"r2qkb1r/ppp2ppp/8/4N3/8/8/PPP2PPP/4R1K1 w kq - 0 1",
+"summary":"Une pièce s'écarte et démasque l'attaque d'une autre : deux menaces pour le prix d'une.",
+"steps":[
+{"text":"Ta tour e1 vise le roi e8 sur la colonne e, mais ton propre cavalier e5 lui barre la route. Si le cavalier s'en va, le roi sera en échec : c'est un échec à la découverte."},
+{"text":"Le cavalier peut donc aller où il veut, puisque les Noirs devront d'abord parer l'échec. Cherche une case où il attaque une grosse pièce sans pouvoir être pris tout de suite."},
+{"text":"À toi : joue l'échec à la découverte qui gagne la dame.","find":{"accept":"Nc6+","hint":"Depuis c6, le cavalier attaque d8.","then":"Be7"}},
+{"text":"Les Noirs ont paré l'échec en interposant leur fou. À toi : prends la dame.","find":{"accept":"Nxd8","hint":"La dame d8 est toujours attaquée."}},
+{"text":"Les Blancs gagnent la dame. Attention : 1.Cxf7+ attaquait aussi la dame, mais le roi aurait repris le cavalier en sortant de la colonne e. Quand la pièce qui part donne elle aussi échec, on parle d'échec double : seul le roi peut alors bouger. À retenir : quand une de tes pièces en masque une autre, regarde ce qu'elle découvrirait en bougeant."}
+]}

@@ -1,0 +1,22 @@
+# Académie : réservée aux comptes inscrits ; leçons lues par le serveur, jamais servies telles quelles.
+expect_status 404 GET /content/academy/catalogue.json
+expect_status 404 GET /api/../content/academy/catalogue.json
+new_session
+expect_api 403 /api/academy.php '{"action":"catalogue"}' 'Connexion requise.'
+expect_api 200 /api/auth.php '{"action":"guest"}' '"provider":"guest"'
+expect_api 403 /api/academy.php '{"action":"catalogue"}' "Crée un compte pour suivre l'Académie."
+new_session
+register_user
+expect_api 200 /api/academy.php '{"action":"catalogue"}' '"id":"mat-du-couloir"'
+expect_api 200 /api/academy.php '{"action":"summary"}' '"total":3'
+expect_api 200 /api/academy.php '{"action":"open","lessonId":"mat-du-couloir"}' '"index":0'
+expect_api 422 /api/academy.php '{"action":"step","lessonId":"mat-du-couloir","index":4}' 'Étape non disponible.'
+expect_api 404 /api/academy.php '{"action":"open","lessonId":"absente"}' 'Leçon introuvable.'
+# Le cours se termine : trois explications, la question (Tb8#), la conclusion.
+for i in 0 1 2; do
+    expect_api 200 /api/academy.php "{\"action\":\"advance\",\"lessonId\":\"mat-du-couloir\",\"index\":$i}" "\"index\":$((i + 1))"
+done
+expect_api 200 /api/academy.php '{"action":"answer","lessonId":"mat-du-couloir","index":3,"uci":"b1b2"}' '"correct":false'
+expect_api 200 /api/academy.php '{"action":"answer","lessonId":"mat-du-couloir","index":3,"uci":"b1b8"}' '"correct":true'
+expect_api 200 /api/academy.php '{"action":"advance","lessonId":"mat-du-couloir","index":4}' '"finished":true'
+expect_api 200 /api/academy.php '{"action":"summary"}' '"finished":1'
