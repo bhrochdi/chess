@@ -31,10 +31,13 @@
     <button data-view="salon"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg><span class="nav-lbl">Salon</span> <span class="badge" id="salonBadge" hidden></span></button>
     <button data-view="dm"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="nav-lbl">Messages</span> <span class="badge" id="dmBadge" hidden></span></button>
     <button data-view="tournois"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span class="nav-lbl">Tournois</span></button>
+    <button data-view="aide"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span class="nav-lbl">Aide</span></button>
     <button data-view="admin" id="navAdmin" style="display:none"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg><span class="nav-lbl">Admin</span></button>
   </nav>
 
   <div class="top-spacer"></div>
+  <!-- Sons activés ou coupés (sound.js) : aria-pressed porte l'état, la feuille de style montre l'icône qui va avec. -->
+  <button type="button" class="top-icon" id="btnSound" aria-label="Sons" aria-pressed="true"><svg class="ic ic-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg><svg class="ic ic-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg></button>
   <!-- Emplacements à brancher : nombre de joueurs en ligne, compte connecté (initiales, pseudo). -->
   <div class="top-online" id="topOnline" title="Joueurs en ligne" hidden><span class="top-dot" aria-hidden="true"></span><span id="topOnlineCount"></span></div>
   <div class="top-user" id="topUser" hidden><span class="top-avatar" id="topAvatar" aria-hidden="true"></span><span class="top-pseudo" id="topPseudo"></span></div>
@@ -63,6 +66,9 @@
         Les parties en ligne et les salons sont <strong>visibles par les autres joueurs</strong> ; les messages
         privés ne sont lus que par leurs deux correspondants, mais ne sont pas chiffrés.
         L'affichage se met à jour toutes les 2 à 3 secondes.
+      </p>
+      <p class="small" style="margin-top:6px">
+        Première visite ? <button type="button" class="link-btn" id="homeHelp">Le guide et les questions fréquentes</button> expliquent tout.
       </p>
     </div>
 
@@ -299,6 +305,267 @@
   </div>
 </div>
 
+<!-- ================= AIDE =================
+     Contenu statique. Chaque chiffre (limites, cadences, délais) est garanti par le serveur et décrit dans
+     docs/architecture/ : une règle qui change là change aussi ici. -->
+<div class="view" id="view-aide">
+  <div class="help-layout">
+    <aside class="card help-toc" aria-label="Sommaire de l'aide">
+      <p class="help-toc-title">Sommaire</p>
+      <ol>
+        <li><a href="#aide-demarrer">Bien démarrer</a></li>
+        <li><a href="#aide-jouer">Jouer une partie</a></li>
+        <li><a href="#aide-en-ligne">Jouer en ligne</a></li>
+        <li><a href="#aide-regles">Règles et notation</a></li>
+        <li><a href="#aide-cadences">Cadences et pendule</a></li>
+        <li><a href="#aide-discuter">Discuter</a></li>
+        <li><a href="#aide-tournois">Tournois</a></li>
+        <li><a href="#aide-sons">Sons</a></li>
+        <li><a href="#aide-faq">Questions fréquentes</a></li>
+      </ol>
+    </aside>
+
+    <div class="stack help-body">
+      <section class="card help-section" id="aide-demarrer">
+        <h2>Bien démarrer</h2>
+        <p>Le Cercle est le site d'un club d'échecs : on y joue contre l'ordinateur, à deux sur le même écran ou
+          en ligne, on y discute et on y dispute des tournois. Tout se passe dans le navigateur, sans rien installer.</p>
+        <h3>Deux façons d'entrer</h3>
+        <ul>
+          <li><strong>Invité</strong> : « Connexion / Créer un compte », puis « Continuer en invité ». Un clic suffit
+            pour jouer, discuter et écrire en privé. Laisse le pseudo vide pour recevoir un nom du type
+            <code>Invite_3fa9c2d1</code>, ou choisis-en un.</li>
+          <li><strong>Compte inscrit</strong> : un pseudo (2 à 16 caractères : lettres, chiffres, - et _), une
+            adresse e-mail et un mot de passe de 6 caractères au moins. Il ouvre les tournois et garde le bilan de
+            tes parties en ligne. Tu te connectes ensuite avec ton pseudo ou ton e-mail.</li>
+        </ul>
+        <p class="help-note">Un invité qui se déconnecte ne peut plus retrouver son compte. Pour garder tes parties
+          d'une visite à l'autre, crée un compte inscrit.</p>
+        <h3>Se repérer</h3>
+        <ul>
+          <li><strong>Accueil</strong> : ton profil, la création d'un défi, les joueurs en ligne, les défis
+            ouverts, les parties à regarder et tes parties terminées.</li>
+          <li><strong>Jeu local &amp; IA</strong> : contre l'ordinateur, ou à deux sur cet écran.</li>
+          <li><strong>Partie en ligne</strong> : la partie que tu joues ou que tu regardes.</li>
+          <li><strong>Salon</strong> et <strong>Messages</strong> : les discussions publiques et privées.</li>
+          <li><strong>Tournois</strong> : inscriptions, rondes et classements.</li>
+        </ul>
+        <p>Inutile de recharger la page : l'affichage se met à jour tout seul, toutes les quelques secondes.</p>
+      </section>
+
+      <section class="card help-section" id="aide-jouer">
+        <h2>Jouer une partie</h2>
+        <h3>Déplacer une pièce</h3>
+        <p>Clique sur une de tes pièces : un point marque chaque case où elle peut aller, un anneau chaque pièce
+          qu'elle peut prendre. Clique ensuite sur la case d'arrivée. Pour une promotion, choisis la nouvelle pièce
+          dans la fenêtre qui s'ouvre. Au clavier, <kbd>Tab</kbd> parcourt les cases, <kbd>Entrée</kbd> ou
+          <kbd>Espace</kbd> choisit.</p>
+        <h3>Contre l'ordinateur ou à deux</h3>
+        <p>Dans <strong>Jeu local &amp; IA</strong>, choisis l'adversaire (deux joueurs sur le même écran, ou
+          l'ordinateur en niveau <em>Débutant</em>, <em>Club</em> ou <em>Maître</em>), puis la cadence. Changer
+          l'un ou l'autre lance une nouvelle partie.</p>
+        <ul>
+          <li><strong>↶ Annuler</strong> reprend le dernier coup ; contre l'ordinateur, sa réponse est retirée avec.</li>
+          <li><strong>⇅ Retourner</strong> tourne l'échiquier.</li>
+          <li><strong>⤓ Export PGN</strong> télécharge la partie, lisible par tout logiciel d'échecs.</li>
+        </ul>
+        <p>La partie est gardée par le serveur : après un rechargement, ou depuis un autre appareil connecté au
+          même compte, tu la retrouves là où tu l'avais laissée.</p>
+      </section>
+
+      <section class="card help-section" id="aide-en-ligne">
+        <h2>Jouer en ligne</h2>
+        <ol>
+          <li>Sur l'<strong>Accueil</strong>, choisis une cadence et ta couleur (Blancs, Noirs ou aléatoire), puis
+            <strong>Créer et attendre un adversaire</strong>.</li>
+          <li>Ton défi apparaît chez tous les joueurs, dans « Parties ouvertes ». Tant que personne ne l'a rejoint,
+            tu peux le retirer avec <strong>✕ Annuler le défi</strong>.</li>
+          <li>Pour relever le défi d'un autre joueur, clique sur <strong>Rejoindre</strong> : la partie commence
+            aussitôt, pendule comprise.</li>
+        </ol>
+        <p>Pendant la partie : <strong>½ Proposer nulle</strong> (ton adversaire peut accepter),
+          <strong>⚐ Abandonner</strong> (la partie est perdue), et les <strong>commentaires en direct</strong>,
+          ouverts aux joueurs comme aux spectateurs. <strong>← Quitter la vue</strong> ne quitte pas la partie :
+          elle continue, et ta pendule aussi.</p>
+        <h3>Regarder et revoir</h3>
+        <p>« Parties en cours — à regarder », sur l'Accueil, ouvre n'importe quelle partie en spectateur. Une
+          partie terminée se revoit coup par coup : boutons ⏮ ◀ ▶ ⏭, flèches <kbd>←</kbd> <kbd>→</kbd> du clavier,
+          ou clic sur un coup de la feuille de partie. Tes parties terminées sont listées sur l'Accueil, avec
+          <strong>↺ Revoir</strong>.</p>
+      </section>
+
+      <section class="card help-section" id="aide-regles">
+        <h2>Règles et notation</h2>
+        <p>Le Cercle applique les règles officielles du jeu, roque, prise en passant et promotion compris. Le
+          serveur vérifie chaque coup : l'échiquier ne propose jamais un coup illégal, et la fin de partie est
+          constatée automatiquement.</p>
+        <h3>Fins de partie</h3>
+        <dl class="help-defs">
+          <dt>Échec et mat</dt><dd>Le roi est attaqué et ne peut pas y échapper : la partie est gagnée.</dd>
+          <dt>Pat</dt><dd>Le camp au trait n'a aucun coup légal, sans être en échec : nulle.</dd>
+          <dt>Triple répétition</dt><dd>La même position revient trois fois : nulle.</dd>
+          <dt>Règle des 50 coups</dt><dd>50 coups de chaque camp sans prise ni mouvement de pion : nulle.</dd>
+          <dt>Matériel insuffisant</dt><dd>Il ne reste plus de quoi mater (roi contre roi, roi et fou contre roi…) : nulle.</dd>
+          <dt>Temps écoulé</dt><dd>La pendule d'un joueur arrive à zéro : il perd au temps.</dd>
+          <dt>Abandon, nulle par accord</dt><dd>Décidés par les joueurs d'une partie en ligne.</dd>
+        </dl>
+        <h3>Lire la feuille de partie</h3>
+        <p>Les coups sont écrits en notation algébrique française : <strong>R</strong> roi, <strong>D</strong>
+          dame, <strong>T</strong> tour, <strong>F</strong> fou, <strong>C</strong> cavalier ; le pion n'a pas de
+          lettre. « x » marque une prise, « + » un échec, « # » le mat, « O-O » et « O-O-O » le petit et le grand
+          roque. Ainsi <code>Cxe5+</code> : le cavalier prend en e5 et donne échec. Le fichier PGN, lui, suit la
+          notation internationale (K, Q, R, B, N).</p>
+      </section>
+
+      <section class="card help-section" id="aide-cadences">
+        <h2>Cadences et pendule</h2>
+        <p>Une cadence s'écrit « minutes + secondes ». En <strong>3+2</strong>, chaque joueur dispose de 3 minutes,
+          et gagne 2 secondes après chacun de ses coups : c'est l'incrément.</p>
+        <div class="help-table-wrap">
+          <table class="admin-table help-table">
+            <thead><tr><th>Cadence</th><th>Temps par joueur</th><th>Incrément</th><th>Famille</th></tr></thead>
+            <tbody>
+              <tr><td><strong>3+2</strong></td><td>3 min</td><td>2 s</td><td>Blitz</td></tr>
+              <tr><td><strong>5</strong></td><td>5 min</td><td>—</td><td>Blitz</td></tr>
+              <tr><td><strong>10</strong></td><td>10 min</td><td>—</td><td>Rapide</td></tr>
+              <tr><td><strong>15+10</strong></td><td>15 min</td><td>10 s</td><td>Rapide</td></tr>
+              <tr><td><strong>∞</strong></td><td>illimité</td><td>—</td><td>Sans pendule</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>La pendule est tenue par le serveur, pas par ton navigateur : fermer la page ne l'arrête pas. En ligne,
+          elle démarre dès que l'adversaire rejoint le défi ; en tournoi, au premier coup des Blancs ; en partie
+          locale, au premier coup. Sous 10 secondes, un signal sonore te prévient.</p>
+      </section>
+
+      <section class="card help-section" id="aide-discuter">
+        <h2>Discuter</h2>
+        <ul>
+          <li><strong>Salon</strong> : les discussions publiques, par thème (« Général » et ceux qu'ouvre
+            l'administration du club). Choisis le salon dans la liste, en haut. Une pastille sur l'onglet compte
+            les messages arrivés pendant que tu étais ailleurs.</li>
+          <li><strong>Messages</strong> : les conversations privées. Saisis un pseudo, puis <strong>＋</strong> ; ou
+            clique sur l'enveloppe en face d'un joueur en ligne, sur l'Accueil.</li>
+          <li><strong>Commentaires en direct</strong> : sous chaque partie en ligne, pour les joueurs et les
+            spectateurs.</li>
+        </ul>
+        <p>Un message fait 300 caractères au plus (240 pour un commentaire). Pour éviter les rafales, un compte
+          envoie au plus 8 messages en 20 secondes, tous fils confondus ; au-delà, patiente quelques secondes :
+          ton texte reste dans le champ.</p>
+        <p class="help-note">Les salons et les commentaires sont publics. Les messages privés ne sont lus que par
+          leurs deux correspondants, mais ils ne sont pas chiffrés : n'y mets rien de sensible.</p>
+      </section>
+
+      <section class="card help-section" id="aide-tournois">
+        <h2>Tournois</h2>
+        <p>L'administration du club organise les tournois ; tout joueur inscrit peut y participer, mais pas un
+          compte invité.</p>
+        <ol>
+          <li>Dans <strong>Tournois</strong>, ouvre un tournoi (<strong>Voir</strong>), puis
+            <strong>M'inscrire</strong>. Tant que les inscriptions sont ouvertes, tu peux aussi te désinscrire.</li>
+          <li>Au lancement, chaque rencontre reçoit sa partie en ligne : <strong>Jouer ma partie (ronde N)</strong>
+            t'y emmène. La pendule ne part qu'au premier coup des Blancs ; rien ne presse si ton adversaire n'est
+            pas encore là.</li>
+          <li>À la fin de la partie, le résultat s'inscrit tout seul dans la grille et au classement.</li>
+        </ol>
+        <h3>Formats</h3>
+        <dl class="help-defs">
+          <dt>Round-robin</dt><dd>Chacun rencontre tous les autres. Idéal pour un petit groupe.</dd>
+          <dt>Élimination directe</dt><dd>Le perdant de chaque match sort ; une nulle doit être départagée avant la
+            ronde suivante.</dd>
+          <dt>Système suisse</dt><dd>Un nombre de rondes fixé d'avance ; à chaque ronde, tu affrontes un joueur au
+            score proche, jamais deux fois le même. Personne n'est éliminé.</dd>
+        </dl>
+        <p>Classement : 1 point la victoire, ½ la nulle, 0 la défaite ; à égalité de points, le plus de victoires
+          passe devant. Un joueur sans adversaire pour une ronde (exempt) marque 1 point.</p>
+      </section>
+
+      <section class="card help-section" id="aide-sons">
+        <h2>Sons</h2>
+        <p>Quelques sons discrets accompagnent le jeu. Ils sont produits par ton navigateur :</p>
+        <ul>
+          <li>un claquement à chaque coup, plus appuyé pour une prise, avec une note pour un échec, un roque ou une
+            promotion ;</li>
+          <li>un carillon quand un adversaire rejoint ton défi, et à la fin de la partie (victoire, défaite ou
+            nulle) ;</li>
+          <li>un double bip quand ta pendule passe sous 10 secondes ;</li>
+          <li>une notification pour un nouveau message privé ou une proposition de nulle.</li>
+        </ul>
+        <p>Le bouton haut-parleur, en haut à droite, coupe ou rétablit les sons ; ce choix est gardé dans ce
+          navigateur. Les navigateurs n'autorisent le son qu'après une première action sur la page : tant que tu
+          n'as rien cliqué, le site reste muet.</p>
+      </section>
+
+      <section class="card help-section" id="aide-faq">
+        <h2>Questions fréquentes</h2>
+        <input type="search" id="faqSearch" class="faq-search" maxlength="60" placeholder="Rechercher une question…" aria-label="Rechercher dans les questions fréquentes" aria-controls="faqList">
+        <p class="small" id="faqEmpty" role="status" hidden>Aucune question ne correspond. Essaie un autre mot.</p>
+        <div class="faq" id="faqList">
+          <details class="faq-item"><summary>Faut-il un compte pour jouer ?</summary><div class="faq-a">
+            <p>Non : « Continuer en invité » suffit pour jouer, discuter et écrire en privé. Sans être connecté, tu
+              peux déjà regarder les parties en cours et lire les salons. Le compte inscrit ajoute les tournois et
+              un bilan durable de tes parties.</p></div></details>
+          <details class="faq-item"><summary>J'ai joué en invité : puis-je garder mes parties en créant un compte ?</summary><div class="faq-a">
+            <p>Non. L'inscription crée un nouveau compte ; les parties jouées en invité restent attachées à
+              l'invité. Et un invité qui se déconnecte ne peut plus revenir sur son compte.</p></div></details>
+          <details class="faq-item"><summary>J'ai oublié mon mot de passe.</summary><div class="faq-a">
+            <p>Le site ne propose pas encore de réinitialisation par e-mail, et personne ne peut lire ton mot de
+              passe : il est stocké sous une forme illisible. Si tu ne le retrouves pas, crée un nouveau compte avec
+              un autre pseudo et une autre adresse.</p></div></details>
+          <details class="faq-item"><summary>« Trop de tentatives de connexion » : que faire ?</summary><div class="faq-a">
+            <p>Après 5 mots de passe erronés sur un compte (ou 20 depuis la même connexion) en 15 minutes, la
+              connexion est bloquée, même avec le bon mot de passe. Attends un quart d'heure, puis réessaie.</p></div></details>
+          <details class="faq-item"><summary>Que se passe-t-il si je ferme la page pendant une partie en ligne ?</summary><div class="faq-a">
+            <p>La partie continue sur le serveur, et ta pendule tourne. Pour revenir, ouvre l'Accueil : ta partie
+              est dans « Parties en cours », bouton <strong>Reprendre</strong>. Si ta pendule arrive à zéro
+              entre-temps, la partie est perdue au temps.</p></div></details>
+          <details class="faq-item"><summary>Mon adversaire ne joue plus.</summary><div class="faq-a">
+            <p>Avec une pendule, patiente : quand son temps est écoulé, la victoire t'est donnée automatiquement,
+              même s'il a fermé sa page. Sans pendule, rien ne force la fin : propose la nulle, abandonne, ou demande
+              à l'administration du club de clore la partie.</p></div></details>
+          <details class="faq-item"><summary>Puis-je annuler un coup en ligne ?</summary><div class="faq-a">
+            <p>Non. <strong>↶ Annuler</strong> n'existe qu'en partie locale et contre l'ordinateur.</p></div></details>
+          <details class="faq-item"><summary>Pourquoi l'ordinateur met-il du temps à répondre ?</summary><div class="faq-a">
+            <p>Il réfléchit sur le serveur. Les niveaux Débutant et Club répondent presque aussitôt ; Maître calcule
+              plus loin et peut prendre quelques secondes. Son temps de réflexion est décompté de sa pendule.</p></div></details>
+          <details class="faq-item"><summary>Un coup est refusé : « La partie a avancé : recharge-la. »</summary><div class="faq-a">
+            <p>Ton écran avait un temps de retard, par exemple parce que ton adversaire venait de jouer. L'échiquier
+              se remet à jour tout seul : rejoue ton coup sur la position affichée.</p></div></details>
+          <details class="faq-item"><summary>Pourquoi mes parties contre l'ordinateur ne comptent-elles pas dans mon bilan ?</summary><div class="faq-a">
+            <p>Le bilan du profil (victoires, nulles, défaites) ne compte que les parties en ligne terminées contre
+              d'autres joueurs, tournois compris. Les parties locales et contre l'ordinateur servent à
+              s'entraîner.</p></div></details>
+          <details class="faq-item"><summary>« Tu as créé trop de défis » : pourquoi ?</summary><div class="faq-a">
+            <p>Un compte crée au plus 5 défis en ligne par tranche de 10 minutes (et 30 parties locales ou contre
+              l'ordinateur). Annuler un défi ne rend pas de place : patiente quelques minutes.</p></div></details>
+          <details class="faq-item"><summary>« Tu envoies des messages trop vite » : pourquoi ?</summary><div class="faq-a">
+            <p>Un compte envoie au plus 8 messages en 20 secondes, salons, messages privés et commentaires
+              confondus. Ton texte reste dans le champ : renvoie-le après quelques secondes.</p></div></details>
+          <details class="faq-item"><summary>Qui peut lire mes messages ?</summary><div class="faq-a">
+            <p>Salons et commentaires : tout le monde, même sans compte. Messages privés : toi et ton correspondant
+              seulement ; ils ne sont pas chiffrés, évite d'y mettre des informations sensibles.</p></div></details>
+          <details class="faq-item"><summary>Pourquoi ne puis-je pas m'inscrire à un tournoi ?</summary><div class="faq-a">
+            <p>Il faut un compte inscrit (un invité ne peut pas), et que les inscriptions du tournoi soient encore
+              ouvertes. Une fois le tournoi lancé, la liste des joueurs est figée.</p></div></details>
+          <details class="faq-item"><summary>Je n'entends aucun son.</summary><div class="faq-a">
+            <p>Vérifie le bouton haut-parleur en haut à droite (barré : sons coupés), le volume de ton appareil, et
+              que l'onglet n'est pas en sourdine. Clique une fois dans la page : les navigateurs bloquent le son
+              tant qu'on n'a rien touché.</p></div></details>
+          <details class="faq-item"><summary>Puis-je jouer sur téléphone ou tablette ?</summary><div class="faq-a">
+            <p>Oui : le site s'adapte à la largeur de l'écran, et un toucher remplace le clic. Sur un petit écran,
+              les onglets n'affichent que leur icône.</p></div></details>
+          <details class="faq-item"><summary>Comment analyser une partie dans un autre logiciel ?</summary><div class="faq-a">
+            <p><strong>⤓ Export PGN</strong>, à côté de l'échiquier, télécharge un fichier <code>.pgn</code> que
+              lisent les logiciels et les sites d'analyse.</p></div></details>
+          <details class="faq-item"><summary>Comment devient-on administrateur ?</summary><div class="faq-a">
+            <p>Le premier compte inscrit sur la plateforme l'est d'office ; ensuite, seul un administrateur peut en
+              nommer un autre.</p></div></details>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
 <!-- ================= ADMINISTRATION ================= -->
 <div class="view" id="view-admin">
   <div class="stack">
@@ -475,6 +742,7 @@
 <script src="js/core/server-board.js"></script>
 <script src="js/core/navigation.js"></script>
 <script src="js/core/choice-tiles.js"></script>
+<script src="js/core/sound.js"></script>
 
 <!-- Vue Jeu local et IA -->
 <script src="js/views/local.js"></script>
@@ -510,6 +778,9 @@
 
 <!-- Vue Tournois -->
 <script src="js/views/tournaments.js"></script>
+
+<!-- Vue Aide -->
+<script src="js/views/help.js"></script>
 
 <!-- Démarrage -->
 <script src="js/main.js"></script>

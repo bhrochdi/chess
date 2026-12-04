@@ -65,3 +65,44 @@ test('historique vu par le joueur', () => {
   assertEqual(historyOutcome(g('1/2-1/2', 'repetition'), 'ua'), { label: 'Nulle', tone: 'draw', reason: 'triple répétition' });
   assertEqual(historyOutcome(g('0-1', 'inconnu'), 'ua').reason, '');
 });
+
+test('son d\'un coup', () => {
+  assertEqual(moveSoundOf('e4'), 'move');
+  assertEqual(moveSoundOf('Nf3'), 'move');
+  assertEqual(moveSoundOf('exd5'), 'capture');
+  assertEqual(moveSoundOf('O-O'), 'castle');
+  assertEqual(moveSoundOf('O-O-O'), 'castle');
+  assertEqual(moveSoundOf('e8=Q'), 'promote');
+  assertEqual(moveSoundOf('exd8=N'), 'promote', 'promotion avec prise');
+  assertEqual(moveSoundOf('Bb5+'), 'check');
+  assertEqual(moveSoundOf('Qxf7#'), 'check', 'mat');
+  assertEqual(moveSoundOf('O-O+'), 'check', 'roque avec échec');
+});
+
+test('son de fin de partie', () => {
+  assertEqual(endSoundOf({ result: '1-0', yourColor: 'w' }), 'win');
+  assertEqual(endSoundOf({ result: '1-0', yourColor: 'b' }), 'loss');
+  assertEqual(endSoundOf({ result: '0-1', yourColor: 'b' }), 'win');
+  assertEqual(endSoundOf({ result: '1/2-1/2', yourColor: 'w' }), 'draw');
+  assertEqual(endSoundOf({ result: '1/2-1/2', yourColor: null }), 'draw', 'nulle vue en spectateur');
+  assertEqual(endSoundOf({ result: '0-1', yourColor: null }), 'end', 'spectateur');
+  assertEqual(endSoundOf({ result: '1-0', yourColor: 'both' }), 'end', 'deux joueurs sur un écran');
+});
+
+test('sons d\'une partie qui avance', () => {
+  const g = extra => Object.assign({ id: 'g1', status: 'playing', moves: ['e4'], yourColor: 'w', drawOffer: null, result: null }, extra);
+  assertEqual(gameSoundCues(null, g()), [], 'premier affichage');
+  assertEqual(gameSoundCues(g({ id: 'g0' }), g()), [], 'autre partie');
+  assertEqual(gameSoundCues(g(), g()), [], 'rien de neuf');
+  assertEqual(gameSoundCues(g(), g({ moves: ['e4', 'd5'] })), ['move']);
+  assertEqual(gameSoundCues(g(), g({ moves: ['e4', 'd5', 'exd5', 'Qxd5'] })), ['capture', 'capture'], 'coup et réponse de l\'ordinateur');
+  assertEqual(gameSoundCues(g({ moves: ['e4', 'e5', 'Nf3'] }), g()), [], 'annulation');
+  assertEqual(gameSoundCues(g({ status: 'open', moves: [] }), g({ moves: [] })), ['start'], 'adversaire arrivé');
+  assertEqual(gameSoundCues(g(), g({ drawOffer: 'b' })), ['notify'], 'nulle proposée par l\'adversaire');
+  assertEqual(gameSoundCues(g(), g({ drawOffer: 'w' })), [], 'sa propre proposition');
+  assertEqual(gameSoundCues(g({ drawOffer: 'b' }), g({ drawOffer: 'b' })), [], 'proposition déjà signalée');
+  assertEqual(gameSoundCues(g({ yourColor: null }), g({ yourColor: null, drawOffer: 'b' })), [], 'spectateur');
+  assertEqual(gameSoundCues(g({ moves: ['f3', 'e5', 'g4'], yourColor: 'b' }),
+    g({ moves: ['f3', 'e5', 'g4', 'Qh4#'], yourColor: 'b', status: 'finished', result: '0-1' })), ['check', 'win'], 'mat');
+  assertEqual(gameSoundCues(g(), g({ status: 'finished', result: '1-0', reason: 'abandon' })), ['win'], 'abandon adverse');
+});

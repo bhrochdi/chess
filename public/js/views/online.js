@@ -41,7 +41,7 @@ function adoptOnline(game, force) {
   orFlagAsked = false;
   onlineBoard.clearSel();
   renderOnline();
-  if (before && game.moves.length > before.moves.length) tinySound();
+  playSounds(gameSoundCues(before, game));
   if (before && before.status !== 'finished' && game.status === 'finished') showServerEnd(game);
 }
 
@@ -173,9 +173,11 @@ async function loadReplay(id) {
 
 function goReplay(ply) {
   if (!replaying()) return;
+  const before = replayPly;
   replayPly = Math.max(0, Math.min(ply, replayFrames.frames.length - 1));
   onlineBoard.clearSel();
   renderOnline();
+  if (replayPly !== before) playSound(replayPly ? moveSoundOf(OR.moves[replayPly - 1]) : 'move');
 }
 
 function renderReplayBar() {
@@ -202,11 +204,14 @@ document.addEventListener('keydown', e => {
   goReplay(step === -Infinity ? 0 : step === Infinity ? replayFrames.frames.length - 1 : replayPly + step);
 });
 
-/* Pendule : affichage ; à zéro, une relecture fait constater la chute par le serveur. */
+/* Pendule : affichage, signal sonore sous 10 s pour le joueur ; à zéro, une relecture fait constater la chute
+   par le serveur. */
 setInterval(async () => {
   if (currentView !== 'online' || !OR || OR.status !== 'playing' || !OR.clock || !OR.clock.running) return;
   renderServerClocks($('onlineClocks'), OR, playerNames(), orReceivedAt);
-  if (!orFlagAsked && remainingMs(OR.clock, OR.clock.running, orReceivedAt, Date.now()) <= 0) {
+  const left = remainingMs(OR.clock, OR.clock.running, orReceivedAt, Date.now());
+  if (OR.yourColor === OR.clock.running) warnLowTime(OR.id, OR.clock.running, left);
+  if (!orFlagAsked && left <= 0) {
     orFlagAsked = true;
     try { adoptOnline((await api('games', 'get', { id: OR.id })).game); } catch (e) { /* prochain tic */ }
   }

@@ -108,10 +108,14 @@ déclarent les fichiers chargés avant lui.
   piloté par le serveur (`server-board.js`), lecture FEN (`fen.js`), état
   affiché (`game-state.js` : pendule, état le plus récent, textes de fin),
   navigation, tuiles de choix (`choice-tiles.js` : habillage d'un `<select>`
-  masqué, qui reste la source de vérité), compte, présence, affichage des
-  tournois.
+  masqué, qui reste la source de vérité), sons (`sound.js`), compte, présence,
+  affichage des tournois.
 - `js/views/` : une vue par fichier (accueil, jeu local, partie en ligne, salon,
-  messages, tournois, administration).
+  messages, tournois, aide, administration). L'aide est du contenu statique
+  d'`index.html` ; `help.js` n'y ajoute que la recherche dans les questions
+  fréquentes. Ses chiffres (limites de débit, cadences, longueur des
+  messages…) recopient des règles du serveur : une règle qui change met aussi
+  l'aide à jour.
 - `js/main.js` : démarrage.
 
 Le « temps réel » est un polling : salon d'attente 5 s, partie en ligne 2,5 s,
@@ -126,6 +130,17 @@ conversation ouverte) envoient ce que le navigateur affiche déjà (`known`) ;
 tant que rien n'a changé, le serveur répond `unchanged` sans relire les
 données ([contrats communs](infrastructure.md#contrats-communs-des-api)). Les
 cadences ne changent pas : c'est le coût de chaque relecture qui baisse.
+
+Les sons sont synthétisés par Web Audio (`sound.js`) : aucun fichier à servir,
+rien à ouvrir dans la CSP. Ce qui sonne se déduit de l'état reçu, en comparant
+l'état affiché avant et après une réponse (`gameSoundCues()` dans
+`game-state.js`) : coups nouveaux lus dans leur SAN (prise, échec, roque,
+promotion), arrivée de l'adversaire, nulle proposée, fin de partie vue par le
+visiteur. S'y ajoutent la pendule du joueur sous 10 s et un message privé
+reçu. Le navigateur ne décide d'aucune règle : il ne fait que lire `moves`,
+`status`, `drawOffer`, `result` et `yourColor`. Le contexte audio n'est créé
+qu'au premier geste sur la page, comme l'exigent les navigateurs ; le choix
+« sons coupés » reste dans le `localStorage` de ce navigateur.
 
 Les seules fonctions de calcul du navigateur (`fen.js`, `game-state.js`) sont
 testées par `node tests/front/unit/run.mjs`.
