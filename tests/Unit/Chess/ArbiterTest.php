@@ -6,6 +6,7 @@ namespace LeCercle\Tests\Unit\Chess;
 
 use LeCercle\Chess\Arbiter;
 use LeCercle\Chess\AttackDetector;
+use LeCercle\Chess\Color;
 use LeCercle\Chess\EndReason;
 use LeCercle\Chess\Move;
 use LeCercle\Chess\MoveGenerator;
@@ -109,6 +110,26 @@ final class ArbiterTest extends TestCase
         yield 'roi contre roi' => ['4k3/8/8/8/8/8/8/4K3 w - - 0 1'];
         yield 'roi et cavalier' => ['4k3/8/8/8/8/8/8/2N1K3 w - - 0 1'];
         yield 'roi et fou' => ['4k3/8/8/8/8/8/8/2B1K3 w - - 0 1'];
+    }
+
+    #[DataProvider('flagMaterials')]
+    public function testMatingMaterialForOneSide(string $board, bool $white, bool $black): void
+    {
+        $p = Position::fromFen($board . ' w - - 0 1');
+        self::assertSame($white, Arbiter::hasMatingMaterial($p, Color::White));
+        self::assertSame($black, Arbiter::hasMatingMaterial($p, Color::Black));
+    }
+
+    /** @return iterable<string, array{string, bool, bool}> */
+    public static function flagMaterials(): iterable
+    {
+        yield 'roi nu face à une dame' => ['4k3/8/8/8/8/8/8/3QK3', true, false];
+        yield 'cavalier seul face à une dame' => ['3qk3/8/8/8/8/8/8/1N2K3', false, true];
+        yield 'deux cavaliers peuvent mater' => ['4k3/8/8/8/8/8/8/1NN1K3', true, false];
+        yield 'cavalier aidé par un pion adverse' => ['4k3/p7/8/8/8/8/8/1N2K3', true, true];
+        yield 'fous de même couleur' => ['2b1k3/8/8/8/8/8/8/4KB2', false, false];
+        yield 'fous de couleurs opposées' => ['2b1k3/8/8/8/8/8/8/2B1K3', true, true];
+        yield 'deux fous sur la même couleur' => ['4k3/8/8/8/8/4B3/8/2B1K3', false, false];
     }
 
     public function testSufficientMaterial(): void

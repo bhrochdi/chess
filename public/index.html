@@ -3,7 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Le Cercle — Plateforme d'Échecs en ligne</title>
+<title>Le Cercle – Club d’échecs en ligne et tournois</title>
+<meta name="description" content="Joue aux échecs en ligne, défie l’ordinateur ou partage un échiquier à deux. Rejoins les tournois du Cercle et suis les parties du club en direct.">
+<link rel="canonical" href="https://le-cercle.space/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Le Cercle">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://le-cercle.space/">
+<meta property="og:title" content="Le Cercle – Club d’échecs en ligne">
+<meta property="og:description" content="Un adversaire en ligne, trois niveaux contre l’ordinateur et des tournois à rejoindre. À toi de jouer.">
+<meta property="og:image" content="https://le-cercle.space/img/le-cercle-partage.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Le Cercle, club d’échecs en ligne. Un cavalier d’ivoire sur un échiquier prune.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Le Cercle – Club d’échecs en ligne">
+<meta name="twitter:description" content="Joue en ligne, retrouve les membres du club et participe aux tournois.">
+<meta name="twitter:image" content="https://le-cercle.space/img/le-cercle-partage.jpg">
+<meta name="twitter:image:alt" content="Le Cercle, club d’échecs en ligne. Un cavalier d’ivoire sur un échiquier prune.">
 <link rel="icon" href="img/logo-marque.svg" type="image/svg+xml">
 <link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -14,6 +32,7 @@
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+<noscript><p class="card">Le Cercle est un club d’échecs en ligne. Active JavaScript pour jouer, suivre les parties en direct et participer aux tournois.</p></noscript>
 
 <!-- Barre supérieure : marque, navigation, présence. Icônes : Lucide (ISC), en ligne. -->
 <header>
@@ -60,16 +79,17 @@
 <!-- ================= JOUER (#/jouer) : accueil du site ================= -->
 <div class="view" id="view-play" data-nav="jouer">
   <div class="stack">
-    <!-- Pour qui n'est pas connecté (auth.js) -->
-    <div class="card profile-card welcome-card" id="welcomeCard" hidden>
-      <h2>Bienvenue au Cercle</h2>
-      <p class="small">Joue contre l'ordinateur, à deux sur cet écran ou en ligne, discute avec les membres du club
-        et dispute des tournois. Un compte invité suffit pour commencer.</p>
-      <div class="welcome-actions">
-        <button class="primary" id="welcomeGuest">Jouer en invité</button>
-        <button id="welcomeAuth">Connexion / Créer un compte</button>
+    <section class="club-hero" aria-labelledby="welcomeTitle">
+      <div class="hero-copy">
+        <p class="hero-kicker">Club d’échecs en ligne</p>
+        <h2 id="welcomeTitle">À toi de <em>jouer.</em></h2>
+        <p class="hero-summary">Défie un membre du club, joue à deux ou mesure-toi à l’ordinateur.</p>
+        <div class="welcome-actions" id="welcomeCard" hidden>
+          <button class="primary" id="welcomeGuest">Jouer en invité <span aria-hidden="true">→</span></button>
+          <button id="welcomeAuth">Connexion / Créer un compte</button>
+        </div>
       </div>
-    </div>
+    </section>
 
     <!-- Parties non terminées du joueur (api games/mine), remplies par play.js -->
     <div class="card" id="resumeCard" hidden>
@@ -229,6 +249,7 @@
 
 <!-- ================= PARTIE EN LIGNE (#/partie/<id>) : jouée, regardée ou revue ================= -->
 <div class="view" id="view-online" data-title="Partie">
+  <p id="onlineLoading" class="small" role="status" hidden>Chargement de la partie…</p>
   <div class="card" id="onlineEmpty" style="display:none">
     <h2>Partie introuvable</h2>
     <p class="small">Elle a pu être supprimée, ou le défi retiré par son auteur. Vérifie l'adresse, ou retrouve les

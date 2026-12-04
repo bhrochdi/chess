@@ -181,6 +181,13 @@ SQLite sert aussi ailleurs (`'db_driver' => 'sqlite'`, `'db_path' => …` dans
 `api/config.php`, voir `api/config.example.php`) ; le fichier doit rester hors
 de toute racine web.
 
+### Domaine et partage des liens
+
+Le titre, la description et la carte de partage sont servis dans `public/index.html`.
+Pour une installation sur un autre domaine, adapter les URL absolues de ce fichier,
+de `public/sitemap.xml` et de `public/robots.txt`. Les vues utilisent des fragments
+d’URL et partagent la même page d’accueil canonique.
+
 ## Structure du projet
 
 ```

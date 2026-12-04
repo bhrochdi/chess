@@ -287,6 +287,34 @@ final class GameRulesOfPlayTest extends TestCase
         self::assertFalse($game->checkFlag($this->at(70000)));
     }
 
+    public function testWhiteFlagsAgainstABareKing(): void
+    {
+        $game = $this->local(new TimeControl(60, 0));
+        // Partie légale depuis la position initiale. Les noirs viennent de jouer leur roi seul.
+        $this->playAll($game, [
+            'b1c3', 'g7g6', 'c3e4', 'd7d6', 'e4d6', 'e8d7',
+            'd6f7', 'f8g7', 'f7h8', 'd7e6', 'h8g6', 'g7c3',
+            'b2c3', 'd8f8', 'g6e7', 'c7c6', 'e7g8', 'f8b4',
+            'c3b4', 'a7a6', 'e2e3', 'e6d6', 'f1a6', 'h7h6',
+            'a6b7', 'd6e6', 'b7c6', 'b8d7', 'c6d7', 'e6e5',
+            'd7c8', 'a8a6', 'c8a6', 'e5d6', 'g8h6', 'd6e6',
+        ]);
+        self::assertTrue($game->checkFlag($this->at(60000)));
+        self::assertSame(Result::Draw, $game->result());
+        self::assertSame(FinishReason::Time, $game->reason());
+    }
+
+    public function testThreefoldAfterAnUncapturableDoublePushAndRestore(): void
+    {
+        $game = $this->local();
+        $cycle = ['g8f6', 'g1f3', 'f6g8', 'f3g1'];
+        $this->playAll($game, ['e2e4', ...$cycle]);
+        $restored = Game::restore($game->snapshot(), $this->rules);
+        $this->playAll($restored, $cycle);
+        self::assertSame(Result::Draw, $restored->result());
+        self::assertSame(FinishReason::Threefold, $restored->reason());
+    }
+
     public function testCheckFlagWithoutRunningClockDoesNothing(): void
     {
         self::assertFalse($this->onlinePlaying(null)->checkFlag($this->at(1_000_000)));

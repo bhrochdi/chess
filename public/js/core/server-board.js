@@ -27,6 +27,8 @@ function ServerBoard(boardEl, opts) {
   let selected = null;
   let targets = [];       // coups UCI partant de la case choisie
 
+  let painted = null;     // état et sélection dont les cases sont à l’écran
+
   function coords() {
     ranksEl.innerHTML = ''; filesEl.innerHTML = '';
     for (let i = 0; i < 8; i++) {
@@ -49,7 +51,11 @@ function ServerBoard(boardEl, opts) {
     if (hits.length) {
       selected = null; targets = [];
       let uci = hits[0].slice(0, 4);
-      if (hits.some(u => u.length === 5)) uci += (await askPromotion(parseFen(game.fen).turn)).toLowerCase();
+      if (hits.some(u => u.length === 5)) {
+        uci += (await askPromotion(parseFen(game.fen).turn)).toLowerCase();
+        const current = opts.getGame();
+        if (!boardEl.closest('.view.active') || current?.id !== game.id || current?.fen !== game.fen || !opts.canMove()) return;
+      }
       opts.onMove(uci);
       return;
     }
@@ -61,9 +67,18 @@ function ServerBoard(boardEl, opts) {
 
   function render() {
     const game = opts.getGame();
+    const flipped = opts.flipped();
+    // Les pendules et la fin d'une requête peuvent redemander le même dessin pendant un déplacement.
+    if (painted && painted.game === game && painted.selected === selected && painted.flipped === flipped) return;
+    const before = painted;
+    painted = { game, selected, flipped };
     coords();
     boardEl.innerHTML = '';
     if (!game) return;
+    const previous = before && before.game;
+    const ply = g => g.replayPly ?? g.moves.length;
+    const advanced = previous && game.id && previous.id === game.id && before.flipped === flipped
+      && (ply(game) === ply(previous) + 1 || (game.mode === 'ai' && ply(game) === ply(previous) + 2));
     const pos = parseFen(game.fen);
     let king = null;
     if (game.inCheck) {
@@ -95,6 +110,22 @@ function ServerBoard(boardEl, opts) {
       sq.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
       boardEl.appendChild(sq);
     }
+    if (advanced && last.length) {
+      const [from, to] = last;
+      slide(from, to, flipped);
+      if (pos.board[to.r][to.c]?.t === 'K' && Math.abs(from.c - to.c) === 2) {
+        slide({ r: to.r, c: to.c > from.c ? 7 : 0 }, { r: to.r, c: (from.c + to.c) / 2 }, flipped);
+      }
+    }
+  }
+
+  function slide(from, to, flipped) {
+    const index = to.r * 8 + to.c;
+    const square = boardEl.children[flipped ? 63 - index : index];
+    const direction = flipped ? -1 : 1;
+    square.style.setProperty('--from-file', (from.c - to.c) * direction);
+    square.style.setProperty('--from-rank', (from.r - to.r) * direction);
+    square.classList.add('piece-arrives');
   }
 
   return { render, clearSel: () => { selected = null; targets = []; } };
@@ -160,12 +191,15 @@ function renderServerClocks(el, game, names, receivedAt) {
   }
 }
 
-function showServerEnd(game) {
+function showServerEnd(game, visible = () => true) {
   if (game.status !== 'finished') return;
   const t = endText(game);
-  $('endTitle').textContent = t.title;
-  $('endText').textContent = t.detail + '  (' + game.result + ')';
-  setTimeout(() => $('endOverlay').classList.add('show'), 400);
+  setTimeout(() => {
+    if (!visible()) return;
+    $('endTitle').textContent = t.title;
+    $('endText').textContent = t.detail + '  (' + game.result + ')';
+    $('endOverlay').classList.add('show');
+  }, 400);
 }
 
 /* Télécharge le PGN préparé par le serveur. */

@@ -111,11 +111,33 @@ final readonly class Position
 
     public function toFen(): string
     {
-        return $this->repetitionKey() . ' ' . $this->halfmoveClock . ' ' . $this->fullmoveNumber;
+        return $this->fenFields($this->enPassant) . ' ' . $this->halfmoveClock . ' ' . $this->fullmoveNumber;
     }
 
-    /** Les quatre premiers champs FEN : identifie une position pour la répétition. */
+    /** La prise en passant distingue deux positions seulement si elle est légale. */
     public function repetitionKey(): string
+    {
+        $target = $this->enPassant;
+        if ($target !== null) {
+            $moves = new MoveGenerator(new AttackDetector());
+            $back = $this->sideToMove === Color::White ? -1 : 1;
+            foreach ([-1, 1] as $file) {
+                $from = $target->offset($file, $back);
+                if ($from === null || $this->pieceAt($from)?->type !== PieceType::Pawn) {
+                    continue;
+                }
+                foreach ($moves->legalMovesFrom($this, $from) as $move) {
+                    if ($move->flag === MoveFlag::EnPassant) {
+                        return $this->fenFields($target);
+                    }
+                }
+            }
+        }
+
+        return $this->fenFields(null);
+    }
+
+    private function fenFields(?Square $target): string
     {
         $rows = [];
         for ($rank = 7; $rank >= 0; --$rank) {
@@ -136,7 +158,7 @@ final readonly class Position
         return implode('/', $rows)
             . ' ' . $this->sideToMove->value
             . ' ' . $this->castling->toFen()
-            . ' ' . ($this->enPassant?->toAlgebraic() ?? '-');
+            . ' ' . ($target?->toAlgebraic() ?? '-');
     }
 
     public function pieceAt(Square $s): ?Piece
