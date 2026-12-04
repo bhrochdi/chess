@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Le Cercle — Plateforme d'Échecs en ligne</title>
 <link rel="icon" href="img/logo-marque.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
@@ -17,9 +19,13 @@
 <header>
   <h1 class="brand"><a class="brand-link" href="#/jouer" title="Retour à l'accueil">
     <svg class="brand-mark" viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false">
-      <circle cx="20" cy="20" r="15" fill="none" stroke="#ffffff" stroke-opacity="0.24" stroke-width="6"/>
-      <circle cx="20" cy="20" r="15" fill="none" stroke="#ffffff" stroke-width="6" stroke-dasharray="11.781 11.781" transform="rotate(-90 20 20)"/>
-      <circle cx="20" cy="20" r="4.5" fill="#b597f5"/>
+      <!-- Marque « anneau et cavalier » (logos/3a-anneau-cavalier, version sur fond encre). -->
+      <circle cx="20" cy="20" r="16.5" fill="none" stroke="#ffffff" stroke-opacity="0.24" stroke-width="4.5"/>
+      <circle cx="20" cy="20" r="16.5" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-dasharray="12.959 12.959" transform="rotate(-90 20 20)"/>
+      <g fill="#b89eff" transform="translate(8.6 7.63) scale(0.228)">
+        <path fill-rule="evenodd" d="M30 84C26 76 26 68 32 62C37 57 42 55 46 52C39 54 32 57 24 57C20 57 16 55 14 52C11 48 12 43 15 39C23 30 32 20 40 14L46 3L54 11C71 14 84 30 84 52C84 66 80 76 78 84ZM39.4 28A3.4 3.4 0 1 0 32.6 28A3.4 3.4 0 1 0 39.4 28Z"/>
+        <rect x="20" y="86" width="60" height="10" rx="4"/>
+      </g>
     </svg>
     <span class="brand-name"><span class="brand-le">le</span> <span class="brand-cercle">cercle</span></span>
   </a></h1>
