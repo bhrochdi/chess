@@ -1,0 +1,264 @@
+/* Le Cercle · Salon de nuit. Charger après styles.css. */
+:root {
+  color-scheme: dark;
+  --night-gold: #f6cd8a;
+  --night-ink: #221424;
+  --night-ease: cubic-bezier(.2,.78,.22,1);
+  --lc-page: #100d18;
+  --lc-nav: #17111e;
+  --lc-card: #211a2b;
+  --lc-gris-25: #17131f;
+  --lc-gris-50: #2b2236;
+  --lc-gris-100: #332940;
+  --lc-gris-200: #45364f;
+  --lc-gris-300: #685574;
+  --lc-gris-400: #ae9fb9;
+  --lc-gris-500: #c6b8cf;
+  --lc-gris-600: #d4c8dd;
+  --lc-gris-700: #e3dbe9;
+  --lc-gris-800: #f4eaf5;
+  --lc-gris-900: #fff5e9;
+  --lc-violet-50: #30203d;
+  --lc-violet-100: #412857;
+  --lc-violet-200: #60437a;
+  --lc-violet-300: #c6a2ee;
+  --lc-violet-400: #d1adff;
+  --lc-violet-500: #ba8df4;
+  --lc-violet-600: #ddbaff;
+  --lc-violet-700: #f0dcff;
+  --lc-succes-50: #13342e;
+  --lc-succes-100: #22483c;
+  --lc-succes-500: #5adfb5;
+  --lc-succes-600: #83e9c8;
+  --lc-alerte-50: #44311e;
+  --lc-alerte-500: #f4bc67;
+  --lc-alerte-600: #ffda93;
+  --lc-danger-50: #402233;
+  --lc-danger-100: #75394e;
+  --lc-danger-500: #ff8598;
+  --lc-danger-600: #ffa2af;
+  --lc-primary: var(--night-gold);
+  --lc-primary-hover: #ffe1a9;
+  --lc-accent: var(--night-gold);
+  --lc-link: #e5c3ff;
+  --lc-text-on-nav: #ddcfe4;
+  --lc-plateau-clair: #ebd6bb;
+  --lc-plateau-fonce: #906888;
+  --lc-coup: #ffd24d91;
+  --lc-echec: #e43257aa;
+  --lc-ombre: 0 12px 32px -20px #000b, inset 0 1px #ffffff08;
+  --lc-ombre-pop: 0 18px 44px -12px #06020fd9;
+  --lc-focus: 0 0 0 3px #f6cd8a55;
+}
+::selection { background: #8155a4; color: #fff; }
+body {
+  background: radial-gradient(ellipse 70% 580px at 18% 0, #49234c85, transparent),
+              radial-gradient(ellipse 52% 600px at 95% 30%, #38265280, transparent),
+              var(--lc-page);
+}
+header {
+  background: linear-gradient(110deg, #211427, var(--lc-nav) 68%);
+  box-shadow: 0 1px #f6cd8a30, 0 8px 28px #09040e66;
+}
+.brand-mark g { fill: var(--night-gold); }
+.brand-mark circle:nth-of-type(2) { stroke: #ffdfaa; }
+.brand-cercle { color: #fff2dc; }
+.mainnav a.active, .mainnav a:hover { color: var(--night-gold); background: #f6cd8a14; }
+.mainnav a.active::before { background: var(--night-gold); }
+.top-avatar, .badge { background: var(--lc-violet-400); color: var(--night-ink); }
+button { color: var(--lc-text-strong); }
+button.primary, .welcome-actions button.primary {
+  color: var(--night-ink);
+  background: linear-gradient(115deg, #ffdfac, #edb86f 85%);
+  box-shadow: inset 0 1px #fff6, 0 6px 20px -9px #f8bb6c8c;
+}
+button.primary:hover:not(:disabled), .welcome-actions button.primary:hover:not(:disabled) {
+  color: #1c1024; background: var(--lc-primary-hover);
+  box-shadow: 0 6px 24px -8px #f3b664ac;
+}
+input::placeholder, textarea::placeholder { color: var(--lc-text-subtle); opacity: 1; }
+.auth-tabs button:is(:hover,.active):not(:disabled), .auth-tabs button.active:hover:not(:disabled),
+.tiles-seg .tile:is(:hover,.active):not(:disabled), .tiles-seg .tile.active:hover:not(:disabled),
+.subnav a:is(:hover,.active) { color: var(--night-gold); }
+.auth-tabs button.active, .tiles-seg .tile.active, .subnav a.active {
+  background: #493345; box-shadow: inset 0 0 0 1px #e3af723d;
+}
+.card, .scoresheet, .modal, .account-menu {
+  background: linear-gradient(135deg, #ffffff06, transparent 55%), var(--lc-card);
+  border-color: var(--lc-border);
+}
+.card.profile-card, #resumeCard {
+  background: radial-gradient(ellipse at top right, #713e653d, transparent 70%),
+              linear-gradient(110deg, #35223f, #211727);
+  border-color: #76506b;
+}
+.overlay { background: #0b0614c9; backdrop-filter: blur(7px); }
+.card h2, .scoresheet h2, .modal h3 { color: #fff0d9; }
+.section-title, #tournListCard > h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 400; letter-spacing: -.035em;
+}
+.section-title { display: flex; align-items: center; gap: 18px; }
+.section-title::after {
+  content: ""; flex: 1; height: 1px;
+  background: linear-gradient(to right, #e3ae724a, transparent);
+}
+
+/* Le cavalier reste dans le calque d'origine. Les lumières ignorent les clics. */
+.club-hero {
+  border: 1px solid #d69a725c; background-color: #210f22;
+  box-shadow: 0 24px 58px -28px #09030d, inset 0 0 55px #1a0a1c60;
+}
+.club-hero::before { transform-origin: 76% 48%; }
+.club-hero::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 35% 65% at var(--glow-x,78%) var(--glow-y,42%), #ffca8624, transparent),
+              linear-gradient(90deg, #1f0e2299, #210f2233 52%, transparent 75%);
+}
+.hero-kicker, .club-hero em { color: var(--night-gold); }
+.hero-kicker::before { box-shadow: 0 0 10px #f4bb85; }
+.club-hero h2 { text-wrap: balance; }
+.welcome-actions button { min-height: 44px; }
+.welcome-actions .primary { padding-inline: 22px; }
+#welcomeAuth { color: #f5e6f3; text-decoration-color: #bf9baa; }
+.night-dust {
+  position: absolute; inset: 0; pointer-events: none; z-index: -1;
+  background: radial-gradient(circle at 63% 28%, #ffdb95 1px, transparent 2px),
+              radial-gradient(circle at 86% 55%, #ffdb95 1.5px, transparent 2.5px),
+              radial-gradient(circle at 54% 70%, #ffe7c6 1px, transparent 2px),
+              radial-gradient(circle at 92% 21%, #fff0cd 1px, transparent 2px),
+              radial-gradient(circle at 71% 82%, #ffd88d 1px, transparent 2px),
+              radial-gradient(circle at 98% 73%, #ffda94 1px, transparent 2px);
+  opacity: 0;
+}
+.play-tile, .play-tile:nth-child(2), .play-tile:nth-child(3) {
+  overflow: hidden; isolation: isolate; border-color: var(--edge);
+  background: radial-gradient(ellipse 70% 110% at var(--glow-x,94%) var(--glow-y,0%), var(--aura), transparent),
+              linear-gradient(125deg, var(--base), #1d1726);
+  box-shadow: inset 0 1px #ffffff0c, 0 12px 30px -18px #08040e;
+}
+.play-tile {
+  --tile-ink: #d7b1ff; --tile-tint: #53346e; --edge: #694684;
+  --aura: #a862ee4f; --base: #312142; --figure: "♞";
+}
+.play-tile:nth-child(2) {
+  --tile-ink: #87e4d4; --tile-tint: #204f50; --edge: #366463;
+  --aura: #32d2bc38; --base: #183238; --figure: "♜";
+}
+.play-tile:nth-child(3) {
+  --tile-ink: #ffd191; --tile-tint: #623d33; --edge: #785240;
+  --aura: #fcad4d3b; --base: #3c2627; --figure: "♛";
+}
+.play-tile::before {
+  content: var(--figure) / ""; color: var(--tile-ink); opacity: .17;
+  position: absolute; z-index: -1; right: 8%; top: -18px;
+  font: 116px/1 var(--lc-font-pieces); font-variant-emoji: text;
+  transform: rotate(-12deg); pointer-events: none;
+}
+.play-tile-ic { border-radius: 50%; box-shadow: inset 0 0 0 1px var(--edge); }
+.play-tile-sub { color: #dfd6e4; }
+.play-tile:is(:hover,:focus-visible) { border-color: var(--tile-ink); }
+.play-tile:focus-visible { outline-color: var(--tile-ink); }
+.play-tile:active { filter: brightness(1.16); }
+
+/* Une hiérarchie lisible pendant la partie, même quand le plateau est retourné. */
+.board {
+  box-shadow: 0 0 0 1px #ffdfaa91, 0 0 0 5px #2d1b30, 0 0 0 6px #dcac653d,
+              0 18px 52px -16px #040208d9;
+}
+.ranks span, .files span { color: #d5b996; }
+.board-frame { gap: 7px; }
+.pc { color: #21142a; filter: drop-shadow(0 2px 1px #24131c42); }
+.piece-w .pc::before { color: #fff9e7; }
+.sq.move-hint::before { background: #29163299; box-shadow: 0 0 0 1px #fff3d494; }
+.sq.capture-hint::before { border-color: #572445bf; }
+.sq.selected { box-shadow: inset 0 0 0 3px #773d82, inset 0 0 0 5px #fff3bb; }
+.sq:focus-visible { outline-color: #48145c; outline-offset: -3px; }
+.clock {
+  padding: 9px 16px; border-radius: 14px; border: 1px solid var(--lc-border);
+  background: #211a2b; letter-spacing: -.035em;
+}
+.clock .who { letter-spacing: .04em; }
+.clock.running:not(.flag) {
+  background: linear-gradient(120deg, #fff0c9, #edb66d);
+  border-color: #ffda92; color: #291628; box-shadow: 0 0 22px -7px #f6bc7377;
+}
+.clock.running:not(.flag) .who { color: #55351f; }
+.clock.flag { background: #9a2641; border-color: #df617c; }
+.movelist .ply.latest, .movelist .ply.pick.latest:hover {
+  background: #f6cd8a26; color: var(--night-gold);
+}
+.status-line .turn-dot { border-color: #af94b6; }
+#tournListCard > h2 {
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: 128px; padding: 24px; border-radius: var(--lc-r-m);
+  font-size: clamp(32px,5vw,52px);
+  background: radial-gradient(ellipse at 85% 80%, #b0755255, transparent 50%),
+              linear-gradient(115deg, #392040, #281732);
+}
+#tournListCard > h2::after {
+  content: "♛" / ""; position: absolute; right: 7%; top: 50%; z-index: -1;
+  color: var(--night-gold); opacity: .48; font: 128px/1 var(--lc-font-pieces);
+  font-variant-emoji: text; transform: translateY(-50%) rotate(12deg);
+}
+#tournList { gap: 8px; max-height: min(54vh,540px); margin-top: 12px; }
+#tournList .item {
+  background: linear-gradient(100deg, #322539, #2a2035);
+  border-color: #523950; padding: 14px 16px; flex-wrap: wrap;
+}
+#tournList .item > span { min-width: 0; flex: 1 1 142px; overflow-wrap: anywhere; }
+#tournList .item strong { display: block; color: #fff1d7; font-size: 16px; }
+#tournList .item button { color: var(--night-gold); border-color: #966f55; min-height: 38px; }
+#tournList .item:hover { border-color: #b38862; }
+@media (max-width: 820px) {
+  .board { --cell: min(calc((100vw - 81px) / 8), 46px); }
+  .clockbar { gap: 6px; }
+  .board-col { min-width: 0; }
+  .clock { min-width: 0; flex: 1; padding-inline: 6px; font-size: clamp(18px,5vw,23px); }
+  .clock .who { text-overflow: ellipsis; overflow: hidden; }
+  .mainnav a.active::before, .nav-ink { background: var(--night-gold); }
+  .play-tile::before { font-size: 84px; top: 0; right: 6%; opacity: .10; }
+  .play-tile { min-height: 96px; }
+  .play-tile-ic { width: 44px; height: 44px; }
+  button.primary:not(.top-login), .item button { min-height: 42px; }
+}
+@media (max-width: 680px) {
+  .club-hero { padding: 152px 20px 22px; }
+  .club-hero::after {
+    background: linear-gradient(180deg, transparent 62px, #210f22e6 206px, #210f22 238px);
+  }
+  .club-hero h2 { font-size: clamp(39px,10vw,58px); }
+  .hero-kicker { font-size: 10px; letter-spacing: .1em; }
+  .welcome-actions { gap: 3px 12px; }
+  .welcome-actions button { white-space: normal; line-height: 1.25; }
+  .play-tile { column-gap: 10px; padding-left: 12px; padding-right: 32px; }
+  .play-tile::after { right: 16px; }
+  #tournListCard { padding: 12px; }
+  #tournListCard > h2 { min-height: 94px; padding: 16px; }
+  #tournListCard > h2::after { font-size: 84px; opacity: .32; }
+}
+
+/* Le mouvement reste celui de styles.css (bloc MOUVEMENT : entrées liées à .view.entering, .board.fresh…).
+   Le salon de nuit n'y ajoute que ses décors : poussière dorée, figure des tuiles, éclat doré du coup joué. */
+@media (prefers-reduced-motion: no-preference) {
+  .night-dust { animation: night-rise 4.6s ease-out both; }
+  .board.fresh .sq.lastmove::after { animation: night-land .48s ease-out; }
+  .play-tile::before { transition: transform .32s var(--night-ease), opacity .26s; }
+  #tournList .item { transition: border-color .24s; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .play-tile:hover { box-shadow: 0 16px 32px -16px var(--aura), inset 0 1px #ffffff21; }
+  .play-tile:hover::before { transform: rotate(0) scale(1.09); opacity: .25; }
+}
+@keyframes night-rise {
+  from { opacity: 0; transform: translateY(14%); }
+  28%,60% { opacity: .83; }
+  to { opacity: 0; transform: translate(2%,-17%); }
+}
+@keyframes night-land { 55% { background: #ffd85cd4; } }
+@media (forced-colors: active) {
+  .night-dust, .play-tile::before, #tournListCard > h2::after { display: none; }
+  .sq.dark { background: GrayText; }
+  .sq.light { background: Canvas; }
+  .sq.selected, .sq.lastmove { outline: 2px solid Highlight; outline-offset: -3px; }
+}
