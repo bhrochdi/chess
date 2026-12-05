@@ -330,17 +330,17 @@ select {
   color: #fff;
 }
 
-/* Le fou reprend la taille et la couleur des autres pièces. */
-.bishop {
+/* Pièces dessinées en SVG (fou, roi : pieceSymbol, util.js) : même taille et même couleur que les autres. */
+.piece-svg {
   width: 1em; height: 1em; vertical-align: middle;
   fill: currentColor; stroke: currentColor;
   stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
-  --bishop-paper: var(--lc-card);
+  --piece-paper: var(--lc-card);
 }
-.pc .bishop { display: block; --bishop-paper: #fff9ee; }
-.bishop-white { fill: var(--bishop-paper); }
-.bishop-detail { fill: none; stroke: var(--bishop-paper); }
-.bishop-white .bishop-detail { stroke: currentColor; }
+.pc .piece-svg { display: block; --piece-paper: #fff9ee; }
+.piece-svg-white { fill: var(--piece-paper); }
+.piece-svg-detail { fill: none; stroke: var(--piece-paper); }
+.piece-svg-white .piece-svg-detail { stroke: currentColor; }
 
 /* ---------- Pendules ---------- */
 .clockbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
