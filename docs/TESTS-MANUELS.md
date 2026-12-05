@@ -445,10 +445,10 @@ SELECT actor_id, action FROM admin_log ORDER BY id DESC LIMIT 10;
      connexion ; aucune leçon listée.
 2. En invité, ouvrir **Académie**.
    - Attendu : « Crée un compte pour suivre l'Académie… ».
-3. Avec le compte de Bob : trois cartes (Cours, Parties de maîtres, Pièges),
+3. Avec le compte de Bob : trois tuiles (Cours, Parties de maîtres, Pièges),
    chacune avec « 0 / n terminée ». Cliquer **Pièges**.
    - Attendu : la liste des pièges, au moins dix, « Nouveau · n étapes », et
-     **← Toutes les catégories** qui ramène aux cartes.
+     **← Toutes les catégories** qui ramène aux tuiles.
 4. **Le piège de Légal** → **Commencer**. Passer les deux premières étapes
    avec **Suivant**.
    - Attendu : à l'étape 3, **Suivant** est grisé et l'échiquier accepte un coup.
@@ -461,9 +461,9 @@ SELECT actor_id, action FROM admin_log ORDER BY id DESC LIMIT 10;
 7. Finir la leçon (Fxf7+, Cd5#, puis **Terminer**).
    - Attendu : « Étape 6 / 6 · leçon terminée », **Recommencer** visible ;
      **← Retour aux leçons** ramène à la liste des pièges, où la leçon est
-     « Terminée » ; **← Toutes les catégories**, puis la carte **Pièges**
+     « Terminée » ; **← Toutes les catégories**, puis la tuile **Pièges**
      affiche « 1 / n terminée ».
-8. Ouvrir la carte **Parties de maîtres**, commencer **La partie de l'Opéra**,
+8. Ouvrir la tuile **Parties de maîtres**, commencer **La partie de l'Opéra**,
    avancer de deux étapes, puis recharger la page.
    - Attendu : l'adresse est `#/lecon/partie-de-l-opera` ; la leçon reprend à
      l'étape 3. **← Retour aux leçons** : elle est « En cours · étape 3/n ».

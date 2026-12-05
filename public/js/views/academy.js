@@ -92,38 +92,53 @@ async function refreshAcademie() {
   else groups.appendChild(kindCards(lessons));
 }
 
-/* Les trois catégories, chacune avec sa progression. */
+/* Icônes des tuiles, du même jeu que celles de la barre : livre, couronne, alerte. */
+const ACADEMY_ICONS = {
+  cours: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  partie: '<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/>',
+  piege: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>'
+};
+
+/* Les trois catégories, en tuiles comme celles de Jouer, chacune avec sa progression. */
 function kindCards(lessons) {
+  const section = document.createElement('section');
+  section.setAttribute('aria-labelledby', 'acadKindsTitle');
+  section.innerHTML = '<h2 class="section-title" id="acadKindsTitle">Catégories</h2>';
   const grid = document.createElement('div');
-  grid.className = 'acad-kinds';
+  grid.className = 'play-tiles';
   for (const [kind, label, blurb] of ACADEMY_KINDS) {
     const mine = lessons.filter(l => l.kind === kind);
     const done = mine.filter(l => l.status === 'termine').length;
-    const b = document.createElement('button');
-    b.className = 'acad-kind';
-    b.innerHTML = '<span class="acad-kind-title">' + esc(label) + '</span>' +
-      '<span class="acad-kind-blurb">' + esc(blurb) + '</span>' +
-      '<span class="acad-kind-count">' + done + ' / ' + mine.length + (done > 1 ? ' terminées' : ' terminée') + '</span>';
-    b.addEventListener('click', () => go('/academie/' + kind));
-    grid.appendChild(b);
+    const a = document.createElement('a');
+    a.className = 'play-tile acad-kind';
+    a.href = '#/academie/' + kind;
+    a.innerHTML = '<span class="play-tile-ic"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" ' +
+      'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ' +
+      'focusable="false">' + ACADEMY_ICONS[kind] + '</svg></span>' +
+      '<span class="play-tile-name">' + esc(label) + '</span>' +
+      '<span class="play-tile-sub">' + esc(blurb) + '</span>' +
+      '<span class="acad-count">' + done + ' / ' + mine.length + (done > 1 ? ' terminées' : ' terminée') + '</span>';
+    grid.appendChild(a);
   }
-  return grid;
+  section.appendChild(grid);
+  return section;
 }
 
+/* Les leçons d'une catégorie, dans une carte comme la page d'un tournoi. */
 function kindList([, label], lessons) {
-  const section = document.createElement('section');
-  section.className = 'acad-group';
-  const back = document.createElement('button');
-  back.className = 'acad-back';
+  const card = document.createElement('div');
+  card.className = 'card acad-group';
+  const back = document.createElement('a');
+  back.className = 'back-link acad-back';
+  back.href = '#/academie';
   back.textContent = '← Toutes les catégories';
-  back.addEventListener('click', () => go('/academie'));
-  const title = document.createElement('h3');
+  const title = document.createElement('h2');
   title.textContent = label;
   const list = document.createElement('div');
-  list.className = 'list';
+  list.className = 'list acad-list';
   for (const l of lessons) list.appendChild(lessonItem(l));
-  section.append(back, title, list);
-  return section;
+  card.append(back, title, list);
+  return card;
 }
 
 function lessonItem(l) {

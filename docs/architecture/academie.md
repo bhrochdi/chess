@@ -42,7 +42,7 @@ et chaque leçon est dans `<id>.json` :
 | Champ | Rôle |
 |-------|------|
 | `id` | nom du fichier sans `.json` : minuscules, chiffres, tirets, 64 au plus |
-| `kind` | `cours`, `partie` ou `piege` : la catégorie. La page de l'Académie s'ouvre sur une carte par catégorie, avec le nombre de leçons terminées ; chaque carte mène à la liste de ses leçons |
+| `kind` | `cours`, `partie` ou `piege` : la catégorie. La page de l'Académie s'ouvre sur une tuile par catégorie, avec le nombre de leçons terminées ; chaque tuile mène à la liste de ses leçons |
 | `fen` | position de départ ; chaque étape reprend où la précédente s'arrête |
 | `orientation` | `white` (défaut) ou `black` : le camp affiché en bas |
 | `play` | coups UCI joués en début d'étape ; l'étape montre la position d'après |
@@ -99,17 +99,17 @@ textes et les faits historiques ne le sont pas.
 ## Écran
 
 La vue `public/js/views/academy.js` est la section **Académie** de la barre de
-navigation. Elle s'ouvre sur trois cartes (`#/academie`), une par
-catégorie, dans l'ordre cours, parties de maîtres, pièges. Chaque carte donne
+navigation. Elle s'ouvre sur trois tuiles (`#/academie`), une par
+catégorie, dans l'ordre cours, parties de maîtres, pièges. Chaque tuile, comme celles de Jouer, donne
 le nombre de leçons terminées, compté à partir de la réponse de `catalogue`.
 Un clic ouvre la liste des leçons de la catégorie (`#/academie/cours`,
 `#/academie/partie` ou `#/academie/piege`), dans l'ordre de
 `catalogue.json`, avec leur état et un bouton **Commencer**, **Continuer** ou
 **Revoir**, qui ouvre la leçon à son adresse (`#/lecon/<id>`) : un
 rechargement ou un lien la rouvre à l'étape atteinte. **← Toutes les
-catégories** ramène aux cartes ; dans une leçon, **← Retour aux leçons** revient
-à la page précédente (la liste de sa catégorie), ou aux cartes pour une leçon
-ouverte par un lien. Une leçon inconnue ramène aux cartes ; si l'ouverture
+catégories** ramène aux tuiles ; dans une leçon, **← Retour aux leçons** revient
+à la page précédente (la liste de sa catégorie), ou aux tuiles pour une leçon
+ouverte par un lien. Une leçon inconnue ramène aux tuiles ; si l'ouverture
 échoue pour une autre raison, le message du serveur s'affiche sous la liste.
 Après un changement de compte dans le même onglet, la vue oublie la leçon et la
 catégorie ouvertes et relit son adresse pour le nouveau compte.

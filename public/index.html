@@ -691,16 +691,17 @@
 <!-- ================= ACADÉMIE (#/academie, #/academie/<catégorie>, #/lecon/<id>) ================= -->
 <div class="view" id="view-academie" data-title="Académie" data-nav="academie">
   <div class="stack" id="acadCatalogue">
-    <div class="card">
+    <div class="card" id="acadIntroCard">
       <h2>Académie</h2>
-      <p class="small">Des leçons pas à pas : cours, parties de maîtres commentées et pièges expliqués. Ta progression est enregistrée sur ton compte.</p>
+      <p class="small acad-intro">Des leçons pas à pas : cours, parties de maîtres commentées et pièges expliqués. Ta progression est enregistrée sur ton compte.</p>
       <div id="acadNotice" style="display:none">
         <p class="small" id="acadNoticeText"></p>
         <button class="primary" id="acadLogin">Connexion / Créer un compte</button>
       </div>
-      <div id="acadGroups"></div>
-      <p class="acad-error" id="acadError" role="alert"></p>
     </div>
+    <!-- Catégories (tuiles) ou leçons d'une catégorie, remplies par academy.js -->
+    <div id="acadGroups"></div>
+    <p class="acad-error" id="acadError" role="alert"></p>
   </div>
   <div class="game-layout" id="acadLesson" style="display:none">
     <div class="board-col">
@@ -715,7 +716,7 @@
     </div>
     <div class="side">
       <div class="card acad-lesson">
-        <p class="small" id="acadStep"></p>
+        <p class="acad-step" id="acadStep"></p>
         <h2 id="acadTitle"></h2>
         <p class="status-line" id="acadText"></p>
         <p class="acad-moves" id="acadMoves"></p>
