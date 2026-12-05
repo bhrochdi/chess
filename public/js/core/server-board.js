@@ -11,7 +11,9 @@ const PLY_FLASH_MS = 900;   // durée de ply-flash (styles.css)
 function pieceEl(p) {
   const pc = document.createElement('span');
   pc.className = 'pc';
-  if (p.col === 'w') {
+  if (p.t === 'B') {
+    pc.append(pieceSymbol(p.col, p.t));
+  } else if (p.col === 'w') {
     pc.textContent = GLYPH.w[p.t];
     pc.dataset.fill = GLYPH.b[p.t] + '\uFE0E';
   } else {
@@ -145,9 +147,9 @@ function ServerBoard(boardEl, opts) {
 function renderServerSide(rootEl, game) {
   const pieces = letters => letters.map(l => ({ col: l === l.toUpperCase() ? 'w' : 'b', t: l.toUpperCase() }));
   const byWhite = pieces(game.captured.w), byBlack = pieces(game.captured.b);
-  const fmt = arr => arr.map(p => GLYPH[p.col][p.t]).join('');
-  rootEl.querySelector('[data-cap="w"]').textContent = fmt(byWhite);
-  rootEl.querySelector('[data-cap="b"]').textContent = fmt(byBlack);
+  const symbols = arr => arr.map(p => pieceSymbol(p.col, p.t));
+  rootEl.querySelector('[data-cap="w"]').replaceChildren(...symbols(byWhite));
+  rootEl.querySelector('[data-cap="b"]').replaceChildren(...symbols(byBlack));
   const sum = arr => arr.reduce((a, p) => a + PIECE_VALUE[p.t], 0);
   const dw = sum(byWhite) - sum(byBlack);
   rootEl.querySelector('[data-score="w"]').textContent = dw > 0 ? '+' + dw : '';
