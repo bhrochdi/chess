@@ -57,8 +57,8 @@ final class ExceptionMapperTest extends TestCase
         self::assertSame('Erreur interne du serveur.', self::decode($response)['error']);
         self::assertStringNotContainsString('lecercle', $response->json);
         self::assertCount(1, $this->logged);
-        self::assertStringStartsWith('[le-cercle] PDOException: SQLSTATE', $this->logged[0]);
-        self::assertMatchesRegularExpression('/\(\S+ExceptionMapperTest\.php:\d+\)\z/', $this->logged[0]);
+        self::assertStringNotContainsString('lecercle', $this->logged[0]);
+        self::assertMatchesRegularExpression('/PDOException \(ExceptionMapperTest\.php:\d+\)\z/', $this->logged[0]);
     }
 
     public function testPlainInvalidArgumentDoesNotLeak(): void

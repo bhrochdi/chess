@@ -11,6 +11,13 @@ final class InMemoryLoginAttempts implements LoginAttempts
     /** @var array<string, list<int>> */
     private array $failures = [];
 
+    public ?string $blockedKey = null;
+
+    public function blocked(string $key, int $atMs): bool
+    {
+        return $this->blockedKey === $key;
+    }
+
     public function failuresSince(string $key, int $sinceMs): int
     {
         return \count(array_filter($this->failures[$key] ?? [], static fn(int $at): bool => $at >= $sinceMs));

@@ -60,9 +60,13 @@ final class PdoUserRepository implements UserRepository
     public function save(User $user): void
     {
         $stmt = $this->pdo->prepare(
-            'UPDATE users SET pseudo = ?, email = ?, role = ?, pass_hash = ?, banned = ? WHERE id = ?',
+            // Une ancienne session ne doit ni hériter d'un nouveau rôle, ni survivre à une suspension.
+            'UPDATE users SET session_version = session_version + CASE WHEN role <> ? OR banned <> ? THEN 1 ELSE 0 END,
+                pseudo = ?, email = ?, role = ?, pass_hash = ?, banned = ? WHERE id = ?',
         );
         $stmt->execute([
+            $user->role->value,
+            $user->suspended ? 1 : 0,
             $user->pseudo,
             $user->email,
             $user->role->value,

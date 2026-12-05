@@ -24,3 +24,7 @@ préférez rester anonyme.
 
 Les problèmes dans les bibliothèques tierces utilisées par Le Cercle relèvent de
 leurs mainteneurs. Si Le Cercle fige une version vulnérable, signalez-le ici.
+
+## Administration, sessions et cookies
+
+Voir le [guide de déploiement et de gestion des incidents](docs/securite-et-cookies.md).

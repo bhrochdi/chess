@@ -7,6 +7,7 @@ namespace LeCercle\Tests\Unit\User;
 use LeCercle\Shared\ForbiddenException;
 use LeCercle\Shared\Role;
 use LeCercle\Shared\TooManyRequestsException;
+use LeCercle\Shared\LoginPolicy;
 use LeCercle\User\AuthService;
 use LeCercle\User\User;
 
@@ -113,5 +114,23 @@ final class AuthServiceThrottleTest extends AuthServiceTestCase
         $this->failLogin('alice', '');
 
         self::assertCount(1, $this->attempts->keys());
+    }
+
+    public function testManualBlockAlsoCoversGuestAndRegistration(): void
+    {
+        $this->attempts->blockedKey = LoginPolicy::addressKey(self::ADDRESS);
+        foreach ([
+            fn() => $this->auth->login('alice', 'secret1', self::ADDRESS),
+            fn() => $this->auth->guest(null, self::ADDRESS),
+            fn() => $this->auth->register('Joe', 'joe@example.org', 'secret1', self::ADDRESS),
+        ] as $action) {
+            try {
+                $action();
+                self::fail('Accès accepté malgré le blocage.');
+            } catch (TooManyRequestsException) {
+                self::assertNull($this->session->id());
+            }
+        }
+        self::assertSame('alice', $this->auth->login('alice', 'secret1', '192.0.2.3')['pseudo']);
     }
 }
