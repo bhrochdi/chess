@@ -1,0 +1,47 @@
+{
+  "id": "la-chasse-au-roi",
+  "kind": "partie",
+  "title": "La chasse au roi",
+  "summary": "Londres, 1912 : Edward Lasker sacrifie sa dame et poursuit le roi noir de h8 jusqu'en g1.",
+  "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "steps": [
+    {
+      "text": "Londres, 1912. Edward Lasker, avec les Blancs, affronte Sir George Thomas. Les Noirs jouent une défense hollandaise ; les Blancs échangent leur fou de cases noires contre le cavalier f6, le meilleur défenseur du roi.",
+      "play": ["d2d4", "e7e6", "g1f3", "f7f5", "b1c3", "g8f6", "c1g5", "f8e7", "g5f6", "e7f6", "e2e4", "f5e4", "c3e4", "b7b6"]
+    },
+    {
+      "text": "Les Noirs roquent. La dame blanche vient en h5, le fou d3 vise h7.",
+      "play": ["f3e5", "e8g8", "f1d3", "c8b7", "d1h5", "d8e7"]
+    },
+    {
+      "text": "À toi : sacrifie ta dame.",
+      "find": {
+        "accept": ["h5h7"],
+        "hint": "Le pion h7 est attaqué par ta dame et ton fou.",
+        "then": ["g8h7"]
+      }
+    },
+    {
+      "text": "À toi : un échec double force le roi à sortir.",
+      "find": {
+        "accept": ["e4f6"],
+        "hint": "Le cavalier e4 prend le fou f6 et démasque le fou d3.",
+        "then": ["h7h6"]
+      }
+    },
+    {
+      "text": "Les Blancs poursuivent le roi avec leurs cavaliers, leurs pions et leur fou. Il traverse tout l'échiquier.",
+      "play": ["e5g4", "h6g5", "h2h4", "g5f4", "g2g3", "f4f3", "d3e2", "f3g2", "h1h2", "g2g1"]
+    },
+    {
+      "text": "Le roi noir est arrivé sur la première rangée. À toi : mate en un coup.",
+      "find": {
+        "accept": ["e1d2", "e1c1"],
+        "hint": "Ton propre roi peut donner le dernier échec, par une découverte."
+      }
+    },
+    {
+      "text": "Échec et mat. Lasker a joué 18.Rd2# ; le grand roque 18.O-O-O# matait aussi. Le roi noir a été mené de g8 jusqu'en g1. À retenir : un échec double laisse au roi une seule réponse, bouger, et ouvre la voie à une poursuite."
+    }
+  ]
+}

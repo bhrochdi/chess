@@ -1,0 +1,10 @@
+{"id":"l-enfilade","kind":"cours","title":"L'enfilade",
+"fen":"q7/5ppp/8/3k4/8/8/4BPPP/6K1 w - - 0 1",
+"summary":"Une attaque contre le roi oblige celui-ci à s'écarter et livre la pièce cachée derrière lui.",
+"steps":[
+{"text":"L'enfilade est un clouage à l'envers : la pièce de devant est la plus précieuse. Quand le roi est attaqué, il doit s'écarter, et la pièce placée derrière lui sur la même ligne est perdue."},
+{"text":"Le roi d5 et la dame a8 sont sur la grande diagonale, qui va de a8 à h1. Ton fou e2 est à un pas de cette diagonale."},
+{"text":"À toi : joue l'enfilade.","find":{"accept":"Bf3+","hint":"Donne échec au roi sur la grande diagonale.","then":"Kd4"}},
+{"text":"Le roi a dû quitter la diagonale. À toi : prends la dame.","find":{"accept":"Bxa8","hint":"La diagonale est libre jusqu'en a8."}},
+{"text":"Les Blancs gagnent la dame. L'enfilade fonctionne avec le fou, la tour et la dame, sur une ligne, une colonne ou une diagonale. À retenir : évite d'aligner ton roi et ta dame sur une ligne qu'une pièce adverse peut atteindre."}
+]}

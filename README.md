@@ -53,6 +53,10 @@ Le Cercle est un logiciel libre, sous [licence AGPL-3.0](#licence).
 - **Tournois** toutes rondes, élimination directe ou système suisse. Chaque
   rencontre est une partie en ligne, et son résultat s'inscrit au classement
   dès la fin de la partie.
+- **Académie** (comptes inscrits) : leçons pas à pas en trois catégories,
+  cours, parties de maîtres commentées et pièges d'ouverture. Aux questions, le
+  joueur cherche le coup sur l'échiquier, avec indice et solution ; sa
+  progression est enregistrée sur son compte.
 - **Comptes** : inscription, connexion par pseudo ou e-mail, accès invité en un
   clic depuis l'accueil, menu du compte sous l'avatar (profil et statistiques
   calculées à partir des parties, administration), nombre de joueurs en ligne
@@ -66,7 +70,7 @@ Le Cercle est un logiciel libre, sous [licence AGPL-3.0](#licence).
   discussions, tournois, sons) et questions fréquentes avec recherche.
 - **Une adresse par page** : le bouton Retour du navigateur fonctionne, et une
   partie ou un tournoi se partage par son lien.
-- Interface en français, adaptée au téléphone (les cinq sections dans une
+- Interface en français, adaptée au téléphone (les six sections dans une
   barre en bas de l'écran), identité visuelle unique « encre & violet » (jetons dans `public/css/tokens.css`).
 
 Le rôle de chaque fonction et les règles que le serveur garantit sont décrits
@@ -194,21 +198,25 @@ d’URL et partagent la même page d’accueil canonique.
 public/                   racine web : index.html, css/, js/ (affichage seulement)
   js/core/                noyau partagé : client d'API, échiquier, lecture FEN, compte, présence, sons
   js/views/               une vue par fichier : jouer (accueil, en ligne), ordinateur et à deux,
-                          partie, regarder, club (salons, messages, joueurs), tournois, aide,
-                          compte (menu, profil), administration
+                          partie, regarder, club (salons, messages, joueurs), tournois, académie,
+                          aide, compte (menu, profil), administration
 api/                      points d'entrée PHP, servis sous /api : auth, games, rooms,
-                          direct-messages, game-comments, tournaments, admin, health
+                          direct-messages, game-comments, tournaments, academy, admin, health
 src/
   Chess/                  domaine d'échecs en PHP pur : règles, SAN, fin de partie, IA
   Game/                   parties : coups, pendule, ordinateur, nulle, PGN
   Chat/                   salons, messages privés, commentaires de partie
   Tournament/             appariements, classements, cycle de vie d'un tournoi
+  Academy/                leçons de l'Académie, réponses, progression des membres
   User/                   comptes, connexion, invités, présence
   Admin/                  journal et tableau de bord
   Shared/                 ports communs : horloge, session, transactions, exceptions
   Infra/                  PDO, HTTP, session PHP, horloge système, liens entre modules
 sql/migrations/           migrations numérotées, seule source du schéma
+content/academy/          leçons de l'Académie en JSON, lues par le serveur (hors racine web)
+  sources/                leurs sources, coups en notation algébrique
 bin/migrate.php           applique les migrations
+bin/academy-lesson.php    écrit une leçon de l'Académie à partir de sa source
 tests/                    Unit/, Integration/, http/, front/
 docker/                   image PHP/Apache, hôte Apache, pile du test de fumée
 docs/                     architecture, plan de test manuel, bannière

@@ -1,0 +1,36 @@
+{
+  "id": "piege-de-l-arche-de-noe",
+  "kind": "piege",
+  "title": "Le piège de l'arche de Noé",
+  "summary": "Dans la partie espagnole, le fou blanc se retrouve enfermé par une chaîne de pions noirs.",
+  "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "orientation": "black",
+  "steps": [
+    {
+      "text": "Tu joues les Noirs dans une partie espagnole. Tes pions a6 puis b5 repoussent le fou blanc jusqu'en b3.",
+      "play": ["e2e4", "e7e5", "g1f3", "b8c6", "f1b5", "a7a6", "b5a4", "d7d6", "d2d4", "b7b5", "a4b3"]
+    },
+    {
+      "text": "Tu échanges au centre. Les Blancs reprennent le pion d4 avec leur dame, une erreur que ce piège va punir.",
+      "play": ["c6d4", "f3d4", "e5d4", "d1d4"]
+    },
+    {
+      "text": "À toi : un coup de pion attaque la dame et prépare l'enfermement du fou b3.",
+      "find": {
+        "accept": ["c7c5"],
+        "hint": "Ton pion c peut avancer de deux cases.",
+        "then": ["d4d5", "c8e6", "d5c6", "e6d7", "c6d5"]
+      }
+    },
+    {
+      "text": "La dame blanche a été chassée de d5 en c6, puis est revenue en d5. À toi : enferme le fou b3.",
+      "find": {
+        "accept": ["c5c4"],
+        "hint": "Il suffit d'avancer encore ton pion c."
+      }
+    },
+    {
+      "text": "Le fou b3 est enfermé : a2 et c2 sont occupés par des pions blancs, a4 est contrôlé par ton pion b5, et c4 est défendu par ce même pion. Au mieux, les Blancs le donneront contre deux pions (Fxc4, bxc4, Dxc4). À retenir : un fou qui s'enfonce derrière une chaîne de pions adverses peut se retrouver piégé."
+    }
+  ]
+}

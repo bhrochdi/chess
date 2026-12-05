@@ -48,6 +48,7 @@ final class InitialSchemaTest extends DatabaseTestCase
     public function testSchemaMatchesTheOtherEngine(): void
     {
         $expected = [
+            'academy_progress' => 'user_id,lesson_id,step_reached,wrong_answers,solutions_shown,started_at,updated_at,finished_at',
             'admin_log' => 'id,actor_id,action,created_at',
             'archived_stats' => 'user_id,wins,losses,draws',
             'direct_messages' => 'id,sender_id,recipient_id,body,created_at',

@@ -104,7 +104,8 @@ async function http() {
   await wait('#welcomeCard', { state: 'hidden' });
   await wait('#topOnline', { state: 'visible' });
 
-  for (const [section, v] of [['jouer', 'play'], ['regarder', 'watch'], ['tournois', 'tournois'], ['club', 'club'], ['aide', 'aide']]) {
+  for (const [section, v] of [['jouer', 'play'], ['regarder', 'watch'], ['tournois', 'tournois'], ['club', 'club'],
+    ['academie', 'academie'], ['aide', 'aide']]) {
     S('section ' + section);
     await nav(section, v);
   }
@@ -237,12 +238,72 @@ async function http() {
   await nav('club', 'club');
   await page.setViewportSize({ width: 1280, height: 720 });
 
+  S('académie');
+  await nav('academie', 'academie');
+  await waitText('#acadGroups', 'Parties de maîtres');
+  await page.locator('#acadGroups .acad-kind', { hasText: 'Cours' }).click();
+  await waitText('#acadGroups', 'Le mat du couloir');
+  // Ouverture refusée par le serveur : le message s'affiche sous la liste, sans erreur de page.
+  await page.route('**/api/academy.php', (route) => (route.request().postData() || '').includes('"open"')
+    ? route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":false,"error":"Ouverture refusée (test)."}' })
+    : route.continue());
+  await page.locator('#acadGroups button', { hasText: 'Commencer' }).first().click();
+  await waitText('#acadError', 'Ouverture refusée (test).');
+  await page.unroute('**/api/academy.php');
+  await page.locator('#acadGroups button', { hasText: 'Commencer' }).first().click();
+  await waitText('#acadStep', 'Étape 1 / 5');
+  await until(page, () => location.hash.startsWith('#/lecon/'), null, { timeout: T });
+  for (const n of [2, 3, 4]) {
+    await page.click('#acadNext');
+    await waitText('#acadStep', 'Étape ' + n + ' / 5');
+  }
+  // Cases dans l'ordre d'affichage (Blancs en bas) : b1 = 58e, b2 = 50e, b8 = 2e.
+  const square = (n) => page.click('#acadBoard .sq:nth-child(' + n + ')');
+  await square(58); await square(50);
+  await waitText('#acadFeedback', "Ce n'est pas le coup attendu.");
+  await page.click('#acadHint');
+  await waitText('#acadHintText', 'ses propres pions');
+  await square(58); await square(2);
+  await waitText('#acadFeedback', 'Bravo');
+  await page.click('#acadNext');
+  await waitText('#acadStep', 'Étape 5 / 5');
+  await waitText('#acadNext', 'Terminer');
+  await page.click('#acadNext');
+  await waitText('#acadStep', 'leçon terminée');
+  // « Retour aux leçons » revient à la liste d'où la leçon a été ouverte.
+  await page.click('#acadBack');
+  await waitText('#acadGroups', 'Terminée');
+  await until(page, () => location.hash === '#/academie/cours', null, { timeout: T });
+  await page.click('#acadGroups .acad-back');
+  await waitText('#acadGroups', '1 / 10 terminée');
+  await account('#menuProfile', 'profile');
+  await waitText('#profileAcademy', '1 leçon terminée sur ');
+
   S('déconnexion');
+  await nav('academie', 'academie');
+  await page.locator('#acadGroups .acad-kind', { hasText: 'Pièges' }).click();
+  await page.locator('#acadGroups button', { hasText: 'Commencer' }).first().click();
+  await waitText('#acadStep', 'Étape 1 /');
   await nav('jouer', 'play');
   await page.waitForTimeout(9000);
   await account('#btnLogout', 'play');
   await waitText('#profileLine', 'Connecte-toi');
   await wait('#welcomeCard', { state: 'visible' });
+
+  // Un autre compte dans le même onglet ne retrouve ni la leçon ni la catégorie du précédent.
+  S('académie, autre compte');
+  await page.click('#btnAuth');
+  await page.click('#tabRegister');
+  await page.fill('#authEmail', 'eleve2@example.test');
+  await page.fill('#authPseudo', 'Eleve2');
+  await page.fill('#authPass', 'eleve-1234');
+  await page.click('#authSubmit');
+  await waitText('#profileLine', 'Eleve2');
+  await nav('academie', 'academie');
+  await waitText('#acadGroups', '0 / 10 terminée');
+  await until(page, () => document.querySelector('#acadLesson').style.display === 'none', null, { timeout: T });
+  await account('#btnLogout', 'play');
+  await waitText('#profileLine', 'Connecte-toi');
 
   S('invité');
   await page.click('#btnAuth');

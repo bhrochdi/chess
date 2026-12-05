@@ -16,6 +16,7 @@ flowchart LR
     I --> UC5["UC5 Échanger en privé"]
     I --> UC6["UC6 Commenter une partie"]
     J --> UC7["UC7 Participer à un tournoi"]
+    J --> UC11["UC11 Suivre une leçon de l'Académie"]
     A --> UC8["UC8 Organiser un tournoi"]
     A --> UC10["UC10 Administrer le club"]
 ```
@@ -265,3 +266,29 @@ promouvoir un invité.
 ---
 
 ← [Sommaire](README.md) · [Sommaire](README.md) · [Organisation du code](organisation-du-code.md) →
+
+## UC11 — Suivre une leçon de l'Académie
+
+**Acteur :** joueur inscrit. **Vue :** « Académie ».
+
+La page s'ouvre sur trois cartes, une par catégorie (cours, parties de
+maîtres, pièges), avec le nombre de leçons terminées. Le joueur ouvre une
+catégorie, choisit une leçon dans sa liste et la suit étape par étape. Aux questions, il joue le coup qu'il pense être le bon ; il peut
+demander un indice, puis la solution après trois essais. Il reprend une leçon
+là où il l'a laissée, et la carte profil indique combien de leçons il a
+terminées.
+
+**Pourquoi :** jouer seul ne montre pas à un débutant ce qu'il a manqué. Une
+leçon guidée lui fait trouver les coups clés lui-même, et la progression
+enregistrée dit ce qu'il a déjà vu.
+
+**Garanties du serveur :** les leçons restent sur le serveur, hors de la racine
+web ; la réponse attendue n'est jamais envoyée avant d'être trouvée ou
+demandée ; on ne saute pas une question sans y répondre ou sans avoir épuisé
+trois essais ; la progression est liée au compte et disparaît avec lui. Un
+invité n'a pas accès à l'Académie, faute d'identité durable.
+
+**Code :** `src/Academy/`, `content/academy/`, `api/academy.php` ;
+`public/js/views/academy.js`.
+
+**Détail :** [Académie](academie.md).

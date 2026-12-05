@@ -1,0 +1,64 @@
+{
+  "id": "la-partie-du-siecle",
+  "kind": "partie",
+  "title": "La partie du siècle",
+  "summary": "New York, 1956 : Bobby Fischer, 13 ans, sacrifie sa dame contre Donald Byrne et mate avec ses pièces mineures.",
+  "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "orientation": "black",
+  "steps": [
+    {
+      "text": "New York, 1956. Bobby Fischer a 13 ans et joue les Noirs contre Donald Byrne, l'un des meilleurs joueurs américains. Les Blancs prennent le centre ; Fischer, en défense Grünfeld, attaque ce centre avec ses pièces.",
+      "play": ["g1f3", "g8f6", "c2c4", "g7g6", "b1c3", "f8g7", "d2d4", "e8g8", "c1f4", "d7d5", "d1b3", "d5c4", "b3c4", "c7c6", "e2e4", "b8d7", "a1d1", "d7b6", "c4c5", "c8g4", "f4g5"]
+    },
+    {
+      "text": "Le roi blanc est encore au centre. À toi : Fischer offre son cavalier pour éliminer un défenseur du pion e4.",
+      "find": {
+        "accept": ["b6a4"],
+        "hint": "Ton cavalier b6 attaque le cavalier c3.",
+        "then": ["c5a3"]
+      }
+    },
+    {
+      "text": "Fischer prend le cavalier c3, puis le pion e4. Les Blancs prennent le pion e7 et attaquent la tour f8.",
+      "play": ["a4c3", "b2c3", "f6e4", "g5e7", "d8b6", "f1c4", "e4c3", "e7c5", "f8e8", "e1f1"]
+    },
+    {
+      "text": "Ta dame est attaquée par le fou c5. À toi : Fischer la laisse en prise et joue le coup le plus célèbre de la partie.",
+      "find": {
+        "accept": ["g4e6"],
+        "hint": "Ton fou g4 peut attaquer le fou c4 et ouvrir la colonne e vers le roi blanc.",
+        "then": ["c5b6"]
+      }
+    },
+    {
+      "text": "Les Blancs ont pris la dame. À toi : commence l'attaque par un échec.",
+      "find": {
+        "accept": ["e6c4"],
+        "hint": "Ton fou e6 prend le fou c4.",
+        "then": ["f1g1"]
+      }
+    },
+    {
+      "text": "Fischer joue un moulinet : son cavalier et son fou se relaient pour donner échec, le cavalier ramasse le pion d4, puis le pion a7 reprend enfin le fou b6.",
+      "play": ["c3e2", "g1f1", "e2d4", "f1g1", "d4e2", "g1f1", "e2c3", "f1g1", "a7b6"]
+    },
+    {
+      "text": "Bilan : pour sa dame, Fischer a obtenu une tour, deux fous et des pions. Les Blancs n'arrivent pas à coordonner leurs pièces, et les Noirs ramassent encore du matériel.",
+      "play": ["a3b4", "a8a4", "b4b6", "c3d1", "h2h3", "a4a2", "g1h2", "d1f2", "h1e1", "e8e1", "b6d8", "g7f8", "f3e1", "c4d5", "e1f3", "f2e4", "d8b8", "b7b5", "h3h4", "h7h5", "f3e5", "g8g7"]
+    },
+    {
+      "text": "Les pièces noires traquent le roi blanc jusqu'au coin opposé.",
+      "play": ["h2g1", "f8c5", "g1f1", "e4g3", "f1e1", "c5b4", "e1d1", "d5b3", "d1c1", "g3e2", "c1b1", "e2c3", "b1c1"]
+    },
+    {
+      "text": "À toi : mate en un coup.",
+      "find": {
+        "accept": ["a2c2", "b4a3"],
+        "hint": "Ta tour a2 donne le dernier échec."
+      }
+    },
+    {
+      "text": "Échec et mat (Fa3 matait aussi). Le journaliste Hans Kmoch a appelé cette partie « la partie du siècle ». À retenir : une dame se donne si elle rapporte assez de pièces et une attaque qui dure."
+    }
+  ]
+}

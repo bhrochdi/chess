@@ -1,0 +1,11 @@
+{"id":"piege-de-blackburne","kind":"piege","title":"Le piège de Blackburne","orientation":"black",
+"summary":"Les Noirs abandonnent un pion e5 en apparence gratuit, et la gourmandise des Blancs finit en mat.",
+"steps":[
+{"text":"Tu joues les Noirs. Ce piège porte le nom de Joseph Blackburne, maître anglais du XIXe siècle, qui l'aurait tendu à des amateurs en jouant pour un shilling. Après une partie italienne, tu places ton cavalier en d4, ce qui laisse le pion e5 sans défense.","play":"1.e4 e5 2.Nf3 Nc6 3.Bc4 Nd4"},
+{"text":"Les Blancs prennent le pion. Le cavalier e5 menace aussi f7.","play":"4.Nxe5"},
+{"text":"À toi : un coup de dame attaque à la fois le cavalier e5 et le pion g2.","find":{"accept":"Qg5","hint":"Cherche une case de la cinquième rangée pour ta dame.","then":"Nxf7"}},
+{"text":"Les Blancs prennent f7 : ils attaquent ta dame et ta tour h8 en même temps. Ne te défends pas : attaque.","find":{"accept":"Qxg2","hint":"Le cavalier f3 est parti : plus rien ne défend le pion g2.","then":"Rf1"}},
+{"text":"La tour blanche a dû se mettre à l'abri en f1. Continue avec un échec.","find":{"accept":"Qxe4+","hint":"Le pion e4 n'est plus protégé, et sa prise met le roi en échec.","then":"Be2"}},
+{"text":"À toi : mate en un coup.","find":{"accept":"Nf3#","hint":"Ton cavalier d4 a une case qui donne échec et que rien ne contrôle."}},
+{"text":"Échec et mat : le fou e2 est cloué par ta dame, et le roi est entouré de ses propres pièces. Les Blancs devaient refuser le pion avec 4.Cxd4 ou 4.O-O. À retenir : un pion offert en début de partie cache souvent un piège."}
+]}

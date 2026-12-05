@@ -26,10 +26,13 @@ function initialsOf(name) {
   return (name.charAt(0) + second).toUpperCase();
 }
 
+/* Compte inscrit : ni visiteur sans session, ni invité. */
+const isRegistered = () => !!currentUser && currentUser.provider !== 'guest';
+
 /* Tout ce qui dépend du compte connecté : la barre (avatar et menu, ou bouton de connexion), l'invitation de
    l'accueil et la page « Mon profil ». */
 function refreshProfileUI() {
-  const registered = !!currentUser && currentUser.provider !== 'guest';
+  const registered = isRegistered();
   const admin = !!currentUser && currentUser.role === 'admin';
   const role = admin ? ' <span class="role-badge">ADMIN</span>' : '';
   $('topUser').hidden = !currentUser;
@@ -59,6 +62,7 @@ function refreshProfileUI() {
     $('profileLine').textContent = 'Connecte-toi pour accéder aux fonctions en ligne.';
     $('profileAuth').textContent = 'Connexion / Créer un compte';
   }
+  refreshAcademySummary();
 }
 
 /* Vrai si un compte (inscrit ou invité) est connecté ; sinon ouvre la fenêtre de connexion. */

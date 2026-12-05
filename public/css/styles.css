@@ -65,7 +65,7 @@ header {
 .brand-le { font-weight: 500; color: var(--lc-text-on-nav); }
 .brand-cercle { font-weight: 700; color: #fff; }
 
-/* Onglets des cinq sections : des liens, l'adresse de chaque section (navigation.js). */
+/* Onglets des six sections : des liens, l'adresse de chaque section (navigation.js). */
 .mainnav {
   display: flex; align-items: center; gap: 2px;
   min-width: 0; padding: 6px 2px;
@@ -182,7 +182,7 @@ header {
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .stack { display: flex; flex-direction: column; gap: 24px; }
 
-label.opt {
+label.opt, .acad-step {
   display: block; margin-bottom: 7px;
   font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
   color: var(--lc-text-muted);
@@ -621,6 +621,28 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
   background: var(--lc-ink-700);
 }
 .pstat-bar span { flex: 0 1 0; }
+#profileAcademy { margin-top: 10px; }
+
+/* ---------- Académie : tuiles de Jouer, carte et liste de Tournois ---------- */
+.acad-intro { margin-top: 10px; }
+.acad-count { margin-top: 4px; font-size: 12.5px; font-weight: 600; color: var(--tile-ink); font-variant-numeric: tabular-nums; }
+.acad-group .list { max-height: none; }
+.acad-status, .acad-summary { display: block; }
+.acad-status { margin-top: 2px; }
+/* Tuiles en ligne (voir .play-tile sous 820 px) : l'icône couvre aussi la ligne de progression. */
+@media (max-width: 820px) {
+  .acad-kind .play-tile-ic { grid-row: 1 / span 3; }
+  .acad-count { grid-column: 2; }
+}
+.acad-error:empty { display: none; }
+.acad-error { margin: 12px 0 0; font-size: 14px; color: var(--lc-danger-600); }
+.acad-step { margin-bottom: 4px; }
+.acad-moves:empty { display: none; }
+.acad-moves { margin: 8px 0 0; font-variant-numeric: tabular-nums; color: var(--lc-text-muted); }
+.acad-hint { margin: 8px 0 0; font-size: 14px; color: var(--lc-violet-700); }
+.acad-feedback { min-height: 1.4em; margin: 8px 0 12px; font-size: 14px; color: var(--lc-text-strong); }
+.acad-feedback.ok { color: var(--lc-succes-600); font-weight: 600; }
+#acadBack { margin-top: 12px; }
 
 /* ---------- Accueil (#/jouer) : invitation, trois façons de jouer ---------- */
 #view-play { max-width: 1200px; }
@@ -713,7 +735,7 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
 }
 .nav-ink.off { opacity: 0; }
 .mainnav.has-ink a.active { background: transparent; }
-@media (max-width: 820px) {
+@media (max-width: 999px) {
   .nav-ink {
     top: 0; height: 3px; width: calc(var(--ink-w, 0px) * .44);
     border-radius: 0 0 3px 3px; background: var(--lc-violet-400);
@@ -1017,19 +1039,19 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
   .help-defs { grid-template-columns: 1fr; gap: 0; }
   .help-defs dd { margin-bottom: 8px; }
 }
-/* Barre : cinq onglets, sons, joueurs en ligne, compte. Mesuré sous Edge avec un pseudo de 16 caractères :
-   981 px tout affiché ; sans le pseudo, 874 px connecté et 905 px déconnecté (bouton Connexion) ; 891 et
-   815 px une fois les onglets resserrés. En dessous, les onglets passent en bas de l'écran. */
-@media (max-width: 1000px) {
+/* Barre : six onglets, sons, joueurs en ligne, compte. Mesuré sous Chromium avec un pseudo de 16 caractères :
+   1191 px tout affiché ; sans le pseudo, 1065 px connecté et 1098 px déconnecté (bouton Connexion) ; 957 et
+   990 px une fois les onglets resserrés. Sous 1000 px, les onglets passent en bas de l'écran. */
+@media (max-width: 1190px) {
   .top-pseudo { display: none; }
 }
-@media (max-width: 920px) {
+@media (max-width: 1100px) {
   header { gap: 12px; }
   .mainnav a { padding: 0 10px; gap: 6px; }
 }
-/* Téléphone et petite tablette : la même navigation, fixée en bas de l'écran, à portée du pouce ; la barre du
+/* Téléphone et tablette : la même navigation, fixée en bas de l'écran, à portée du pouce ; la barre du
    haut garde la marque, les sons, les joueurs en ligne et le compte. */
-@media (max-width: 820px) {
+@media (max-width: 999px) {
   body { padding-bottom: calc(var(--lc-tab-h) + env(safe-area-inset-bottom, 0px)); }
   .mainnav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;

@@ -1,0 +1,61 @@
+{
+  "id": "rotlewi-rubinstein",
+  "kind": "partie",
+  "title": "Rotlewi contre Rubinstein",
+  "summary": "Łódź, 1907 : Akiba Rubinstein donne sa dame puis ses deux tours, et ses fous font le reste.",
+  "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "orientation": "black",
+  "steps": [
+    {
+      "text": "Łódź, 1907. Akiba Rubinstein joue les Noirs contre Georg Rotlewi. Les deux camps développent leurs fous sur les grandes diagonales, en direction des rois.",
+      "play": ["d2d4", "d7d5", "g1f3", "e7e6", "e2e3", "c7c5", "c2c4", "b8c6", "b1c3", "g8f6", "d4c5", "f8c5", "a2a3", "a7a6", "b2b4", "c5d6", "c1b2", "e8g8", "d1d2", "d8e7", "f1d3", "d5c4", "d3c4", "b7b5", "c4d3", "f8d8", "d2e2", "c8b7", "e1g1"]
+    },
+    {
+      "text": "Les Noirs échangent un cavalier, puis les Blancs avancent leurs pions au centre. Ils perdent du temps, et les diagonales noires s'ouvrent vers le roi blanc.",
+      "play": ["c6e5", "f3e5", "d6e5", "f2f4", "e5c7", "e3e4", "a8c8", "e4e5", "c7b6", "g1h1"]
+    },
+    {
+      "text": "À toi : Rubinstein lance son cavalier vers le roi blanc. Il menace Dh4, avec mat sur h2.",
+      "find": {
+        "accept": ["f6g4"],
+        "hint": "Ton cavalier f6 peut sauter près du roi.",
+        "then": ["d3e4"]
+      }
+    },
+    {
+      "text": "Les Noirs jouent Dh4, et les Blancs répondent g3. À toi : laisse la dame en prise et donne une tour.",
+      "play": ["e7h4", "g2g3"],
+      "find": {
+        "accept": ["c8c3"],
+        "hint": "Ta tour c8 prend le cavalier c3, qui défendait le fou e4.",
+        "then": ["g3h4"]
+      }
+    },
+    {
+      "text": "Les Blancs ont pris la dame. À toi : donne la seconde tour.",
+      "find": {
+        "accept": ["d8d2"],
+        "hint": "Ta tour d8 envahit la deuxième rangée et attaque la dame.",
+        "then": ["e2d2"]
+      }
+    },
+    {
+      "text": "À toi : prends le fou e4, avec échec.",
+      "find": {
+        "accept": ["b7e4"],
+        "hint": "Ton fou b7 a maintenant la grande diagonale libre.",
+        "then": ["d2g2"]
+      }
+    },
+    {
+      "text": "À toi : le dernier coup. Le mat en h2 sera imparable.",
+      "find": {
+        "accept": ["c3h3"],
+        "hint": "Ta dernière tour, celle de c3, rejoint l'attaque."
+      }
+    },
+    {
+      "text": "Les Blancs abandonnent : Txh2 sera mat, et rien ne l'empêche. Les fous b6 et e4, sur les deux grandes diagonales, tiennent le roi blanc. À retenir : des fous qui visent le roi depuis loin valent plus que des pièces lourdes inactives."
+    }
+  ]
+}

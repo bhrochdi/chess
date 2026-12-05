@@ -60,7 +60,7 @@ final class InfrastructureTest extends TestCase
             $again = (new Infrastructure(static fn() => DbConfig::sqlite($path)))->pdo();
             $count = $again->query('SELECT COUNT(*) FROM schema_migrations');
             self::assertNotFalse($count);
-            self::assertSame(1, (int) $count->fetchColumn());
+            self::assertSame(\count(MigrationDirectory::load(Driver::Sqlite->migrationsDirectory())), (int) $count->fetchColumn());
         } finally {
             unset($pdo, $again);
             @unlink($path);
