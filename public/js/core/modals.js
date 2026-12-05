@@ -8,7 +8,7 @@ function askPromotion(color) {
     const NAMES = { Q:'Dame', R:'Tour', B:'Fou', N:'Cavalier' };
     for (const t of ['Q','R','B','N']) {
       const b = document.createElement('button');
-      b.textContent = GLYPH[color][t];
+      b.append(pieceSymbol(color, t));
       b.setAttribute('aria-label', NAMES[t]);
       b.addEventListener('click', () => {
         $('promoOverlay').classList.remove('show');
