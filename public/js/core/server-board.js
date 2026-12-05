@@ -11,7 +11,7 @@ const PLY_FLASH_MS = 900;   // durée de ply-flash (styles.css)
 function pieceEl(p) {
   const pc = document.createElement('span');
   pc.className = 'pc';
-  if (p.t === 'B') {
+  if (PIECE_SHAPES[p.t]) {         // fou et roi : dessin SVG (pieceSymbol, util.js)
     pc.append(pieceSymbol(p.col, p.t));
   } else if (p.col === 'w') {
     pc.textContent = GLYPH.w[p.t];
