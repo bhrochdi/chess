@@ -13,6 +13,14 @@ final class PdoLoginAttempts implements LoginAttempts
 
     public function __construct(private readonly \PDO $pdo) {}
 
+    public function blocked(string $key, int $atMs): bool
+    {
+        $stmt = $this->pdo->prepare('SELECT 1 FROM security_blocks WHERE attempt_key = ? AND expires_at > ?');
+        $stmt->execute([$key, $atMs]);
+
+        return $stmt->fetchColumn() !== false;
+    }
+
     public function failuresSince(string $key, int $sinceMs): int
     {
         $stmt = $this->pdo->prepare('SELECT COUNT(*) FROM login_attempts WHERE attempt_key = ? AND attempted_at >= ?');

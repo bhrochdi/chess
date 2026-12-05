@@ -4,7 +4,11 @@
    en ligne, dans la barre, est relu au même rythme, et chaque fois qu'une page lit la liste des joueurs. */
 async function heartbeat() {
   if (!currentUser) return;
-  try { await api('auth', 'heartbeat'); } catch (e) { /* prochain battement */ }
+  const account = currentUser;
+  try { await api('auth', 'heartbeat'); } catch (e) {
+    // Après expiration ou révocation, ne pas laisser d’écrans privés dans la page.
+    if (e.status === 403 && currentUser === account && !account.banned) location.reload();
+  }
 }
 setInterval(() => {
   heartbeat();

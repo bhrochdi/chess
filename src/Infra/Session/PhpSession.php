@@ -8,40 +8,77 @@ use LeCercle\Shared\CurrentUser;
 use LeCercle\Shared\ForbiddenException;
 use LeCercle\Shared\SessionLogin;
 
-/**
- * Session PHP native, clé $_SESSION['user_id'] comme dans api/auth.php (même
- * cookie PHPSESSID). La lecture ouvre la session en read_and_close : les
- * requêtes de polling n'attendent pas le verrou de session. Servie en HTTPS,
- * la session pose un cookie « Secure », que le navigateur n'envoie jamais en clair.
- */
+/** Session native. Le verrou est libéré avant toute lecture métier ou attente réseau. */
 final class PhpSession implements CurrentUser, SessionLogin
 {
-    private const KEY = 'user_id';
+    public const IDLE_SECONDS = 1_800;
+    public const MAX_SECONDS = 43_200;
 
-    /** @var array<string, bool|string> */
+    /** @var array<string, bool|string|int> */
     private readonly array $options;
 
-    public function __construct(bool $secure = false)
-    {
+    /** @param null|\Closure(string): ?int $version Version de session du compte en base. */
+    public function __construct(
+        private readonly bool $secure = false,
+        private readonly ?\Closure $version = null,
+        private readonly bool $activity = false,
+    ) {
         $this->options = [
             'cookie_httponly' => true,
             'cookie_samesite' => 'Lax',
             'cookie_secure' => $secure,
+            'cookie_lifetime' => 0,
+            'cookie_path' => '/',
+            'use_only_cookies' => true,
             'use_strict_mode' => true,
+            'use_trans_sid' => false,
+            'gc_maxlifetime' => self::IDLE_SECONDS,
         ];
     }
 
     public function id(): ?string
     {
-        if (session_status() !== PHP_SESSION_ACTIVE) {
+        $open = session_status() === PHP_SESSION_ACTIVE;
+        if (!$open) {
             if (!$this->hasSessionId()) {
                 return null;
             }
-            session_start($this->options + ['read_and_close' => true]);
+            session_start($this->options + ['read_and_close' => !$this->activity]);
         }
-        $id = $_SESSION[self::KEY] ?? null;
+        $id = $_SESSION['user_id'] ?? null;
+        $now = time();
+        $valid = \is_string($id) && $id !== '';
+        // En production, une ancienne session dépourvue de dates doit être renouvelée.
+        if ($this->version !== null) {
+            $valid = $valid && self::fresh($_SESSION, $now);
+        }
+        if (!$open && $this->activity) {
+            if ($valid) {
+                $_SESSION['last_activity'] = $now;
+            }
+            session_write_close();
+        }
+        if (!$valid || !\is_string($id)) {
+            return null;
+        }
+        if ($this->version !== null) {
+            $current = ($this->version)($id);
+            if ($current === null || $current !== ($_SESSION['version'] ?? null)) {
+                return null;
+            }
+        }
 
-        return \is_string($id) && $id !== '' ? $id : null;
+        return $id;
+    }
+
+    /** @param array<mixed> $state */
+    public static function fresh(array $state, int $now): bool
+    {
+        $start = $state['issued_at'] ?? null;
+        $last = $state['last_activity'] ?? null;
+
+        return \is_int($start) && \is_int($last) && $start <= $last && $last <= $now
+            && $now - $start < self::MAX_SECONDS && $now - $last < self::IDLE_SECONDS;
     }
 
     public function requireId(): string
@@ -51,11 +88,18 @@ final class PhpSession implements CurrentUser, SessionLogin
 
     public function logIn(string $userId): void
     {
+        $version = $this->version === null ? 0 : ($this->version)($userId);
+        if ($version === null) {
+            throw new ForbiddenException('Connexion requise.');
+        }
         if (session_status() !== PHP_SESSION_ACTIVE) {
             session_start($this->options);
         }
-        session_regenerate_id(true);
-        $_SESSION[self::KEY] = $userId;
+        if (!session_regenerate_id(true)) {
+            throw new \RuntimeException('Échec du renouvellement de session.');
+        }
+        $now = time();
+        $_SESSION = ['user_id' => $userId, 'version' => $version, 'issued_at' => $now, 'last_activity' => $now];
         session_write_close();
     }
 
@@ -65,13 +109,24 @@ final class PhpSession implements CurrentUser, SessionLogin
             if (!$this->hasSessionId()) {
                 return;
             }
-            session_start($this->options);
+            // Après read_and_close, rouvrir par l’identifiant déjà validé sans réémettre de cookie.
+            if (session_id() !== '') {
+                session_start(['use_cookies' => false, 'use_strict_mode' => true]);
+            } else {
+                session_start($this->options);
+            }
         }
         $_SESSION = [];
         session_destroy();
+        $name = session_name();
+        if ($name === false) {
+            return;
+        }
+        setcookie($name, '', [
+            'expires' => 1, 'path' => '/', 'httponly' => true, 'secure' => $this->secure, 'samesite' => 'Lax',
+        ]);
     }
 
-    /** Sans cookie ni identifiant fixé, aucune session à ouvrir (pas de cookie créé pour un anonyme). */
     private function hasSessionId(): bool
     {
         return session_id() !== '' || isset($_COOKIE[session_name()]);
