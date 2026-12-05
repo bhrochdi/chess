@@ -25,7 +25,7 @@ function adminBtn(label, fn, cls) {
 }
 
 async function refreshAdmin() {
-  const registered = !!currentUser && currentUser.provider !== 'guest';
+  const registered = isRegistered();
   const canClaim = registered && !isAdmin() && !adminClaimRefused;
   $('admClaimBox').style.display = canClaim ? '' : 'none';
   $('adminPanels').style.display = isAdmin() ? '' : 'none';

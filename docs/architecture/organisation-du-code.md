@@ -10,12 +10,14 @@ src/
   Game/        parties : création, coups, pendule, ordinateur, nulle, PGN
   Chat/        salons, messages privés, commentaires de partie
   Tournament/  appariements, classements, cycle de vie d'un tournoi
+  Academy/     leçons de l'Académie et progression des membres
   User/        comptes, connexion, invités, présence, administration des comptes
   Admin/       journal et tableau de bord (lecture)
   Shared/      ports communs : horloge, session, transactions, exceptions, accès
   Infra/       implémentations : PDO, HTTP, session PHP, horloge système, liens
 sql/migrations numérotées, seule source du schéma (php bin/migrate.php)
-bin/           migrate.php
+content/       leçons de l'Académie (JSON) lues par le serveur, et leurs sources ; hors racine web
+bin/           migrate.php, academy-lesson.php (leçons de l'Académie)
 tests/         Unit/, Integration/ (MySQL), http/ (contrôle HTTP), front/
 docker/        image PHP/Apache, configuration Apache, pile du test de fumée
 ```
@@ -28,6 +30,7 @@ flowchart TB
         GAME[Game]
         CHAT[Chat]
         TOUR[Tournament]
+        ACAD[Academy]
         USER[User]
         ADMIN[Admin]
     end
@@ -36,9 +39,9 @@ flowchart TB
     INFRA["Infra : PDO, session,<br/>horloge, liens entre modules"]
     DB[("MySQL")]
     UI -->|"POST JSON { action, … }"| API
-    API --> GAME & CHAT & TOUR & USER & ADMIN
+    API --> GAME & CHAT & TOUR & ACAD & USER & ADMIN
     API -->|construit| INFRA
-    GAME & TOUR --> CHESS
+    GAME & TOUR & ACAD --> CHESS
     Modules --> SHARED
     INFRA -.->|implémente les ports| Modules
     INFRA --> DB
@@ -83,7 +86,7 @@ sequenceDiagram
 ## Règles de dépendance
 
 - `Chess` ne dépend de rien.
-- Un module (`Game`, `Chat`, `Tournament`, `User`, `Admin`) ne référence que
+- Un module (`Game`, `Chat`, `Tournament`, `Academy`, `User`, `Admin`) ne référence que
   `Chess`, `Shared` et lui-même ; `tests/Unit/ArchitectureTest` le vérifie. Il
   n'appelle jamais directement PDO, `$_SESSION`, `time()` ou `random_int()` :
   il passe par des ports (`Clock`, `RandomSource`, `*Repository`…).
@@ -112,12 +115,12 @@ déclarent les fichiers chargés avant lui.
   session, et tout ce qui en dépend à l'écran), présence et nombre de joueurs en
   ligne (`presence.js`),
   affichage des tournois.
-- `js/views/` : une vue par fichier, rangées en cinq sections : **Jouer**
+- `js/views/` : une vue par fichier, rangées en six sections : **Jouer**
   (`play.js` : accueil et parties en ligne à créer ou rejoindre ; `local.js` :
   contre l'ordinateur et à deux ; `online.js` : la page d'une partie),
   **Regarder** (`watch.js`), **Tournois** (`tournaments.js`), **Club**
-  (`club.js` : sous-onglets et joueurs en ligne ; `salon.js`, `messages.js`)
-  et **Aide** (`help.js`), plus le menu du compte et la page « Mon profil »
+  (`club.js` : sous-onglets et joueurs en ligne ; `salon.js`, `messages.js`),
+  **Académie** (`academy.js`) et **Aide** (`help.js`), plus le menu du compte et la page « Mon profil »
   (`profile.js`) et l'administration, ouverte depuis ce menu. L'aide est du contenu statique
   d'`index.html` ; `help.js` n'y ajoute que la recherche dans les questions
   fréquentes. Ses chiffres (limites de débit, cadences, longueur des
@@ -134,8 +137,8 @@ mène en ajoutant une entrée à l'historique, si bien que Retour, Suivant, le
 rechargement et un lien partagé ramènent à la même vue. Au démarrage, la vue de
 l'adresse n'est affichée qu'une fois la session connue. Une partie n'a pas
 d'onglet : elle est rangée sous Jouer quand on y joue, sous Regarder sinon, et
-« ← Retour » revient à la page d'où l'on vient (`goBack()`). Sous 820 px, les
-cinq onglets passent dans une barre fixée en bas de l'écran : le même élément
+« ← Retour » revient à la page d'où l'on vient (`goBack()`). Sous 1000 px, les
+six onglets passent dans une barre fixée en bas de l'écran : le même élément
 `nav`, autrement mis en page par la feuille de style, sans doublon pour les
 lecteurs d'écran. L'adresse ne porte que
 des identifiants publics, et le serveur décide toujours de ce qui s'affiche :
@@ -145,7 +148,7 @@ une partie inconnue ou interdite répond 404, que la vue annonce
 Le « temps réel » est un polling : défis à relever, parties en cours, parties à
 reprendre et joueurs en ligne 5 s, chacun sur sa page ; partie en ligne 2,5 s,
 salon 3 s, messages privés 8 s (3 s pour la conversation ouverte), tournois
-6 s, présence et nombre de joueurs en ligne 25 s. Entre deux réponses, la pendule affichée décompte à partir
+6 s, présence et nombre de joueurs en ligne 25 s. L'Académie n'interroge le serveur qu'aux actions du membre. Entre deux réponses, la pendule affichée décompte à partir
 des valeurs du serveur ; à zéro, le navigateur relit la partie et le serveur
 constate la chute du drapeau. Une réponse en retard ne fait jamais reculer
 l'échiquier (`newer()`).

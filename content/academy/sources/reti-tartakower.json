@@ -1,0 +1,10 @@
+{"id":"reti-tartakower","kind":"partie","title":"Réti contre Tartakower",
+"summary":"Vienne, 1910 : en onze coups, Richard Réti sacrifie sa dame et mate avec deux pièces.",
+"steps":[
+{"text":"Vienne, 1910. Richard Réti, avec les Blancs, affronte Savielly Tartakower. Défense Caro-Kann : les Noirs échangent au centre.","play":"1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nf6"},
+{"text":"Les Blancs placent leur dame en d3, un coup inhabituel. Les Noirs ouvrent le jeu, prennent le pion e5 avec leur dame, puis le cavalier e4.","play":"5.Qd3 e5 6.dxe5 Qa5+ 7.Bd2 Qxe5 8.O-O-O Nxe4"},
+{"text":"Les Noirs ont un cavalier de plus, mais la colonne d est ouverte devant leur roi. À toi : sacrifie ta dame.","find":{"accept":"Qd8+","hint":"Ta dame d3 descend jusqu'au bout de la colonne d.","then":"Kxd8"}},
+{"text":"À toi : un échec double ; mat au coup suivant.","find":{"accept":"Bg5+","hint":"Le fou d2 s'écarte et démasque la tour d1.","mate":2,"then":"Kc7"}},
+{"text":"À toi : mate en un coup.","find":{"accept":"Bd8#","hint":"Le fou retourne vers la colonne d."}},
+{"text":"Échec et mat : la tour d1 garde la colonne d, le fou d8 contrôle c7, et les pièces noires enferment leur propre roi. Si le roi était allé en e8, Td8 matait aussi. À retenir : un roi resté au centre devant une colonne ouverte est en danger, même avec du matériel en plus."}
+]}

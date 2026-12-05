@@ -1,0 +1,12 @@
+{"id":"piege-de-l-englund","kind":"piege","title":"Le piège du gambit Englund","orientation":"black",
+"summary":"Après 1.d4 e5, la dame noire part en raid sur b2 et finit par mater en c1.",
+"steps":[
+{"text":"Tu joues les Noirs. Le gambit Englund, 1...e5, offre un pion dès le premier coup. Tu places ta dame en e7, où elle attaque le pion e5 et prépare un piège.","play":"1.d4 e5 2.dxe5 Nc6 3.Nf3 Qe7"},
+{"text":"Les Blancs défendent le pion e5 avec leur fou, un coup naturel qui quitte la défense de b2.","play":"4.Bf4"},
+{"text":"À toi : un échec de dame attaque aussi le pion b2.","find":{"accept":"Qb4+","hint":"Ta dame peut donner échec sur la diagonale e1-a5.","then":"Bd2"}},
+{"text":"À toi : prends le pion b2.","find":{"accept":"Qxb2","hint":"Le fou est parti en d2 : b2 n'est plus défendu.","then":"Bc3"}},
+{"text":"Le fou attaque ta dame. Ne la retire pas : cloue le fou.","find":{"accept":"Bb4","hint":"Ton fou f8 peut s'appuyer sur ta dame.","then":"Qd2"}},
+{"text":"Les Blancs défendent le fou avec leur dame. À toi : prends-le.","find":{"accept":"Bxc3","hint":"Ton fou b4 prend le fou c3.","then":"Qxc3"}},
+{"text":"À toi : mate en un coup.","find":{"accept":"Qc1#","hint":"La première rangée blanche n'est défendue que par la dame c3."}},
+{"text":"Échec et mat : la dame c3 ne couvre pas c1, et le roi est entouré de ses propres pièces. Les Blancs devaient jouer 4.Cc3 ou 4.Dd5 pour garder b2 sous contrôle. À retenir : un pion gagné en début de partie se paie souvent en temps et en cases faibles."}
+]}

@@ -1,0 +1,14 @@
+{"id":"l-immortelle","kind":"partie","title":"L'Immortelle",
+"summary":"Londres, 1851 : Adolf Anderssen sacrifie un fou, deux tours et sa dame, puis mate avec ses pièces mineures.",
+"steps":[
+{"text":"Londres, 1851. Adolf Anderssen, avec les Blancs, joue une partie amicale contre Lionel Kieseritzky. Il choisit le gambit du roi : 2.f4 offre un pion pour ouvrir la colonne f et prendre l'initiative. La dame noire donne échec en h4 et prive le roi blanc du roque.","play":"1.e4 e5 2.f4 exf4 3.Bc4 Qh4+ 4.Kf1"},
+{"text":"Les Noirs rendent un pion pour détourner le fou, puis harcèlent les Blancs avec leur dame et leur cavalier. Les Blancs, eux, développent leurs pièces.","play":"4...b5 5.Bxb5 Nf6 6.Nf3 Qh6 7.d3 Nh5 8.Nh4 Qg5 9.Nf5 c6"},
+{"text":"Anderssen abandonne le fou b5 et lance ses pions sur l'aile roi pour chasser la dame noire. Il récupère le pion f4 et sort ses dernières pièces.","play":"10.g4 Nf6 11.Rg1 cxb5 12.h4 Qg6 13.h5 Qg5 14.Qf3 Ng8 15.Bxf4 Qf6 16.Nc3 Bc5"},
+{"text":"À toi : Anderssen ignore la menace sur sa tour g1 et joue un cavalier qui attaque la dame noire.","find":{"accept":"Nd5","hint":"Ton cavalier c3 a une case centrale à sa portée.","then":"Qxb2"}},
+{"text":"La dame noire attaque la tour a1. À toi : Anderssen donne aussi sa tour g1, pour couper le roi noir de sa défense.","find":{"accept":"Bd6","hint":"Ton fou f4 peut contrôler f8 et attaquer le fou c5.","then":"Bxg1"}},
+{"text":"Les Blancs poussent leur pion e, qui coupe la dame noire de la défense de g7. Elle prend la seconde tour avec échec.","play":"19.e5 Qxa1+ 20.Ke2 Na6"},
+{"text":"Les Blancs n'ont plus que leur dame, deux fous et deux cavaliers. À toi : commence l'attaque finale par un échec.","find":{"accept":"Nxg7+","hint":"Le cavalier f5 prend un pion avec échec.","then":"Kd8"}},
+{"text":"À toi : sacrifie la dame.","find":{"accept":"Qf6+","hint":"La dame donne échec en f6 ; si le cavalier la prend, la case e7 se libère.","mate":2,"then":"Nxf6"}},
+{"text":"À toi : mate en un coup.","find":{"accept":"Be7#","hint":"Ton fou d6 donne le dernier échec."}},
+{"text":"Échec et mat. Anderssen a donné un fou, deux tours et sa dame ; ses deux cavaliers et son fou suffisent à mater. La partie a été surnommée « l'Immortelle » quelques années plus tard. À retenir : un roi resté au centre, face à des pièces actives, ne compte plus le matériel."}
+]}

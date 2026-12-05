@@ -1,0 +1,11 @@
+{"id":"piege-de-la-canne-a-peche","kind":"piege","title":"Le piège de la canne à pêche","orientation":"black",
+"summary":"Un cavalier offert en g4 sert d'appât : s'il est pris, la colonne h s'ouvre sur le roi blanc.",
+"steps":[
+{"text":"Tu joues les Noirs dans une partie espagnole. Après le petit roque blanc, tu poses ton cavalier en g4, en apparence sans raison.","play":"1.e4 e5 2.Nf3 Nc6 3.Bb5 Nf6 4.O-O Ng4"},
+{"text":"Les Blancs chassent le cavalier avec 5.h3. Tu ne le retires pas : tu le soutiens avec ton pion h. C'est l'appât.","play":"5.h3 h5"},
+{"text":"Les Blancs mordent à l'hameçon : ils prennent le cavalier. Après la reprise, la colonne h est ouverte jusqu'à ta tour h8. Les Blancs prennent ensuite le pion e5.","play":"6.hxg4 hxg4 7.Nxe5"},
+{"text":"À toi : place ta dame sur la colonne ouverte.","find":{"accept":"Qh4","hint":"Ta dame peut rejoindre la colonne h en une fois.","then":"f3"}},
+{"text":"Les Blancs ont libéré la case f2 pour leur roi. À toi : referme la porte.","find":{"accept":"g3","hint":"Ton pion g4 peut avancer et couper la fuite par f2.","then":"Re1"}},
+{"text":"Les Blancs libèrent la case f1 pour leur roi. À toi : mate en un coup.","find":{"accept":"Qh1#","hint":"Ta dame descend la colonne h jusqu'au bout, soutenue par ta tour."}},
+{"text":"Échec et mat : ta dame est protégée par la tour h8, elle contrôle aussi f1 par la première rangée, et ton pion g3 contrôle f2. Les Blancs ne devaient pas prendre le cavalier : 6.d4 ou 6.d3 suffisait. À retenir : quand une pièce semble offerte devant ton roi, demande-toi ce que sa prise ouvrirait."}
+]}

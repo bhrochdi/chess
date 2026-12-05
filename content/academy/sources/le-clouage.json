@@ -1,0 +1,10 @@
+{"id":"le-clouage","kind":"cours","title":"Le clouage",
+"fen":"r1b1kb1r/pp1q1ppp/5n2/2p1p3/P3P3/2N5/1PPP1PPP/R1BQKBNR w KQkq - 0 1",
+"summary":"Une pièce clouée devant son roi ne peut plus bouger : on en profite pour la gagner.",
+"steps":[
+{"text":"Un clouage immobilise une pièce : si elle bougeait, elle exposerait une pièce plus précieuse placée derrière elle. Quand cette pièce est le roi, le clouage est absolu : la pièce clouée n'a plus le droit de bouger du tout."},
+{"text":"Regarde la dame noire en d7 et le roi en e8 : ils sont sur la même diagonale, celle qui va de a4 à e8."},
+{"text":"À toi : cloue la dame sur le roi.","find":{"accept":"Bb5","hint":"Ton fou f1 peut rejoindre cette diagonale.","then":"Qxb5"}},
+{"text":"La dame ne peut plus quitter la diagonale. Les Noirs n'ont rien de mieux que de prendre le fou. À toi : reprends la dame.","find":{"accept":"axb5","hint":"Ton pion a4 protège le fou depuis le début."}},
+{"text":"Les Blancs ont gagné la dame contre un fou. Le clouage marchait parce que la case b5 était défendue deux fois, par le pion a4 et le cavalier c3. À retenir : avant de clouer, vérifie que la pièce qui cloue est protégée."}
+]}

@@ -5,7 +5,7 @@
    rechargement et un lien partagé ramènent à la même vue. L'adresse ne porte que des identifiants publics
    (partie, tournoi, pseudo) : ce qui s'affiche reste décidé par le serveur.
    Chaque vue déclare ses adresses avec defineRoute() ; go() y mène, en ajoutant une entrée à l'historique.
-   Les onglets de la barre sont des liens (<a href="#/…">) vers les cinq sections du site. */
+   Les onglets de la barre sont des liens (<a href="#/…">) vers les six sections du site. */
 const DEFAULT_PATH = '/jouer';
 const HOME_TITLE = document.title;
 
@@ -18,7 +18,7 @@ function defineRoute(name, show) {
   routes.set(name, show);
 }
 
-/* Marque l'onglet de la section (jouer, regarder, tournois, club, aide, admin), ou aucun. */
+/* Marque l'onglet de la section (jouer, regarder, tournois, club, academie, aide, admin), ou aucun. */
 function setNavSection(section) {
   document.querySelectorAll('.mainnav a').forEach(a => {
     const on = a.dataset.nav === section;

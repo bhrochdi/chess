@@ -1,0 +1,56 @@
+{
+  "id": "botvinnik-capablanca",
+  "kind": "partie",
+  "title": "Botvinnik contre Capablanca",
+  "summary": "Pays-Bas, 1938 : Mikhaïl Botvinnik bat l'ancien champion du monde par un sacrifice de fou, puis un pion qui avance jusqu'à la promotion.",
+  "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "steps": [
+    {
+      "text": "Tournoi AVRO, Pays-Bas, 1938. Mikhaïl Botvinnik, avec les Blancs, affronte José Raúl Capablanca. Défense nimzo-indienne : les Noirs donnent leur fou contre le cavalier c3 et doublent les pions blancs.",
+      "play": ["d2d4", "g8f6", "c2c4", "e7e6", "b1c3", "f8b4", "e2e3", "d7d5", "a2a3", "b4c3", "b2c3", "c7c5", "c4d5", "e6d5", "f1d3", "e8g8", "g1e2", "b7b6", "e1g1", "c8a6", "d3a6", "b8a6"]
+    },
+    {
+      "text": "Les Noirs bloquent l'aile dame avec 14...c4 et y envoient leurs pièces. Botvinnik, lui, prépare la poussée f3 et e4 au centre.",
+      "play": ["c1b2", "d8d7", "a3a4", "f8e8", "d1d3", "c5c4", "d3c2", "a6b8", "a1e1", "b8c6", "e2g3", "c6a5", "f2f3", "a5b3", "e3e4", "d7a4"]
+    },
+    {
+      "text": "Pendant que la dame noire ramasse le pion a4, les pions blancs avancent vers le roi noir.",
+      "play": ["e4e5", "f6d7", "c2f2", "g7g6", "f3f4", "f7f5", "e5f6", "d7f6", "f4f5", "e8e1", "f1e1", "a8e8", "e1e6", "e8e6", "f5e6", "g8g7", "f2f4", "a4e8", "f4e5", "e8e7"]
+    },
+    {
+      "text": "Le pion e6 est solide, mais le cavalier f6 bloque l'attaque. À toi : Botvinnik offre son fou pour détourner la dame noire.",
+      "find": {
+        "accept": ["b2a3"],
+        "hint": "Ton fou b2 attaque la dame e7.",
+        "then": ["e7a3"]
+      }
+    },
+    {
+      "text": "À toi : sacrifie ton cavalier pour éliminer le pion g6.",
+      "find": {
+        "accept": ["g3h5"],
+        "hint": "Ton cavalier g3 donne échec.",
+        "then": ["g6h5"]
+      }
+    },
+    {
+      "text": "La dame blanche prend le cavalier f6, et le pion e6 va passer.",
+      "play": ["e5g5", "g7f8", "g5f6", "f8g8"]
+    },
+    {
+      "text": "À toi : avance le pion.",
+      "find": {
+        "accept": ["e6e7"],
+        "hint": "Le pion e6 est à deux cases de la promotion.",
+        "then": ["a3c1"]
+      }
+    },
+    {
+      "text": "Les Noirs donnent des échecs pour tenter la nulle, mais le roi blanc finit par s'abriter.",
+      "play": ["g1f2", "c1c2", "f2g3", "c2d3", "g3h4", "d3e4", "h4h5", "e4e2", "h5h4", "e2e4", "g2g4", "e4e1", "h4h5"]
+    },
+    {
+      "text": "Capablanca abandonne : les échecs sont épuisés et le pion e7 va faire dame. À retenir : contre une position fermée, un pion passé soutenu par des pièces actives peut décider de la partie."
+    }
+  ]
+}
