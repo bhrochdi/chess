@@ -16,8 +16,7 @@ src/
   Shared/      ports communs : horloge, session, transactions, exceptions, accès
   Infra/       implémentations : PDO, HTTP, session PHP, horloge système, liens
 sql/migrations numérotées, seule source du schéma (php bin/migrate.php)
-content/       leçons de l'Académie (JSON) lues par le serveur, et leurs sources ; hors racine web
-bin/           migrate.php, academy-lesson.php (leçons de l'Académie)
+bin/           migrate.php
 tests/         Unit/, Integration/ (MySQL), http/ (contrôle HTTP), front/
 docker/        image PHP/Apache, configuration Apache, pile du test de fumée
 ```
@@ -107,21 +106,28 @@ HTML, CSS et JavaScript sans framework ni dépendance npm, en scripts classiques
 chargés dans l'ordre fixé par `index.html` : un fichier ne voit que ce que
 déclarent les fichiers chargés avant lui.
 
-- `js/core/` : utilitaires (`$`, `esc`), client d'API (`api.js`), échiquier
+- `js/core/` : utilitaires (`$`, `esc`), client d'API (`api.js` ; une requête
+  coupée parce que la page s'en va, au rechargement par exemple, n'affiche
+  aucune erreur), échiquier
   piloté par le serveur (`server-board.js`), lecture FEN (`fen.js`), état
   affiché (`game-state.js` : pendule, état le plus récent, textes de fin),
   navigation, tuiles de choix (`choice-tiles.js` : habillage d'un `<select>`
   masqué, qui reste la source de vérité), sons (`sound.js`), compte (`auth.js` :
   session, et tout ce qui en dépend à l'écran), présence et nombre de joueurs en
   ligne (`presence.js`),
-  affichage des tournois.
+  affichage des tournois, anneau de cartes des leçons (`lesson-ring.js` :
+  placement et rotation, sans règle de leçon), petit échiquier en lecture seule
+  de l'éditeur de leçons (`mini-board.js`), sujets de l'administration et
+  lignes de leurs tuiles (`admin-topics.js`).
 - `js/views/` : une vue par fichier, rangées en six sections : **Jouer**
   (`play.js` : accueil et parties en ligne à créer ou rejoindre ; `local.js` :
   contre l'ordinateur et à deux ; `online.js` : la page d'une partie),
   **Regarder** (`watch.js`), **Tournois** (`tournaments.js`), **Club**
   (`club.js` : sous-onglets et joueurs en ligne ; `salon.js`, `messages.js`),
   **Académie** (`academy.js`) et **Aide** (`help.js`), plus le menu du compte et la page « Mon profil »
-  (`profile.js`) et l'administration, ouverte depuis ce menu. L'aide est du contenu statique
+  (`profile.js`) et l'administration, ouverte depuis ce menu (`admin.js`,
+  `admin-rooms.js`, `admin-tournaments.js`, `admin-lessons.js` pour l'éditeur
+  de leçons). L'aide est du contenu statique
   d'`index.html` ; `help.js` n'y ajoute que la recherche dans les questions
   fréquentes. Ses chiffres (limites de débit, cadences, longueur des
   messages…) recopient des règles du serveur : une règle qui change met aussi
@@ -131,7 +137,10 @@ déclarent les fichiers chargés avant lui.
 Chaque vue a son adresse dans le fragment de l'URL : `#/jouer` (l'accueil),
 `#/jouer/ordinateur`, `#/jouer/a-deux`, `#/jouer/en-ligne`, `#/partie/<id>`,
 `#/regarder`, `#/tournois`, `#/tournoi/<id>`, `#/club/salons`,
-`#/club/messages/<pseudo>`, `#/club/joueurs`, `#/aide/<section>`, `#/admin`.
+`#/club/messages/<pseudo>`, `#/club/joueurs`, `#/academie`,
+`#/academie/<catégorie>` (`cours`, `partie`, `piege`), `#/lecon/<id>`,
+`#/aide/<section>`, `#/admin`, `#/admin/<sujet>` (`comptes`, `parties`, `salons`, `tournois`,
+`lecons`, `journal`), `#/admin/lecon/nouvelle`, `#/admin/lecon/<id>`.
 Une vue déclare les siennes avec `defineRoute()` (`navigation.js`) ; `go()` y
 mène en ajoutant une entrée à l'historique, si bien que Retour, Suivant, le
 rechargement et un lien partagé ramènent à la même vue. Au démarrage, la vue de
@@ -181,6 +190,19 @@ l'échiquier, `.capture-burst`, `.ply-new`, `server-board.js`), message arrivé
 en était (`animation-delay` négatif) ; la pendule sous 10 s (`.clock.low`) cale
 de même son battement sur l'heure. La pastille de l'onglet actif (`.nav-ink`)
 est placée d'après la position de l'onglet, mesurée par `navigation.js`.
+
+Les pages à échiquier (partie locale, partie en ligne, leçon), l'accueil et
+l'Académie tiennent dans la fenêtre sans défiler, de 900×700 à 1920×1080.
+`--vh` est la hauteur utile de la fenêtre (moins la barre d'onglets du bas sous
+1000 px de large). Sur grand écran (plus de 820 px), la case de l'échiquier
+(`--cell`) se règle sur `--vh` moins ce qui l'entoure (`--board-chrome`, propre à
+chaque page) et sur la largeur laissée par le panneau (`--board-side`), entre
+36 et 80 px ; le panneau latéral défile en lui-même s'il dépasse ; l'invitation
+de l'accueil rétrécit, perd son résumé sous 800 px de haut, son surtitre et les
+icônes des tuiles sous 720 px. La carte de leçon et l'anneau suivent leurs
+propres règles (voir `academie.md`). Sur téléphone, l'Académie et la leçon
+tiennent dans l'écran ; une partie empile l'échiquier et ses réglages, et la
+page défile.
 
 Le thème « salon de nuit » tient dans `css/nocturne.css`, chargé après
 `styles.css` : il redéfinit les jetons de couleur (`--lc-*`) et habille

@@ -1,8 +1,0 @@
-{"id":"le-mat-du-sot","kind":"piege","title":"Le mat du sot","orientation":"black",
-"summary":"Le mat le plus rapide possible : deux coups de pions maladroits suffisent à ouvrir le roi blanc.",
-"steps":[
-{"text":"Tu joues les Noirs. Les Blancs commencent par 1.f3, un coup qui affaiblit la diagonale entre e1 et h4. Tu réponds par 1...e5, qui libère ta dame.","play":"1.f3 e5"},
-{"text":"Les Blancs avancent encore un pion de l'aile roi. La diagonale e1-h4 est désormais grande ouverte.","play":"2.g4"},
-{"text":"À toi : mate en un coup.","find":{"accept":"Qh4#","hint":"Ta dame peut atteindre le roi blanc par la diagonale ouverte."}},
-{"text":"Échec et mat après deux coups seulement. Le roi blanc est enfermé par ses propres pièces, et rien ne peut s'interposer sur g3. À retenir : en début de partie, évite d'avancer les pions f et g devant ton roi."}
-]}

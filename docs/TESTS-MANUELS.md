@@ -202,7 +202,7 @@ tel quel. Aucune réponse 500.
 
 ### 6.1 Cycle de vie (Alice, administratrice)
 
-1. Menu du compte → **Administration** → carte **Tournois** : créer « Open du
+1. Menu du compte → **Administration** → tuile **Tournois** : créer « Open du
    Cercle » (round-robin, Blitz — 5 min).
    - Attendu : statut « Inscriptions ouvertes ».
    - Attendu : recréer le même nom donne « Ce nom de tournoi est déjà pris. »
@@ -262,12 +262,18 @@ tel quel. Aucune réponse 500.
 
 ## 7. Administration (Alice)
 
-Menu du compte → **Administration** (adresse `#/admin`).
+Menu du compte → **Administration** (adresse `#/admin`). Chaque étape
+commence par la tuile du sujet nommé en gras ; « ← Administration » ramène
+aux tuiles.
 
-1. **Tableau de bord**.
+1. **Tableau de bord** et tuiles.
    - Attendu : les compteurs (comptes, en ligne, défis ouverts, parties en
-     cours, terminées, messages de salons) correspondent à ce qui a été fait.
-2. **Utilisateurs** : **Suspendre** Bob, puis **Réactiver**.
+     cours, terminées, messages de salons) correspondent à ce qui a été fait ;
+     six tuiles (Comptes, Parties, Salons, Tournois, Leçons de l'Académie,
+     Journal et maintenance), chacune avec sa ligne chiffrée.
+   - Recharger sur `#/admin/salons` : le sujet Salons reste seul affiché.
+     `#/admin/inconnu` ramène aux tuiles.
+2. **Comptes** : **Suspendre** Bob, puis **Réactiver**.
    - Attendu : Bob suspendu ne peut plus se connecter (« Compte suspendu par
      l’administration. »).
 3. **Promouvoir** Bob, puis **Rétrograder**.
@@ -287,23 +293,26 @@ Menu du compte → **Administration** (adresse `#/admin`).
      reste dans la modération.
    - « Général » n'a ni archivage ni suppression.
    - **Supprimer** un autre salon efface aussi ses messages.
-7. **Modération des salons** : choisir un salon, **✕** sur un message, puis
+7. **Salons**, carte **Modération des salons** : choisir un salon, **✕** sur un message, puis
    **Vider**.
    - Attendu : seul le salon choisi est touché.
-8. **Maintenance** :
+8. **Journal et maintenance**, carte **Maintenance** :
    - **Purger les parties terminées** : les parties terminées disparaissent de la
      carte **Parties** ; les victoires, défaites et nulles affichées dans la
      carte **Comptes** ne changent pas.
    - **Purger les invités inactifs** : supprime les comptes invités sans activité
      depuis 30 jours et affiche leur nombre.
-9. **Journal d'administration** : chaque action ci-dessus y figure, avec son
-   auteur et sa date.
+9. **Journal et maintenance**, carte **Journal d'administration** : chaque
+   action ci-dessus y figure, avec son auteur et sa date.
 10. Bob (inscrit, non administrateur) : adresse `#/admin` → **Devenir
     administrateur**.
     - Attendu : « Un administrateur existe déjà. », puis le bouton disparaît
       pour la session. Il n'accorde le rôle que s'il n'existe aucun
       administrateur.
     - Attendu : un invité n'a pas ce bouton.
+    - Adresse `#/admin/comptes` pour Bob, puis pour un invité.
+    - Attendu : la carte de refus ou d'initialisation seule, ni tuiles ni
+      liste des comptes.
 
 ## 8. Sons
 
@@ -438,7 +447,7 @@ SELECT actor_id, action FROM admin_log ORDER BY id DESC LIMIT 10;
 - Attendu : `login_attempts` ne contient que des empreintes (`id:` ou `ip:` suivi
   de 64 caractères hexadécimaux), jamais un pseudo ni une adresse en clair.
 
-## 10. Académie
+## 14. Académie
 
 1. Sans session, ouvrir **Académie**.
    - Attendu : « Connecte-toi pour suivre l'Académie. » et le bouton de
@@ -447,10 +456,17 @@ SELECT actor_id, action FROM admin_log ORDER BY id DESC LIMIT 10;
    - Attendu : « Crée un compte pour suivre l'Académie… ».
 3. Avec le compte de Bob : trois tuiles (Cours, Parties de maîtres, Pièges),
    chacune avec « 0 / n terminée ». Cliquer **Pièges**.
-   - Attendu : la liste des pièges, au moins dix, « Nouveau · n étapes », et
-     **← Toutes les catégories** qui ramène aux tuiles.
-4. **Le piège de Légal** → **Commencer**. Passer les deux premières étapes
-   avec **Suivant**.
+   - Attendu : le bandeau Académie disparaît, le titre « Pièges » surmonte
+     l'anneau des pièges, au moins dix, « Nouveau · n étapes », et le bouton
+     **← Retour aux catégories** sous la carte de devant ramène aux tuiles et
+     au bandeau.
+   - Tourner l'anneau par les chevrons, les flèches ← → du clavier, un
+     glissement de plus de 40 px et un clic sur une carte de côté.
+   - Attendu : chaque geste amène une autre carte devant, sans ouvrir de
+     leçon ; seul le bouton de la carte de devant réagit.
+4. **Le piège de Légal** → **Commencer** : la carte grandit jusqu'à la carte de
+   leçon, l'échiquier dessus et le texte dessous, sans barre de défilement.
+   Passer les deux premières étapes avec **Suivant**.
    - Attendu : à l'étape 3, **Suivant** est grisé et l'échiquier accepte un coup.
 5. Jouer un autre coup que Cxe5 trois fois.
    - Attendu : « Ce n'est pas le coup attendu. » ; **Voir la solution**
@@ -461,7 +477,7 @@ SELECT actor_id, action FROM admin_log ORDER BY id DESC LIMIT 10;
 7. Finir la leçon (Fxf7+, Cd5#, puis **Terminer**).
    - Attendu : « Étape 6 / 6 · leçon terminée », **Recommencer** visible ;
      **← Retour aux leçons** ramène à la liste des pièges, où la leçon est
-     « Terminée » ; **← Toutes les catégories**, puis la tuile **Pièges**
+     « Terminée » ; **← Retour aux catégories**, puis la tuile **Pièges**
      affiche « 1 / n terminée ».
 8. Ouvrir la tuile **Parties de maîtres**, commencer **La partie de l'Opéra**,
    avancer de deux étapes, puis recharger la page.
@@ -473,5 +489,45 @@ SELECT actor_id, action FROM admin_log ORDER BY id DESC LIMIT 10;
 10. En base : `SELECT lesson_id, step_reached, solutions_shown, finished_at FROM academy_progress;`
     - Attendu : une ligne par leçon ouverte ; `solutions_shown` = 1 pour le
       piège de Légal.
-11. `GET /content/academy/catalogue.json`.
-    - Attendu : 404.
+11. `SELECT COUNT(*) FROM academy_lessons WHERE status = 'published';`
+    - Attendu : 31 après une installation neuve (migration 602).
+
+## 15. Leçons de l'Académie (Alice)
+
+1. **Administration** → tuile **Leçons de l'Académie**.
+   - Attendu : les 31 leçons rangées par genre, avec leur nombre d'étapes et
+     « Publiée ».
+2. **＋ Nouvelle leçon** : titre « Essai », genre Cours, un résumé, la position
+   initiale (`rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1`), puis une
+   étape Explication avec `1.e4 e5` dans les coups joués.
+   - Attendu : après une pause de frappe, un petit échiquier sous l'étape
+     montre la position après 1.e4 e5.
+3. Effacer les coups, cliquer dans « Coups joués », puis jouer e2-e4 et e7-e5
+   sur l'échiquier de l'étape. Ajouter une étape Question : dans « Coups
+   acceptés », jouer Dd1-h5 puis Ff1-c4 ; dans « Réponse », jouer Cb8-c6, puis
+   Cg8-f6. Cliquer enfin dans « Texte ».
+   - Attendu : la légende nomme le champ rempli ; les champs valent `e4 e5`,
+     `Qh5 Bc4` puis `Nf6` (la réponse est remplacée) ; l'échiquier de la
+     réponse part de la position d'après Dh5 ; dans « Texte », plus de légende
+     et plus de coup à jouer. Retirer l'étape 2.
+4. Remplacer les coups par `1.e5`, puis **Enregistrer**.
+   - Attendu : « Étape 1 : coup « e5 » illégal ou inconnu. », rien n'est
+     enregistré.
+5. Remettre `1.e4 e5`, écrire « Nf3 » dans le texte, **Enregistrer**.
+   - Attendu : « Étape 1 : coup en notation anglaise (« Nf3 ») ; écris-le à
+     la française (R, D, T, F, C). »
+6. Écrire « Cf3 » à la place, ajouter une étape Question (coup accepté `Nf3`,
+   un indice), **Enregistrer**.
+   - Attendu : la leçon est enregistrée en brouillon ; **Publier** et
+     **Tester la leçon** apparaissent.
+7. **Tester la leçon**.
+   - Attendu : la leçon s'ouvre comme pour un membre ; Bob ne la voit pas dans
+     l'anneau des cours.
+8. **Publier**, puis ↑ sur « Essai » dans la liste.
+   - Attendu : Bob voit « Essai » dans l'anneau des cours, à la place choisie.
+9. Dans la liste, « Essai » publiée.
+   - Attendu : pas de bouton **Supprimer** ; après **Dépublier** dans
+     l'éditeur, il apparaît et la suppression réussit.
+10. Tuile **Journal et maintenance**, carte **Journal d'administration**.
+   - Attendu : création, modification, publication, retour en brouillon et
+     suppression d'« Essai », chacune avec Alice pour auteur.

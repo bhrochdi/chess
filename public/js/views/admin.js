@@ -5,10 +5,30 @@
 ============================================================ */
 let adminClaimRefused = false;   // le serveur a répondu qu'un administrateur existe déjà
 
-defineRoute('admin', () => {
-  showView('admin');
+let adminCounts = {};   // chiffres des tuiles, remplis à mesure que les réponses arrivent
+
+/* #/admin : tableau de bord et tuiles ; #/admin/<sujet> : les cartes d'un sujet (admin-topics.js) ;
+   #/admin/lecon/<id> : l'éditeur d'une leçon (admin-lessons.js). */
+defineRoute('admin', ([sub, id]) => {
+  if (sub === 'lecon' && id) { openLessonEditor(id); return; }
+  const topic = sub ? ADMIN_TOPICS.find(t => t.slug === sub) : null;
+  if (sub && !topic) { go('/admin', true); return; }
+  showView('admin', topic ? topic.title : undefined);
+  showAdminTopic(topic ? topic.slug : null);
   refreshAdmin();
 });
+
+/* Montre les cartes du sujet, ou celles de l'accueil (tableau de bord et tuiles). */
+function showAdminTopic(slug) {
+  $('view-admin').querySelectorAll('[data-topic]').forEach(el => { el.hidden = el.dataset.topic !== (slug || 'accueil'); });
+  $('admBack').hidden = !slug;
+}
+
+function renderAdminTiles() {
+  $('admTopics').innerHTML = ADMIN_TOPICS.map(t =>
+    '<a class="play-tile" href="#/admin/' + t.slug + '"><span class="play-tile-name">' + esc(t.title) + '</span>' +
+    '<span class="play-tile-sub">' + esc(adminTopicLine(t.slug, adminCounts)) + '</span></a>').join('');
+}
 
 function isAdmin() { return !!(currentUser && currentUser.role === 'admin'); }
 
@@ -36,6 +56,9 @@ async function refreshAdmin() {
       api('admin', 'dashboard'), api('auth', 'list'), api('games', 'adminList'), api('rooms', 'listAll'), api('admin', 'journal')
     ]);
     const c = dash.counts;
+    Object.assign(adminCounts, { accounts: c.accounts, playing: c.playing, open: c.open, rooms: rooms.rooms.length,
+      lastAction: journal.entries.length ? journal.entries[0].at : null });
+    renderAdminTiles();
     $('admStats').innerHTML =
       statCard(c.accounts, 'Comptes') + statCard(c.online, 'En ligne') + statCard(c.open, 'Défis ouverts') +
       statCard(c.playing, 'En cours') + statCard(c.finished, 'Terminées') + statCard(c.roomMessages, 'Msgs salons');
@@ -50,6 +73,7 @@ async function refreshAdmin() {
   }
   renderAdminSalon();
   renderAdminTournois();
+  refreshAdminLessons();
 }
 
 /* -------- Utilisateurs -------- */

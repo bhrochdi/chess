@@ -8,7 +8,7 @@ expect_api 403 /api/academy.php '{"action":"catalogue"}' "Crée un compte pour s
 new_session
 register_user
 expect_api 200 /api/academy.php '{"action":"catalogue"}' '"id":"mat-du-couloir"'
-expect_api 200 /api/academy.php '{"action":"summary"}' '"total":3'
+expect_api 200 /api/academy.php '{"action":"summary"}' '"total":31'
 expect_api 200 /api/academy.php '{"action":"open","lessonId":"mat-du-couloir"}' '"index":0'
 expect_api 422 /api/academy.php '{"action":"step","lessonId":"mat-du-couloir","index":4}' 'Étape non disponible.'
 expect_api 404 /api/academy.php '{"action":"open","lessonId":"absente"}' 'Leçon introuvable.'
@@ -20,3 +20,7 @@ expect_api 200 /api/academy.php '{"action":"answer","lessonId":"mat-du-couloir",
 expect_api 200 /api/academy.php '{"action":"answer","lessonId":"mat-du-couloir","index":3,"uci":"b1b8"}' '"correct":true'
 expect_api 200 /api/academy.php '{"action":"advance","lessonId":"mat-du-couloir","index":4}' '"finished":true'
 expect_api 200 /api/academy.php '{"action":"summary"}' '"finished":1'
+# Écriture des leçons : réservée aux administrateurs (le contrôle n'a pas de compte administrateur).
+for action in adminList adminGet preview create update setStatus move delete; do
+    expect_api 403 /api/academy.php "{\"action\":\"$action\",\"lessonId\":\"mat-du-couloir\",\"lesson\":{},\"status\":\"draft\",\"direction\":\"up\"}" 'Action réservée aux administrateurs.'
+done

@@ -47,7 +47,6 @@ copyTree($root . '/public', $out . '/public');
 copyTree($root . '/api', $out . '/api', static fn(string $name): bool => preg_match('/\Aconfig.*\.php\z/i', $name) !== 1);
 copyTree($root . '/src', $out . '/src');
 copyTree($root . '/sql', $out . '/sql');
-copyTree($root . '/content', $out . '/content');
 copyTree($root . '/bin', $out . '/bin');
 copy($root . '/LICENSE', $out . '/LICENSE');
 

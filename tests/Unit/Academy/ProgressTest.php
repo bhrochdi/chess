@@ -74,4 +74,29 @@ final class ProgressTest extends TestCase
 
         self::assertSame(1, $p->stepReached);
     }
+
+    public function testFitToCapsUnfinished(): void
+    {
+        $p = new Progress('u1', 'lecon', 7, 2, 0, self::at('10:00:00'), self::at('10:01:00'), null);
+
+        $fitted = $p->fitTo(5);
+
+        self::assertSame(4, $fitted->stepReached);
+        self::assertSame(0, $fitted->wrongAnswers);
+    }
+
+    public function testFitToKeepsFinished(): void
+    {
+        $p = new Progress('u1', 'lecon', 5, 0, 0, self::at('10:00:00'), self::at('10:01:00'), self::at('10:01:00'));
+
+        self::assertSame(3, $p->fitTo(3)->stepReached);
+        self::assertTrue($p->fitTo(3)->finished());
+    }
+
+    public function testFitToLeavesAFittingProgressAlone(): void
+    {
+        $p = new Progress('u1', 'lecon', 2, 1, 0, self::at('10:00:00'), self::at('10:01:00'), null);
+
+        self::assertSame($p, $p->fitTo(5));
+    }
 }

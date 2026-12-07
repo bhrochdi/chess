@@ -1,9 +1,0 @@
-{"id":"le-coup-du-berger","kind":"piege","title":"Le coup du berger",
-"summary":"Une dame et un fou contre le point f7 : le mat le plus connu des débutants, et comment l'éviter.",
-"steps":[
-{"text":"Les Blancs sortent tôt leur fou en c4. Il vise déjà f7, la case la plus faible du camp noir : seul le roi la défend.","play":"1.e4 e5 2.Bc4 Nc6"},
-{"text":"La dame rejoint l'attaque en h5. Elle menace le pion e5, mais surtout f7, où elle viendrait soutenue par le fou.","play":"3.Qh5"},
-{"text":"Les Noirs veulent chasser la dame avec leur cavalier, sans voir la menace sur f7.","play":"3...Nf6"},
-{"text":"À toi : mate en un coup.","find":{"accept":"Qxf7#","hint":"La dame prend un pion défendu seulement par le roi."}},
-{"text":"Échec et mat : le roi ne peut pas reprendre la dame, protégée par le fou c4. Pour se défendre, 3...g6 ou 3...De7 suffisaient, et la dame blanche, sortie trop tôt, aurait ensuite été chassée. À retenir : face à une dame et un fou qui visent la même case, compte les attaquants et les défenseurs."}
-]}

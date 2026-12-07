@@ -5,6 +5,8 @@ let admTournSel = null;
 async function renderAdminTournois() {
   let list;
   try { list = (await api('tournaments', 'list')).tournaments; } catch (e) { return; }
+  adminCounts.tournaments = list.length;
+  renderAdminTiles();
   const tb = $('admTournList');
   tb.innerHTML = '';
   for (const t of list) {

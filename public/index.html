@@ -703,35 +703,35 @@
     <div id="acadGroups"></div>
     <p class="acad-error" id="acadError" role="alert"></p>
   </div>
-  <div class="game-layout" id="acadLesson" style="display:none">
-    <div class="board-col">
-      <div class="board-wrap">
-        <div class="board-frame">
-          <div class="ranks"></div>
-          <div class="board" id="acadBoard" role="grid" aria-label="Échiquier de la leçon"></div>
-          <div></div>
-          <div class="files"></div>
-        </div>
-      </div>
-    </div>
-    <div class="side">
-      <div class="card acad-lesson">
+  <!-- Leçon ouverte : une carte, l'échiquier dessus et le texte dessous, de proportions fixes -->
+  <div class="acad-scene" id="acadLesson" style="display:none">
+    <div class="card acad-card">
+      <div class="acad-card-head">
+        <button class="acad-back" id="acadBack">← Retour aux leçons</button>
         <p class="acad-step" id="acadStep"></p>
+      </div>
+      <div class="acad-progress" aria-hidden="true"><span id="acadProgress"></span></div>
+      <div class="board-frame">
+        <div class="ranks"></div>
+        <div class="board" id="acadBoard" role="grid" aria-label="Échiquier de la leçon"></div>
+        <div></div>
+        <div class="files"></div>
+      </div>
+      <div class="acad-body">
         <h2 id="acadTitle"></h2>
         <p class="status-line" id="acadText"></p>
         <p class="acad-moves" id="acadMoves"></p>
         <p class="acad-hint" id="acadHintText" style="display:none"></p>
         <p class="acad-feedback" id="acadFeedback" aria-live="polite"></p>
-        <div class="toolbar">
-          <button id="acadPrev">◀ Précédent</button>
-          <button class="primary" id="acadNext">Suivant ▶</button>
-        </div>
-        <div class="toolbar" style="margin-top:8px">
+        <div class="acad-tools">
           <button id="acadHint">Indice</button>
           <button id="acadSolution">Voir la solution</button>
           <button id="acadRestart">Recommencer</button>
         </div>
-        <button class="acad-back" id="acadBack">← Retour aux leçons</button>
+      </div>
+      <div class="acad-nav">
+        <button id="acadPrev">◀ Précédent</button>
+        <button class="primary" id="acadNext">Suivant ▶</button>
       </div>
     </div>
   </div>
@@ -754,12 +754,15 @@
     </div>
 
     <div id="adminPanels" style="display:none" class="stack">
-      <div class="card">
+      <a class="back-link" id="admBack" href="#/admin" hidden>← Administration</a>
+
+      <div class="card" data-topic="accueil">
         <h2>Tableau de bord</h2>
         <div class="stat-grid" id="admStats"></div>
       </div>
+      <nav class="play-tiles admin-topics" id="admTopics" data-topic="accueil" aria-label="Sujets de l'administration"></nav>
 
-      <div class="card">
+      <div class="card" data-topic="comptes">
         <h2>Utilisateurs</h2>
         <div style="overflow-x:auto">
           <table class="admin-table">
@@ -769,7 +772,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-topic="salons">
         <h2>Salons</h2>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px">
           <input type="text" id="admRoomName" maxlength="40" placeholder="Nom du salon" style="flex:1; min-width:160px">
@@ -785,7 +788,16 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-topic="salons">
+        <h2>Modération des salons</h2>
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px">
+          <select id="admModRoom" style="flex:1"></select>
+          <button id="admClearSalon" class="danger">Vider</button>
+        </div>
+        <div class="list" id="admSalon" data-empty="Aucun message." style="max-height:240px"></div>
+      </div>
+
+      <div class="card" data-topic="tournois">
         <h2>Tournois</h2>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px">
           <input type="text" id="admTournNom" maxlength="40" placeholder="Nom du tournoi" style="flex:2; min-width:160px">
@@ -815,22 +827,20 @@
         <div id="admTournDetail" style="margin-top:14px"></div>
       </div>
 
-      <div class="grid2">
-        <div class="card">
-          <h2>Parties</h2>
-          <div class="list" id="admGames" data-empty="Aucune partie." style="max-height:280px"></div>
+      <div class="card" data-topic="lecons">
+        <h2>Leçons de l'Académie</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px">
+          <button class="primary" id="admLessonNew">＋ Nouvelle leçon</button>
         </div>
-        <div class="card">
-          <h2>Modération des salons</h2>
-          <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px">
-            <select id="admModRoom" style="flex:1"></select>
-            <button id="admClearSalon" class="danger">Vider</button>
-          </div>
-          <div class="list" id="admSalon" data-empty="Aucun message." style="max-height:240px"></div>
-        </div>
+        <div id="admLessons" class="stack lesson-admin"></div>
       </div>
 
-      <div class="grid2">
+      <div class="card" data-topic="parties">
+        <h2>Parties</h2>
+        <div class="list" id="admGames" data-empty="Aucune partie."></div>
+      </div>
+
+      <div class="grid2" data-topic="journal">
         <div class="card">
           <h2>Journal d'administration</h2>
           <div class="list" id="admLog" data-empty="Aucune action enregistrée." style="max-height:220px"></div>
@@ -842,6 +852,43 @@
             <button id="admPurgeGuests">Purger les invités inactifs</button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="view lesson-ed" id="view-admin-lecon" data-title="Leçon" data-nav="admin">
+  <div class="stack">
+    <div class="card">
+      <p class="small" style="margin-bottom:12px"><a href="#/admin/lecons">← Leçons de l'Académie</a></p>
+      <h2 id="lessonEdHeading">Leçon</h2>
+      <div class="lesson-ed-fields">
+        <label>Titre<input type="text" id="lessonEdTitle" maxlength="120"></label>
+        <label>Genre
+          <select id="lessonEdKind">
+            <option value="cours">Cours</option>
+            <option value="partie">Partie de maître</option>
+            <option value="piege">Piège</option>
+          </select>
+        </label>
+        <label>Échiquier vu par
+          <select id="lessonEdOrientation">
+            <option value="white">les Blancs</option>
+            <option value="black">les Noirs</option>
+          </select>
+        </label>
+        <label class="wide">Résumé<input type="text" id="lessonEdSummary" maxlength="300"></label>
+        <label class="wide">Position de départ (FEN)<input type="text" id="lessonEdFen" maxlength="100"></label>
+      </div>
+    </div>
+    <div id="lessonEdSteps" class="stack"></div>
+    <div class="card">
+      <button id="lessonEdAddStep">＋ Ajouter une étape</button>
+      <ul class="lesson-ed-msgs" id="lessonEdMsgs" aria-live="polite"></ul>
+      <div class="toolbar">
+        <button class="primary" id="lessonEdSave">Enregistrer</button>
+        <button id="lessonEdStatus" hidden></button>
+        <button id="lessonEdTest" hidden>Tester la leçon</button>
       </div>
     </div>
   </div>
@@ -911,6 +958,8 @@
 <script src="js/core/fen.js"></script>
 <script src="js/core/game-state.js"></script>
 <script src="js/core/server-board.js"></script>
+<script src="js/core/mini-board.js"></script>
+<script src="js/core/lesson-ring.js"></script>
 <script src="js/core/navigation.js"></script>
 <script src="js/core/choice-tiles.js"></script>
 <script src="js/core/sound.js"></script>
@@ -947,9 +996,11 @@
 <script src="js/core/tournament-view.js"></script>
 
 <!-- Vue Administration -->
+<script src="js/core/admin-topics.js"></script>
 <script src="js/views/admin.js"></script>
 <script src="js/views/admin-rooms.js"></script>
 <script src="js/views/admin-tournaments.js"></script>
+<script src="js/views/admin-lessons.js"></script>
 
 <!-- Vue Tournois -->
 <script src="js/views/tournaments.js"></script>

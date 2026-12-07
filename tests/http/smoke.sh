@@ -49,6 +49,10 @@ grep -qi "^Content-Security-Policy: .*script-src 'self';.*frame-ancestors 'none'
 for header in 'X-Content-Type-Options: nosniff' 'X-Frame-Options: DENY' 'Referrer-Policy: same-origin'; do
     grep -qi "^$header\$" <<<"$page_headers" || fail "GET / : en-tête « $header » absent"
 done
+# Page, scripts et styles : le navigateur revérifie à chaque visite (réponse 304 si rien n'a changé).
+for path in / /js/main.js /css/styles.css; do
+    curl -s -o /dev/null -D - "$base$path" | tr -d '\r' | grep -qi '^Cache-Control: no-cache$' || fail "GET $path : en-tête « Cache-Control: no-cache » absent"
+done
 api_headers=$(curl -s -o /dev/null -D - -X POST -H 'Content-Type: application/json' --data-binary '{"action":"ping"}' "$base/api/health.php" | tr -d '\r')
 grep -qi '^X-Content-Type-Options: nosniff$' <<<"$api_headers" || fail "POST /api/health.php : en-tête nosniff absent"
 grep -qi "^Content-Security-Policy: default-src 'none'; frame-ancestors 'none'\$" <<<"$api_headers" || fail "POST /api/health.php : CSP de l'API absente"

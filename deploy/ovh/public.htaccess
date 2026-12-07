@@ -1,9 +1,13 @@
 # Copié en public/.htaccess dans le paquet OVH : en-têtes de sécurité de la
-# page, les mêmes que dans docker/php/apache-site.conf (l'API pose les siens).
+# page, les mêmes que dans docker/php/apache-site.conf (l'API pose les siens),
+# et revalidation de la page, des scripts et des styles à chaque visite.
 <IfModule mod_headers.c>
     Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     Header always set X-Content-Type-Options "nosniff"
     Header always set X-Frame-Options "DENY"
     Header always set Referrer-Policy "same-origin"
     Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    <FilesMatch "\.(html|js|css)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
 </IfModule>

@@ -11,6 +11,9 @@ let acadFeedback = '';
 let acadHintText = '';
 let acadKind = null;        // catégorie ouverte ; null : les trois cartes
 let acadOwner = null;       // compte à qui appartiennent la leçon et la catégorie affichées
+let acadLastOpened = null;  // dernière leçon ouverte dans l'onglet : l'anneau la remet devant
+let acadZoomFrom = null;    // place de la carte de l'anneau choisie : la leçon s'ouvre en zoomant depuis elle
+let acadZoomBack = null;    // place de la carte de leçon quittée : la carte de devant de l'anneau en revient
 
 const ACADEMY_KINDS = [
   ['cours', 'Cours', 'Mats types, tactiques et règles à connaître.'],
@@ -39,6 +42,7 @@ defineRoute('academie', ([kind]) => {
 /* #/lecon/<id> : la leçon, rouverte à l'étape où le membre l'a laissée. */
 defineRoute('lecon', ([id]) => {
   showView('academie');
+  acadLastOpened = id || null;
   if (AS && AS.lessonId === id) { renderLesson(); return; }
   AS = null; acadFeedback = ''; acadHintText = '';
   if (isRegistered() && id) academyRequest('open', {}, id);
@@ -51,7 +55,7 @@ function forgetPreviousAccount() {
   const id = currentUser ? currentUser.id : null;
   if (id === acadOwner) return;
   acadOwner = id;
-  AS = null; acadKind = null; acadFeedback = ''; acadHintText = '';
+  AS = null; acadKind = null; acadFeedback = ''; acadHintText = ''; acadLastOpened = null;
   if (currentView === 'academie') route(true);
 }
 
@@ -70,26 +74,54 @@ async function refreshAcademySummary() {
 async function refreshAcademie() {
   forgetPreviousAccount();
   if (AS) { renderLesson(); return; }
-  $('acadLesson').style.display = 'none';
-  $('acadCatalogue').style.display = '';
+  /* Retour d'une leçon : la carte de leçon reste affichée jusqu'à ce que l'anneau soit prêt à la reprendre. */
+  const showCatalogue = () => {
+    $('acadLesson').style.display = 'none';
+    $('view-academie').classList.remove('lesson-open');
+    $('acadCatalogue').style.display = '';
+  };
+  if (!acadZoomBack) showCatalogue();
   $('acadError').textContent = '';
   const groups = $('acadGroups');
   if (!isRegistered()) {
+    showCatalogue();
+    $('acadIntroCard').hidden = false;
     $('acadNoticeText').textContent = currentUser
       ? "Crée un compte pour suivre l'Académie : un compte invité ne garde pas de progression."
       : "Connecte-toi pour suivre l'Académie.";
     $('acadNotice').style.display = '';
     groups.innerHTML = '';
+    acadZoomBack = null;
     return;
   }
   $('acadNotice').style.display = 'none';
+  $('acadIntroCard').hidden = !!acadKind;   // une catégorie ouverte : l'anneau prend la place du bandeau
   let lessons;
   try { lessons = (await api('academy', 'catalogue')).lessons; }
-  catch (e) { groups.textContent = e.message; return; }
+  catch (e) { showCatalogue(); groups.textContent = e.message; acadZoomBack = null; return; }
+  if (AS) return;   // une leçon a été rouverte pendant la lecture du catalogue
+  showCatalogue();
   groups.innerHTML = '';
   const kind = ACADEMY_KINDS.find(k => k[0] === acadKind);
   if (kind) groups.appendChild(kindList(kind, lessons.filter(l => l.kind === kind[0])));
   else groups.appendChild(kindCards(lessons));
+  const front = groups.querySelector('.ring-card.front');
+  if (front && acadZoomBack) zoomBetween(front, acadZoomBack, front.style.transform);
+  acadZoomBack = null;
+}
+
+/* Zoom d'une carte depuis la place from (DOMRect) jusqu'à la sienne ; base : sa transformation propre (anneau). */
+function zoomBetween(el, from, base = '') {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !el.animate) return;
+  const to = el.getBoundingClientRect();
+  if (!to.width || !from.width) return;
+  const dx = (from.left + from.width / 2) - (to.left + to.width / 2);
+  const dy = (from.top + from.height / 2) - (to.top + to.height / 2);
+  const s = from.width / to.width;
+  el.animate([
+    { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + s + ') ' + base, opacity: .55 },
+    { transform: base || 'none', opacity: 1 }
+  ], { duration: 520, easing: 'cubic-bezier(.2, .8, .2, 1)' });
 }
 
 /* Icônes des tuiles, du même jeu que celles de la barre : livre, couronne, alerte. */
@@ -124,36 +156,36 @@ function kindCards(lessons) {
   return section;
 }
 
-/* Les leçons d'une catégorie, dans une carte comme la page d'un tournoi. */
+/* Les leçons d'une catégorie, debout sur un anneau de cartes (js/core/lesson-ring.js), avec le bouton de retour
+   aux catégories sous la carte de devant. */
 function kindList([, label], lessons) {
   const card = document.createElement('div');
   card.className = 'card acad-group';
-  const back = document.createElement('a');
-  back.className = 'back-link acad-back';
-  back.href = '#/academie';
-  back.textContent = '← Toutes les catégories';
   const title = document.createElement('h2');
   title.textContent = label;
-  const list = document.createElement('div');
-  list.className = 'list acad-list';
-  for (const l of lessons) list.appendChild(lessonItem(l));
-  card.append(back, title, list);
+  const back = document.createElement('button');
+  back.className = 'acad-back';
+  back.textContent = '← Retour aux catégories';
+  back.addEventListener('click', () => go('/academie'));
+  card.appendChild(title);
+  if (!lessons.length) {
+    const empty = document.createElement('p');
+    empty.className = 'small';
+    empty.textContent = "Aucune leçon pour l'instant.";
+    card.append(empty, back);
+    return card;
+  }
+  LessonRing(card, lessons, {
+    start: ringStart(lessons, acadLastOpened),
+    label: 'Leçons : ' + label,
+    onOpen: id => {
+      acadLastOpened = id;
+      acadZoomFrom = card.querySelector('.ring-card.front').getBoundingClientRect();
+      go('/lecon/' + encodeURIComponent(id));
+    },
+    footer: back
+  });
   return card;
-}
-
-function lessonItem(l) {
-  const item = document.createElement('div');
-  item.className = 'item';
-  const status = l.status === 'termine' ? 'Terminée'
-    : l.status === 'en-cours' ? 'En cours · étape ' + Math.min(l.stepReached + 1, l.steps) + '/' + l.steps
-    : 'Nouveau · ' + l.steps + ' étapes';
-  item.innerHTML = '<span><strong>' + esc(l.title) + '</strong> <span class="small acad-status">' + esc(status) + '</span>' +
-    '<span class="small acad-summary">' + esc(l.summary) + '</span></span>';
-  const b = document.createElement('button');
-  b.textContent = l.status === 'termine' ? 'Revoir' : l.status === 'en-cours' ? 'Continuer' : 'Commencer';
-  b.addEventListener('click', () => go('/lecon/' + encodeURIComponent(l.id)));
-  item.appendChild(b);
-  return item;
 }
 
 /* Envoie une action sur la leçon ouverte (ou sur lessonId) et affiche l'étape renvoyée. */
@@ -190,6 +222,7 @@ async function academyRequest(action, payload = {}, lessonId = AS && AS.lessonId
 function renderLesson() {
   $('acadCatalogue').style.display = 'none';
   $('acadLesson').style.display = '';
+  $('view-academie').classList.add('lesson-open');
   const s = AS;
   if (currentView === 'academie') setTitle(s.title);
   const question = s.kind === 'question' && !s.solved;
@@ -201,6 +234,8 @@ function renderLesson() {
   $('acadHintText').style.display = acadHintText ? '' : 'none';
   $('acadFeedback').textContent = acadFeedback || (question ? 'Joue ton coup sur l\'échiquier.' : '');
   $('acadFeedback').classList.toggle('ok', /^Bravo/.test(acadFeedback));
+  $('acadFeedback').classList.toggle('ko', !!acadFeedback && !/^Bravo/.test(acadFeedback));
+  $('acadProgress').style.width = Math.round((s.finished ? s.count : s.index + 1) / s.count * 100) + '%';
   const last = s.index === s.count - 1;
   const next = $('acadNext');
   next.textContent = s.canAdvance && last ? 'Terminer' : 'Suivant ▶';
@@ -209,7 +244,9 @@ function renderLesson() {
   $('acadHint').style.display = question ? '' : 'none';
   $('acadSolution').style.display = s.solutionAvailable ? '' : 'none';
   $('acadRestart').style.display = s.finished ? '' : 'none';
+  document.querySelector('.acad-tools').hidden = !(question || s.solutionAvailable || s.finished);
   academyBoard.render();
+  if (acadZoomFrom) { zoomBetween(document.querySelector('.acad-card'), acadZoomFrom); acadZoomFrom = null; }
 }
 
 $('acadPrev').addEventListener('click', () => academyRequest('step', { index: AS.index - 1 }));
@@ -218,5 +255,8 @@ $('acadNext').addEventListener('click', () =>
 $('acadHint').addEventListener('click', () => academyRequest('hint', { index: AS.index }));
 $('acadSolution').addEventListener('click', () => academyRequest('solution', { index: AS.index }));
 $('acadRestart').addEventListener('click', () => academyRequest('restart'));
-$('acadBack').addEventListener('click', () => goBack('/academie'));
+$('acadBack').addEventListener('click', () => {
+  acadZoomBack = document.querySelector('.acad-card').getBoundingClientRect();
+  goBack('/academie');
+});
 $('acadLogin').addEventListener('click', openAuth);

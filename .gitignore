@@ -13,6 +13,7 @@ Thumbs.db
 .vscode/
 .idea/
 .claude/
+graphify-out/
 
 # Identifiants Docker locaux (jamais versionnés)
 .env

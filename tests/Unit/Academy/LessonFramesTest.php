@@ -105,4 +105,33 @@ final class LessonFramesTest extends TestCase
         self::assertFalse($frames->inCheck(Position::initial()));
         self::assertTrue($frames->inCheck(Position::fromFen('4k3/8/8/8/8/8/8/4RK2 b - - 0 1')));
     }
+
+    public function testLegalSanGivesEachLegalMoveWithItsSan(): void
+    {
+        $legal = LessonFrames::standard()->legalSan(Position::fromFen(self::START));
+
+        self::assertCount(20, $legal);
+        self::assertSame('Nf3', $legal['g1f3']);
+        self::assertSame('e4', $legal['e2e4']);
+    }
+
+    public function testLegalSanNamesPromotionAndIsEmptyAtMate(): void
+    {
+        $frames = LessonFrames::standard();
+
+        $promotion = $frames->legalSan(Position::fromFen(self::PROMOTION));
+        self::assertSame('e8=Q', $promotion['e7e8q']);
+        self::assertSame('e8=N', $promotion['e7e8n']);
+        $mate = 'rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3';
+        self::assertSame([], $frames->legalSan(Position::fromFen($mate)));
+    }
+
+    public function testAfterPlaysOnlyLegalMoves(): void
+    {
+        $frames = LessonFrames::standard();
+        $start = Position::fromFen(self::START);
+
+        self::assertSame('rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1', $frames->after($start, 'e2e4')?->toFen());
+        self::assertNull($frames->after($start, 'e2e5'));
+    }
 }
