@@ -14,6 +14,8 @@ m'inscris » mène à `/#/tournoi/<id>`).
 
 | Adresse | Contenu | Données |
 |---------|---------|---------|
+| `/blog` | liste des articles | `content/blog/catalogue.json` |
+| `/blog/<slug>` | article complet, appel à jouer, données `BlogPosting` | `content/blog/<slug>.html` |
 | `/tournoi` | liste des tournois | `TournamentService::list()` |
 | `/tournoi/<id>` | fiche : format, cadence, état, joueurs, date de début, classement ; données `Event` une fois le tournoi lancé | `TournamentService::get()` |
 | `/lecon` | liste des leçons publiées | `LessonLibrary::all()` |
@@ -29,6 +31,18 @@ Le contenu d'une leçon (étapes, coups, réponses) n'est jamais publié : l'Aca
 reste réservée aux comptes inscrits. Les questions de l'aide ne sont écrites
 qu'une fois, dans `index.html` : `HelpFaq` les lit pour la page et pour les
 données structurées.
+
+## Blog
+
+Les articles sont des fichiers du dépôt, relus comme le reste du code : `content/blog/catalogue.json`
+(slug, titre, description, date de publication) et un fragment `<slug>.html` par article (titres `h2`/`h3`,
+paragraphes, listes, liens ; le `h1` est le titre du catalogue). `BlogLibrary` les lit ; une entrée sans fichier,
+au slug ou à la date invalides est ignorée. Le HTML n'est jamais saisi par un visiteur : il est servi tel quel,
+et `BlogTest` interdit scripts, attributs `on…` et balises hors liste, vérifie que chaque lien interne mène à
+une page ou à une leçon existante, et que chaque article fait au moins 800 mots.
+
+Pour ajouter un article : écrire `content/blog/<slug>.html`, l'ajouter au catalogue, lancer les tests. Le
+sitemap le reprend seul. `content/blog/` fait partie du paquet OVH (`deploy/ovh/package.php`).
 
 ## Code
 
@@ -46,7 +60,11 @@ données structurées.
 - `SiteUrl` : base des liens absolus, tirée de la requête ; un `Host` qui n'a pas
   la forme d'un nom d'hôte est remplacé par `le-cercle.space`.
 - `Sitemap` : le plan du site. `public/sitemap.xml` n'existe plus.
-- Style : `public/css/pages.css` (jetons de `tokens.css`, aucun script).
+- Style : `public/css/pages.css` (jetons de `tokens.css`). Sombre par défaut, comme
+  l'application, sans dépendre du réglage du système ; le thème clair choisi dans
+  l'application (`lecercle.theme`) est repris par `js/theme.js`, script externe
+  chargé dans `<head>` (la page n'a aucun autre script que ses données JSON-LD).
+  Pas de bouton de bascule sur ces pages : on le change dans l'application.
 
 Un tournoi qui n'a pas démarré n'a pas de date : il n'est pas décrit comme
 `Event` (schema.org exige `startDate`). La page existe quand même et est

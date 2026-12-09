@@ -66,11 +66,13 @@ final readonly class PageLayout
             <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
             <link rel="stylesheet" href="/css/tokens.css">
             <link rel="stylesheet" href="/css/pages.css">
+            <script src="/js/theme.js"></script>
             {$ld}</head>
             <body>
             <header class="site-head">
               <a class="brand" href="/"><img src="/img/logo-marque.svg" alt="" width="32" height="32"><span>Le Cercle</span></a>
               <nav aria-label="Navigation principale">
+                <a href="/blog">Blog</a>
                 <a href="/tournoi">Tournois</a>
                 <a href="/lecon">Académie</a>
                 <a href="/aide">Aide</a>

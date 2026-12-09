@@ -21,7 +21,7 @@ final class PublicSiteTest extends TestCase
     public function testUnknownRoutesHaveNoPage(): void
     {
         $site = $this->site(new ArrayPublicData());
-        foreach (['', 'blog', 'tournoi/a/b', 'tournoi/../x', 'lecon/a b', 'aide/x', 'api/pages.php'] as $route) {
+        foreach (['', 'blogs', 'blog/a/b', 'tournoi/a/b', 'tournoi/../x', 'lecon/a b', 'aide/x', 'api/pages.php'] as $route) {
             self::assertNull($site->page($route), $route);
         }
         self::assertSame(404, $site->notFound()->status);
@@ -75,7 +75,8 @@ final class PublicSiteTest extends TestCase
         $html = (new PageLayout(new SiteUrl('https://le-cercle.space')))->render($page);
         self::assertStringNotContainsString('<script>alert', $html);
         self::assertStringNotContainsString('<img src=x>', $html);
-        self::assertSame(1, preg_match_all('#</script>#', $html), 'seul le bloc JSON-LD ferme un script');
+        // Deux scripts : le bloc JSON-LD et theme.js (externe) ; le texte saisi n'en ouvre aucun autre.
+        self::assertSame(2, preg_match_all('#</script>#', $html), 'seuls le bloc JSON-LD et theme.js ferment un script');
     }
 
     public function testTournamentListAndEmptyList(): void
@@ -112,6 +113,27 @@ final class PublicSiteTest extends TestCase
         self::assertSame('FAQPage', $page->jsonLd[0]['@type']);
         self::assertSame('Faut-il un compte ?', $page->jsonLd[0]['mainEntity'][0]['name']);
         self::assertSame('Non.', $page->jsonLd[0]['mainEntity'][0]['acceptedAnswer']['text']);
+    }
+
+    public function testLayoutAppliesTheSavedThemeFromAnExternalScript(): void
+    {
+        $page = $this->site(new ArrayPublicData())->notFound();
+        $html = (new PageLayout(new SiteUrl('https://le-cercle.space')))->render($page);
+
+        // Script externe (la CSP interdit le script en ligne), chargé dans <head> avant le premier affichage.
+        self::assertStringContainsString('<script src="/js/theme.js"></script>', $html);
+        self::assertLessThan(strpos($html, '</head>'), strpos($html, '/js/theme.js'));
+        self::assertDoesNotMatchRegularExpression('#<script(?![^>]*\bsrc=|[^>]*ld\+json)#', $html);
+    }
+
+    public function testPublicStylesheetIsDarkByDefault(): void
+    {
+        $css = (string) file_get_contents(__DIR__ . '/../../../../public/css/pages.css');
+
+        self::assertStringContainsString(':root {' . "\n" . '  color-scheme: dark;', $css);
+        self::assertStringContainsString(':root[data-theme="clair"]', $css);
+        // Le thème ne dépend plus du réglage du système : sombre tant que rien n'est choisi.
+        self::assertStringNotContainsString('prefers-color-scheme', $css);
     }
 
     public function testLayoutCarriesTheShareTags(): void

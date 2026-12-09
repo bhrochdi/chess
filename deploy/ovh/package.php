@@ -48,6 +48,7 @@ copyTree($root . '/api', $out . '/api', static fn(string $name): bool => preg_ma
 copyTree($root . '/src', $out . '/src');
 copyTree($root . '/sql', $out . '/sql');
 copyTree($root . '/bin', $out . '/bin');
+copyTree($root . '/content/blog', $out . '/content/blog');
 copy($root . '/LICENSE', $out . '/LICENSE');
 
 copy(__DIR__ . '/.htaccess', $out . '/.htaccess');

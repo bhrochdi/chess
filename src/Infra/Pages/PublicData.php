@@ -18,4 +18,10 @@ interface PublicData
 
     /** @return list<array{q: string, a: string}> questions fréquentes de l'aide, réponses en texte brut */
     public function faq(): array;
+
+    /** @return list<array{slug: string, title: string, description: string, published: string}> articles du blog, du plus récent au plus ancien */
+    public function articles(): array;
+
+    /** @return array{slug: string, title: string, description: string, published: string, body: string}|null */
+    public function article(string $slug): ?array;
 }
