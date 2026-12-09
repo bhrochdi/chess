@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace LeCercle\Tests\Unit\Infra\Pages;
+
+use LeCercle\Infra\Pages\PublicData;
+
+/** Données publiques fixées par le test. */
+final class ArrayPublicData implements PublicData
+{
+    /**
+     * @param list<array<string, mixed>> $tournaments
+     * @param array<string, array<string, mixed>> $details
+     * @param list<array{id: string, kind: string, title: string, summary: string}> $lessons
+     * @param list<array{q: string, a: string}> $faq
+     */
+    public function __construct(
+        private readonly array $tournaments = [],
+        private readonly array $details = [],
+        private readonly array $lessons = [],
+        private readonly array $faq = [],
+    ) {}
+
+    public function tournaments(): array
+    {
+        return $this->tournaments;
+    }
+
+    public function tournament(string $id): ?array
+    {
+        return $this->details[$id] ?? null;
+    }
+
+    public function lessons(): array
+    {
+        return $this->lessons;
+    }
+
+    public function faq(): array
+    {
+        return $this->faq;
+    }
+
+    /**
+     * @param array<string, mixed> $override
+     * @return array<string, mixed>
+     */
+    public static function tournament1(array $override = []): array
+    {
+        return $override + [
+            'id' => 't1', 'name' => 'Open d’hiver', 'description' => 'Un tournoi pour tous.', 'format' => 'suisse',
+            'tc' => ['base' => 300, 'inc' => 3], 'status' => 'en-cours', 'registrationOpen' => false,
+            'players' => [['id' => 'u1', 'pseudo' => 'Alice'], ['id' => 'u2', 'pseudo' => 'Bob']],
+            'standings' => [
+                ['player' => ['id' => 'u1', 'pseudo' => 'Alice'], 'points' => 1.5, 'played' => 2, 'wins' => 1],
+                ['player' => ['id' => 'u2', 'pseudo' => 'Bob'], 'points' => 0.5, 'played' => 2, 'wins' => 0],
+            ],
+            'startedAt' => 1_765_000_000_000, 'finishedAt' => null,
+        ];
+    }
+}

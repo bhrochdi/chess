@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace LeCercle\Infra\Pages;
+
+/** Ce que les pages publiques lisent : des vues déjà prêtes, jamais d'écriture ni de donnée privée. */
+interface PublicData
+{
+    /** @return list<array<string, mixed>> résumés de tournois (id, name, format, tc, status, playerCount, startedAt) */
+    public function tournaments(): array;
+
+    /** @return array<string, mixed>|null le tournoi vu par un visiteur anonyme, ou null s'il n'existe pas */
+    public function tournament(string $id): ?array;
+
+    /** @return list<array{id: string, kind: string, title: string, summary: string}> leçons publiées */
+    public function lessons(): array;
+
+    /** @return list<array{q: string, a: string}> questions fréquentes de l'aide, réponses en texte brut */
+    public function faq(): array;
+}

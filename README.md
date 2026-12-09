@@ -143,6 +143,7 @@ docker compose exec db sh /docker-entrypoint-initdb.d/02-test-database.sh
        ServerName le-cercle.localhost
        DocumentRoot "c:/wamp64/www/le-cercle/public"
        Alias /api "c:/wamp64/www/le-cercle/api"
+       AliasMatch "^/(sitemap\.xml|(tournoi|lecon|aide)(/[A-Za-z0-9_-]+)?/?)$" "c:/wamp64/www/le-cercle/api/pages.php"
        <Directory "c:/wamp64/www/le-cercle/public">
            Options -Indexes
            Require all granted
@@ -162,7 +163,8 @@ docker compose exec db sh /docker-entrypoint-initdb.d/02-test-database.sh
        </Directory>
    </VirtualHost>
    ```
-   Redémarrer Apache, puis ouvrir `http://le-cercle.localhost/`. Servi en
+   La ligne `AliasMatch` mène les pages publiques (`/tournoi`, `/lecon`, `/aide`) et `/sitemap.xml`
+   à `api/pages.php`. Redémarrer Apache, puis ouvrir `http://le-cercle.localhost/`. Servi en
    HTTPS, le site pose un cookie de session « Secure » de lui-même.
 
 Une mise à jour se limite à récupérer le code puis relancer
@@ -195,7 +197,7 @@ de toute racine web.
 
 Le titre, la description et la carte de partage sont servis dans `public/index.html`.
 Pour une installation sur un autre domaine, adapter les URL absolues de ce fichier,
-de `public/sitemap.xml` et de `public/robots.txt`. Les vues utilisent des fragments
+de `public/robots.txt` (le plan du site est généré, voir `docs/architecture/pages-publiques.md`). Les vues utilisent des fragments
 d’URL et partagent la même page d’accueil canonique.
 
 ## Structure du projet
