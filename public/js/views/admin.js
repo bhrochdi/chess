@@ -30,7 +30,7 @@ function renderAdminTiles() {
     '<span class="play-tile-sub">' + esc(adminTopicLine(t.slug, adminCounts)) + '</span></a>').join('');
 }
 
-function isAdmin() { return !!(currentUser && currentUser.role === 'admin'); }
+function isAdmin() { return !!(currentUser && !currentUser.banned && currentUser.role === 'admin'); }
 
 function statCard(n, label) {
   return '<div class="stat-card"><div class="n">' + n + '</div><div class="l">' + label + '</div></div>';
@@ -51,10 +51,13 @@ async function refreshAdmin() {
   $('adminPanels').style.display = isAdmin() ? '' : 'none';
   $('adminDenied').style.display = isAdmin() || canClaim ? 'none' : '';
   if (!isAdmin()) return;
+  const requester = currentUser;
+  refreshSecurity();
   try {
     const [dash, users, games, rooms, journal] = await Promise.all([
       api('admin', 'dashboard'), api('auth', 'list'), api('games', 'adminList'), api('rooms', 'listAll'), api('admin', 'journal')
     ]);
+    if (currentUser !== requester || !isAdmin()) return;
     const c = dash.counts;
     Object.assign(adminCounts, { accounts: c.accounts, playing: c.playing, open: c.open, rooms: rooms.rooms.length,
       lastAction: journal.entries.length ? journal.entries[0].at : null });
@@ -91,6 +94,9 @@ function renderAdminUsers(users) {
       '<td class="small">' + new Date(u.createdAt).toLocaleDateString('fr-FR') + '</td>';
     const td = document.createElement('td');
     td.className = 'actions';
+    if (u.provider !== 'guest' && u.id !== currentUser.id) {
+      td.appendChild(adminBtn('Déconnecter', () => revokeSessions(u)));
+    }
     td.appendChild(adminBtn(u.banned ? 'Réactiver' : 'Suspendre', () => adminApply(u.id, u.banned ? 'unban' : 'ban'), u.banned ? '' : 'danger'));
     if (u.role === 'admin') td.appendChild(adminBtn('Rétrograder', () => adminApply(u.id, 'demote')));
     else if (u.provider !== 'guest') td.appendChild(adminBtn('Promouvoir', () => adminApply(u.id, 'promote')));
@@ -104,8 +110,8 @@ async function adminApply(targetId, op) {
   try { await api('auth', 'adminUpdate', { targetId, op }); }
   catch (e) { alert(e.message); return; }
   if (currentUser && targetId === currentUser.id) {     // mon propre rôle a pu changer
-    try { const r = await api('auth', 'me'); if (r.user) currentUser = r.user; } catch (e) { /* inchangé */ }
-    refreshProfileUI();
+    location.reload();
+    return;
   }
   refreshAdmin();
 }

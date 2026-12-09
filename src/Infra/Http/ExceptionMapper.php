@@ -37,10 +37,9 @@ final class ExceptionMapper
     private function unexpected(\Throwable $e): JsonResponse
     {
         ($this->log)(\sprintf(
-            '[le-cercle] %s: %s (%s:%d)',
+            '[le-cercle] %s (%s:%d)',
             $e::class,
-            $e->getMessage(),
-            $e->getFile(),
+            basename($e->getFile()),
             $e->getLine(),
         ));
 

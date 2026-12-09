@@ -8,6 +8,7 @@ use LeCercle\Shared\Access;
 use LeCercle\Shared\Clock;
 use LeCercle\Shared\ConflictException;
 use LeCercle\Shared\ForbiddenException;
+use LeCercle\Shared\LoginPolicy;
 use LeCercle\Shared\Member;
 use LeCercle\Shared\Millis;
 use LeCercle\Shared\Role;
@@ -29,9 +30,7 @@ final class AuthService
     /** Échecs tolérés dans la fenêtre, par identifiant puis par adresse du client. */
     private const MAX_PER_IDENTIFIER = 5;
 
-    private const MAX_PER_ADDRESS = 20;
-
-    public const WINDOW_MS = 900_000;
+    public const WINDOW_MS = LoginPolicy::WINDOW_MS;
 
     /** Comptes créés par adresse du client et par heure : une soirée de club derrière une même connexion passe. */
     public const MAX_GUESTS_PER_ADDRESS = 30;
@@ -90,6 +89,7 @@ final class AuthService
     /** @return array<string, mixed> */
     public function login(string $identifier, string $password, string $address = ''): array
     {
+        $this->checkAddress($address);
         $identifier = strtolower(trim($identifier));
         if ($identifier === '' || $password === '') {
             throw new ValidationException('Renseigne ton identifiant et ton mot de passe.');
@@ -99,7 +99,7 @@ final class AuthService
         // Clés hachées : la table des tentatives ne garde ni identifiant ni adresse en clair.
         $limits = ['id:' . hash('sha256', $user === null ? $identifier : $user->id) => self::MAX_PER_IDENTIFIER];
         if ($address !== '') {
-            $limits['ip:' . hash('sha256', $address)] = self::MAX_PER_ADDRESS;
+            $limits[LoginPolicy::addressKey($address)] = LoginPolicy::MAX_PER_ADDRESS;
         }
         $now = Millis::of($this->clock->now());
         // Vérifié avant le mot de passe : un compte bloqué ne dit pas si le mot de passe essayé est le bon.
@@ -200,6 +200,8 @@ final class AuthService
             return $admin;
         });
 
+        $this->session->logIn($user->id);
+
         return $this->views->user($user, self::member($user));
     }
 
@@ -217,12 +219,20 @@ final class AuthService
         return $user === null ? null : $this->views->user($user, $viewer);
     }
 
+    private function checkAddress(string $address): void
+    {
+        if ($address !== '' && $this->attempts->blocked(LoginPolicy::addressKey($address), Millis::of($this->clock->now()))) {
+            throw new TooManyRequestsException('Accès temporairement limité depuis cette connexion.');
+        }
+    }
+
     /** Créations de comptes par adresse du client ; sans adresse connue, rien n'est compté. */
     private function limitAccounts(string $kind, string $address, int $max, string $message): void
     {
         if ($address === '') {
             return;
         }
+        $this->checkAddress($address);
         if (!$this->throttle->allow($kind . ':' . $address, $max, self::ACCOUNTS_WINDOW_MS, Millis::of($this->clock->now()))) {
             throw new TooManyRequestsException($message);
         }

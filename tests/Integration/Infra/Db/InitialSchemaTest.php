@@ -53,6 +53,7 @@ final class InitialSchemaTest extends DatabaseTestCase
             'academy_steps' => 'lesson_id,idx,body,play,accept,hint,reply',
             'admin_log' => 'id,actor_id,action,created_at',
             'archived_stats' => 'user_id,wins,losses,draws',
+            'audience_daily' => 'visit_day,screen,visits',
             'direct_messages' => 'id,sender_id,recipient_id,body,created_at',
             'dm_reads' => 'user_id,peer_id,last_read_id',
             'game_comments' => 'id,game_id,author_id,body,created_at',
@@ -62,11 +63,12 @@ final class InitialSchemaTest extends DatabaseTestCase
             'room_messages' => 'id,room_id,author_id,body,created_at',
             'rooms' => 'id,name,description,position,archived,created_by,created_at',
             'schema_migrations' => 'name,applied_at',
+            'security_blocks' => 'attempt_key,expires_at',
             'throttle_hits' => 'id,hit_key,hit_at',
             'tournament_pairings' => 'tournament_id,round,board,white_id,black_id,result,game_id',
             'tournament_players' => 'tournament_id,user_id,seq',
             'tournaments' => 'id,name,description,format,tc_base,tc_inc,status,registration_open,planned_rounds,current_round,created_by,created_at,started_at,finished_at',
-            'users' => 'id,pseudo,email,provider,role,pass_hash,banned,created_at,last_seen_at',
+            'users' => 'id,pseudo,email,provider,role,pass_hash,banned,created_at,last_seen_at,session_version',
         ];
         $actual = [];
         foreach (self::tableNames() as $table) {

@@ -77,6 +77,7 @@
       <a class="menu-item" id="menuProfile" href="#/profil"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Mon profil</a>
       <button type="button" class="menu-item" id="menuRegister" hidden><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>Créer un compte</button>
       <a class="menu-item" id="menuAdmin" href="#/admin" hidden><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>Administration</a>
+      <button type="button" class="menu-item" id="btnLogoutAll" hidden>Déconnecter tous mes appareils</button>
       <button type="button" class="menu-item danger" id="btnLogout"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>Déconnexion</button>
     </div>
   </div>
@@ -762,6 +763,37 @@
       </div>
       <nav class="play-tiles admin-topics" id="admTopics" data-topic="accueil" aria-label="Sujets de l'administration"></nav>
 
+      <section class="card security-panel" data-topic="comptes" aria-labelledby="securityTitle">
+        <div class="security-bar">
+          <div>
+            <h2 id="securityTitle"><svg width="23" height="25" viewBox="0 0 24 26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2L22 6V12C22 18 17 22 12 24C7 22 2 18 2 12V6Z"/><path d="M7 12L11 16L17 9"/></svg>Sécurité et sessions</h2>
+            <p class="small" id="securityStatus" role="status">Chargement…</p>
+          </div>
+          <button type="button" id="securityRefresh">Actualiser</button>
+        </div>
+        <div id="securityData" hidden>
+          <div id="securityStats" class="stat-grid"></div>
+          <div class="security-bar">
+            <h3>Échecs de connexion</h3>
+            <label class="small">Afficher
+              <select id="securityFilter">
+                <option value="all">Toutes les sources</option>
+                <option value="risk">À examiner</option>
+                <option value="blocked">Blocages manuels</option>
+              </select>
+            </label>
+          </div>
+          <p class="small" id="securityHelp"></p>
+          <div class="list" id="securityList" data-empty="Aucune source pour ce filtre."></div>
+          <p class="small">Un blocage manuel empêche les nouvelles connexions et créations de comptes depuis le même réseau pendant 1 h. Pour fermer une session existante, utilise « Déconnecter » dans Utilisateurs.</p>
+          <div class="security-audience">
+            <h3>Audience avec accord</h3>
+            <p class="small">Visites sur 7 jours UTC, selon la largeur de l’écran. Plusieurs visites peuvent correspondre à une même personne.</p>
+            <div id="audienceBars"></div>
+          </div>
+        </div>
+      </section>
+
       <div class="card" data-topic="comptes">
         <h2>Utilisateurs</h2>
         <div style="overflow-x:auto">
@@ -894,6 +926,20 @@
   </div>
 </div>
 
+<aside id="cookiePanel" class="card" aria-labelledby="cookieHeading" hidden>
+  <h2 id="cookieHeading">Tes cookies, ton choix</h2>
+  <p>Le cookie de session te permet de rester connecté. Tu peux jouer sans accepter la mesure d’audience.</p>
+  <p>Avec ton accord, Le Cercle compte les visites par taille d’écran. Un témoin de 30 minutes limite les doubles comptages.
+    Ton choix est mémorisé 180 jours. Tu peux le modifier en bas de page.</p>
+  <div class="cookie-actions">
+    <button id="cookieNo" type="button">Refuser</button>
+    <button id="cookieYes" type="button">Accepter</button>
+  </div>
+  <p class="small" id="cookieStatus" role="status"></p>
+  <button type="button" class="link-btn" id="cookieLater">Continuer sans choisir</button>
+</aside>
+<footer class="privacy-footer"><button type="button" class="link-btn" id="cookieEdit">Gérer les cookies</button></footer>
+
 <!-- ================= MODALES ================= -->
 <div class="overlay" id="promoOverlay">
   <div class="modal">
@@ -998,6 +1044,7 @@
 <!-- Vue Administration -->
 <script src="js/core/admin-topics.js"></script>
 <script src="js/views/admin.js"></script>
+<script src="js/views/admin-security.js"></script>
 <script src="js/views/admin-rooms.js"></script>
 <script src="js/views/admin-tournaments.js"></script>
 <script src="js/views/admin-lessons.js"></script>
@@ -1015,6 +1062,7 @@
 <script src="js/views/academy.js"></script>
 
 <!-- Démarrage -->
+<script src="js/core/cookies.js"></script>
 <script src="js/main.js"></script>
 
 <!-- Salon de nuit : décors seulement (poussière, halo sous la souris) -->

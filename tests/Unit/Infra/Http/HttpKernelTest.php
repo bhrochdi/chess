@@ -85,7 +85,7 @@ final class HttpKernelTest extends TestCase
 
         self::assertSame(500, $response->status);
         self::assertCount(1, $this->logged);
-        self::assertStringContainsString('base indisponible', $this->logged[0]);
+        self::assertStringNotContainsString('base indisponible', $this->logged[0]);
     }
 
     public function testServiceExceptionsAreMapped(): void
@@ -94,5 +94,18 @@ final class HttpKernelTest extends TestCase
 
         self::assertSame(404, $response->status);
         self::assertSame('{"ok":false,"error":"Partie introuvable."}', $response->json);
+    }
+
+    public function testPostGuardsBeforeDispatch(): void
+    {
+        $body = '{"action":"ping"}';
+        $kernel = $this->kernel();
+        self::assertSame(415, $kernel->handle('POST', $body, self::routes(), 'text/plain')->status);
+        self::assertSame(403, $kernel->handle('POST', $body, self::routes(), 'application/json', 'cross-site')->status);
+        self::assertSame(403, $kernel->handle('POST', $body, self::routes(), 'application/json', 'same-site')->status);
+        self::assertSame(200, $kernel->handle('POST', $body, self::routes(), 'application/json; charset=UTF-8', 'same-origin')->status);
+        self::assertSame(403, $kernel->handle('POST', $body, self::routes(), origin: 'https://other.example', expectedOrigin: 'https://club.example')->status);
+        self::assertSame(200, $kernel->handle('POST', $body, self::routes(), origin: 'https://club.example', expectedOrigin: 'https://club.example')->status);
+        self::assertSame(413, $kernel->handle('POST', str_repeat(' ', HttpKernel::MAX_BYTES + 1), self::routes())->status);
     }
 }

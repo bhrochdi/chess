@@ -37,6 +37,12 @@ async function newPage(origin) {
   return p;
 }
 
+/* Navigateur supplémentaire : refus de la mesure d'audience déjà enregistré, sans bandeau des cookies
+   (le parcours du bandeau est vérifié une fois, dans le scénario http). */
+async function refuseAudience(ctx) {
+  await ctx.addCookies([{ name: 'lc_audience', value: 'off', url: BASE_URL }]);
+}
+
 /* Attend que fn(arg), exécutée dans la page, soit vraie. Remplace page.waitForFunction, qui évalue sa
    condition comme une chaîne et que la politique de sécurité du site (CSP sans 'unsafe-eval') bloque ;
    page.evaluate n'y est pas soumis. Le test vérifie ainsi l'application avec sa vraie CSP. */
@@ -92,6 +98,12 @@ async function http() {
   await until(page, () => document.querySelectorAll('#localBoard .sq').length === 64, null, { timeout: T });
 
   await wait('#welcomeTitle', { state: 'visible' });
+
+  /* Le bandeau des cookies s'ouvre tant qu'aucun choix n'est fait ; le refus est mémorisé pour ce navigateur. */
+  S('cookies : refus de la mesure d\'audience');
+  await wait('#cookiePanel', { state: 'visible' });
+  await page.click('#cookieNo');
+  await wait('#cookiePanel', { state: 'hidden' });
 
   S('inscription');
   await page.click('#btnAuth');
@@ -355,6 +367,7 @@ async function duel() {
   scenario = 'duel';
   const origin = new URL(BASE_URL).origin;
   const other = await browser.newContext();
+  await refuseAudience(other);
   const pageA = await newPage(origin);
   const pageB = await other.newPage();
   collect(pageB, origin);
@@ -455,6 +468,7 @@ async function duel() {
 
   S('tournoi : partie liée et résultat reporté');
   const third = await browser.newContext();
+  await refuseAudience(third);
   const pageR = await third.newPage();
   collect(pageR, origin);
   const R = on(pageR);
