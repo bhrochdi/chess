@@ -33,8 +33,19 @@ const isRegistered = () => !!currentUser && currentUser.provider !== 'guest';
    l'accueil et la page « Mon profil ». */
 function refreshProfileUI() {
   const registered = isRegistered();
-  const admin = !!currentUser && currentUser.role === 'admin';
+  const admin = !!currentUser && !currentUser.banned && currentUser.role === 'admin';
+  if (!admin) {
+    $('menuAdmin').hidden = true;
+    $('menuSub').replaceChildren();
+    $('menuName').textContent = '';
+    $('adminPanels').style.display = 'none';
+    for (const id of ['admUsers', 'admLog', 'admStats', 'securityList', 'securityStats', 'audienceBars']) {
+      $(id).replaceChildren();
+    }
+    clearSecurity();
+  }
   const role = admin ? ' <span class="role-badge">ADMIN</span>' : '';
+  $('btnLogoutAll').hidden = !registered;
   $('topUser').hidden = !currentUser;
   $('btnAuth').hidden = !!currentUser;
   $('welcomeCard').hidden = !!currentUser;
@@ -146,7 +157,18 @@ $('welcomeGuest').addEventListener('click', async () => {
 
 /* -------- Déconnexion -------- */
 $('btnLogout').addEventListener('click', async () => {
-  try { await api('auth', 'logout'); } catch (e) { /* session déjà close */ }
+  try { await api('auth', 'logout'); } catch (e) { alert('Déconnexion non confirmée. Réessaie.'); return; }
+  finishLogout();
+});
+
+$('btnLogoutAll').addEventListener('click', async () => {
+  closeAccountMenu();
+  if (!await askConfirm('Déconnecter tous mes appareils ?', 'Tu devras te reconnecter sur chaque appareil, celui-ci compris.')) return;
+  try { await api('security', 'logoutAll'); } catch (e) { alert(e.message); return; }
+  finishLogout();
+});
+
+function finishLogout() {
   pseudo = null;
   currentUser = null;
   LG = null;
@@ -154,7 +176,7 @@ $('btnLogout').addEventListener('click', async () => {
   resetMessages();
   refreshProfileUI();
   go(DEFAULT_PATH);
-});
+}
 
 /* -------- Session (reconnexion automatique) -------- */
 async function loadSession() {

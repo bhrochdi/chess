@@ -110,4 +110,22 @@ final class PhpSessionTest extends TestCase
 
         return (new PhpSession())->id();
     }
+
+    public function testIdleAndAbsoluteTimeouts(): void
+    {
+        $state = ['issued_at' => 100, 'last_activity' => 200];
+        self::assertTrue(PhpSession::fresh($state, 1999));
+        self::assertFalse(PhpSession::fresh($state, 2000));
+        self::assertFalse(PhpSession::fresh(['issued_at' => 100, 'last_activity' => 43290], 43300));
+        self::assertFalse(PhpSession::fresh([], 100));
+    }
+
+    public function testRevokedSessionLosesAccess(): void
+    {
+        $session = new PhpSession(version: static fn(string $id): int => 3);
+        $session->logIn('u7');
+        self::assertSame('u7', $session->id());
+        self::assertNull((new PhpSession(version: static fn(string $id): int => 4))->id());
+        self::assertNull((new PhpSession(version: static fn(string $id): ?int => null))->id());
+    }
 }

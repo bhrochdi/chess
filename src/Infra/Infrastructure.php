@@ -12,6 +12,7 @@ use LeCercle\Infra\Db\PdoFactory;
 use LeCercle\Infra\Db\PdoThrottle;
 use LeCercle\Infra\Db\PdoTransactionRunner;
 use LeCercle\Infra\Session\PhpSession;
+use LeCercle\Infra\Session\SessionVersions;
 use LeCercle\Infra\User\PdoMembers;
 use LeCercle\Shared\Access;
 use LeCercle\Shared\AdminJournal;
@@ -41,11 +42,11 @@ final class Infrastructure
      * @param \Closure(): DbConfig $config
      * @param bool                 $https  requête reçue en HTTPS : le cookie de session est alors « Secure »
      */
-    public function __construct(private readonly \Closure $config, private readonly bool $https = false) {}
+    public function __construct(private readonly \Closure $config, private readonly bool $https = false, private readonly bool $activity = false) {}
 
     public static function fromGlobals(string $configFile): self
     {
-        return new self(static fn(): DbConfig => DbConfig::load(getenv(), $configFile), self::isHttps($_SERVER));
+        return new self(static fn(): DbConfig => DbConfig::load(getenv(), $configFile), self::isHttps($_SERVER), ($_SERVER['HTTP_X_LC_ACTIVE'] ?? '') === '1');
     }
 
     /**
@@ -85,7 +86,11 @@ final class Infrastructure
     /** À typer CurrentUser ou SessionLogin là où la session est consommée. */
     public function session(): PhpSession
     {
-        return $this->session ??= new PhpSession($this->https);
+        return $this->session ??= new PhpSession(
+            $this->https,
+            fn(string $id): ?int => (new SessionVersions($this->pdo()))->current($id),
+            $this->activity,
+        );
     }
 
     public function transactions(): TransactionRunner
