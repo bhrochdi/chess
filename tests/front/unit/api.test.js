@@ -1,6 +1,6 @@
 // Client d'API (js/core/api.js) : une requête coupée parce que la page s'en va ne signale rien.
 const pageEvents = {};
-globalThis.addEventListener = (type, fn) => { pageEvents[type] = fn; };
+globalThis.window = { addEventListener: (type, fn) => { pageEvents[type] = fn; } };
 globalThis.fetch = () => Promise.reject(new TypeError('Failed to fetch'));
 loadScript('public/js/core/api.js');
 

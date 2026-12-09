@@ -12,8 +12,8 @@ class ApiError extends Error {
 /* Page quittée (rechargement, autre site) : le navigateur coupe les requêtes en cours. Leur échec ne dit rien
    du serveur ; l'annoncer ferait surgir « Serveur injoignable. » au moment où la page s'en va. */
 let pageLeaving = false;
-addEventListener('pagehide', () => { pageLeaving = true; });
-addEventListener('pageshow', () => { pageLeaving = false; });   // retour depuis le cache de l'historique
+window.addEventListener('pagehide', () => { pageLeaving = true; });
+window.addEventListener('pageshow', () => { pageLeaving = false; });   // retour depuis le cache de l'historique
 
 // Seule une interaction récente prolonge la session, jamais le polling seul.
 let lcActivity = false;
