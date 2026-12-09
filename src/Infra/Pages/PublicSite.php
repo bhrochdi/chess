@@ -19,7 +19,7 @@ final readonly class PublicSite
     private const KINDS = ['cours' => 'Cours', 'partie' => 'Partie de maître', 'piege' => 'Piège d’ouverture'];
     private const STATUSES = ['inscriptions' => 'Inscriptions ouvertes', 'en-cours' => 'En cours', 'termine' => 'Terminé'];
 
-    public function __construct(private PublicData $data, private SiteUrl $site) {}
+    public function __construct(private PublicData $data, private SiteUrl $site, private bool $cards = false) {}
 
     /** @param string $route chemin sans « / » initial ni final (« tournoi/t1 ») ; null si aucune page ne correspond */
     public function page(string $route): ?Page
@@ -37,9 +37,44 @@ final readonly class PublicSite
             \count($parts) === 2 && $parts[0] === 'lecon' => $this->lesson((string) $id),
             $parts === ['blog'] => $this->blogList(),
             count($parts) === 2 && $parts[0] === 'blog' => $this->article((string) $id),
+            \count($parts) === 2 && $parts[0] === 'partie' => $this->game((string) $id),
             $parts === ['aide'] => $this->help(),
             default => null,
         };
+    }
+
+    /**
+     * Textes de l'image de partage d'une page (« partie/abc », « tournoi/t1 », « blog/slug ») : le serveur les tire
+     * de ses données, la requête n'apporte que l'identifiant.
+     *
+     * @return array{kicker: string, title: string, subtitle: string}|null
+     */
+    public function card(string $route): ?array
+    {
+        $parts = explode('/', $route);
+        if (\count($parts) !== 2 || preg_match('/\A[A-Za-z0-9_-]{1,64}\z/', $parts[1]) !== 1) {
+            return null;
+        }
+
+        return match ($parts[0]) {
+            'partie' => ($g = $this->data->game($parts[1])) === null ? null : $this->gameCard($g),
+            'tournoi' => ($t = $this->data->tournament($parts[1])) === null ? null : [
+                'kicker' => 'Tournoi · ' . (self::FORMATS[$t['format']] ?? 'Échecs'),
+                'title' => (string) $t['name'],
+                'subtitle' => (self::STATUSES[$t['status']] ?? '') . ' · ' . self::players(\count($t['players'])),
+            ],
+            'blog' => ($a = $this->data->article($parts[1])) === null ? null : [
+                'kicker' => 'Le blog du Cercle',
+                'title' => $a['title'],
+                'subtitle' => 'Échecs : guides et conseils',
+            ],
+            default => null,
+        };
+    }
+
+    private function image(string $route): ?string
+    {
+        return $this->cards ? '/og/' . $route . '.jpg' : null;
     }
 
     public function notFound(): Page
@@ -111,6 +146,7 @@ final readonly class PublicSite
         $app = '<p><a class="btn" href="/#/tournoi/' . $e($id) . '">' . $cta . '</a>'
             . '<span class="hint">Un compte gratuit est nécessaire pour s’inscrire ; on joue ensuite sans rien installer.</span></p>';
 
+        $share = ShareLinks::row($this->site->to($path), 'Rejoins le tournoi « ' . $name . ' » sur Le Cercle', 'Partager ce tournoi');
         $summary = self::FORMATS[$t['format']] ?? 'Tournoi';
         $when = $t['startedAt'] === null ? '' : ' Débuté le ' . $this->day((int) $t['startedAt']) . '.';
 
@@ -119,8 +155,9 @@ final readonly class PublicSite
             $name . ' — tournoi d’échecs',
             "Tournoi d’échecs en ligne « $name » : $summary, " . $this->clock($t['tc']) . ', ' . self::players(\count($t['players'])) . '.' . $when
                 . ' Inscris-toi et joue gratuitement sur Le Cercle.',
-            "<section class=\"card\"><p class=\"crumbs\"><a href=\"/tournoi\">Tournois</a></p><h1>{$e($name)}</h1>\n$about\n$facts\n$app\n$standings\n</section>",
+            "<section class=\"card\"><p class=\"crumbs\"><a href=\"/tournoi\">Tournois</a></p><h1>{$e($name)}</h1>\n$about\n$facts\n$app\n$share\n$standings\n</section>",
             $this->eventLd($t, $path),
+            image: $this->image('tournoi/' . $id),
         );
     }
 
@@ -205,13 +242,101 @@ final readonly class PublicSite
             $a['title'],
             $a['description'],
             '<article class="card prose"><p class="crumbs"><a href="/blog">Blog</a></p><h1>' . $e($a['title']) . '</h1>'
-            . '<p class="meta">Publié le ' . $date . '</p>' . $a['body'] . $cta . '</article>',
+            . '<p class="meta">Publié le ' . $date . '</p>' . $a['body'] . $cta
+            . ShareLinks::row($this->site->to($path), $a['title'] . ' — Le Cercle', 'Partager cet article') . '</article>',
             [['@context' => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => $a['title'], 'description' => $a['description'],
                 'datePublished' => $a['published'], 'inLanguage' => 'fr', 'mainEntityOfPage' => $this->site->to($path),
                 'image' => [$this->site->to('/img/le-cercle-partage.jpg')],
                 'author' => ['@type' => 'Organization', 'name' => 'Le Cercle'],
                 'publisher' => ['@type' => 'Organization', 'name' => 'Le Cercle', 'url' => $this->site->to('/')]]],
             'article',
+            image: $this->image('blog/' . $slug),
+        );
+    }
+
+    private const RESULTS = ['1-0' => 'Victoire des Blancs', '0-1' => 'Victoire des Noirs', '1/2-1/2' => 'Partie nulle'];
+
+    /**
+     * @param array<string, mixed> $g
+     * @return array{kicker: string, title: string, subtitle: string}
+     */
+    private function gameCard(array $g): array
+    {
+        return [
+            'kicker' => $this->gameKicker($g),
+            'title' => $this->versus($g),
+            'subtitle' => $g['status'] === 'finished' ? (self::RESULTS[$g['result']] ?? 'Partie terminée') : $this->clock($g['tc']),
+        ];
+    }
+
+    /** @param array<string, mixed> $g */
+    private function gameKicker(array $g): string
+    {
+        return match ($g['status']) {
+            'open' => 'Défi d’échecs en ligne',
+            'playing' => 'Partie en direct',
+            default => 'Partie terminée',
+        };
+    }
+
+    /** @param array<string, mixed> $g */
+    private function versus(array $g): string
+    {
+        $white = $g['white']['pseudo'] ?? null;
+        $black = $g['black']['pseudo'] ?? null;
+        if ($g['status'] === 'open') {
+            return ($white ?? $black ?? 'Un joueur') . ' cherche un adversaire';
+        }
+
+        return ($white ?? '?') . ' contre ' . ($black ?? '?');
+    }
+
+    private function game(string $id): ?Page
+    {
+        $g = $this->data->game($id);
+        if ($g === null) {
+            return null;
+        }
+        $e = PageLayout::e(...);
+        $path = '/partie/' . $id;
+        $title = $this->versus($g);
+        $clock = $this->clock($g['tc']);
+        $open = $g['status'] === 'open';
+        $result = $g['status'] === 'finished' ? (self::RESULTS[$g['result']] ?? 'Partie terminée') : null;
+
+        $description = match ($g['status']) {
+            'open' => "$title sur Le Cercle ($clock). Relève le défi en un clic, sans rien installer.",
+            'playing' => "Partie en direct sur Le Cercle : $title ($clock). Suis-la coup par coup.",
+            default => "$title ($clock) : $result. Revois la partie coup par coup sur Le Cercle.",
+        };
+        $cta = match ($g['status']) {
+            'open' => 'Relever le défi',
+            'playing' => 'Suivre la partie en direct',
+            default => 'Revoir la partie',
+        };
+        $hint = $open ? 'Pas de compte ? Joue en invité : un clic suffit.' : 'Aucune inscription n’est nécessaire pour regarder.';
+
+        $moves = '';
+        foreach ($g['moves'] as $i => $san) {
+            $moves .= ($i % 2 === 0 ? ($i / 2 + 1) . '. ' : '') . $san . ' ';
+        }
+        $text = $open ? 'Je te défie aux échecs sur Le Cercle !' : $title . ' — partie d’échecs sur Le Cercle';
+        $label = $open ? 'Inviter un ami' : 'Partager la partie';
+
+        $facts = '<dl class="facts"><dt>Cadence</dt><dd>' . $e($clock) . '</dd>'
+            . '<dt>État</dt><dd>' . $e($result ?? ($open ? 'En attente d’un adversaire' : 'En cours')) . '</dd></dl>';
+
+        return new Page(
+            $path,
+            $title . ' — partie d’échecs',
+            $description,
+            '<section class="card"><p class="crumbs"><a href="/">Le Cercle</a></p><h1>' . $e($title) . '</h1>' . $facts
+            . '<p><a class="btn" href="/#/partie/' . $e($id) . '">' . $cta . '</a><span class="hint">' . $hint . '</span></p>'
+            . ShareLinks::row($this->site->to($path), $text, $label)
+            . (trim($moves) === '' ? '' : '<h2>Coups joués</h2><p class="moves">' . $e(trim($moves)) . '</p>') . '</section>',
+            // Une partie passe : jamais dans les résultats de recherche, mais l'aperçu de partage reste lisible.
+            indexable: false,
+            image: $this->image('partie/' . $id),
         );
     }
 

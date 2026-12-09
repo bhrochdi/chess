@@ -143,7 +143,7 @@ docker compose exec db sh /docker-entrypoint-initdb.d/02-test-database.sh
        ServerName le-cercle.localhost
        DocumentRoot "c:/wamp64/www/le-cercle/public"
        Alias /api "c:/wamp64/www/le-cercle/api"
-       AliasMatch "^/(sitemap\.xml|(blog|tournoi|lecon|aide)(/[A-Za-z0-9_-]+)?/?)$" "c:/wamp64/www/le-cercle/api/pages.php"
+       AliasMatch "^/(sitemap\.xml|(blog|tournoi|lecon|aide|partie)(/[A-Za-z0-9_-]+)?/?|og/[a-z]+/[A-Za-z0-9_-]+\.jpg)$" "c:/wamp64/www/le-cercle/api/pages.php"
        <Directory "c:/wamp64/www/le-cercle/public">
            Options -Indexes
            Require all granted
@@ -192,6 +192,39 @@ tables, à la première visite, et le met à niveau de lui-même après chaque m
 SQLite sert aussi ailleurs (`'db_driver' => 'sqlite'`, `'db_path' => …` dans
 `api/config.php`, voir `api/config.example.php`) ; le fichier doit rester hors
 de toute racine web.
+
+#### Transférer les données SQLite d'OVH vers MySQL
+
+Le transfert s'effectue depuis un poste PHP 8.3 qui peut joindre MySQL distant.
+Il crée le schéma MySQL, puis copie les lignes dans une transaction. Il refuse
+une source SQLite qui n'est pas à jour ou une cible contenant déjà des données.
+
+1. Mettre temporairement le site OVH en maintenance, puis télécharger le fichier
+   SQLite configuré dans `www/api/config.php` (par défaut
+   `/home/<compte>/lecercle-data/le-cercle.sqlite`). En garder une copie intacte.
+2. Dans cPanel o2switch, créer une base et un utilisateur MySQL dédié, leur
+   accorder les privilèges nécessaires, puis autoriser temporairement l'adresse
+   IP publique du poste depuis lequel le transfert sera lancé. Utiliser le nom
+   d'hôte et le port indiqués par o2switch ; ne pas ouvrir l'accès à tous les
+   hôtes.
+3. Copier `deploy/ovh/config.mysql.example.php` hors du dépôt, par exemple dans
+   `C:\Users\<vous>\o2switch.php`, et y renseigner les identifiants. Le fichier
+   rempli ne doit jamais être envoyé au dépôt.
+4. Depuis la racine du dépôt, lancer :
+
+   ```
+   php bin/migrate-sqlite-to-mysql.php --source="C:\chemin\le-cercle.sqlite" --target-config="C:\Users\<vous>\o2switch.php"
+   ```
+
+   Confirmer en tapant `TRANSFERER`. Le script affiche le nombre de lignes
+   copiées par table et annule la copie si une vérification échoue.
+5. Si les nombres sont corrects, mettre la même configuration MySQL dans
+   `www/api/config.php` sur OVH, et autoriser également l'adresse IP sortante
+   du serveur OVH dans l'accès distant o2switch. Retirer ensuite l'IP du poste
+   de la liste d'accès, tester le site, puis désactiver la maintenance.
+
+Ne pas importer `build/ovh-base.sql` en plus : le script applique lui-même les
+migrations. Conserver la sauvegarde SQLite jusqu'à validation complète du site.
 
 ### Domaine et partage des liens
 

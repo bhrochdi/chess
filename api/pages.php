@@ -11,6 +11,7 @@ use LeCercle\Infra\Pages\BlogLibrary;
 use LeCercle\Infra\Pages\LiveData;
 use LeCercle\Infra\Pages\PageLayout;
 use LeCercle\Infra\Pages\PublicSite;
+use LeCercle\Infra\Pages\ShareCard;
 use LeCercle\Infra\Pages\Sitemap;
 use LeCercle\Infra\Pages\SiteUrl;
 
@@ -22,12 +23,12 @@ header_remove('X-Powered-By');
 
 $send = static function (int $status, string $type, string $body, string $cache): void {
     http_response_code($status);
-    header('Content-Type: ' . $type . '; charset=utf-8');
+    header('Content-Type: ' . $type);
     header('Cache-Control: ' . $cache);
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: DENY');
     header('Referrer-Policy: same-origin');
-    header("Content-Security-Policy: default-src 'self'; script-src 'none'; style-src 'self' https://fonts.googleapis.com; "
+    header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; "
         . "font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'HEAD') {
         echo $body;
@@ -36,15 +37,18 @@ $send = static function (int $status, string $type, string $body, string $cache)
 
 if (!\in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
     header('Allow: GET, HEAD');
-    $send(405, 'text/plain', "Méthode non autorisée.\n", 'no-store');
+    $send(405, 'text/plain; charset=utf-8', "Méthode non autorisée.\n", 'no-store');
     exit;
 }
 
 try {
     $infra = Infrastructure::fromGlobals(__DIR__ . '/config.php');
     $site = SiteUrl::fromServer($_SERVER);
+    $services = new GameTournamentServices($infra);
+    $cards = new ShareCard(__DIR__ . '/../public/img/le-cercle-partage.jpg', __DIR__ . '/../content/share/BricolageGrotesque.ttf');
     $data = new LiveData(
-        (new GameTournamentServices($infra))->tournaments(),
+        $services->tournaments(),
+        $services->games(),
         new PdoLessons($infra->pdo()),
         __DIR__ . '/../public/index.html',
         new BlogLibrary(__DIR__ . '/../content/blog'),
@@ -52,13 +56,24 @@ try {
     $route = trim((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH), '/');
 
     if ($route === 'sitemap.xml') {
-        $send(200, 'application/xml', (new Sitemap($data, $site))->xml(), 'public, max-age=3600');
+        $send(200, 'application/xml; charset=utf-8', (new Sitemap($data, $site))->xml(), 'public, max-age=3600');
         exit;
     }
-    $pages = new PublicSite($data, $site);
+    $pages = new PublicSite($data, $site, $cards->available());
+
+    // Image de partage d'une partie, d'un tournoi ou d'un article : /og/<genre>/<identifiant>.jpg
+    if (preg_match('#\Aog/([a-z]+/[A-Za-z0-9_-]+)\.jpg\z#', $route, $m) === 1) {
+        $text = $cards->available() ? $pages->card($m[1]) : null;
+        if ($text === null) {
+            $send(404, 'text/plain; charset=utf-8', "Image introuvable.\n", 'no-store');
+            exit;
+        }
+        $send(200, 'image/jpeg', $cards->jpeg($text['kicker'], $text['title'], $text['subtitle']), 'public, max-age=600');
+        exit;
+    }
     $page = $pages->page($route) ?? $pages->notFound();
-    $send($page->status, 'text/html', (new PageLayout($site))->render($page), $page->status === 200 ? 'public, max-age=300' : 'no-store');
+    $send($page->status, 'text/html; charset=utf-8', (new PageLayout($site))->render($page), $page->status === 200 ? 'public, max-age=300' : 'no-store');
 } catch (\Throwable $e) {
     error_log($e::class . ': ' . $e->getMessage());
-    $send(500, 'text/plain', "Service momentanément indisponible.\n", 'no-store');
+    $send(500, 'text/plain; charset=utf-8', "Service momentanément indisponible.\n", 'no-store');
 }
