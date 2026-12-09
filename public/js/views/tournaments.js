@@ -50,6 +50,10 @@ async function renderTournDetail() {
   if (currentView === 'tournois') setTitle(T.name);
   card.style.display = ''; box.innerHTML = '';
   box.appendChild(tournamentHeader(T));
+  const shareBox = document.createElement('div');
+  shareBox.style.margin = '8px 0';
+  renderShare(shareBox, { url: sharePageUrl('tournoi', T.id), text: 'Rejoins le tournoi « ' + T.name + ' » sur Le Cercle', label: 'Partager ce tournoi' });
+  box.appendChild(shareBox);
   if (T.status === 'inscriptions') {
     const bar = document.createElement('div'); bar.className = 'toolbar'; bar.style.margin = '8px 0';
     if (!T.registrationOpen) {

@@ -298,6 +298,7 @@
           <button id="btnOnlineLeave">← Retour</button>
         </div>
       </div>
+      <div class="card" id="onlineShare" data-key="" hidden></div>
       <div class="scoresheet">
         <h2>Feuille de partie</h2>
         <div class="movelist" id="onlineMoves"></div>
@@ -953,6 +954,8 @@
   <div class="modal">
     <h3 id="endTitle"></h3>
     <p id="endText"></p>
+    <p class="end-invite" id="endInvite" hidden>Tu joues en invité. Un compte gratuit garde le bilan de tes parties en ligne et ouvre les tournois et l’Académie.
+      <button type="button" class="link-btn" id="endRegister">Créer mon compte</button></p>
     <button class="primary" id="endClose">Fermer</button>
   </div>
 </div>
@@ -1001,6 +1004,7 @@
 <!-- Noyau partagé -->
 <script src="js/core/util.js"></script>
 <script src="js/core/modals.js"></script>
+<script src="js/core/share.js"></script>
 <script src="js/core/api.js"></script>
 <script src="js/core/fen.js"></script>
 <script src="js/core/game-state.js"></script>

@@ -158,6 +158,24 @@ async function syncOnline() {
   if (stillOpen(page)) await syncGameChat();
 }
 
+/* Inviter un ami (défi en attente) ou partager la partie : le lien mène à la page publique /partie/<id>, qui porte
+   l'aperçu. Dessiné une fois par partie et par nature de lien : la relecture périodique ne le refait pas. */
+function renderOnlineShare(inviting) {
+  const box = $('onlineShare');
+  const key = OR.id + ':' + (inviting ? 'invite' : 'share');
+  if (box.dataset.key === key) return;
+  box.dataset.key = key;
+  box.hidden = false;
+  box.innerHTML = '<h2>' + (inviting ? 'Inviter un ami' : 'Partager la partie') + '</h2>' +
+    (inviting ? '<p class="small">Envoie-lui ce lien : un clic lui suffit pour relever ton défi, même sans compte.</p>' : '') +
+    '<div id="onlineShareRow"></div>';
+  renderShare($('onlineShareRow'), {
+    url: sharePageUrl('partie', OR.id),
+    text: inviting ? 'Je te défie aux échecs sur Le Cercle !' : 'Une partie d’échecs sur Le Cercle',
+    label: inviting ? 'Inviter un ami' : 'Partager la partie'
+  });
+}
+
 function renderOnline() {
   if (!OR) return;
   if (OR.status === 'finished' && !replaying()) loadReplay(OR.id);
@@ -197,6 +215,7 @@ function renderOnline() {
   }
   /* Défi en attente : son auteur peut le retirer ; abandon et nulle n'ont pas de sens avant le premier joueur adverse. */
   const waiting = OR.status === 'open' && isPlayer;
+  renderOnlineShare(waiting);
   $('btnCancelChallenge').hidden = !waiting;
   $('btnResign').hidden = waiting;
   $('btnDraw').hidden = waiting;

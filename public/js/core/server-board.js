@@ -227,6 +227,8 @@ function showServerEnd(game, visible = () => true) {
     if (!visible()) return;
     $('endTitle').textContent = t.title;
     $('endText').textContent = t.detail + '  (' + game.result + ')';
+    // Invitation douce : seul l'invité, qui n'a pas de compte durable, la reçoit, et il peut la fermer d'un clic.
+    $('endInvite').hidden = !(currentUser && currentUser.provider === 'guest');
     $('endOverlay').classList.add('show');
   }, 400);
 }
