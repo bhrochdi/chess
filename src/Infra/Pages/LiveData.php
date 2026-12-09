@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace LeCercle\Infra\Pages;
+
+use LeCercle\Academy\LessonLibrary;
+use LeCercle\Shared\NotFoundException;
+use LeCercle\Tournament\TournamentService;
+
+/** Données publiques lues par les services du site, comme le ferait un visiteur sans compte. */
+final readonly class LiveData implements PublicData
+{
+    public function __construct(
+        private TournamentService $tournaments,
+        private LessonLibrary $lessons,
+        private string $helpHtmlFile,
+    ) {}
+
+    public function tournaments(): array
+    {
+        return $this->tournaments->list();
+    }
+
+    public function tournament(string $id): ?array
+    {
+        try {
+            return $this->tournaments->get($id);
+        } catch (NotFoundException) {
+            return null;
+        }
+    }
+
+    public function lessons(): array
+    {
+        return array_map(static fn($lesson): array => [
+            'id' => $lesson->id,
+            'kind' => $lesson->kind->value,
+            'title' => $lesson->title,
+            'summary' => $lesson->summary,
+        ], $this->lessons->all());
+    }
+
+    public function faq(): array
+    {
+        $html = is_file($this->helpHtmlFile) ? file_get_contents($this->helpHtmlFile) : false;
+
+        return $html === false ? [] : HelpFaq::fromHtml($html);
+    }
+}

@@ -25,6 +25,10 @@ RewriteRule ^public(/|$) - [R=404,L]
 # Points d'entrée PHP : servis tels quels (api/.htaccess masque config*.php).
 RewriteRule ^api(/|$) - [L]
 
+# Pages publiques (tournois, leçons, aide) et plan du site : générés par api/pages.php.
+RewriteRule ^sitemap\.xml$ api/pages.php [L]
+RewriteRule ^(tournoi|lecon|aide)(/[A-Za-z0-9_-]+)?/?$ api/pages.php [L]
+
 # Tout le reste est cherché dans public/.
 RewriteRule ^public/ - [L]
 RewriteRule ^(.*)$ public/$1 [L]

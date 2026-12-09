@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace LeCercle\Tests\Unit\Infra\Pages;
+
+use LeCercle\Infra\Pages\HelpFaq;
+use LeCercle\Infra\Pages\Sitemap;
+use LeCercle\Infra\Pages\SiteUrl;
+use PHPUnit\Framework\TestCase;
+
+final class SitemapTest extends TestCase
+{
+    public function testListsFixedPagesTournamentsAndLessons(): void
+    {
+        $data = new ArrayPublicData(
+            tournaments: [
+                ['id' => 't1', 'startedAt' => 1_765_000_000_000],
+                ['id' => 't2', 'startedAt' => null],
+            ],
+            lessons: [['id' => 'le-clouage', 'kind' => 'cours', 'title' => 'T', 'summary' => 'S']],
+        );
+        $xml = (new Sitemap($data, new SiteUrl('https://le-cercle.space')))->xml();
+
+        self::assertNotFalse(simplexml_load_string($xml), 'XML bien formé');
+        foreach (['/', '/tournoi', '/lecon', '/aide', '/lecon/le-clouage'] as $path) {
+            self::assertStringContainsString('<loc>https://le-cercle.space' . $path . '</loc>', $xml);
+        }
+        self::assertStringContainsString('<loc>https://le-cercle.space/tournoi/t1</loc><lastmod>2025-12-06</lastmod>', $xml);
+        self::assertStringContainsString('<loc>https://le-cercle.space/tournoi/t2</loc></url>', $xml);
+    }
+
+    public function testSiteUrlIgnoresStrangeHosts(): void
+    {
+        self::assertSame('https://le-cercle.space', SiteUrl::fromServer(['HTTPS' => 'on', 'HTTP_HOST' => 'Le-Cercle.space'])->base);
+        self::assertSame('http://localhost:8080', SiteUrl::fromServer(['HTTP_HOST' => 'localhost:8080'])->base);
+        self::assertSame('http://le-cercle.space', SiteUrl::fromServer(['HTTP_HOST' => 'a"><script>'])->base);
+        self::assertSame('http://le-cercle.space', SiteUrl::fromServer([])->base);
+    }
+
+    public function testFaqIsReadFromTheHelpMarkup(): void
+    {
+        $html = '<div class="faq"><details class="faq-item"><summary>Un compte ?</summary><div class="faq-a">'
+            . "<p>Non :\n  « invité » suffit.</p></div></details><details class=\"faq-item\"><summary>Vide</summary></details>"
+            . '<details><summary>Autre</summary><p>Ignorée.</p></details></div>';
+
+        self::assertSame([['q' => 'Un compte ?', 'a' => 'Non : « invité » suffit.']], HelpFaq::fromHtml($html));
+    }
+
+    public function testFaqOfTheRealHelpPage(): void
+    {
+        $faq = HelpFaq::fromHtml((string) file_get_contents(__DIR__ . '/../../../../public/index.html'));
+
+        self::assertGreaterThan(10, \count($faq));
+        self::assertSame('Faut-il un compte pour jouer ?', $faq[0]['q']);
+    }
+}

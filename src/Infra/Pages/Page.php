@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace LeCercle\Infra\Pages;
+
+/** Une page publique rendue par le serveur : de quoi remplir le gabarit, rien de plus. */
+final readonly class Page
+{
+    /**
+     * @param string $path adresse sur le site, avec le « / » initial (« /tournoi/t1 »)
+     * @param string $bodyHtml contenu déjà échappé par l'appelant
+     * @param list<array<string, mixed>> $jsonLd données structurées (schema.org)
+     */
+    public function __construct(
+        public string $path,
+        public string $title,
+        public string $description,
+        public string $bodyHtml,
+        public array $jsonLd = [],
+        public string $ogType = 'website',
+        public bool $indexable = true,
+        public int $status = 200,
+    ) {}
+}

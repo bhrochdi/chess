@@ -1,0 +1,137 @@
+<?php
+
+declare(strict_types=1);
+
+namespace LeCercle\Tests\Unit\Infra\Pages;
+
+use LeCercle\Infra\Pages\PageLayout;
+use LeCercle\Infra\Pages\PublicSite;
+use LeCercle\Infra\Pages\SiteUrl;
+use PHPUnit\Framework\TestCase;
+
+final class PublicSiteTest extends TestCase
+{
+    private const LESSON = ['id' => 'mat-du-couloir', 'kind' => 'cours', 'title' => 'Le mat du couloir', 'summary' => 'Un roi sans case de fuite.'];
+
+    private function site(ArrayPublicData $data): PublicSite
+    {
+        return new PublicSite($data, new SiteUrl('https://le-cercle.space'));
+    }
+
+    public function testUnknownRoutesHaveNoPage(): void
+    {
+        $site = $this->site(new ArrayPublicData());
+        foreach (['', 'blog', 'tournoi/a/b', 'tournoi/../x', 'lecon/a b', 'aide/x', 'api/pages.php'] as $route) {
+            self::assertNull($site->page($route), $route);
+        }
+        self::assertSame(404, $site->notFound()->status);
+        self::assertFalse($site->notFound()->indexable);
+    }
+
+    public function testTournamentPageIsIndexableAndDescribedAsEvent(): void
+    {
+        $site = $this->site(new ArrayPublicData(details: ['t1' => ArrayPublicData::tournament1()]));
+        $page = $site->page('tournoi/t1');
+
+        self::assertNotNull($page);
+        self::assertSame('/tournoi/t1', $page->path);
+        self::assertTrue($page->indexable);
+        self::assertStringContainsString('Système suisse', $page->description);
+        self::assertStringContainsString('5 min + 3 s', $page->description);
+        self::assertStringContainsString('2 joueurs', $page->description);
+        self::assertStringContainsString('<ol class="standing">', $page->bodyHtml);
+        self::assertStringContainsString('1,5 pt', $page->bodyHtml);
+        self::assertStringContainsString('href="/#/tournoi/t1"', $page->bodyHtml);
+
+        $event = $page->jsonLd[0];
+        self::assertSame('Event', $event['@type']);
+        self::assertSame('2025-12-06T05:46:40+00:00', $event['startDate']);
+        self::assertSame('https://le-cercle.space/tournoi/t1', $event['url']);
+        self::assertArrayNotHasKey('endDate', $event);
+    }
+
+    public function testTournamentNotYetStartedHasNoEventData(): void
+    {
+        $t = ArrayPublicData::tournament1(['status' => 'inscriptions', 'registrationOpen' => true, 'startedAt' => null, 'standings' => []]);
+        $page = $this->site(new ArrayPublicData(details: ['t1' => $t]))->page('tournoi/t1');
+
+        self::assertNotNull($page);
+        self::assertSame([], $page->jsonLd);
+        self::assertStringContainsString('Je m’inscris au tournoi', $page->bodyHtml);
+        self::assertStringNotContainsString('Classement', $page->bodyHtml);
+    }
+
+    public function testUnknownTournamentHasNoPage(): void
+    {
+        self::assertNull($this->site(new ArrayPublicData())->page('tournoi/t9'));
+    }
+
+    public function testUserTextIsEscaped(): void
+    {
+        $t = ArrayPublicData::tournament1(['name' => '<script>alert(1)</script>', 'description' => '"><img src=x>']);
+        $page = $this->site(new ArrayPublicData(details: ['t1' => $t]))->page('tournoi/t1');
+
+        self::assertNotNull($page);
+        $html = (new PageLayout(new SiteUrl('https://le-cercle.space')))->render($page);
+        self::assertStringNotContainsString('<script>alert', $html);
+        self::assertStringNotContainsString('<img src=x>', $html);
+        self::assertSame(1, preg_match_all('#</script>#', $html), 'seul le bloc JSON-LD ferme un script');
+    }
+
+    public function testTournamentListAndEmptyList(): void
+    {
+        $summary = ['id' => 't1', 'name' => 'Open', 'format' => 'round-robin', 'tc' => null, 'status' => 'termine', 'playerCount' => 1, 'startedAt' => null];
+        $list = $this->site(new ArrayPublicData(tournaments: [$summary]))->page('tournoi');
+        self::assertNotNull($list);
+        self::assertStringContainsString('Toutes rondes · Sans pendule · Terminé · 1 joueur</span>', $list->bodyHtml);
+
+        $empty = $this->site(new ArrayPublicData())->page('tournoi');
+        self::assertNotNull($empty);
+        self::assertStringContainsString('Aucun tournoi pour le moment', $empty->bodyHtml);
+    }
+
+    public function testLessonPagesShowOnlyTheTeaser(): void
+    {
+        $site = $this->site(new ArrayPublicData(lessons: [self::LESSON]));
+        $page = $site->page('lecon/mat-du-couloir');
+
+        self::assertNotNull($page);
+        self::assertSame('Un roi sans case de fuite.', $page->description);
+        self::assertSame('LearningResource', $page->jsonLd[0]['@type']);
+        self::assertNull($site->page('lecon/absente'));
+        $list = $site->page('lecon');
+        self::assertNotNull($list);
+        self::assertStringContainsString('href="/lecon/mat-du-couloir"', $list->bodyHtml);
+    }
+
+    public function testHelpPageCarriesFaqData(): void
+    {
+        $page = $this->site(new ArrayPublicData(faq: [['q' => 'Faut-il un compte ?', 'a' => 'Non.']]))->page('aide');
+
+        self::assertNotNull($page);
+        self::assertSame('FAQPage', $page->jsonLd[0]['@type']);
+        self::assertSame('Faut-il un compte ?', $page->jsonLd[0]['mainEntity'][0]['name']);
+        self::assertSame('Non.', $page->jsonLd[0]['mainEntity'][0]['acceptedAnswer']['text']);
+    }
+
+    public function testLayoutCarriesTheShareTags(): void
+    {
+        $page = $this->site(new ArrayPublicData(faq: [['q' => 'Q ?', 'a' => 'R.']]))->page('aide');
+        self::assertNotNull($page);
+        $html = (new PageLayout(new SiteUrl('https://le-cercle.space')))->render($page);
+
+        foreach ([
+            '<title>Aide et questions fréquentes — Le Cercle</title>',
+            '<link rel="canonical" href="https://le-cercle.space/aide">',
+            '<link rel="alternate" hreflang="fr" href="https://le-cercle.space/aide">',
+            '<meta property="og:url" content="https://le-cercle.space/aide">',
+            '<meta property="og:image" content="https://le-cercle.space/img/le-cercle-partage.jpg">',
+            '<meta name="twitter:card" content="summary_large_image">',
+            '<script type="application/ld+json">',
+        ] as $expected) {
+            self::assertStringContainsString($expected, $html);
+        }
+        self::assertStringNotContainsString('noindex', $html);
+        self::assertStringContainsString('noindex', (new PageLayout(new SiteUrl('https://x.fr')))->render($this->site(new ArrayPublicData())->notFound()));
+    }
+}

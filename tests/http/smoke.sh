@@ -51,7 +51,9 @@ for header in 'X-Content-Type-Options: nosniff' 'X-Frame-Options: DENY' 'Referre
 done
 # Page, scripts et styles : le navigateur revérifie à chaque visite (réponse 304 si rien n'a changé).
 for path in / /js/main.js /css/styles.css; do
-    curl -s -o /dev/null -D - "$base$path" | tr -d '\r' | grep -qi '^Cache-Control: no-cache$' || fail "GET $path : en-tête « Cache-Control: no-cache » absent"
+    # Dans une variable : grep -q fermerait le tube avant la fin de curl, et pipefail y verrait un échec.
+    cache_headers=$(curl -s -o /dev/null -D - "$base$path" | tr -d '\r')
+    grep -qi '^Cache-Control: no-cache$' <<<"$cache_headers" || fail "GET $path : en-tête « Cache-Control: no-cache » absent"
 done
 api_headers=$(curl -s -o /dev/null -D - -X POST -H 'Content-Type: application/json' --data-binary '{"action":"ping"}' "$base/api/health.php" | tr -d '\r')
 grep -qi '^X-Content-Type-Options: nosniff$' <<<"$api_headers" || fail "POST /api/health.php : en-tête nosniff absent"

@@ -58,6 +58,8 @@ Modules serveur (classes, états, API, tables et règles) :
 8. [Tournois](tournois.md) : appariements, classement, états, `api/tournaments.php`.
 9. [Académie](academie.md) : leçons en base, éditeur d'administration, progression, `api/academy.php`.
 10. [Administration](administration.md) : journal et tableau de bord.
+
+11. [Pages publiques](pages-publiques.md) : pages lisibles par les moteurs de recherche et les aperçus de partage, plan du site.
 11. [Sécurité et tests](securite-et-tests.md) : menaces et réponses, niveaux de test, CI.
 
 ## Hors périmètre
