@@ -1,21 +1,41 @@
 /* Pages publiques rendues par le serveur (tournois, leçons, aide) : gabarit léger, sans le JavaScript de l'application. */
 *, *::before, *::after { box-sizing: border-box; }
+/* Sombre par défaut, comme l'application. Le thème clair choisi dans l'application (js/theme.js, mémorisé
+   dans ce navigateur) pose data-theme="clair" sur <html> : seules ces variables changent. */
+:root {
+  color-scheme: dark;
+  --pg-bg: var(--lc-ink-900);
+  --pg-ink: var(--lc-ink-100);
+  --pg-card: var(--lc-ink-800);
+  --pg-line: var(--lc-ink-600);
+  --pg-muted: var(--lc-ink-300);
+  --pg-link: var(--lc-violet-200);
+  --pg-cta-bg: var(--lc-ink-700);
+  --pg-cta-ink: var(--lc-ink-100);
+  --pg-alt: var(--lc-violet-200);
+}
+:root[data-theme="clair"] {
+  color-scheme: light;
+  --pg-bg: var(--lc-gris-50);
+  --pg-ink: var(--lc-ink-800);
+  --pg-card: #fff;
+  --pg-line: var(--lc-gris-200);
+  --pg-muted: var(--lc-gris-600);
+  --pg-link: var(--lc-violet-600);
+  --pg-cta-bg: var(--lc-violet-50);
+  --pg-cta-ink: var(--lc-ink-800);
+  --pg-alt: var(--lc-violet-700);
+}
 body {
   margin: 0;
   font: 16px/1.6 Geist, system-ui, sans-serif;
-  color: var(--lc-ink-800);
-  background: var(--lc-gris-50);
+  color: var(--pg-ink);
+  background: var(--pg-bg);
 }
-@media (prefers-color-scheme: dark) {
-  body { color: var(--lc-ink-100); background: var(--lc-ink-900); }
-  .card { background: var(--lc-ink-800); }
-  .rows li, .standing li { border-color: var(--lc-ink-600); }
-  .site-head a, .crumbs a { color: var(--lc-violet-200); }
-}
-a { color: var(--lc-violet-600); }
+a { color: var(--pg-link); }
 .site-head {
   display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
-  padding: 12px 16px; background: var(--lc-ink-900);
+  padding: 12px 16px; background: var(--lc-ink-900); border-bottom: 1px solid var(--lc-ink-700);
 }
 .site-head a { color: var(--lc-ink-100); text-decoration: none; font-weight: 500; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font: 700 20px 'Bricolage Grotesque', Geist, sans-serif; }
@@ -25,18 +45,27 @@ a { color: var(--lc-violet-600); }
   background: var(--lc-violet-500); color: #fff;
 }
 main { max-width: 760px; margin: 0 auto; padding: 24px 16px; }
-.card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 1px 3px rgb(0 0 0 / 12%); }
+.card { background: var(--pg-card); border-radius: 16px; padding: 24px; box-shadow: 0 1px 3px rgb(0 0 0 / 12%); }
 h1, h2 { font-family: 'Bricolage Grotesque', Geist, sans-serif; line-height: 1.2; }
 h1 { margin: 0 0 12px; font-size: 1.9rem; }
 h3 { margin: 24px 0 4px; }
 .crumbs { margin: 0 0 8px; font-size: .9rem; }
-.kind { margin: 0; font-weight: 600; color: var(--lc-violet-600); }
+.kind { margin: 0; font-weight: 600; color: var(--pg-link); }
 .rows, .standing { list-style: none; margin: 16px 0 0; padding: 0; }
-.rows li, .standing li { display: flex; flex-direction: column; padding: 10px 0; border-bottom: 1px solid var(--lc-gris-200); }
+.rows li, .standing li { display: flex; flex-direction: column; padding: 10px 0; border-bottom: 1px solid var(--pg-line); }
 .standing li { flex-direction: row; justify-content: space-between; }
-.meta, .hint { font-size: .9rem; color: var(--lc-gris-600); }
+.meta, .hint { font-size: .9rem; color: var(--pg-muted); }
 .hint { display: block; margin-top: 8px; }
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 16px 0; }
 .facts dt { font-weight: 600; }
 .facts dd { margin: 0; }
-.site-foot { max-width: 760px; margin: 0 auto; padding: 8px 16px 32px; font-size: .9rem; color: var(--lc-gris-600); }
+.site-foot { max-width: 760px; margin: 0 auto; padding: 8px 16px 32px; font-size: .9rem; color: var(--pg-muted); }
+
+/* Articles du blog */
+.prose h2 { margin: 32px 0 8px; font-size: 1.35rem; }
+.prose h3 { font-size: 1.1rem; }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li { margin: 4px 0; }
+.cta { margin-top: 32px; padding: 16px 20px; border-radius: 12px; background: var(--pg-cta-bg); color: var(--pg-cta-ink); }
+.cta p { margin: 0 0 8px; }
+.btn.alt { background: transparent; color: var(--pg-alt); border: 2px solid var(--lc-violet-500); padding: 6px 18px; }

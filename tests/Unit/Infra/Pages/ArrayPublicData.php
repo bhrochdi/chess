@@ -14,12 +14,14 @@ final class ArrayPublicData implements PublicData
      * @param array<string, array<string, mixed>> $details
      * @param list<array{id: string, kind: string, title: string, summary: string}> $lessons
      * @param list<array{q: string, a: string}> $faq
+     * @param list<array{slug: string, title: string, description: string, published: string, body: string}> $articles
      */
     public function __construct(
         private readonly array $tournaments = [],
         private readonly array $details = [],
         private readonly array $lessons = [],
         private readonly array $faq = [],
+        private readonly array $articles = [],
     ) {}
 
     public function tournaments(): array
@@ -40,6 +42,24 @@ final class ArrayPublicData implements PublicData
     public function faq(): array
     {
         return $this->faq;
+    }
+
+    public function articles(): array
+    {
+        return array_map(static fn(array $a): array => [
+            'slug' => $a['slug'], 'title' => $a['title'], 'description' => $a['description'], 'published' => $a['published'],
+        ], $this->articles);
+    }
+
+    public function article(string $slug): ?array
+    {
+        foreach ($this->articles as $a) {
+            if ($a['slug'] === $slug) {
+                return $a;
+            }
+        }
+
+        return null;
     }
 
     /**

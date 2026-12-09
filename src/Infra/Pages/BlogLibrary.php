@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace LeCercle\Infra\Pages;
+
+/**
+ * Les articles du blog : `catalogue.json` (slug, titre, description, date) et un fichier `<slug>.html` par article.
+ * Le HTML est écrit par l'équipe, dans le dépôt, jamais saisi par un visiteur : il est servi tel quel.
+ */
+final class BlogLibrary
+{
+    /** @var list<array{slug: string, title: string, description: string, published: string}>|null */
+    private ?array $catalogue = null;
+
+    public function __construct(private readonly string $dir) {}
+
+    /** @return list<array{slug: string, title: string, description: string, published: string}> du plus récent au plus ancien */
+    public function articles(): array
+    {
+        if ($this->catalogue !== null) {
+            return $this->catalogue;
+        }
+        $json = is_file($this->dir . '/catalogue.json') ? file_get_contents($this->dir . '/catalogue.json') : false;
+        $rows = $json === false ? null : json_decode($json, true);
+        $list = [];
+        foreach (\is_array($rows) ? $rows : [] as $row) {
+            if (!\is_array($row)) {
+                continue;
+            }
+            $slug = $row['slug'] ?? null;
+            $title = $row['title'] ?? null;
+            $description = $row['description'] ?? null;
+            $published = $row['published'] ?? null;
+            if (!\is_string($slug) || preg_match('/\A[a-z0-9-]{1,80}\z/', $slug) !== 1
+                || !\is_string($title) || !\is_string($description)
+                || !\is_string($published) || preg_match('/\A\d{4}-\d{2}-\d{2}\z/', $published) !== 1
+                || !is_file($this->dir . '/' . $slug . '.html')) {
+                continue;
+            }
+            $list[] = ['slug' => $slug, 'title' => $title, 'description' => $description, 'published' => $published];
+        }
+        usort($list, static fn(array $a, array $b): int => strcmp($b['published'], $a['published']));
+
+        return $this->catalogue = $list;
+    }
+
+    /** @return array{slug: string, title: string, description: string, published: string, body: string}|null */
+    public function find(string $slug): ?array
+    {
+        foreach ($this->articles() as $article) {
+            if ($article['slug'] === $slug) {
+                $body = file_get_contents($this->dir . '/' . $slug . '.html');
+
+                return $body === false ? null : $article + ['body' => $body];
+            }
+        }
+
+        return null;
+    }
+}

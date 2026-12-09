@@ -7,6 +7,7 @@ require __DIR__ . '/../vendor/autoload.php';
 use LeCercle\Infra\Infrastructure;
 use LeCercle\Infra\Link\GameTournamentServices;
 use LeCercle\Infra\Academy\PdoLessons;
+use LeCercle\Infra\Pages\BlogLibrary;
 use LeCercle\Infra\Pages\LiveData;
 use LeCercle\Infra\Pages\PageLayout;
 use LeCercle\Infra\Pages\PublicSite;
@@ -46,6 +47,7 @@ try {
         (new GameTournamentServices($infra))->tournaments(),
         new PdoLessons($infra->pdo()),
         __DIR__ . '/../public/index.html',
+        new BlogLibrary(__DIR__ . '/../content/blog'),
     );
     $route = trim((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH), '/');
 

@@ -1,0 +1,120 @@
+<?php
+
+declare(strict_types=1);
+
+namespace LeCercle\Tests\Unit\Infra\Pages;
+
+use LeCercle\Infra\Pages\BlogLibrary;
+use LeCercle\Infra\Pages\PublicSite;
+use LeCercle\Infra\Pages\Sitemap;
+use LeCercle\Infra\Pages\SiteUrl;
+use PHPUnit\Framework\TestCase;
+
+final class BlogTest extends TestCase
+{
+    private const DIR = __DIR__ . '/../../../../content/blog';
+
+    private const ARTICLE = [
+        'slug' => 'regles', 'title' => 'Les règles', 'description' => 'Tout savoir.', 'published' => '2026-12-09',
+        'body' => '<p>Bonjour <a href="/#/jouer/ordinateur">jouer</a>.</p>',
+    ];
+
+    public function testArticlePageAndListing(): void
+    {
+        $site = new PublicSite(new ArrayPublicData(articles: [self::ARTICLE]), new SiteUrl('https://le-cercle.space'));
+        $page = $site->page('blog/regles');
+
+        self::assertNotNull($page);
+        self::assertSame('Les règles', $page->title);
+        self::assertSame('Tout savoir.', $page->description);
+        self::assertSame('article', $page->ogType);
+        self::assertStringContainsString('<p>Bonjour <a href="/#/jouer/ordinateur">jouer</a>.</p>', $page->bodyHtml);
+        self::assertStringContainsString('href="/#/jouer/ordinateur">Jouer maintenant', $page->bodyHtml);
+        self::assertSame('BlogPosting', $page->jsonLd[0]['@type']);
+        self::assertSame('2026-12-09', $page->jsonLd[0]['datePublished']);
+        self::assertNull($site->page('blog/absent'));
+
+        $list = $site->page('blog');
+        self::assertNotNull($list);
+        self::assertStringContainsString('<a href="/blog/regles">Les règles</a>', $list->bodyHtml);
+    }
+
+    public function testSitemapListsArticlesWithTheirDate(): void
+    {
+        $xml = (new Sitemap(new ArrayPublicData(articles: [self::ARTICLE]), new SiteUrl('https://le-cercle.space')))->xml();
+
+        self::assertStringContainsString('<loc>https://le-cercle.space/blog</loc>', $xml);
+        self::assertStringContainsString('<loc>https://le-cercle.space/blog/regles</loc><lastmod>2026-12-09</lastmod>', $xml);
+    }
+
+    public function testLibraryIgnoresBrokenEntries(): void
+    {
+        $dir = sys_get_temp_dir() . '/lc-blog-' . bin2hex(random_bytes(4));
+        mkdir($dir);
+        file_put_contents($dir . '/ok.html', '<p>ok</p>');
+        file_put_contents($dir . '/catalogue.json', json_encode([
+            ['slug' => 'ok', 'title' => 'T', 'description' => 'D', 'published' => '2026-01-02'],
+            ['slug' => 'sans-fichier', 'title' => 'T', 'description' => 'D', 'published' => '2026-01-02'],
+            ['slug' => '../ok', 'title' => 'T', 'description' => 'D', 'published' => '2026-01-02'],
+            ['slug' => 'ok', 'title' => 'T', 'description' => 'D', 'published' => 'hier'],
+            'pas un objet',
+        ]));
+
+        try {
+            $library = new BlogLibrary($dir);
+            self::assertSame(['ok'], array_column($library->articles(), 'slug'));
+            self::assertSame('<p>ok</p>', $library->find('ok')['body'] ?? null);
+            self::assertNull($library->find('sans-fichier'));
+            self::assertSame([], (new BlogLibrary($dir . '/absent'))->articles());
+        } finally {
+            unlink($dir . '/ok.html');
+            unlink($dir . '/catalogue.json');
+            rmdir($dir);
+        }
+    }
+
+    public function testTheFiveArticlesAreComplete(): void
+    {
+        $library = new BlogLibrary(self::DIR);
+        $slugs = array_column($library->articles(), 'slug');
+        sort($slugs);
+
+        self::assertSame([
+            'comment-progresser-aux-echecs', 'finales-de-base-aux-echecs', 'mat-du-berger-et-comment-se-defendre',
+            'ouvertures-pour-debutants', 'regles-des-echecs',
+        ], $slugs);
+        foreach ($library->articles() as $meta) {
+            $article = $library->find($meta['slug']);
+            self::assertNotNull($article);
+            $words = str_word_count(strip_tags($article['body']), 0, 'àâçéèêëîïôûùüÿœ');
+            self::assertGreaterThanOrEqual(800, $words, $meta['slug']);
+            self::assertLessThanOrEqual(160, mb_strlen($meta['description']), $meta['slug'] . ' : description longue pour un extrait Google');
+            self::assertGreaterThan(40, mb_strlen($meta['description']), $meta['slug']);
+        }
+    }
+
+    public function testArticlesOnlyUseSafeMarkupAndWorkingInternalLinks(): void
+    {
+        $library = new BlogLibrary(self::DIR);
+        $slugs = array_column($library->articles(), 'slug');
+        $lessons = (string) file_get_contents(__DIR__ . '/../../../../sql/migrations/602-academie-contenu.sql');
+
+        foreach ($slugs as $slug) {
+            $body = $library->find($slug)['body'] ?? '';
+            self::assertSame(0, preg_match('/<(script|iframe|object|style|form)\b|\son\w+\s*=|javascript:/i', $body), $slug);
+            preg_match_all('/<(\w+)/', $body, $tags);
+            self::assertSame([], array_diff(array_unique($tags[1]), ['p', 'h2', 'h3', 'ul', 'ol', 'li', 'strong', 'a']), $slug . ' : balise inattendue');
+
+            preg_match_all('/href="([^"]*)"/', $body, $links);
+            foreach ($links[1] as $href) {
+                if (preg_match('#\A/blog/([a-z0-9-]+)\z#', $href, $m) === 1) {
+                    self::assertContains($m[1], $slugs, "$slug : lien $href");
+                } elseif (preg_match('#\A/lecon/([a-z0-9-]+)\z#', $href, $m) === 1) {
+                    self::assertStringContainsString("'" . $m[1] . "'", $lessons, "$slug : leçon $href");
+                } else {
+                    self::assertContains($href, ['/lecon', '/tournoi', '/#/jouer/ordinateur', '/#/jouer/en-ligne', '/#/jouer/a-deux'], "$slug : lien $href");
+                }
+            }
+        }
+    }
+}

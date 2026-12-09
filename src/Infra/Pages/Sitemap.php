@@ -7,7 +7,7 @@ namespace LeCercle\Infra\Pages;
 /** Plan du site (sitemap.xml) : l'accueil, les pages fixes, chaque tournoi et chaque leçon publiée. */
 final readonly class Sitemap
 {
-    private const FIXED = ['/', '/tournoi', '/lecon', '/aide'];
+    private const FIXED = ['/', '/blog', '/tournoi', '/lecon', '/aide'];
 
     public function __construct(private PublicData $data, private SiteUrl $site) {}
 
@@ -16,6 +16,9 @@ final readonly class Sitemap
         $urls = [];
         foreach (self::FIXED as $path) {
             $urls[] = [$path, null];
+        }
+        foreach ($this->data->articles() as $a) {
+            $urls[] = ['/blog/' . $a['slug'], (int) strtotime($a['published'])];
         }
         foreach ($this->data->tournaments() as $t) {
             $urls[] = ['/tournoi/' . $t['id'], $t['startedAt'] === null ? null : intdiv((int) $t['startedAt'], 1000)];

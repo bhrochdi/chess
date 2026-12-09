@@ -35,6 +35,8 @@ final readonly class PublicSite
             \count($parts) === 2 && $parts[0] === 'tournoi' => $this->tournament((string) $id),
             $parts === ['lecon'] => $this->lessonList(),
             \count($parts) === 2 && $parts[0] === 'lecon' => $this->lesson((string) $id),
+            $parts === ['blog'] => $this->blogList(),
+            count($parts) === 2 && $parts[0] === 'blog' => $this->article((string) $id),
             $parts === ['aide'] => $this->help(),
             default => null,
         };
@@ -166,6 +168,51 @@ final readonly class PublicSite
         }
 
         return null;
+    }
+
+    private function blogList(): Page
+    {
+        $rows = '';
+        foreach ($this->data->articles() as $a) {
+            $rows .= '<li><a href="/blog/' . PageLayout::e($a['slug']) . '">' . PageLayout::e($a['title']) . '</a>'
+                . '<span class="meta">' . PageLayout::e($a['description']) . '</span></li>';
+        }
+
+        return new Page(
+            '/blog',
+            'Blog d’échecs : règles, ouvertures, finales et progression',
+            'Le blog du Cercle : règles des échecs, ouvertures pour débutants, mat du berger, finales de base et conseils pour progresser.',
+            '<section class="card"><h1>Le blog du Cercle</h1>'
+            . '<p>Des guides clairs pour débuter aux échecs, comprendre les ouvertures et progresser, avec des liens vers les leçons et les parties.</p>'
+            . ($rows === '' ? '' : "<ul class=\"rows\">$rows</ul>") . '</section>',
+        );
+    }
+
+    private function article(string $slug): ?Page
+    {
+        $a = $this->data->article($slug);
+        if ($a === null) {
+            return null;
+        }
+        $e = PageLayout::e(...);
+        $path = '/blog/' . $slug;
+        $date = '<time datetime="' . $e($a['published']) . '">' . $e(date("d/m/Y", (int) strtotime($a["published"]))) . '</time>';
+        $cta = '<aside class="cta"><p><strong>À toi de jouer.</strong> Mets ces idées en pratique : une partie contre l’ordinateur ne demande ni compte ni inscription.</p>'
+            . '<p><a class="btn" href="/#/jouer/ordinateur">Jouer maintenant</a> <a class="btn alt" href="/lecon">Voir les leçons de l’Académie</a></p></aside>';
+
+        return new Page(
+            $path,
+            $a['title'],
+            $a['description'],
+            '<article class="card prose"><p class="crumbs"><a href="/blog">Blog</a></p><h1>' . $e($a['title']) . '</h1>'
+            . '<p class="meta">Publié le ' . $date . '</p>' . $a['body'] . $cta . '</article>',
+            [['@context' => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => $a['title'], 'description' => $a['description'],
+                'datePublished' => $a['published'], 'inLanguage' => 'fr', 'mainEntityOfPage' => $this->site->to($path),
+                'image' => [$this->site->to('/img/le-cercle-partage.jpg')],
+                'author' => ['@type' => 'Organization', 'name' => 'Le Cercle'],
+                'publisher' => ['@type' => 'Organization', 'name' => 'Le Cercle', 'url' => $this->site->to('/')]]],
+            'article',
+        );
     }
 
     private function help(): Page

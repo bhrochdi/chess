@@ -15,6 +15,7 @@ final readonly class LiveData implements PublicData
         private TournamentService $tournaments,
         private LessonLibrary $lessons,
         private string $helpHtmlFile,
+        private BlogLibrary $blog,
     ) {}
 
     public function tournaments(): array
@@ -46,5 +47,15 @@ final readonly class LiveData implements PublicData
         $html = is_file($this->helpHtmlFile) ? file_get_contents($this->helpHtmlFile) : false;
 
         return $html === false ? [] : HelpFaq::fromHtml($html);
+    }
+
+    public function articles(): array
+    {
+        return $this->blog->articles();
+    }
+
+    public function article(string $slug): ?array
+    {
+        return $this->blog->find($slug);
     }
 }
