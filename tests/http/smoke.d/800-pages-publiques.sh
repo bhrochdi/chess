@@ -15,7 +15,8 @@ for path in /tournoi /lecon /aide /lecon/mat-du-couloir; do
     grep -q '<meta property="og:title"' <<<"$page" || fail "GET $path : Open Graph absent"
     grep -qi '^Set-Cookie:' <<<"$page" && fail "GET $path : cookie posé par une page publique"
 done
-curl -s "$base/aide" | grep -q '"@type":"FAQPage"' || fail "GET /aide : données FAQPage absentes"
+help_page=$(curl -s "$base/aide")
+grep -q '"@type":"FAQPage"' <<<"$help_page" || fail "GET /aide : données FAQPage absentes"
 
 expect_status 404 GET /tournoi/t000000000000
 expect_status 404 GET /lecon/absente
