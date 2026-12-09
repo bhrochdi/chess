@@ -282,13 +282,43 @@ terminées.
 leçon guidée lui fait trouver les coups clés lui-même, et la progression
 enregistrée dit ce qu'il a déjà vu.
 
-**Garanties du serveur :** les leçons restent sur le serveur, hors de la racine
-web ; la réponse attendue n'est jamais envoyée avant d'être trouvée ou
+**Garanties du serveur :** les leçons restent en base, jamais servies telles
+quelles ; la réponse attendue n'est jamais envoyée avant d'être trouvée ou
 demandée ; on ne saute pas une question sans y répondre ou sans avoir épuisé
 trois essais ; la progression est liée au compte et disparaît avec lui. Un
 invité n'a pas accès à l'Académie, faute d'identité durable.
 
-**Code :** `src/Academy/`, `content/academy/`, `api/academy.php` ;
-`public/js/views/academy.js`.
+**Code :** `src/Academy/`, `api/academy.php` ; `public/js/views/academy.js`.
 
 **Détail :** [Académie](academie.md).
+
+## UC12 — Écrire une leçon de l'Académie
+
+**Acteur :** administrateur. **Vue :** menu du compte → « Administration »
+(`#/admin`) → « Leçons de l'Académie ».
+
+L'administrateur crée une leçon, lui donne un titre, un genre, un résumé et
+une position de départ, puis écrit ses étapes : un texte, les coups joués au
+début de l'étape et, pour une question, les coups acceptés, un indice et la
+réponse de l'adversaire. Un petit échiquier sous chaque étape montre la
+position atteinte. La leçon naît en brouillon : il la teste comme un membre,
+puis la publie. Il range les leçons d'un genre avec ↑ et ↓, repasse une leçon
+en brouillon pour la retirer de l'Académie, et ne supprime qu'un brouillon.
+
+**Pourquoi :** le nombre de leçons va beaucoup grandir ; les ranger toutes en
+base et les écrire sur le site évite de passer par des fichiers et un outil en
+ligne de commande.
+
+**Garanties du serveur :** chaque enregistrement rejoue la leçon coup par
+coup, brouillon compris : un coup illégal ou un coup noté à l'anglaise dans un
+texte est refusé en nommant l'étape ; un mat oublié dans les coups acceptés est
+signalé. Un brouillon n'est visible que des administrateurs. Modifier une
+leçon publiée garde la progression des membres, ramenée au besoin à la
+dernière étape. Chaque création, modification, publication et suppression va
+au journal d'administration.
+
+**Code :** `src/Academy/` (`LessonEditor`, `LessonForm`, `LessonCheck`,
+`MoveText`), `src/Infra/Academy/PdoLessons.php`, `api/academy.php` ;
+`public/js/views/admin-lessons.js`.
+
+**Détail :** [Académie](academie.md#éditeur-des-leçons).

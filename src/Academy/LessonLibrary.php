@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace LeCercle\Academy;
 
-/** Les leçons publiées, dans l'ordre du catalogue. */
+/** Les leçons publiées, par genre puis dans l'ordre choisi par l'administration. */
 interface LessonLibrary
 {
     /** @return list<Lesson> */
     public function all(): array;
 
-    public function find(string $id): ?Lesson;
+    /** Une leçon publiée ; un brouillon seulement si $withDrafts (administrateur qui la teste). */
+    public function find(string $id, bool $withDrafts = false): ?Lesson;
 }

@@ -135,6 +135,9 @@ docker compose exec db sh /docker-entrypoint-initdb.d/02-test-database.sh
    dépôt (`src/`, `vendor/`, `sql/`…) n'est accessible. Les lignes `Header`
    posent les en-têtes de sécurité de la page (module `mod_headers`, actif par
    défaut sous WampServer) ; les mêmes figurent dans `docker/php/apache-site.conf`.
+   Le bloc `FilesMatch` fait revérifier la page, les scripts et les styles à
+   chaque visite : après une mise à jour, le navigateur prend les nouveaux
+   fichiers sans rechargement forcé.
    ```
    <VirtualHost *:80>
        ServerName le-cercle.localhost
@@ -148,6 +151,9 @@ docker compose exec db sh /docker-entrypoint-initdb.d/02-test-database.sh
            Header always set X-Frame-Options "DENY"
            Header always set Referrer-Policy "same-origin"
            Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+           <FilesMatch "\.(html|js|css)$">
+               Header set Cache-Control "no-cache"
+           </FilesMatch>
        </Directory>
        <Directory "c:/wamp64/www/le-cercle/api">
            Options -Indexes
@@ -213,10 +219,7 @@ src/
   Shared/                 ports communs : horloge, session, transactions, exceptions
   Infra/                  PDO, HTTP, session PHP, horloge système, liens entre modules
 sql/migrations/           migrations numérotées, seule source du schéma
-content/academy/          leçons de l'Académie en JSON, lues par le serveur (hors racine web)
-  sources/                leurs sources, coups en notation algébrique
 bin/migrate.php           applique les migrations
-bin/academy-lesson.php    écrit une leçon de l'Académie à partir de sa source
 tests/                    Unit/, Integration/, http/, front/
 docker/                   image PHP/Apache, hôte Apache, pile du test de fumée
 docs/                     architecture, plan de test manuel, bannière

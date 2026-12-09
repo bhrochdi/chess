@@ -7,15 +7,23 @@ namespace LeCercle\Tests\Support;
 use LeCercle\Academy\Lesson;
 use LeCercle\Academy\LessonLibrary;
 
-/** Double de test : leçons fournies en mémoire, dans l'ordre donné. */
+/** Double de test : leçons publiées fournies en mémoire, dans l'ordre donné. */
 final class ArrayLessonLibrary implements LessonLibrary
 {
     /** @var list<Lesson> */
     private array $lessons;
 
+    /** @var array<string, Lesson> brouillons, trouvés seulement avec $withDrafts */
+    private array $drafts = [];
+
     public function __construct(Lesson ...$lessons)
     {
         $this->lessons = array_values($lessons);
+    }
+
+    public function addDraft(Lesson $lesson): void
+    {
+        $this->drafts[$lesson->id] = $lesson;
     }
 
     public function all(): array
@@ -23,7 +31,7 @@ final class ArrayLessonLibrary implements LessonLibrary
         return $this->lessons;
     }
 
-    public function find(string $id): ?Lesson
+    public function find(string $id, bool $withDrafts = false): ?Lesson
     {
         foreach ($this->lessons as $lesson) {
             if ($lesson->id === $id) {
@@ -31,6 +39,6 @@ final class ArrayLessonLibrary implements LessonLibrary
             }
         }
 
-        return null;
+        return $withDrafts ? $this->drafts[$id] ?? null : null;
     }
 }

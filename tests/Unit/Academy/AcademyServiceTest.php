@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LeCercle\Tests\Unit\Academy;
 
 use LeCercle\Academy\AcademyService;
+use LeCercle\Academy\Lesson;
 use LeCercle\Academy\Progress;
 use LeCercle\Shared\ForbiddenException;
 use LeCercle\Shared\NotFoundException;
@@ -211,5 +212,63 @@ final class AcademyServiceTest extends TestCase
 
         $this->expectException(NotFoundException::class);
         $this->service->open('retiree');
+    }
+
+    /** Une leçon raccourcie sous l'étape atteinte : le membre reprend à la dernière étape et peut finir. */
+    public function testShrunkLessonCanStillBeFinished(): void
+    {
+        $t = $this->f->clock->now();
+        $this->f->progress->save(new Progress(AcademyFixture::ALICE, 'texte', 7, 2, 0, $t, $t, null));
+
+        self::assertSame(0, $this->service->open('texte')['index']);
+        self::assertTrue($this->service->advance('texte', 0)['finished']);
+    }
+
+    /** Une leçon dépubliée disparaît pour le membre ; sa progression reste. */
+    public function testUnpublishedLessonHiddenProgressKept(): void
+    {
+        $t = $this->f->clock->now();
+        $kept = new Progress(AcademyFixture::ALICE, 'retiree', 1, 0, 0, $t, $t, null);
+        $this->f->progress->save($kept);
+
+        try {
+            $this->service->open('retiree');
+            self::fail('Leçon introuvable attendue.');
+        } catch (NotFoundException $e) {
+            self::assertSame('Leçon introuvable.', $e->getMessage());
+        }
+        self::assertEquals($kept, $this->f->progress->find(AcademyFixture::ALICE, 'retiree'));
+        self::assertNotContains('retiree', array_column($this->service->catalogue(), 'id'));
+    }
+
+    public function testAdminOpensDraftMemberDoesNot(): void
+    {
+        $t = AcademyFixture::texte();
+        $this->f->library->addDraft(new Lesson('brouillon', $t->kind, $t->title, $t->summary, $t->fen, $t->orientation, $t->steps));
+
+        try {
+            $this->service->open('brouillon');
+            self::fail('Un membre ne voit pas un brouillon.');
+        } catch (NotFoundException) {
+        }
+        $this->f->session->logIn(AcademyFixture::ADMIN);
+        self::assertSame('brouillon', $this->service->open('brouillon')['lessonId']);
+    }
+
+    /** La carte d'une leçon montre la position de sa première question, jamais la réponse. */
+    public function testCatalogueGivesFirstQuestionPosition(): void
+    {
+        $deux = $this->service->catalogue()[0];
+
+        self::assertSame('rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2', $deux['fen']);
+        self::assertSame('white', $deux['orientation']);
+    }
+
+    public function testCatalogueFenOfLessonWithoutQuestion(): void
+    {
+        $texte = $this->service->catalogue()[2];
+
+        self::assertSame('texte', $texte['id']);
+        self::assertSame(AcademyFixture::START, $texte['fen']);
     }
 }

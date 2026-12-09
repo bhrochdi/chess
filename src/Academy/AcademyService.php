@@ -37,13 +37,25 @@ final class AcademyService
         private readonly Clock $clock,
     ) {}
 
-    /** @return list<array{id: string, kind: string, title: string, summary: string, steps: int, status: string, stepReached: int}> */
+    /**
+     * Les leçons publiées, avec la position montrée sur leur carte : celle de la
+     * première question (avant d'y répondre), ou de la dernière étape sans question.
+     *
+     * @return list<array{id: string, kind: string, title: string, summary: string, steps: int, status: string, stepReached: int, fen: string, orientation: string}>
+     */
     public function catalogue(): array
     {
         $rows = $this->byLesson($this->member());
         $list = [];
         foreach ($this->lessons->all() as $lesson) {
             $p = $rows[$lesson->id] ?? null;
+            $card = $lesson->count() - 1;
+            foreach ($lesson->steps as $i => $step) {
+                if ($step->find !== null) {
+                    $card = $i;
+                    break;
+                }
+            }
             $list[] = [
                 'id' => $lesson->id,
                 'kind' => $lesson->kind->value,
@@ -52,6 +64,8 @@ final class AcademyService
                 'steps' => $lesson->count(),
                 'status' => $p === null ? 'nouveau' : ($p->finished() ? 'termine' : 'en-cours'),
                 'stepReached' => $p === null ? 0 : min($p->stepReached, $lesson->count()),
+                'fen' => $this->frames->of($lesson)[$card]->shownFen,
+                'orientation' => $lesson->orientation,
             ];
         }
 
@@ -181,10 +195,10 @@ final class AcademyService
     private function load(string $lessonId): array
     {
         $member = $this->member();
-        $lesson = $this->lessons->find($lessonId) ?? throw new NotFoundException(self::NOT_FOUND);
+        $lesson = $this->lessons->find($lessonId, $member->isAdmin()) ?? throw new NotFoundException(self::NOT_FOUND);
         $p = $this->progress->find($member->id, $lesson->id) ?? Progress::start($member->id, $lesson->id, $this->clock->now());
 
-        return [$lesson, $p];
+        return [$lesson, $p->fitTo($lesson->count())];
     }
 
     /** @return array<string, Progress> */

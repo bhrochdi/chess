@@ -23,7 +23,7 @@ final class AcademyControllerTest extends TestCase
     private function respond(string $json): JsonResponse
     {
         return (new HttpKernel(new ExceptionMapper(fn() => null)))
-            ->handle('POST', $json, fn() => (new AcademyController($this->f->service()))->routes());
+            ->handle('POST', $json, fn() => (new AcademyController($this->f->service(), $this->f->editor()))->routes());
     }
 
     /** @return array{int, array<string, mixed>} */
@@ -102,5 +102,50 @@ final class AcademyControllerTest extends TestCase
         [$status] = $this->call('{"action":"step","lessonId":"deux","index":"0"}');
 
         self::assertSame(422, $status);
+    }
+
+    public function testAdminActionsRefusedToMembers(): void
+    {
+        foreach (['adminList', 'create', 'preview', 'delete'] as $action) {
+            [$status, $body] = $this->call(json_encode(['action' => $action, 'lessonId' => 'x', 'lesson' => []], JSON_THROW_ON_ERROR));
+            self::assertSame(403, $status, $action);
+            self::assertSame('Action réservée aux administrateurs.', $body['error']);
+        }
+    }
+
+    public function testAdminCreatesThenLists(): void
+    {
+        $this->f->session->logIn(AcademyFixture::ADMIN);
+        $lesson = ['kind' => 'cours', 'title' => 'Essai', 'summary' => 'S', 'fen' => AcademyFixture::START, 'orientation' => 'white',
+            'steps' => [['type' => 'question', 'text' => 'À toi.', 'accept' => 'e4', 'hint' => 'Le pion du roi.', 'reply' => '']]];
+
+        [$status, $body] = $this->call(json_encode(['action' => 'create', 'lesson' => $lesson], JSON_THROW_ON_ERROR));
+        self::assertSame(200, $status);
+        self::assertSame('essai', $body['lesson']['id']);
+
+        [, $body] = $this->call('{"action":"adminList"}');
+        self::assertSame(['essai'], array_column($body['lessons'], 'id'));
+    }
+
+    public function testMissingLessonIs422(): void
+    {
+        $this->f->session->logIn(AcademyFixture::ADMIN);
+        [$status, $body] = $this->call('{"action":"create"}');
+
+        self::assertSame(422, $status);
+        self::assertSame('Paramètre « lesson » manquant ou invalide.', $body['error']);
+    }
+
+    public function testPreviewSendsLegalMovesWithTheirSan(): void
+    {
+        $this->f->session->logIn(AcademyFixture::ADMIN);
+        $lesson = ['kind' => 'cours', 'title' => 'Essai', 'summary' => 'S', 'fen' => AcademyFixture::START, 'orientation' => 'white',
+            'steps' => [['type' => 'question', 'text' => 'À toi.', 'accept' => 'e4', 'hint' => 'Le pion du roi.', 'reply' => '']]];
+
+        [$status, $body] = $this->call(json_encode(['action' => 'preview', 'lesson' => $lesson], JSON_THROW_ON_ERROR));
+
+        self::assertSame(200, $status);
+        self::assertSame('e4', $body['preview']['steps'][0]['legal']['e2e4']);
+        self::assertSame('Nf6', $body['preview']['steps'][0]['replyLegal']['g8f6']);
     }
 }

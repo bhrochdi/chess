@@ -117,7 +117,12 @@ Racine web : Apache sert `public/` et, sous l'alias `/api`, le
 dossier `api/` (`docker/php/apache-site.conf` ; hôte virtuel équivalent pour
 WampServer dans le [README](../../README.md#wampserver)). `src/`, `vendor/`, `sql/`, `tests/` et le reste
 du dépôt ne sont pas sous la racine web ; `api/.htaccess` répond 404 pour
-`api/config*.php`. `tests/http/smoke.sh` le vérifie.
+`api/config*.php`. La page, les scripts et les styles sont servis avec
+`Cache-Control: no-cache` (`docker/php/apache-site.conf`,
+`deploy/ovh/public.htaccess`, hôte virtuel du README) : le navigateur les
+revérifie à chaque visite et reçoit 304 s'ils n'ont pas changé, si bien
+qu'une mise à jour s'affiche sans rechargement forcé. `tests/http/smoke.sh`
+vérifie le 404 et cet en-tête.
 
 # Contrats communs des API
 
@@ -125,7 +130,7 @@ Toutes les ressources suivent les mêmes règles.
 
 1. Un point d'entrée par ressource : `api/games.php`, `rooms.php`,
    `direct-messages.php`, `game-comments.php`, `tournaments.php`, `auth.php`,
-   `admin.php`. Le
+   `admin.php`, `academy.php`. Le
    fichier construit le graphe d'objets et passe `(new <Ressource>Controller(...))->routes()`
    à `HttpKernel::serve`. Le contrôleur est dans
    `src/Infra/Http/Api/<Ressource>Controller.php` : il associe chaque action à

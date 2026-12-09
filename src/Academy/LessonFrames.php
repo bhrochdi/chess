@@ -73,6 +73,23 @@ final class LessonFrames
         return array_map(static fn(Move $m): string => $m->toUci(), $this->moves->legalMoves($p));
     }
 
+    /** @return array<string, string> coups légaux de la position, UCI vers SAN */
+    public function legalSan(Position $p): array
+    {
+        $legal = [];
+        foreach ($this->moves->legalMoves($p) as $move) {
+            $legal[$move->toUci()] = $this->san->format($p, $move);
+        }
+
+        return $legal;
+    }
+
+    /** Position d'après un coup ; null si le coup est illégal. */
+    public function after(Position $p, string $uci): ?Position
+    {
+        return $this->play($p, $uci)[0] ?? null;
+    }
+
     public function inCheck(Position $p): bool
     {
         return $this->moves->isInCheck($p);

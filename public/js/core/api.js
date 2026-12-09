@@ -9,6 +9,12 @@ class ApiError extends Error {
   }
 }
 
+/* Page quittée (rechargement, autre site) : le navigateur coupe les requêtes en cours. Leur échec ne dit rien
+   du serveur ; l'annoncer ferait surgir « Serveur injoignable. » au moment où la page s'en va. */
+let pageLeaving = false;
+window.addEventListener('pagehide', () => { pageLeaving = true; });
+window.addEventListener('pageshow', () => { pageLeaving = false; });   // retour depuis le cache de l'historique
+
 // Seule une interaction récente prolonge la session, jamais le polling seul.
 let lcActivity = false;
 for (const event of ['pointerdown', 'keydown', 'wheel']) {
@@ -32,11 +38,13 @@ async function api(resource, action, payload = {}) {
       body: JSON.stringify(Object.assign({ action }, payload))
     });
   } catch (e) {
+    if (pageLeaving) return new Promise(() => {});   // la page s'en va : rien à annoncer, rien à attendre
     throw new ApiError(0, 'Serveur injoignable.');
   }
   let body = null;
   try { body = await res.json(); } catch (e) { /* corps illisible */ }
   if (!res.ok || !body || body.ok !== true) {
+    if (pageLeaving) return new Promise(() => {});   // réponse coupée pendant sa lecture
     throw new ApiError(res.status, (body && body.error) || 'Erreur du serveur (' + res.status + ').');
   }
   return body;

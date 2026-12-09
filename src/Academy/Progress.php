@@ -62,6 +62,19 @@ final readonly class Progress
         return new self($this->userId, $this->lessonId, 0, 0, $this->solutionsShown, $this->startedAt, $now, $this->finishedAt);
     }
 
+    /**
+     * Progression ajustée à une leçon raccourcie par l'administration : un
+     * membre en cours reprend à la dernière étape, une leçon finie le reste.
+     */
+    public function fitTo(int $count): self
+    {
+        $step = min($this->stepReached, $this->finished() ? $count : $count - 1);
+
+        return $step === $this->stepReached
+            ? $this
+            : new self($this->userId, $this->lessonId, $step, 0, $this->solutionsShown, $this->startedAt, $this->updatedAt, $this->finishedAt);
+    }
+
     public function finished(): bool
     {
         return $this->finishedAt !== null;

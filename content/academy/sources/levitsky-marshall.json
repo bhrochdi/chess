@@ -1,9 +1,0 @@
-{"id":"levitsky-marshall","kind":"partie","title":"Levitsky contre Marshall","orientation":"black",
-"summary":"Breslau, 1912 : Frank Marshall offre sa dame sur trois cases à la fois, et les Blancs abandonnent.",
-"steps":[
-{"text":"Breslau, 1912. Frank Marshall joue les Noirs contre Stepan Levitsky. Les Noirs développent leurs pièces vite, quitte à accepter un pion isolé en d5.","play":"1.d4 e6 2.e4 d5 3.Nc3 c5 4.Nf3 Nc6 5.exd5 exd5 6.Be2 Nf6 7.O-O Be7 8.Bg5 O-O 9.dxc5 Be6 10.Nd4 Bxc5 11.Nxe6 fxe6"},
-{"text":"La colonne f est ouverte pour les tours noires. Le jeu s'anime, et les Noirs ramassent un pion.","play":"12.Bg4 Qd6 13.Bh3 Rae8 14.Qd2 Bb4 15.Bxf6 Rxf6 16.Rad1 Qc5 17.Qe2 Bxc3 18.bxc3 Qxc3 19.Rxd5 Nd4 20.Qh5 Ref8 21.Re5 Rh6 22.Qg5"},
-{"text":"À toi : prends le fou h3.","find":{"accept":"Rxh3","hint":"Ta tour h6 est sur la colonne h.","then":"Rc5"}},
-{"text":"La tour blanche attaque ta dame. À toi : le coup de la « pluie d'or ».","find":{"accept":"Qg3","hint":"Place ta dame là où trois pièces blanches peuvent la prendre."}},
-{"text":"Les Blancs abandonnent. Si 24.hxg3, Ce2# ; si 24.fxg3, Ce2+ 25.Rh1 Txf1# ; si 24.Dxg3, Ce2+ suivi de Cxg3 gagne une pièce. Selon la légende, les spectateurs ont jeté des pièces d'or sur l'échiquier. À retenir : un sacrifice se juge à ce qui arrive après chaque prise possible."}
-]}

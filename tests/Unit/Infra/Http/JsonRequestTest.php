@@ -21,6 +21,7 @@ final class JsonRequestTest extends TestCase
         self::assertSame(3, $request->int('n'));
         self::assertTrue($request->bool('flag'));
         self::assertSame(['base' => 300], $request->optionalArray('tc'));
+        self::assertSame(['base' => 300], $request->array('tc'));
         self::assertNull($request->optionalString('x'));
     }
 
@@ -47,6 +48,8 @@ final class JsonRequestTest extends TestCase
         yield 'optionalString sur un entier' => [$body, static fn(JsonRequest $r): ?string => $r->optionalString('n'), 'n'];
         yield 'optionalInt sur une chaîne' => [$body, static fn(JsonRequest $r): ?int => $r->optionalInt('id'), 'id'];
         yield 'optionalArray sur une chaîne' => [$body, static fn(JsonRequest $r): ?array => $r->optionalArray('id'), 'id'];
+        yield 'array sur une chaîne' => [$body, static fn(JsonRequest $r): array => $r->array('id'), 'id'];
+        yield 'array absent' => [$body, static fn(JsonRequest $r): array => $r->array('absent'), 'absent'];
     }
 
     /** @param \Closure(JsonRequest): mixed $read */

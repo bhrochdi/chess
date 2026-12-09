@@ -74,6 +74,12 @@ final readonly class JsonRequest
         return $value === null || \is_int($value) ? $value : throw self::invalid($key);
     }
 
+    /** @return array<mixed> */
+    public function array(string $key): array
+    {
+        return $this->optionalArray($key) ?? throw self::invalid($key);
+    }
+
     /** @return array<mixed>|null */
     public function optionalArray(string $key): ?array
     {

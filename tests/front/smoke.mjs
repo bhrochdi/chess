@@ -150,6 +150,10 @@ async function http() {
   await wait('#view-admin.active');
   await waitText('#admStats', 'Comptes');
 
+  S('administration : adresse inconnue');
+  await page.goto(BASE_URL + '#/admin/inconnu');
+  await until(page, () => location.hash === '#/admin' && !document.querySelector('#admTopics').hidden, null, { timeout: T });
+
   S('aide : sommaire');
   await nav('aide', 'aide');
   await page.click('.help-toc a[href="#/aide/faq"]');
@@ -223,14 +227,41 @@ async function http() {
 
   S('admin');
   await account('#menuAdmin', 'admin');
+  await waitText('#admStats', 'Comptes');
+  await page.click('#admTopics a[href="#/admin/salons"]');
+  await wait('#admBack', { state: 'visible' });
   await page.fill('#admRoomName', 'Analyses');
   await page.click('#admRoomCreate');
   await waitText('#admRooms', 'Analyses');
-  await waitText('#admLog', 'Création du salon « Analyses »');
-  await waitText('#admStats', 'Comptes');
+  // Un sujet a son adresse : un rechargement y revient, avec ses seules cartes.
+  await page.goto(BASE_URL + '#/admin/tournois');
+  // Rechargé en plein chargement : les requêtes coupées ne doivent afficher aucune alerte.
+  await page.reload();
+  await wait('#admTournNom', { state: 'visible' });
+  await wait('#admRoomName', { state: 'hidden' });
   await page.fill('#admTournNom', 'Tournoi fumée');
   await page.click('#admTournCreate');
   await waitText('#admTournList', 'Tournoi fumée');
+
+  S('éditeur de leçon : échiquier');
+  await page.click('#admBack');
+  await page.click('#admTopics a[href="#/admin/lecons"]');
+  await page.click('#admLessonNew');
+  await wait('#view-admin-lecon.active');
+  const play = '#lessonEdSteps .lesson-step input[data-f="play"]';
+  const sq = (name) => `#lessonEdSteps .lesson-step .board.playable .sq[aria-label="${name}"]`;
+  await page.click(play);
+  await page.click(sq('e2'));
+  await page.click(sq('e4'));
+  await until(page, (sel) => document.querySelector(sel).value === 'e4', play, { timeout: T });
+  // La position suivante vient du serveur : l'échiquier rejoue une fois l'aperçu revenu.
+  await page.click(sq('e7'));
+  await page.click(sq('e5'));
+  await until(page, (sel) => document.querySelector(sel).value === 'e4 e5', play, { timeout: T });
+  await page.click('#lessonEdSteps .lesson-step textarea');
+  await until(page, () => !document.querySelector('#lessonEdSteps .lesson-step .board').classList.contains('playable')
+    && document.querySelector('#lessonEdSteps .lesson-step-caption').textContent === '', null, { timeout: T });
+  await account('#menuAdmin', 'admin');
 
   S('tournois');
   await nav('tournois', 'tournois');
@@ -254,15 +285,16 @@ async function http() {
   await nav('academie', 'academie');
   await waitText('#acadGroups', 'Parties de maîtres');
   await page.locator('#acadGroups .acad-kind', { hasText: 'Cours' }).click();
-  await waitText('#acadGroups', 'Le mat du couloir');
+  // Les leçons sont sur un anneau : la première nouvelle est devant.
+  await waitText('#acadGroups .lesson-ring .ring-card.front', 'Le mat du couloir');
   // Ouverture refusée par le serveur : le message s'affiche sous la liste, sans erreur de page.
   await page.route('**/api/academy.php', (route) => (route.request().postData() || '').includes('"open"')
     ? route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":false,"error":"Ouverture refusée (test)."}' })
     : route.continue());
-  await page.locator('#acadGroups button', { hasText: 'Commencer' }).first().click();
+  await page.click('#acadGroups .ring-card.front button');
   await waitText('#acadError', 'Ouverture refusée (test).');
   await page.unroute('**/api/academy.php');
-  await page.locator('#acadGroups button', { hasText: 'Commencer' }).first().click();
+  await page.click('#acadGroups .ring-card.front button');
   await waitText('#acadStep', 'Étape 1 / 5');
   await until(page, () => location.hash.startsWith('#/lecon/'), null, { timeout: T });
   for (const n of [2, 3, 4]) {
@@ -286,15 +318,18 @@ async function http() {
   await page.click('#acadBack');
   await waitText('#acadGroups', 'Terminée');
   await until(page, () => location.hash === '#/academie/cours', null, { timeout: T });
+  // Dans une catégorie, le bandeau laisse la place à l'anneau ; le bouton dessous ramène aux tuiles.
+  await until(page, () => $('acadIntroCard').hidden && $('acadGroups').querySelector('h2').textContent === 'Cours', null, { timeout: T });
   await page.click('#acadGroups .acad-back');
   await waitText('#acadGroups', '1 / 10 terminée');
+  await until(page, () => !$('acadIntroCard').hidden, null, { timeout: T });
   await account('#menuProfile', 'profile');
   await waitText('#profileAcademy', '1 leçon terminée sur ');
 
   S('déconnexion');
   await nav('academie', 'academie');
   await page.locator('#acadGroups .acad-kind', { hasText: 'Pièges' }).click();
-  await page.locator('#acadGroups button', { hasText: 'Commencer' }).first().click();
+  await page.click('#acadGroups .ring-card.front button');
   await waitText('#acadStep', 'Étape 1 /');
   await nav('jouer', 'play');
   await page.waitForTimeout(9000);
@@ -445,6 +480,7 @@ async function duel() {
   await R.text('#profileLine', 'ADMIN');
   await pageR.click('#accountBtn');
   await pageR.click('#menuAdmin');
+  await pageR.click('#admTopics a[href="#/admin/tournois"]');
   await pageR.fill('#admTournNom', 'Coupe duel');
   await pageR.click('#admTournCreate');
   await R.text('#admTournDetail', 'Coupe duel');
@@ -466,6 +502,7 @@ async function duel() {
   await pageR.click('.mainnav a[data-nav=jouer]');
   await pageR.click('#accountBtn');
   await pageR.click('#menuAdmin');
+  await pageR.click('#admTopics a[href="#/admin/tournois"]');
   // Ligne du tournoi visé : déjà sélectionné, son bouton affiche « ✓ Géré » et non « Gérer ».
   await pageR.locator('#admTournList tr', { hasText: 'Coupe duel' }).locator('button', { hasText: /Gér/ }).click();
   await R.text('#admTournDetail', '0-1');
