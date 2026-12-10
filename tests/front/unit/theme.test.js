@@ -1,0 +1,111 @@
+// Thème clair ou sombre (js/theme.js) : sombre tant que rien n'est choisi, le bouton bascule et le choix est gardé.
+const storage = {};
+let storageBroken = false;
+const nightCss = { disabled: false };
+let button = null;
+let ready = null;
+
+const makeButton = () => {
+  const el = { attrs: {}, title: '', listeners: {} };
+  el.setAttribute = (name, value) => { el.attrs[name] = value; };
+  el.addEventListener = (type, fn) => { el.listeners[type] = fn; };
+  return el;
+};
+
+Object.assign(globalThis, {
+  localStorage: {
+    getItem: (k) => { if (storageBroken) throw new Error('stockage refusé'); return k in storage ? storage[k] : null; },
+    setItem: (k, v) => { if (storageBroken) throw new Error('stockage refusé'); storage[k] = String(v); },
+  },
+  document: {
+    documentElement: { dataset: {} },
+    getElementById: (id) => (id === 'nightCss' ? nightCss : id === 'btnTheme' ? button : null),
+    addEventListener: (type, fn) => { if (type === 'DOMContentLoaded') ready = fn; },
+  },
+});
+loadScript('public/js/theme.js');
+
+const root = () => document.documentElement.dataset.theme;
+/* Page « ouverte » avec un bouton neuf : DOMContentLoaded branche le clic et réapplique le thème gardé. */
+function openPage() {
+  button = makeButton();
+  nightCss.disabled = false;
+  ready();
+  return button;
+}
+const reset = () => { for (const k of Object.keys(storage)) delete storage[k]; storageBroken = false; };
+
+test('Aucun choix gardé : thème sombre, feuille du salon de nuit active', () => {
+  reset();
+  const b = openPage();
+  assertEqual(root(), 'nuit');
+  assertEqual(nightCss.disabled, false);
+  assertEqual(b.attrs['aria-pressed'], 'true');
+  assertEqual(b.title.startsWith('Thème sombre'), true);
+});
+
+test('Valeur gardée inconnue ou abîmée : sombre', () => {
+  for (const value of ['', 'sombre', 'dark', 'CLAIR', 'null']) {
+    reset();
+    storage['lecercle.theme'] = value;
+    assertEqual(readThemePref(), 'nuit', JSON.stringify(value));
+  }
+});
+
+test('Un clic passe en clair : feuille coupée, bouton relâché, choix gardé', () => {
+  reset();
+  const b = openPage();
+  b.listeners.click();
+  assertEqual(root(), 'clair');
+  assertEqual(nightCss.disabled, true);
+  assertEqual(b.attrs['aria-pressed'], 'false');
+  assertEqual(b.title.startsWith('Thème clair'), true);
+  assertEqual(storage['lecercle.theme'], 'clair');
+});
+
+test('Un second clic revient au sombre', () => {
+  reset();
+  const b = openPage();
+  b.listeners.click();
+  b.listeners.click();
+  assertEqual(root(), 'nuit');
+  assertEqual(nightCss.disabled, false);
+  assertEqual(b.attrs['aria-pressed'], 'true');
+  assertEqual(storage['lecercle.theme'], 'nuit');
+});
+
+test('Le choix clair survit à un rechargement ; le sombre aussi', () => {
+  reset();
+  openPage().listeners.click();
+  assertEqual(readThemePref(), 'clair');
+  const reloaded = openPage();   // nouvelle page, même stockage
+  assertEqual(root(), 'clair');
+  assertEqual(nightCss.disabled, true);
+  assertEqual(reloaded.attrs['aria-pressed'], 'false');
+  reloaded.listeners.click();
+  openPage();
+  assertEqual(root(), 'nuit');
+  assertEqual(nightCss.disabled, false);
+});
+
+test('Stockage refusé (navigation privée) : sombre, et le clic bascule quand même', () => {
+  reset();
+  storageBroken = true;
+  const b = openPage();
+  assertEqual(root(), 'nuit');
+  b.listeners.click();
+  assertEqual(root(), 'clair');
+  assertEqual(nightCss.disabled, true);
+  b.listeners.click();
+  assertEqual(root(), 'nuit');
+});
+
+test('Page sans bouton ni feuille (pages publiques) : le thème s\'applique sans erreur', () => {
+  reset();
+  storage['lecercle.theme'] = 'clair';
+  button = null;
+  applyTheme(readThemePref());
+  assertEqual(root(), 'clair');
+  ready();   // pas de bouton : rien à brancher, le thème gardé reste appliqué
+  assertEqual(root(), 'clair');
+});

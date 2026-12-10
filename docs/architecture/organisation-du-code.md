@@ -218,7 +218,12 @@ par défaut, au thème clair. `js/theme.js` est le seul script chargé dans
 `<head>`, juste après `css/nocturne.css` : il lit le choix gardé dans le
 `localStorage` de ce navigateur (`lecercle.theme`) et désactive la feuille du
 salon de nuit avant le premier affichage, sans éclair de l'autre thème. Le
-thème clair est donc celui de `styles.css` seul.
+thème clair est donc celui de `styles.css` seul. Valeur absente ou inconnue, ou
+`localStorage` refusé (navigation privée) : sombre. Le test unitaire
+`tests/front/unit/theme.test.js` couvre ces cas et la bascule ; le scénario
+navigateur (`tests/front/smoke.mjs`) clique le bouton et recharge la page.
+Les pages publiques (`pages-publiques.md`) chargent le même script et suivent
+ce choix.
 
 Les seules fonctions de calcul du navigateur (`fen.js`, `game-state.js`) sont
 testées par `node tests/front/unit/run.mjs`.

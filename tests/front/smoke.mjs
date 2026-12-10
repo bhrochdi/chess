@@ -105,6 +105,39 @@ async function http() {
   await page.click('#cookieNo');
   await wait('#cookiePanel', { state: 'hidden' });
 
+  /* Thème : sombre dans un navigateur neuf ; le bouton bascule, le choix survit au rechargement. */
+  S('thème : sombre par défaut');
+  const theme = () => page.evaluate(() => ({
+    root: document.documentElement.dataset.theme,
+    pressed: document.getElementById('btnTheme').getAttribute('aria-pressed'),
+    nightOff: document.getElementById('nightCss').disabled,
+    bg: getComputedStyle(document.body).backgroundColor,
+  }));
+  const expectTheme = (got, root, pressed, nightOff) => {
+    if (got.root !== root || got.pressed !== pressed || got.nightOff !== nightOff) {
+      throw new Error('thème attendu ' + JSON.stringify({ root, pressed, nightOff }) + ', obtenu ' + JSON.stringify(got));
+    }
+  };
+  const dark = await theme();
+  expectTheme(dark, 'nuit', 'true', false);
+
+  S('thème : clair, puis rechargement');
+  await page.click('#btnTheme');
+  const light = await theme();
+  expectTheme(light, 'clair', 'false', true);
+  if (light.bg === dark.bg) throw new Error('le fond doit changer avec le thème : ' + dark.bg);
+  await page.reload();
+  await until(page, () => document.querySelectorAll('#localBoard .sq').length === 64, null, { timeout: T });
+  expectTheme(await theme(), 'clair', 'false', true);
+
+  S('thème : retour au sombre, puis rechargement');
+  await page.click('#btnTheme');
+  expectTheme(await theme(), 'nuit', 'true', false);
+  await page.reload();
+  await until(page, () => document.querySelectorAll('#localBoard .sq').length === 64, null, { timeout: T });
+  expectTheme(await theme(), 'nuit', 'true', false);
+  if ((await theme()).bg !== dark.bg) throw new Error('le fond sombre doit revenir');
+
   S('inscription');
   await page.click('#btnAuth');
   await page.click('#tabRegister');
