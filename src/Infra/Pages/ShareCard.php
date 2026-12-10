@@ -46,7 +46,12 @@ final class ShareCard
         $y = self::PANEL['y0'] + 36;
         imagettftext($image, 20, 0, self::TEXT_X, $y, $kickerColor, $this->font, mb_strtoupper($this->fit($kicker, 20, self::TEXT_WIDTH)));
         $y += 28;
-        $lines = \array_slice($this->wrap($title, 50, self::TEXT_WIDTH), 0, 3);
+        $wrapped = $this->wrap($title, 50, self::TEXT_WIDTH);
+        $lines = \array_slice($wrapped, 0, 3);
+        if (\count($wrapped) > 3) {
+            // Titre trop long : la dernière ligne finit par une ellipse plutôt que de s'arrêter net.
+            $lines[2] = $this->fit($lines[2] . '…', 50, self::TEXT_WIDTH);
+        }
         foreach ($lines as $line) {
             $y += 62;
             imagettftext($image, 50, 0, self::TEXT_X, $y, $titleColor, $this->font, $line);

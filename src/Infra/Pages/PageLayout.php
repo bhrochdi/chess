@@ -83,6 +83,7 @@ final readonly class PageLayout
             {$page->bodyHtml}
             </main>
             <script src="/js/page-share.js" defer></script>
+            <script src="/js/analytics.js" defer></script>
             <footer class="site-foot">
               <p>Le Cercle, club d’échecs en ligne : jouer contre l’ordinateur, à deux ou en ligne, tournois et leçons. Sans inscription pour jouer.</p>
             </footer>
