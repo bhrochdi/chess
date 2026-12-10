@@ -40,6 +40,13 @@ L’API vérifie le choix avant de compter une visite au chargement de la page. 
 
 La table d’audience conserve uniquement la date UTC, la catégorie et le total. Le tableau affiche sept jours, aujourd’hui compris. Les agrégats de plus de trente jours sont supprimés à la prochaine écriture. Le retrait efface le témoin de visite et arrête les prochains comptages, sans déduire les visites passées des totaux. La protection contre les abus réutilise une empreinte de la source, limitée à 60 comptages par heure. Les tables de limitation purgent les entrées de plus de 24 h au prochain enregistrement. Les journaux du serveur web et leurs durées de conservation dépendent de l’hébergeur.
 
+### Plausible (préparé, désactivé)
+
+`public/js/analytics.js` peut charger la mesure Plausible, qui ne pose aucun cookie et ne garde aucun
+identifiant de visiteur. Il est livré inactif (domaine vide) et n'agit pas tant que la CSP n'autorise pas
+`plausible.io`. Une fois activé, il ignore les visiteurs qui envoient « Do Not Track » et les hôtes locaux ;
+la politique de confidentialité doit alors citer ce sous-traitant. Procédure : `docs/plan-actions-seo.md`.
+
 ## Limites et exploitation
 
 Le panneau ne surveille pas tout le trafic réseau et ne détecte pas à lui seul une extraction de données. Les protections de l’application complètent la surveillance OVH, les correctifs PHP et serveur, des sauvegardes chiffrées et vérifiées, les permissions minimales en base et une protection anti-DDoS adaptée. Sur une installation neuve, créer le premier administrateur avant de rendre l’inscription accessible. Vérifier la politique de confidentialité et les durées de conservation selon les obligations applicables au site.

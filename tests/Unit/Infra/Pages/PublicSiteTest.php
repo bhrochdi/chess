@@ -76,7 +76,7 @@ final class PublicSiteTest extends TestCase
         self::assertStringNotContainsString('<script>alert', $html);
         self::assertStringNotContainsString('<img src=x>', $html);
         // Deux scripts : le bloc JSON-LD et theme.js (externe) ; le texte saisi n'en ouvre aucun autre.
-        self::assertSame(3, preg_match_all('#</script>#', $html), 'seuls le bloc JSON-LD, theme.js et page-share.js ferment un script');
+        self::assertSame(4, preg_match_all('#</script>#', $html), 'seuls le bloc JSON-LD, theme.js, page-share.js et analytics.js ferment un script');
     }
 
     public function testTournamentListAndEmptyList(): void

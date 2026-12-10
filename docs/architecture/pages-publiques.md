@@ -72,6 +72,14 @@ une page ou à une leçon existante, et que chaque article fait au moins 800 mot
 Pour ajouter un article : écrire `content/blog/<slug>.html`, l'ajouter au catalogue, lancer les tests. Le
 sitemap le reprend seul. `content/blog/` et `content/share/` font partie du paquet OVH (`deploy/ovh/package.php`).
 
+## Mesure d'audience Plausible (désactivée)
+
+`public/js/analytics.js` est chargé par `index.html` et par chaque page publique
+(`PageLayout`). Tant que `PLAUSIBLE_DOMAIN` est vide, il ne fait rien : aucune
+requête, aucun cookie. L'activer suppose aussi d'élargir la CSP (`script-src` et
+`connect-src` vers `plausible.io`) ; la marche à suivre est dans
+`docs/plan-actions-seo.md`, avec les démarches Search Console et de partage.
+
 ## Code
 
 - `api/pages.php` : point d'entrée (GET et HEAD seulement, 405 sinon). La page se
