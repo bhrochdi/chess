@@ -27,7 +27,8 @@ RewriteRule ^api(/|$) - [L]
 
 # Pages publiques (tournois, leçons, aide) et plan du site : générés par api/pages.php.
 RewriteRule ^sitemap\.xml$ api/pages.php [L]
-RewriteRule ^(blog|tournoi|lecon|aide)(/[A-Za-z0-9_-]+)?/?$ api/pages.php [L]
+RewriteRule ^(blog|tournoi|lecon|aide|partie)(/[A-Za-z0-9_-]+)?/?$ api/pages.php [L]
+RewriteRule ^og/[a-z]+/[A-Za-z0-9_-]+\.jpg$ api/pages.php [L]
 
 # Tout le reste est cherché dans public/.
 RewriteRule ^public/ - [L]

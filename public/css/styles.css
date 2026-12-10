@@ -1370,3 +1370,17 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
   #securityStats .stat-card { padding: 12px; }
   .security-panel select { margin: 4px 0; }
 }
+
+/* Partage : WhatsApp, Facebook, X et copie du lien (js/core/share.js) */
+.share { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.share-label { font-size: 13px; font-weight: 600; color: var(--lc-text-body); margin-right: 4px; }
+.share-link {
+  display: inline-block; padding: 6px 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600;
+  text-decoration: none; cursor: pointer; border: 1px solid var(--lc-violet-300); background: transparent; color: var(--lc-violet-600);
+}
+.share-link:hover { background: var(--lc-violet-50); }
+#onlineShare h2 { margin-bottom: 8px; }
+
+/* Invitation à créer un compte, en fin de partie d'un invité */
+.end-invite { padding: 10px 12px; border-radius: 10px; background: var(--lc-violet-50); color: var(--lc-ink-800); }
+.end-invite button.link-btn { margin-left: 4px; }

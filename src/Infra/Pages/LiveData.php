@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LeCercle\Infra\Pages;
 
 use LeCercle\Academy\LessonLibrary;
+use LeCercle\Game\GameService;
 use LeCercle\Shared\NotFoundException;
 use LeCercle\Tournament\TournamentService;
 
@@ -13,6 +14,7 @@ final readonly class LiveData implements PublicData
 {
     public function __construct(
         private TournamentService $tournaments,
+        private GameService $games,
         private LessonLibrary $lessons,
         private string $helpHtmlFile,
         private BlogLibrary $blog,
@@ -57,5 +59,16 @@ final readonly class LiveData implements PublicData
     public function article(string $slug): ?array
     {
         return $this->blog->find($slug);
+    }
+
+    public function game(string $id): ?array
+    {
+        try {
+            $game = $this->games->get($id);
+        } catch (NotFoundException) {
+            return null;
+        }
+
+        return $game['mode'] === 'online' ? $game : null;
     }
 }

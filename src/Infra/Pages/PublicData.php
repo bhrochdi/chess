@@ -24,4 +24,7 @@ interface PublicData
 
     /** @return array{slug: string, title: string, description: string, published: string, body: string}|null */
     public function article(string $slug): ?array;
+
+    /** @return array<string, mixed>|null une partie en ligne vue par un visiteur anonyme, ou null si elle n'existe pas ou n'est pas publique */
+    public function game(string $id): ?array;
 }

@@ -29,3 +29,23 @@ expect_status 404 GET /blog/absent
 expect_status 405 POST /tournoi
 tournament_404=$(curl -s "$base/tournoi/t000000000000")
 grep -q 'noindex' <<<"$tournament_404" || fail "GET /tournoi/t000000000000 : la page d'erreur doit être noindex"
+
+# Page publique d'un défi : aperçu de partage lisible sans compte, jamais indexée ; l'image dynamique n'existe que
+# si PHP a GD avec FreeType (sinon la page garde l'image fixe du site).
+new_session
+register_user
+api /api/games.php '{"action":"create","mode":"online","tc":null}'
+challenge_id=$(grep -o '"id":"[^"]*"' <<<"$body" | head -n1 | cut -d'"' -f4)
+challenge_page=$(curl -s -D - "$base/partie/$challenge_id" | tr -d '\r')
+grep -qi '^HTTP/[0-9.]* 200' <<<"$challenge_page" || fail "GET /partie/$challenge_id : statut inattendu"
+grep -q 'name="robots" content="noindex' <<<"$challenge_page" || fail "GET /partie/$challenge_id : la page d'une partie doit être noindex"
+grep -q "href=\"/#/partie/$challenge_id\"" <<<"$challenge_page" || fail "GET /partie/$challenge_id : lien vers la partie absent"
+grep -q 'data-copy=' <<<"$challenge_page" || fail "GET /partie/$challenge_id : boutons de partage absents"
+og_path=$(grep -o 'og:image" content="[^"]*' <<<"$challenge_page" | sed 's#.*content="https\?://[^/]*##')
+if [[ "$og_path" == /og/* ]]; then
+    og_headers=$(curl -s -o /dev/null -D - "$base$og_path" | tr -d '\r')
+    grep -qi '^HTTP/[0-9.]* 200' <<<"$og_headers" || fail "GET $og_path : statut inattendu"
+    grep -qi '^Content-Type: image/jpeg' <<<"$og_headers" || fail "GET $og_path : Content-Type inattendu"
+fi
+expect_status 404 GET /partie/g000000000000
+expect_status 404 GET /og/partie/g000000000000.jpg

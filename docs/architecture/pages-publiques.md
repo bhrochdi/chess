@@ -18,6 +18,8 @@ m'inscris » mène à `/#/tournoi/<id>`).
 | `/blog/<slug>` | article complet, appel à jouer, données `BlogPosting` | `content/blog/<slug>.html` |
 | `/tournoi` | liste des tournois | `TournamentService::list()` |
 | `/tournoi/<id>` | fiche : format, cadence, état, joueurs, date de début, classement ; données `Event` une fois le tournoi lancé | `TournamentService::get()` |
+| `/partie/<id>` | une partie en ligne (défi, en cours, terminée) : joueurs, cadence, résultat, coups ; bouton vers l'application, partage ; **`noindex`** | `GameService::get()` (parties en ligne seulement) |
+| `/og/<genre>/<id>.jpg` | image de partage 1200 × 630 d'une partie, d'un tournoi ou d'un article | `ShareCard` |
 | `/lecon` | liste des leçons publiées | `LessonLibrary::all()` |
 | `/lecon/<id>` | titre, genre et résumé seulement ; données `LearningResource` | idem |
 | `/aide` | questions fréquentes ; données `FAQPage` | `public/index.html` (`HelpFaq`) |
@@ -32,6 +34,32 @@ reste réservée aux comptes inscrits. Les questions de l'aide ne sont écrites
 qu'une fois, dans `index.html` : `HelpFaq` les lit pour la page et pour les
 données structurées.
 
+## Partage
+
+Chaque page de partie, de tournoi et d'article porte une rangée de boutons : WhatsApp, Facebook, X (de simples
+liens, sans script tiers) et « Copier le lien » (`js/page-share.js`). Dans l'application, `js/core/share.js` pose
+la même rangée sur une partie (« Inviter un ami » tant que le défi attend un adversaire, « Partager la partie »
+ensuite) et sur un tournoi. Le lien partagé est toujours la page publique (`/partie/<id>`, `/tournoi/<id>`), pas
+le fragment « #/ » : c'est elle qui porte l'aperçu, et son bouton ouvre l'application à la même ressource, où un
+invité relève le défi en un clic.
+
+Une partie n'est jamais indexée (`noindex`) et reste hors du plan du site ; son aperçu de partage fonctionne
+quand même. Les parties contre l'ordinateur et à deux sur un écran sont privées : 404.
+
+**Image dynamique.** `ShareCard` repeint la zone de texte de l'image du site (`public/img/le-cercle-partage.jpg`)
+avec le genre, le titre et le sous-titre de la page, en Bricolage Grotesque (`content/share/`, licence OFL).
+Les textes viennent du serveur ; la requête n'apporte que l'identifiant, jamais un texte libre. Le JPEG pèse
+environ 90 Ko (WhatsApp ignore les aperçus trop lourds) et se met en cache une dizaine de minutes. Il demande
+l'extension GD avec FreeType : sans elle, `ShareCard::available()` est faux, les pages gardent l'image fixe et
+`/og/…` répond 404.
+
+## Invitation à créer un compte
+
+À la fin d'une partie (contre l'ordinateur, locale ou en ligne), la fenêtre de résultat propose à un **invité**
+(et à lui seul) de créer un compte gratuit : « Créer mon compte » ouvre l'inscription. Le jeu reste sans
+inscription ; l'invitation se ferme avec le bouton « Fermer » comme le reste de la fenêtre. L'inscription crée
+un nouveau compte : les parties de l'invité ne lui sont pas transférées (voir l'aide).
+
 ## Blog
 
 Les articles sont des fichiers du dépôt, relus comme le reste du code : `content/blog/catalogue.json`
@@ -42,7 +70,7 @@ et `BlogTest` interdit scripts, attributs `on…` et balises hors liste, vérifi
 une page ou à une leçon existante, et que chaque article fait au moins 800 mots.
 
 Pour ajouter un article : écrire `content/blog/<slug>.html`, l'ajouter au catalogue, lancer les tests. Le
-sitemap le reprend seul. `content/blog/` fait partie du paquet OVH (`deploy/ovh/package.php`).
+sitemap le reprend seul. `content/blog/` et `content/share/` font partie du paquet OVH (`deploy/ovh/package.php`).
 
 ## Code
 

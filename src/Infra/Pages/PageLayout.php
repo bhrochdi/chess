@@ -21,7 +21,7 @@ final readonly class PageLayout
     {
         $e = self::e(...);
         $url = $this->site->to($page->path);
-        $image = $this->site->to(self::IMAGE);
+        $image = $this->site->to($page->image ?? self::IMAGE);
         $title = $page->title . ' — Le Cercle';
         $robots = $page->indexable ? '' : "<meta name=\"robots\" content=\"noindex, follow\">\n";
         $ld = '';
@@ -82,6 +82,7 @@ final readonly class PageLayout
             <main>
             {$page->bodyHtml}
             </main>
+            <script src="/js/page-share.js" defer></script>
             <footer class="site-foot">
               <p>Le Cercle, club d’échecs en ligne : jouer contre l’ordinateur, à deux ou en ligne, tournois et leçons. Sans inscription pour jouer.</p>
             </footer>

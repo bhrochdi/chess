@@ -15,6 +15,7 @@ final class ArrayPublicData implements PublicData
      * @param list<array{id: string, kind: string, title: string, summary: string}> $lessons
      * @param list<array{q: string, a: string}> $faq
      * @param list<array{slug: string, title: string, description: string, published: string, body: string}> $articles
+     * @param array<string, array<string, mixed>> $games
      */
     public function __construct(
         private readonly array $tournaments = [],
@@ -22,6 +23,7 @@ final class ArrayPublicData implements PublicData
         private readonly array $lessons = [],
         private readonly array $faq = [],
         private readonly array $articles = [],
+        private readonly array $games = [],
     ) {}
 
     public function tournaments(): array
@@ -44,6 +46,11 @@ final class ArrayPublicData implements PublicData
         return $this->faq;
     }
 
+    public function game(string $id): ?array
+    {
+        return $this->games[$id] ?? null;
+    }
+
     public function articles(): array
     {
         return array_map(static fn(array $a): array => [
@@ -60,6 +67,19 @@ final class ArrayPublicData implements PublicData
         }
 
         return null;
+    }
+
+    /**
+     * @param array<string, mixed> $override
+     * @return array<string, mixed>
+     */
+    public static function game1(array $override = []): array
+    {
+        return $override + [
+            'id' => 'g1', 'mode' => 'online', 'status' => 'playing', 'tc' => ['base' => 300, 'inc' => 3],
+            'white' => ['id' => 'u1', 'pseudo' => 'Alice'], 'black' => ['id' => 'u2', 'pseudo' => 'Bob'],
+            'moves' => ['e4', 'e5', 'Cf3'], 'result' => null,
+        ];
     }
 
     /**
