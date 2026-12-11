@@ -53,6 +53,15 @@ environ 90 Ko (WhatsApp ignore les aperçus trop lourds) et se met en cache une 
 l'extension GD avec FreeType : sans elle, `ShareCard::available()` est faux, les pages gardent l'image fixe et
 `/og/…` répond 404.
 
+## Icône du site
+
+Google n'affiche une icône dans ses résultats que si elle est carrée, d'un côté multiple de 48 px, et
+accessible aux robots. Le logo est donc déclaré en `favicon.ico` (48 px, PNG dans un conteneur ICO, servi à la
+racine pour les robots qui l'y cherchent), en SVG, et en PNG de 32, 96 et 192 px (`public/img/favicon-*.png`),
+dans `public/index.html` et dans `PageLayout`. Les PNG sont rendus depuis `logo-marque.svg`, fond transparent.
+Google rafraîchit l'icône d'un site à son rythme (plusieurs jours à quelques semaines) : une ancienne icône
+peut rester affichée après la correction.
+
 ## Invitation à créer un compte
 
 À la fin d'une partie (contre l'ordinateur, locale ou en ligne), la fenêtre de résultat propose à un **invité**
