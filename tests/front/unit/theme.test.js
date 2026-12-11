@@ -2,6 +2,8 @@
 const storage = {};
 let storageBroken = false;
 const nightCss = { disabled: false };
+const dayCss = { disabled: false };
+const themeColor = { content: '#17111e' };
 let button = null;
 let ready = null;
 
@@ -19,7 +21,8 @@ Object.assign(globalThis, {
   },
   document: {
     documentElement: { dataset: {} },
-    getElementById: (id) => (id === 'nightCss' ? nightCss : id === 'btnTheme' ? button : null),
+    getElementById: (id) => ({ nightCss, dayCss, btnTheme: button })[id] ?? null,
+    querySelector: (sel) => (sel === 'meta[name="theme-color"]' ? themeColor : null),
     addEventListener: (type, fn) => { if (type === 'DOMContentLoaded') ready = fn; },
   },
 });
@@ -30,6 +33,7 @@ const root = () => document.documentElement.dataset.theme;
 function openPage() {
   button = makeButton();
   nightCss.disabled = false;
+  dayCss.disabled = false;
   ready();
   return button;
 }
@@ -40,6 +44,8 @@ test('Aucun choix gardé : thème sombre, feuille du salon de nuit active', () =
   const b = openPage();
   assertEqual(root(), 'nuit');
   assertEqual(nightCss.disabled, false);
+  assertEqual(dayCss.disabled, true);
+  assertEqual(themeColor.content, '#17111e');
   assertEqual(b.attrs['aria-pressed'], 'true');
   assertEqual(b.title.startsWith('Thème sombre'), true);
 });
@@ -52,12 +58,14 @@ test('Valeur gardée inconnue ou abîmée : sombre', () => {
   }
 });
 
-test('Un clic passe en clair : feuille coupée, bouton relâché, choix gardé', () => {
+test('Un clic passe en clair : salon de jour à la place du salon de nuit, bouton relâché, choix gardé', () => {
   reset();
   const b = openPage();
   b.listeners.click();
   assertEqual(root(), 'clair');
   assertEqual(nightCss.disabled, true);
+  assertEqual(dayCss.disabled, false);
+  assertEqual(themeColor.content, '#f1e7da');
   assertEqual(b.attrs['aria-pressed'], 'false');
   assertEqual(b.title.startsWith('Thème clair'), true);
   assertEqual(storage['lecercle.theme'], 'clair');
@@ -70,6 +78,8 @@ test('Un second clic revient au sombre', () => {
   b.listeners.click();
   assertEqual(root(), 'nuit');
   assertEqual(nightCss.disabled, false);
+  assertEqual(dayCss.disabled, true);
+  assertEqual(themeColor.content, '#17111e');
   assertEqual(b.attrs['aria-pressed'], 'true');
   assertEqual(storage['lecercle.theme'], 'nuit');
 });

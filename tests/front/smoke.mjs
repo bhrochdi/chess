@@ -111,11 +111,12 @@ async function http() {
     root: document.documentElement.dataset.theme,
     pressed: document.getElementById('btnTheme').getAttribute('aria-pressed'),
     nightOff: document.getElementById('nightCss').disabled,
+    dayOff: document.getElementById('dayCss').disabled,
     bg: getComputedStyle(document.body).backgroundColor,
   }));
   const expectTheme = (got, root, pressed, nightOff) => {
-    if (got.root !== root || got.pressed !== pressed || got.nightOff !== nightOff) {
-      throw new Error('thème attendu ' + JSON.stringify({ root, pressed, nightOff }) + ', obtenu ' + JSON.stringify(got));
+    if (got.root !== root || got.pressed !== pressed || got.nightOff !== nightOff || got.dayOff !== !nightOff) {
+      throw new Error('thème attendu ' + JSON.stringify({ root, pressed, nightOff, dayOff: !nightOff }) + ', obtenu ' + JSON.stringify(got));
     }
   };
   const dark = await theme();
