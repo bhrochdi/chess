@@ -54,6 +54,14 @@ header {
   display: flex; align-items: center; gap: 20px;
   background: var(--lc-nav);
 }
+/* Bandeau « confirme ton adresse e-mail », sous la barre du haut. */
+.email-banner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px;
+  padding: 8px 24px; font-size: 14px; line-height: 1.4; text-align: center;
+  background: var(--lc-violet-50); color: var(--lc-text-strong); border-bottom: 1px solid var(--lc-gris-200);
+}
+.email-banner[hidden] { display: none; }
+.email-banner button { padding: 4px 12px; font-size: 13px; }
 .brand {
   display: flex; align-items: center; gap: 10px; flex-shrink: 0;
   font-size: 20px; letter-spacing: -0.03em; line-height: 1; white-space: nowrap;
