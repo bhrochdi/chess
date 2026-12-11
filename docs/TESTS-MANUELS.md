@@ -406,8 +406,8 @@ téléphone.
      les six sections, icône et libellé.
    - Attendu : aucun défilement horizontal.
 2. Passer d'une section à l'autre par la barre du bas.
-   - Attendu : l'onglet actif porte un trait violet ; la pastille du Club
-     reste lisible.
+   - Attendu : l'onglet actif porte un trait doré (thème sombre) ou vert (thème
+     clair) ; la pastille du Club reste lisible.
 3. Faire défiler jusqu'en bas de l'**Aide**, puis d'une partie.
    - Attendu : rien n'est caché derrière la barre du bas.
 4. Ouvrir le menu du compte.
@@ -531,3 +531,30 @@ SELECT actor_id, action FROM admin_log ORDER BY id DESC LIMIT 10;
 10. Tuile **Journal et maintenance**, carte **Journal d'administration**.
    - Attendu : création, modification, publication, retour en brouillon et
      suppression d'« Essai », chacune avec Alice pour auteur.
+
+## 16. Thème clair ou sombre
+
+Navigateur neuf (fenêtre privée), connecté avec un compte qui a des tournois et
+des parties.
+
+1. Ouvrir le site.
+   - Attendu : thème sombre (salon de nuit), bouton lune dans la barre du haut.
+2. Cliquer le bouton du thème.
+   - Attendu : thème clair, sans reste du sombre : fond ivoire, barre
+     du haut parchemin, bandeau d'accueil clair (cavalier ivoire, pièces et
+     cases en noyer), boutons verts, titres en Georgia.
+3. **Jouer** → **À deux, sur cet écran**, jouer quelques coups en 3+2.
+   - Attendu : échiquier d'érable et de noyer, dernier coup surligné en laiton,
+     pendule en cours sur fond vert, case sélectionnée cerclée de vert.
+4. Parcourir **Tournois**, **Club**, **Académie**, **Profil** et l'**Aide**.
+   - Attendu : aucun texte clair sur fond clair ; la carte profil est un champ
+     de parchemin lisible ; aucune trace de rose ni de violet (hors logo des
+     pages publiques).
+5. Recharger la page, puis ouvrir une page publique (`/blog`).
+   - Attendu : le thème clair est gardé, sans éclair du sombre ; la page
+     publique est claire aussi.
+6. Téléphone (390 × 844).
+   - Attendu : texte du bandeau lisible sur le voile ivoire ; barre du
+     navigateur couleur parchemin (Chrome Android).
+7. Recliquer le bouton du thème.
+   - Attendu : retour au salon de nuit, comme à l'étape 1.

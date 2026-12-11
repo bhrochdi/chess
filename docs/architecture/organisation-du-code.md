@@ -213,15 +213,24 @@ poussière dorée de l'accueil, la figure des tuiles, l'éclat doré du coup jou
 à un halo sur l'accueil et les tuiles ; il ne touche à aucun gestionnaire de
 clic ni à aucun état.
 
+Le thème clair, « salon de jour », est son jumeau dans `css/jour.css`, chargé
+juste après : marbre ivoire, encre d'ébène, vert de tournoi pour les actions,
+échiquier d'érable et de noyer, titres en Georgia, bandeau d'accueil
+`img/salon-cavalier-jour.webp` (pièces et cases en noyer). Il redéfinit les
+mêmes jetons et habille la barre du haut, l'accueil, les tuiles, l'échiquier, la
+carte profil et les panneaux des tournois et de l'Académie, à plat : ni dégradé
+(hors le voile du bandeau sur téléphone), ni halo, ni ombre au repos.
+
 Le bouton lune/soleil de la barre du haut (`btnTheme`) passe du thème sombre,
 par défaut, au thème clair. `js/theme.js` est le seul script chargé dans
-`<head>`, juste après `css/nocturne.css` : il lit le choix gardé dans le
-`localStorage` de ce navigateur (`lecercle.theme`) et désactive la feuille du
-salon de nuit avant le premier affichage, sans éclair de l'autre thème. Le
-thème clair est donc celui de `styles.css` seul. Valeur absente ou inconnue, ou
-`localStorage` refusé (navigation privée) : sombre. Le test unitaire
-`tests/front/unit/theme.test.js` couvre ces cas et la bascule ; le scénario
-navigateur (`tests/front/smoke.mjs`) clique le bouton et recharge la page.
+`<head>`, juste après les deux feuilles : il lit le choix gardé dans le
+`localStorage` de ce navigateur (`lecercle.theme`), active la feuille du thème
+choisi et désactive l'autre avant le premier affichage, sans éclair de l'autre
+thème ; la couleur de la barre du navigateur (`meta theme-color`) suit. Valeur
+absente ou inconnue, ou `localStorage` refusé (navigation privée) : sombre. Le
+test unitaire `tests/front/unit/theme.test.js` couvre ces cas et la bascule ; le
+scénario navigateur (`tests/front/smoke.mjs`) clique le bouton, vérifie qu'une
+seule des deux feuilles est active et recharge la page.
 Les pages publiques (`pages-publiques.md`) chargent le même script et suivent
 ce choix.
 

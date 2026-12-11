@@ -15,17 +15,24 @@
   --pg-alt: var(--lc-violet-200);
 }
 :root[data-theme="clair"] {
+  /* Salon de jour (css/jour.css) : marbre ivoire, encre d'ébène, vert de tournoi. */
   color-scheme: light;
-  --pg-bg: var(--lc-gris-50);
-  --pg-ink: var(--lc-ink-800);
-  --pg-card: #fff;
-  --pg-line: var(--lc-gris-200);
-  --pg-muted: var(--lc-gris-600);
-  --pg-link: var(--lc-violet-600);
-  --pg-cta-bg: var(--lc-violet-50);
-  --pg-cta-ink: var(--lc-ink-800);
-  --pg-alt: var(--lc-violet-700);
+  --pg-bg: #f6efe5;
+  --pg-ink: #2a211b;
+  --pg-card: #fcf8f2;
+  --pg-line: #e2d5c7;
+  --pg-muted: #5f5347;
+  --pg-link: #2f5d38;
+  --pg-cta-bg: #e8f0e8;
+  --pg-cta-ink: #2a211b;
+  --pg-alt: #234a2c;
 }
+:root[data-theme="clair"] .site-head { background: #f1e7da; border-bottom-color: #e2d5c7; }
+:root[data-theme="clair"] .site-head a { color: #2a211b; }
+:root[data-theme="clair"] :is(.site-head .play, .btn) { background: #2f5d38; color: #fcf8f2; }
+:root[data-theme="clair"] .btn.alt { background: transparent; color: var(--pg-alt); border-color: #3f7346; }
+:root[data-theme="clair"] .card { box-shadow: none; }
+:root[data-theme="clair"] h1 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; letter-spacing: -.02em; }
 body {
   margin: 0;
   font: 16px/1.6 Geist, system-ui, sans-serif;

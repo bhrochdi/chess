@@ -1,0 +1,166 @@
+/* Le Cercle · Salon de jour. Charger après styles.css. Le thème sombre la désactive (theme.js).
+   Jumeau clair du salon de nuit : marbre ivoire, encre d'ébène, vert de tournoi, échiquier d'érable
+   et de noyer, titres en Georgia.
+   Comme css/nocturne.css, la feuille redéfinit surtout les jetons de tokens.css ; le reste habille les
+   éléments que styles.css colore en dur pour une barre sombre (logo, navigation, accueil).
+   Surfaces séparées par un pas de ton, sans dégradé ni halo ; ombre seulement pour ce qui flotte. */
+:root {
+  color-scheme: light;
+  --day-ink: #2a211b;
+  --day-vert: #2f5d38;   /* vert de tapis de tournoi : boutons, liens, sélection */
+  --day-marbre: #eddbc6;   /* fond du bandeau d'accueil, prélevé sur l'image */
+  --day-parchemin: #f1e7da;
+  --lc-page: #f6efe5;
+  --lc-nav: var(--day-parchemin);
+  --lc-card: #fcf8f2;
+  --lc-gris-25: #fdfaf5;
+  --lc-gris-50: #f4ece2;
+  --lc-gris-100: #ede3d7;
+  --lc-gris-200: #e2d5c7;
+  --lc-gris-300: #cfbfb2;
+  --lc-gris-400: #a39686;
+  --lc-gris-500: #786b5e;
+  --lc-gris-600: #5f5347;
+  --lc-gris-700: #4a4037;
+  --lc-gris-800: #352d26;
+  --lc-gris-900: var(--day-ink);
+  --lc-ink-400: #a39686;
+  --lc-ink-500: #6f6255;
+  --lc-ink-600: #524639;
+  --lc-ink-700: #3f352c;
+  --lc-ink-800: var(--day-ink);
+  /* L'échelle « violet » porte l'accent : ici le vert de tournoi. */
+  --lc-violet-50: #eef3ec;
+  --lc-violet-100: #dbe7d7;
+  --lc-violet-200: #bcd2b6;
+  --lc-violet-300: #8fb489;
+  --lc-violet-400: #5f8f5a;
+  --lc-violet-500: #3f7346;
+  --lc-violet-600: #2f5d38;
+  --lc-violet-700: #234a2c;
+  --lc-succes-50: #e9f1ea;
+  --lc-succes-100: #d3e5d6;
+  --lc-succes-500: #4e8a68;
+  --lc-succes-600: #3d7256;
+  --lc-alerte-50: #f8eedb;
+  --lc-alerte-500: #c08a3a;
+  --lc-alerte-600: #9a6a22;
+  --lc-danger-50: #f8e8e6;
+  --lc-danger-100: #f0d2cf;
+  --lc-danger-500: #b54a55;
+  --lc-danger-600: #9c3a46;
+  --lc-primary: var(--day-vert);
+  --lc-primary-hover: var(--lc-violet-700);
+  --lc-accent: var(--lc-violet-500);
+  --lc-link: var(--lc-violet-600);
+  --lc-border: #e6dacb;
+  --lc-border-strong: var(--lc-gris-300);
+  --lc-text-on-nav: #5f5347;
+  --lc-plateau-clair: #eed9b7;   /* érable */
+  --lc-plateau-fonce: #a97c55;   /* noyer */
+  --lc-coup: #e3b95a8c;
+  --lc-echec: #c2405599;
+  --lc-ombre: none;
+  --lc-ombre-pop: 0 2px 6px #2a211b14, 0 14px 30px -12px #2a211b38;
+  --lc-focus: 0 0 0 3px #3f734640;
+}
+::selection { background: var(--lc-violet-200); color: var(--day-ink); }
+.overlay { background: #2a211b73; }
+
+/* Barre du haut : parchemin sur le marbre, encre d'ébène. */
+header { box-shadow: 0 1px var(--lc-border); }
+.brand-mark circle { stroke: var(--lc-ink-800); }
+.brand-mark g { fill: var(--lc-violet-500); }
+.brand-cercle { color: var(--day-ink); }
+.mainnav a:hover { color: var(--day-ink); }
+.mainnav a.active { background: var(--lc-card); color: var(--day-ink); box-shadow: 0 0 0 1px var(--lc-border); }
+.top-icon:hover:not(:disabled), .top-online:hover,
+.account-btn:hover:not(:disabled), .account-btn[aria-expanded="true"] { background: #e6d8c8; color: var(--day-ink); }
+.account-btn { color: var(--day-ink); }
+
+/* Titres de section en Georgia, comme le salon de nuit. */
+.section-title, .card h2, .scoresheet h2, .modal h3, :is(#tournListCard, #acadIntroCard) > h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 400; letter-spacing: -.03em; color: var(--day-ink);
+}
+.section-title { font-size: clamp(26px, 3.2vw, 34px); }
+
+/* Carte profil : un champ de parchemin plutôt qu'un bloc sombre. */
+.card.profile-card { background: var(--lc-gris-100); border-color: transparent; color: var(--lc-text-body); }
+.profile-card h2, .profile-card strong, .pstat-n { color: var(--day-ink); }
+.profile-card .small, .pstat-l { color: var(--lc-gris-600); }
+.profile-card .pseudo-tag { color: var(--lc-violet-600); }
+.profile-card button:not(.primary) { border-color: var(--lc-gris-300); color: var(--day-ink); }
+.profile-card button:not(.primary):hover:not(:disabled) { background: var(--lc-gris-200); }
+.pstat-bar { background: var(--lc-gris-200); }
+
+/* Accueil : le cavalier en plein jour. Le texte reste dans la moitié gauche, claire. */
+.club-hero { background: var(--day-marbre); color: var(--day-ink); }
+.club-hero::before { background-image: url("../img/salon-cavalier-jour.webp"); }
+.hero-kicker { color: var(--lc-violet-600); }
+.club-hero em { color: var(--lc-violet-500); }
+.hero-summary { color: var(--lc-gris-700); }
+.welcome-actions .primary { background: var(--day-vert); color: #fcf8f2; }
+.welcome-actions .primary:hover:not(:disabled) { background: var(--lc-primary-hover); color: #fff; }
+#welcomeAuth { color: var(--day-vert); text-decoration-color: var(--lc-violet-300); }
+.hero-copy button:focus-visible { outline-color: var(--day-vert); }
+
+/* Trois tuiles de jeu : un ton chacune, à plat, et la figure de la pièce en filigrane. */
+.play-tile {
+  overflow: hidden; isolation: isolate; background: var(--tile-base); border-color: transparent;
+}
+.play-tile { --tile-ink: #3d3a35; --tile-tint: #e0dbd2; --tile-base: #eeeae3; --figure: "♞"; }
+.play-tile:nth-child(2) { --tile-ink: #2f6358; --tile-tint: #d3e4dc; --tile-base: #e8f0eb; --figure: "♜"; }
+.play-tile:nth-child(3) { --tile-ink: #8a5530; --tile-tint: #ecd8c2; --tile-base: #f6eadc; --figure: "♛"; }
+.play-tile::before {
+  content: var(--figure) / ""; color: var(--tile-ink); opacity: .13;
+  position: absolute; z-index: -1; right: 8%; top: -18px;
+  font: 116px/1 var(--lc-font-pieces); font-variant-emoji: text;
+  transform: rotate(-12deg); pointer-events: none;
+}
+.play-tile-ic { border-radius: 50%; }
+.play-tile:is(:hover, :focus-visible) { border-color: var(--tile-ink); }
+.admin-topics > .play-tile:nth-child(n) { --tile-ink: #2f5d38; --tile-tint: #d3e4d4; --tile-base: #e8f0e8; }
+.admin-topics > .play-tile::before { content: none; }
+
+/* Échiquier de bois, érable et noyer, dans un cadre de marbre. */
+.board { box-shadow: 0 0 0 1px #d7c3b0, 0 0 0 6px var(--day-marbre); }
+.ranks span, .files span { color: #8a7a68; }
+.board-frame { gap: 7px; }
+.sq.selected { box-shadow: inset 0 0 0 3px var(--lc-violet-600); }
+.clock { border-radius: 14px; letter-spacing: -.035em; }
+.clock.running:not(.flag) { background: var(--day-vert); color: #fcf8f2; }
+.movelist .ply.latest, .movelist .ply.pick.latest:hover { background: #e3b95a40; color: var(--day-ink); }
+
+/* Tournois et Académie : un champ de parchemin et sa pièce, comme les panneaux du salon de nuit. */
+:is(#tournListCard, #acadIntroCard) > h2 {
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: 128px; padding: 24px; border-radius: var(--lc-r-m);
+  font-size: clamp(32px, 5vw, 52px); background: var(--lc-gris-100);
+}
+:is(#tournListCard, #acadIntroCard) > h2::after {
+  content: "♛" / ""; position: absolute; right: 7%; top: 50%; z-index: -1;
+  color: var(--lc-violet-500); opacity: .22; font: 128px/1 var(--lc-font-pieces);
+  font-variant-emoji: text; transform: translateY(-50%) rotate(12deg);
+}
+#acadIntroCard > h2::after { content: "♜" / ""; }
+
+@media (max-width: 999px) {
+  .mainnav { border-top-color: var(--lc-border); }
+  .mainnav a.active { background: transparent; color: var(--day-ink); }
+  .mainnav a.active::before { background: var(--day-vert); }
+}
+@media (max-width: 680px) {
+  /* Seul dégradé de la feuille : le voile qui pose le texte sous l'image, dans la couleur du marbre. */
+  .club-hero::after { background: linear-gradient(to bottom, transparent 72px, var(--day-marbre) 230px); }
+  .play-tile::before { font-size: 84px; top: 0; right: 6%; }
+  :is(#tournListCard, #acadIntroCard) > h2 { min-height: 94px; padding: 16px; }
+  :is(#tournListCard, #acadIntroCard) > h2::after { font-size: 84px; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .play-tile::before { transition: transform .32s cubic-bezier(.2, .78, .22, 1), opacity .26s; }
+  .play-tile:hover::before { transform: rotate(0) scale(1.09); opacity: .2; }
+}
+@media (forced-colors: active) {
+  .play-tile::before, :is(#tournListCard, #acadIntroCard) > h2::after { display: none; }
+}
