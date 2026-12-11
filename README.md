@@ -126,6 +126,10 @@ docker compose exec db sh /docker-entrypoint-initdb.d/02-test-database.sh
    ```
    copy api\config.example.php api\config.php   # puis adapter les identifiants
    ```
+   WampServer n'envoie pas d'e-mail : ajouter `'mail_confirmation' => false` au
+   tableau de `config.php` pour que les comptes inscrits soient confirmés d'emblée
+   (sinon ils restent « adresse à confirmer », sans messages privés ni tournois).
+   Voir [Utilisateurs](docs/architecture/utilisateurs.md#confirmation-de-ladresse-e-mail).
 3. Dépendances et tables :
    ```
    composer install --no-dev

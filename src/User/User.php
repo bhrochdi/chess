@@ -19,6 +19,7 @@ final readonly class User
         public bool $suspended,
         public \DateTimeImmutable $createdAt,
         public ?\DateTimeImmutable $lastSeenAt = null,
+        public ?\DateTimeImmutable $emailConfirmedAt = null,
     ) {}
 
     public static function registered(
@@ -28,8 +29,9 @@ final readonly class User
         string $passwordHash,
         Role $role,
         \DateTimeImmutable $now,
+        bool $emailConfirmed = false,
     ): self {
-        return new self($id, $pseudo, $email, Provider::Local, $role, $passwordHash, false, $now);
+        return new self($id, $pseudo, $email, Provider::Local, $role, $passwordHash, false, $now, null, $emailConfirmed ? $now : null);
     }
 
     public static function guest(string $id, string $pseudo, \DateTimeImmutable $now): self
@@ -49,6 +51,7 @@ final readonly class User
             $this->suspended,
             $this->createdAt,
             $this->lastSeenAt,
+            $this->emailConfirmedAt,
         );
     }
 
@@ -64,6 +67,7 @@ final readonly class User
             $suspended,
             $this->createdAt,
             $this->lastSeenAt,
+            $this->emailConfirmedAt,
         );
     }
 
@@ -79,7 +83,30 @@ final readonly class User
             $this->suspended,
             $this->createdAt,
             $this->lastSeenAt,
+            $this->emailConfirmedAt,
         );
+    }
+
+    public function withEmailConfirmed(\DateTimeImmutable $now): self
+    {
+        return new self(
+            $this->id,
+            $this->pseudo,
+            $this->email,
+            $this->provider,
+            $this->role,
+            $this->passwordHash,
+            $this->suspended,
+            $this->createdAt,
+            $this->lastSeenAt,
+            $now,
+        );
+    }
+
+    /** Compte inscrit dont le lien de confirmation n'a pas encore été ouvert (un invité n'a pas d'adresse). */
+    public function needsEmailConfirmation(): bool
+    {
+        return $this->provider === Provider::Local && $this->emailConfirmedAt === null;
     }
 
     public function canLogInWithPassword(): bool

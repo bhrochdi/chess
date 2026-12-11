@@ -30,6 +30,8 @@ final class AuthController
             'login' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok([
                 'user' => $this->auth->login($r->string('identifiant'), $r->string('password'), $this->clientAddress),
             ]),
+            'confirmEmail' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok($this->auth->confirmEmail($r->string('token'))),
+            'resendConfirmation' => fn(): JsonResponse => JsonResponse::ok($this->auth->resendConfirmation()),
             'logout' => function (): JsonResponse {
                 $this->auth->logout();
 

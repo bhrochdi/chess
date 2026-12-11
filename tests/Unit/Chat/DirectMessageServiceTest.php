@@ -55,6 +55,19 @@ final class DirectMessageServiceTest extends TestCase
         $this->expectFailure(ValidationException::class, 'Tu ne peux pas t’écrire à toi-même.', fn() => $this->service->open('alice'));
     }
 
+    public function testAnUnconfirmedAddressCanReadButNotSend(): void
+    {
+        $dave = MemberFactory::pending(self::CAROL, 'carol');
+        $this->inner = new InMemoryMembers(MemberFactory::user(self::ALICE, 'alice'), MemberFactory::user(self::BOB, 'bob'), $dave);
+        $this->members = new CountingMembers($this->inner);
+        $this->service = $this->serviceWith($this->members);
+        $this->session->logIn(self::CAROL);
+
+        self::assertSame([], $this->service->conversation(self::ALICE));
+        $this->expectFailure(ForbiddenException::class, Access::EMAIL_PENDING, fn() => $this->service->send(self::ALICE, 'Salut'));
+        self::assertSame([], $this->repo->conversation(self::CAROL, self::ALICE, 10));
+    }
+
     public function testSendAndConversation(): void
     {
         $this->session->logIn(self::ALICE);

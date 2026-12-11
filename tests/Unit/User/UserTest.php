@@ -54,4 +54,26 @@ final class UserTest extends TestCase
         self::assertSame('h2', $u->withPasswordHash('h2')->passwordHash);
         self::assertSame('h', $u->passwordHash);
     }
+
+    public function testARegisteredAccountMustConfirmItsAddressUnlessToldOtherwise(): void
+    {
+        $pending = User::registered('u1', 'alice', 'a@x.fr', 'h', Role::User, $this->t0);
+        self::assertTrue($pending->needsEmailConfirmation());
+        self::assertNull($pending->emailConfirmedAt);
+
+        $confirmed = User::registered('u1', 'alice', 'a@x.fr', 'h', Role::User, $this->t0, true);
+        self::assertFalse($confirmed->needsEmailConfirmation());
+        self::assertEquals($this->t0, $confirmed->emailConfirmedAt);
+        self::assertFalse(User::guest('u2', 'Invite_ab12cd34', $this->t0)->needsEmailConfirmation());
+    }
+
+    public function testTheConfirmationSurvivesTheOtherWithers(): void
+    {
+        $u = User::registered('u1', 'alice', 'a@x.fr', 'h', Role::User, $this->t0)->withEmailConfirmed($this->t0);
+
+        foreach ([$u->withRole(Role::Admin), $u->withSuspended(true), $u->withPasswordHash('h2')] as $copy) {
+            self::assertEquals($this->t0, $copy->emailConfirmedAt);
+        }
+        self::assertTrue(User::registered('u1', 'alice', 'a@x.fr', 'h', Role::User, $this->t0)->needsEmailConfirmation(), 'copie, pas modification');
+    }
 }

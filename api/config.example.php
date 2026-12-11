@@ -18,6 +18,9 @@ return [
     'db_user'    => 'root',
     'db_pass'    => '',          // mot de passe MySQL (vide par défaut sur WampServer)
     'db_charset' => 'utf8mb4',
+    // WampServer n'a pas de service d'envoi d'e-mail : sans cette ligne, un compte inscrit reste
+    // « adresse à confirmer » (ni messages privés, ni tournois). En production, l'omettre.
+    'mail_confirmation' => false,
 ];
 
 /*

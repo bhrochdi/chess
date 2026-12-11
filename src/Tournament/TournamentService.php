@@ -204,10 +204,10 @@ final class TournamentService
         });
     }
 
-    /** Membre actif et non invité : seul un vrai compte s'inscrit à un tournoi. */
+    /** Membre actif, non invité, à l'adresse e-mail confirmée : seul un vrai compte joignable s'inscrit à un tournoi. */
     private function player(): Member
     {
-        $member = $this->access->member();
+        $member = $this->access->confirmedMember();
 
         return $member->guest ? throw new ForbiddenException(self::GUEST) : $member;
     }

@@ -8,6 +8,9 @@ use LeCercle\Infra\Http\ActionRouter;
 use LeCercle\Infra\Http\Api\AuthController;
 use LeCercle\Infra\Http\HttpKernel;
 use LeCercle\Infra\Infrastructure;
+use LeCercle\Infra\Mail\MailConfirmationSender;
+use LeCercle\Infra\Pages\SiteUrl;
+use LeCercle\Infra\User\PdoEmailTokens;
 use LeCercle\Infra\User\PdoUserRepository;
 use LeCercle\Infra\User\PhpPasswordHasher;
 use LeCercle\Infra\User\PdoGameStats;
@@ -24,7 +27,7 @@ HttpKernel::serve(static function (): ActionRouter {
     $views = new UserViews(new PdoGameStats($infra->pdo()));
 
     return (new AuthController(
-        new AuthService($users, new PhpPasswordHasher(), $infra->session(), $infra->access(), $infra->clock(), $infra->transactions(), $views, new PdoLoginAttempts($infra->pdo()), $infra->throttle()),
+        new AuthService($users, new PhpPasswordHasher(), $infra->session(), $infra->access(), $infra->clock(), $infra->transactions(), $views, new PdoLoginAttempts($infra->pdo()), $infra->throttle(), new PdoEmailTokens($infra->pdo(), $infra->clock()), new MailConfirmationSender(SiteUrl::fromServer($_SERVER)), $infra->confirmEmails()),
         new UserAdminService($users, $infra->access(), $infra->adminJournal(), $infra->transactions(), $views, $infra->clock()),
         new PresenceService($users, $infra->access(), $infra->clock()),
         // Adresse vue par Apache ; aucun mandataire n'est placé devant l'application.

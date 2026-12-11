@@ -148,6 +148,7 @@ final class InMemoryUserRepository implements UserRepository
             $user->suspended,
             $user->createdAt,
             $now,
+            $user->emailConfirmedAt,
         );
     }
 }

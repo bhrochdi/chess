@@ -42,11 +42,16 @@ final class Infrastructure
      * @param \Closure(): DbConfig $config
      * @param bool                 $https  requête reçue en HTTPS : le cookie de session est alors « Secure »
      */
-    public function __construct(private readonly \Closure $config, private readonly bool $https = false, private readonly bool $activity = false) {}
+    public function __construct(
+        private readonly \Closure $config,
+        private readonly bool $https = false,
+        private readonly bool $activity = false,
+        private readonly ?string $configFile = null,
+    ) {}
 
     public static function fromGlobals(string $configFile): self
     {
-        return new self(static fn(): DbConfig => DbConfig::load(getenv(), $configFile), self::isHttps($_SERVER), ($_SERVER['HTTP_X_LC_ACTIVE'] ?? '') === '1');
+        return new self(static fn(): DbConfig => DbConfig::load(getenv(), $configFile), self::isHttps($_SERVER), ($_SERVER['HTTP_X_LC_ACTIVE'] ?? '') === '1', $configFile);
     }
 
     /**
@@ -76,6 +81,26 @@ final class Infrastructure
         }
 
         return $this->pdo;
+    }
+
+    /**
+     * Vrai par défaut : une adresse e-mail doit être confirmée par le lien reçu. Faux avec MAIL_CONFIRMATION=off dans
+     * l'environnement ou « 'mail_confirmation' => false » dans api/config.php (poste de développement, intégration
+     * continue : aucun service d'envoi), et tout compte inscrit est alors confirmé d'emblée.
+     */
+    public function confirmEmails(): bool
+    {
+        $env = getenv('MAIL_CONFIRMATION');
+        if (\is_string($env) && $env !== '') {
+            return !\in_array(strtolower($env), ['off', '0', 'false', 'no'], true);
+        }
+        if ($this->configFile !== null && is_file($this->configFile)) {
+            $data = require $this->configFile;
+
+            return !(\is_array($data) && ($data['mail_confirmation'] ?? true) === false);
+        }
+
+        return true;
     }
 
     public function clock(): Clock

@@ -17,7 +17,9 @@ use LeCercle\Tests\Support\InMemoryLoginAttempts;
 use LeCercle\Tests\Support\InMemoryThrottle;
 use LeCercle\Tests\Support\InMemoryUserRepository;
 use LeCercle\Tests\Support\PlainPasswordHasher;
+use LeCercle\Tests\Support\InMemoryEmailTokens;
 use LeCercle\Tests\Support\RecordingAdminJournal;
+use LeCercle\Tests\Support\RecordingConfirmationMailer;
 use LeCercle\Tests\Support\UserRepositoryMembers;
 use LeCercle\User\AuthService;
 use LeCercle\User\PresenceService;
@@ -33,6 +35,7 @@ final class AuthControllerTest extends TestCase
     private InMemoryUserRepository $users;
     private FakeSession $session;
     private RecordingAdminJournal $journal;
+    private RecordingConfirmationMailer $mailer;
     private AuthController $controller;
     private string $json = '';
 
@@ -41,12 +44,13 @@ final class AuthControllerTest extends TestCase
         $this->users = new InMemoryUserRepository();
         $this->session = new FakeSession();
         $this->journal = new RecordingAdminJournal();
+        $this->mailer = new RecordingConfirmationMailer();
         $access = new Access($this->session, new UserRepositoryMembers($this->users));
         $clock = new FixedClock(new \DateTimeImmutable('2026-05-06 07:08:09', new \DateTimeZone('UTC')));
         $transactions = new ImmediateTransactionRunner();
         $views = new UserViews(new FixedGameStats());
         $this->controller = new AuthController(
-            new AuthService($this->users, new PlainPasswordHasher(), $this->session, $access, $clock, $transactions, $views, new InMemoryLoginAttempts(), new InMemoryThrottle()),
+            new AuthService($this->users, new PlainPasswordHasher(), $this->session, $access, $clock, $transactions, $views, new InMemoryLoginAttempts(), new InMemoryThrottle(), new InMemoryEmailTokens(), $this->mailer),
             new UserAdminService($this->users, $access, $this->journal, $transactions, $views, $clock),
             new PresenceService($this->users, $access, $clock),
             '203.0.113.9',
@@ -91,11 +95,56 @@ final class AuthControllerTest extends TestCase
         self::assertSame(200, $status);
         self::assertTrue($body['ok']);
         self::assertIsArray($body['user']);
-        self::assertSame(['id', 'pseudo', 'email', 'provider', 'role', 'banned', 'stats', 'createdAt'], array_keys($body['user']));
+        self::assertSame(['id', 'pseudo', 'email', 'provider', 'role', 'banned', 'emailPending', 'stats', 'createdAt'], array_keys($body['user']));
         self::assertSame('alice', $body['user']['pseudo']);
         self::assertSame('alice@x.fr', $body['user']['email']);
         self::assertSame($body['user']['id'], $this->session->id());
         $this->assertNoSecret();
+    }
+
+    public function testRegisterLeavesTheAddressPendingAndMailsTheLink(): void
+    {
+        [, $body] = $this->call('{"action":"register","pseudo":"alice","email":"alice@x.fr","password":"secret1"}');
+
+        self::assertIsArray($body['user']);
+        self::assertTrue($body['user']['emailPending']);
+        self::assertSame('alice@x.fr', $this->mailer->sent[0]['to']);
+    }
+
+    public function testConfirmEmailWithTheMailedTokenNeedsNoSession(): void
+    {
+        $this->call('{"action":"register","pseudo":"alice","email":"alice@x.fr","password":"secret1"}');
+        $this->session->logOut();
+
+        $answer = $this->call(json_encode(['action' => 'confirmEmail', 'token' => $this->mailer->lastToken()], JSON_THROW_ON_ERROR));
+
+        self::assertSame([200, ['ok' => true, 'confirmed' => true]], $answer);
+    }
+
+    public function testConfirmEmailRefusesAnUnknownToken(): void
+    {
+        self::assertSame(
+            [422, ['ok' => false, 'error' => 'Lien de confirmation invalide ou expiré.']],
+            $this->call('{"action":"confirmEmail","token":"' . str_repeat('0', 48) . '"}'),
+        );
+    }
+
+    public function testConfirmEmailRequiresTheTokenParameter(): void
+    {
+        self::assertSame(422, $this->call('{"action":"confirmEmail"}')[0]);
+    }
+
+    public function testResendConfirmationNeedsALogin(): void
+    {
+        self::assertSame([403, ['ok' => false, 'error' => 'Connexion requise.']], $this->call('{"action":"resendConfirmation"}'));
+    }
+
+    public function testResendConfirmationMailsANewLink(): void
+    {
+        $this->call('{"action":"register","pseudo":"alice","email":"alice@x.fr","password":"secret1"}');
+
+        self::assertSame([200, ['ok' => true, 'sent' => true]], $this->call('{"action":"resendConfirmation"}'));
+        self::assertCount(2, $this->mailer->sent);
     }
 
     public function testFirstRegisteredAccountIsAdminEvenAfterAGuest(): void

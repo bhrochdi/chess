@@ -12,7 +12,7 @@ interface UserRepository
 
     public function add(User $user): void;
 
-    /** Enregistre pseudo, e-mail, rôle, empreinte, suspension et statistiques. */
+    /** Enregistre pseudo, e-mail, rôle, empreinte, suspension et confirmation de l'adresse. */
     public function save(User $user): void;
 
     public function find(string $id): ?User;

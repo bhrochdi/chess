@@ -70,7 +70,7 @@ suivent le [tableau des contrats communs](infrastructure.md#contrats-communs-des
 |--------|------------|-------|---------|
 | `list` | | tous | `{ tournaments }` : `{ id, name, format, tc, status, playerCount, startedAt }`, par statut puis du plus récent au plus ancien |
 | `get` | `id` | tous | `{ tournament }` |
-| `register`, `unregister` | `id` | compte inscrit | `{ tournament }` |
+| `register`, `unregister` | `id` | compte inscrit à l'adresse e-mail confirmée ([Utilisateurs](utilisateurs.md#confirmation-de-ladresse-e-mail)) | `{ tournament }` |
 | `create` | `name`, `description?`, `format`, `tc` (`{ base, inc }` ou `null`), `rounds?` (suisse) | admin | `{ tournament }` |
 | `setRegistration` | `id`, `open` | admin | `{ tournament }` |
 | `start` | `id` | admin | `{ tournament }` |

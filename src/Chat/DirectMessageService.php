@@ -93,7 +93,8 @@ final class DirectMessageService
     /** @return array<string, mixed> */
     public function send(string $peerId, string $text): array
     {
-        $me = $this->access->member();
+        // Lire reste permis ; écrire exige une adresse confirmée, pour qu'un compte jetable ne puisse pas harceler.
+        $me = $this->access->confirmedMember();
         $peer = $this->peer($peerId);
         $this->assertNotSelf($me->id, $peer->id);
         $text = MessageText::clean($text);
