@@ -56,6 +56,7 @@ final class InitialSchemaTest extends DatabaseTestCase
             'audience_daily' => 'visit_day,screen,visits',
             'direct_messages' => 'id,sender_id,recipient_id,body,created_at',
             'dm_reads' => 'user_id,peer_id,last_read_id',
+            'email_confirmations' => 'token_hash,user_id,expires_at',
             'game_comments' => 'id,game_id,author_id,body,created_at',
             'game_moves' => 'game_id,ply,uci,san,white_ms,black_ms,played_at',
             'games' => 'id,mode,status,owner_id,white_id,black_id,ai_level,tc_base,tc_inc,white_ms,black_ms,clock_running,clock_since,draw_offer,result,reason,created_at,updated_at',
@@ -68,7 +69,7 @@ final class InitialSchemaTest extends DatabaseTestCase
             'tournament_pairings' => 'tournament_id,round,board,white_id,black_id,result,game_id',
             'tournament_players' => 'tournament_id,user_id,seq',
             'tournaments' => 'id,name,description,format,tc_base,tc_inc,status,registration_open,planned_rounds,current_round,created_by,created_at,started_at,finished_at',
-            'users' => 'id,pseudo,email,provider,role,pass_hash,banned,created_at,last_seen_at,session_version',
+            'users' => 'id,pseudo,email,provider,role,pass_hash,banned,created_at,last_seen_at,session_version,email_confirmed_at',
         ];
         $actual = [];
         foreach (self::tableNames() as $table) {
