@@ -57,8 +57,11 @@ final readonly class PageLayout
             <meta name="twitter:description" content="{$e($page->description)}">
             <meta name="twitter:image" content="{$e($image)}">
             <meta name="twitter:image:alt" content="{$e(self::IMAGE_ALT)}">
-            <link rel="icon" href="/img/logo-marque.svg" type="image/svg+xml">
+            <link rel="icon" href="/favicon.ico" sizes="48x48">
+            <link rel="icon" href="/img/logo-marque.svg" type="image/svg+xml" sizes="any">
             <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
+            <link rel="icon" href="/img/favicon-96.png" type="image/png" sizes="96x96">
+            <link rel="icon" href="/img/favicon-192.png" type="image/png" sizes="192x192">
             <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
             <meta name="theme-color" content="#17111e">
             <link rel="preconnect" href="https://fonts.googleapis.com">
