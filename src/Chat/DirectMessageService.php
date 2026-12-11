@@ -6,6 +6,7 @@ namespace LeCercle\Chat;
 
 use LeCercle\Shared\Access;
 use LeCercle\Shared\Clock;
+use LeCercle\Shared\ForbiddenException;
 use LeCercle\Shared\Member;
 use LeCercle\Shared\MemberRef;
 use LeCercle\Shared\Members;
@@ -19,6 +20,7 @@ final class DirectMessageService
 {
     public const THREADS_LIMIT = 12;
     public const CONVERSATION_LIMIT = 100;
+    public const GUEST = 'Crée un compte pour écrire en privé.';
 
     public function __construct(
         private readonly DirectMessageRepository $messages,
@@ -93,8 +95,12 @@ final class DirectMessageService
     /** @return array<string, mixed> */
     public function send(string $peerId, string $text): array
     {
-        // Lire reste permis ; écrire exige une adresse confirmée, pour qu'un compte jetable ne puisse pas harceler.
+        // Lire reste permis ; écrire exige un compte inscrit à l'adresse confirmée : un compte jetable (invité,
+        // adresse jamais vérifiée) ne peut pas harceler.
         $me = $this->access->confirmedMember();
+        if ($me->guest) {
+            throw new ForbiddenException(self::GUEST);
+        }
         $peer = $this->peer($peerId);
         $this->assertNotSelf($me->id, $peer->id);
         $text = MessageText::clean($text);

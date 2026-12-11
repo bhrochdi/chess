@@ -74,7 +74,8 @@ Tant que ce lien n'a pas été ouvert, `emailPending` vaut `true` : le compte jo
 lit ses messages et discute au salon, mais `Access::confirmedMember()` lui refuse
 (403 « Confirme ton adresse e-mail pour utiliser cette fonction. ») l'envoi d'un
 message privé et l'inscription ou la désinscription d'un tournoi. Un invité n'a pas
-d'adresse : `emailPending` vaut toujours `false` pour lui.
+d'adresse : `emailPending` vaut toujours `false` pour lui, mais il n'envoie pas
+non plus de message privé ni ne s'inscrit à un tournoi.
 
 - Le jeton fait 48 caractères hexadécimaux (192 bits). Seule son empreinte
   SHA-256 est stockée (`email_confirmations`), avec son échéance ; il sert une
@@ -108,7 +109,8 @@ Un invité est un vrai compte (`provider = 'guest'`) sans e-mail ni mot de passe
 Il sert d'identité serveur pour jouer, discuter et utiliser le jeu local.
 Sans pseudo choisi, il s'appelle `Invite_` suivi de 8 caractères hexadécimaux.
 Un invité ne peut pas devenir administrateur (`claimAdmin` 403, `promote` 409),
-ne peut pas s'inscrire à un tournoi et ne peut plus se reconnecter après une
+ne peut pas s'inscrire à un tournoi, n'envoie pas de message privé (il lit ceux
+qu'il reçoit) et ne peut plus se reconnecter après une
 déconnexion. Les invités ne comptent pas pour la règle du premier compte
 administrateur.
 

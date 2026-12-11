@@ -68,6 +68,19 @@ final class DirectMessageServiceTest extends TestCase
         self::assertSame([], $this->repo->conversation(self::CAROL, self::ALICE, 10));
     }
 
+    public function testAGuestCanReadButNotSend(): void
+    {
+        $guest = MemberFactory::guest(self::CAROL, 'Invite_ab12');
+        $this->inner = new InMemoryMembers(MemberFactory::user(self::ALICE, 'alice'), MemberFactory::user(self::BOB, 'bob'), $guest);
+        $this->members = new CountingMembers($this->inner);
+        $this->service = $this->serviceWith($this->members);
+        $this->session->logIn(self::CAROL);
+
+        self::assertSame([], $this->service->conversation(self::ALICE));
+        $this->expectFailure(ForbiddenException::class, DirectMessageService::GUEST, fn() => $this->service->send(self::ALICE, 'Salut'));
+        self::assertSame([], $this->repo->conversation(self::CAROL, self::ALICE, 10));
+    }
+
     public function testSendAndConversation(): void
     {
         $this->session->logIn(self::ALICE);

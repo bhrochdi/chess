@@ -69,14 +69,15 @@ createdAt }`, avec `createdBy` à `null` pour « Général ». Un message est
 | `open` | `pseudo` | `{ peer }` : le joueur à qui écrire ; 404 s'il n'existe pas |
 | `threads` | | `{ threads, unreadTotal }` : les 12 conversations les plus récentes |
 | `conversation` | `peerId`, `known?` | `{ messages }` : les 100 derniers ; marque la conversation comme lue ; `{ unchanged: true }` si `known` est le dernier message |
-| `send` | `peerId`, `text` | `{ message }` ; 403 si l'adresse e-mail du compte n'est pas confirmée |
+| `send` | `peerId`, `text` | `{ message }` ; 403 pour un invité ou un compte dont l'adresse e-mail n'est pas confirmée |
 
 Une conversation est `{ peer, last: { text, createdAt, fromMe }, unread }`.
 `unreadTotal` compte les messages non lus de toutes les conversations, pas
 seulement des 12 renvoyées. Écrire à soi-même est refusé (422). Un interlocuteur
 supprimé reste listé comme « (compte supprimé) » mais sa conversation répond 404.
-Un compte inscrit dont l'adresse e-mail n'est pas encore confirmée lit ses
-conversations mais n'écrit pas (`Access::confirmedMember()`, voir
+Un invité (403 « Crée un compte pour écrire en privé. ») et un compte inscrit
+dont l'adresse e-mail n'est pas encore confirmée lisent leurs conversations
+mais n'écrivent pas (`Access::confirmedMember()`, voir
 [Utilisateurs](utilisateurs.md#confirmation-de-ladresse-e-mail)).
 
 `api/game-comments.php`
