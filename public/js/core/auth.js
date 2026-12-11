@@ -59,6 +59,8 @@ function refreshProfileUI() {
   } else {
     closeAccountMenu();
   }
+  /* Adresse non confirmée : le serveur le dit (emailPending), le bandeau ne fait que l'afficher. */
+  $('emailBanner').hidden = !(registered && currentUser.emailPending);
   $('profileStats').hidden = !registered;
   $('profileAuth').hidden = registered;
   if (registered) {
@@ -134,6 +136,9 @@ async function authSubmitAction() {
       ? await api('auth', 'register', { pseudo: $('authPseudo').value.trim(), email: $('authEmail').value.trim(), password: pass })
       : await api('auth', 'login', { identifiant: $('authPseudo').value.trim(), password: pass });
     finishLogin(r.user);
+    if (authMode === 'register' && r.user.emailPending) {
+      $('emailBannerText').textContent = 'Un e-mail de confirmation a été envoyé à ' + r.user.email + '. Ouvre le lien qu’il contient pour écrire en privé et t’inscrire aux tournois.';
+    }
   } catch (e) {
     msg.textContent = e.message;
   }
@@ -154,6 +159,42 @@ $('authGuest').addEventListener('click', async () => {
 $('welcomeGuest').addEventListener('click', async () => {
   try { finishLogin((await api('auth', 'guest', {})).user); } catch (e) { alert(e.message); }
 });
+
+/* -------- Confirmation de l'adresse e-mail -------- */
+$('emailResend').addEventListener('click', async () => {
+  const text = $('emailBannerText');
+  $('emailResend').disabled = true;
+  try {
+    const r = await api('auth', 'resendConfirmation');
+    text.textContent = r.sent
+      ? 'E-mail envoyé à ' + currentUser.email + '. Pense à regarder dans les courriers indésirables.'
+      : 'L’e-mail n’a pas pu être envoyé pour le moment. Réessaie dans quelques minutes.';
+  } catch (e) {
+    text.textContent = e.message;
+    /* Déjà confirmée (dans un autre onglet) : le serveur est la référence, on relit le compte. */
+    if (e.status === 409) { await loadSession(); }
+  } finally {
+    $('emailResend').disabled = false;
+  }
+});
+
+/* Le lien de l'e-mail rouvre le site avec « ?confirmer=<jeton> » : le jeton part au serveur, qui décide, puis
+   l'adresse est nettoyée pour qu'un rechargement ne rejoue pas le lien. Appelé au démarrage (main.js). */
+async function confirmEmailFromLink() {
+  const params = new URLSearchParams(location.search);
+  const token = params.get('confirmer');
+  if (token === null) return;
+  params.delete('confirmer');
+  const rest = params.toString();
+  history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+  try {
+    await api('auth', 'confirmEmail', { token });
+    await loadSession();   /* ce navigateur est peut-être connecté au même compte : le bandeau disparaît */
+    alert('Adresse e-mail confirmée. Merci !');
+  } catch (e) {
+    alert(e.message);
+  }
+}
 
 /* -------- Déconnexion -------- */
 $('btnLogout').addEventListener('click', async () => {

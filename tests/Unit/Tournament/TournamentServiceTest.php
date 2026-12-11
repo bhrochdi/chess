@@ -64,6 +64,15 @@ final class TournamentServiceTest extends TestCase
         self::assertSame([], $this->f->service->get($id)['players']);
     }
 
+    public function testAnUnconfirmedAddressCannotRegisterNorUnregister(): void
+    {
+        $id = $this->f->tournament();
+
+        $this->assertForbidden(Access::EMAIL_PENDING, fn() => $this->f->as(F::PENDING)->register($id));
+        $this->assertForbidden(Access::EMAIL_PENDING, fn() => $this->f->as(F::PENDING)->unregister($id));
+        self::assertSame([], $this->f->service->get($id)['players']);
+    }
+
     public function testGuestsCannotRegisterNorUnregister(): void
     {
         $id = $this->f->tournament();

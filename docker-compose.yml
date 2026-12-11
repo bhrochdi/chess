@@ -37,6 +37,8 @@ services:
       DB_NAME: le_cercle
       DB_USER: ${DB_USER}
       DB_PASS: ${DB_PASS}
+      # Aucun service d'envoi dans le conteneur : les adresses e-mail sont confirmées à l'inscription.
+      MAIL_CONFIRMATION: "off"
     volumes:
       - ./:/var/www/html
     depends_on:

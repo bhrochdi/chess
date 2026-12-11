@@ -43,6 +43,17 @@ final class AuthService
 
     public const TOO_MANY_REGISTRATIONS = 'Trop d’inscriptions depuis cette connexion. Réessaie plus tard.';
 
+    /** Validité d'un lien de confirmation, et nombre de renvois par heure et par compte. */
+    public const CONFIRMATION_TTL = 'P2D';
+
+    public const MAX_CONFIRMATION_MAILS = 3;
+
+    public const INVALID_CONFIRMATION = 'Lien de confirmation invalide ou expiré.';
+
+    public const ALREADY_CONFIRMED = 'Ton adresse e-mail est déjà confirmée.';
+
+    public const TOO_MANY_CONFIRMATIONS = 'Trop de demandes de confirmation. Réessaie plus tard.';
+
     /** Empreinte bcrypt (coût 10) d'un mot de passe inconnu : sert à dépenser le même calcul pour un identifiant inexistant. */
     private const DUMMY_HASH = '$2y$10$//qkiFPmYYiuJVWLcGVtvOSaxRTIz/.xrvqcU3Up3p0xNkjEgINp2';
 
@@ -56,6 +67,10 @@ final class AuthService
         private readonly UserViews $views,
         private readonly LoginAttempts $attempts,
         private readonly Throttle $throttle,
+        private readonly EmailTokens $emailTokens,
+        private readonly ConfirmationMailer $mailer,
+        /** Faux : les adresses ne sont pas vérifiées (poste de développement, intégration continue), tout compte est confirmé. */
+        private readonly bool $confirmEmails = true,
     ) {}
 
     /** @return array<string, mixed> */
@@ -76,14 +91,69 @@ final class AuthService
                 throw new ConflictException('Un compte existe déjà avec cet e-mail.');
             }
             $role = $this->users->countRegistered() === 0 ? Role::Admin : Role::User;
-            $user = User::registered($this->users->nextId(), $pseudo, $email, $hash, $role, $this->clock->now());
+            $user = User::registered($this->users->nextId(), $pseudo, $email, $hash, $role, $this->clock->now(), !$this->confirmEmails);
             $this->users->add($user);
 
             return $user;
         });
         $this->session->logIn($user->id);
+        // Après la transaction : une inscription ne dépend pas de la remise de l'e-mail (« Renvoyer » existe).
+        if ($user->needsEmailConfirmation()) {
+            $this->sendConfirmation($user);
+        }
 
         return $this->views->user($user, self::member($user));
+    }
+
+    /**
+     * Ouvre le lien reçu par e-mail. Ne demande pas de session : le lien s'ouvre souvent dans un autre navigateur.
+     *
+     * @return array{confirmed: true}
+     */
+    public function confirmEmail(string $token): array
+    {
+        $token = trim($token);
+        // Un jeton absurde ne coûte pas une requête.
+        if (preg_match('/\A[0-9a-f]{48}\z/', $token) !== 1) {
+            throw new ValidationException(self::INVALID_CONFIRMATION);
+        }
+        $this->transactions->run(function () use ($token): void {
+            $userId = $this->emailTokens->consume($token, $this->clock->now());
+            $user = $userId === null ? null : $this->users->find($userId);
+            if ($user === null) {
+                throw new ValidationException(self::INVALID_CONFIRMATION);
+            }
+            if ($user->needsEmailConfirmation()) {
+                $this->users->save($user->withEmailConfirmed($this->clock->now()));
+            }
+        });
+
+        return ['confirmed' => true];
+    }
+
+    /**
+     * Nouveau lien de confirmation pour le compte connecté.
+     *
+     * @return array{sent: bool} faux si l'e-mail n'a pas pu être remis au service d'envoi
+     */
+    public function resendConfirmation(): array
+    {
+        $member = $this->access->member();
+        $user = $this->users->find($member->id) ?? throw new ForbiddenException(Access::LOGIN_REQUIRED);
+        if (!$user->needsEmailConfirmation()) {
+            throw new ConflictException(self::ALREADY_CONFIRMED);
+        }
+        $allowed = $this->throttle->allow(
+            'confirm:' . $user->id,
+            self::MAX_CONFIRMATION_MAILS,
+            self::ACCOUNTS_WINDOW_MS,
+            Millis::of($this->clock->now()),
+        );
+        if (!$allowed) {
+            throw new TooManyRequestsException(self::TOO_MANY_CONFIRMATIONS);
+        }
+
+        return ['sent' => $this->sendConfirmation($user)];
     }
 
     /** @return array<string, mixed> */
@@ -219,6 +289,17 @@ final class AuthService
         return $user === null ? null : $this->views->user($user, $viewer);
     }
 
+    private function sendConfirmation(User $user): bool
+    {
+        if ($user->email === null) {
+            return false;
+        }
+        $expires = $this->clock->now()->add(new \DateInterval(self::CONFIRMATION_TTL));
+        $token = $this->emailTokens->issue($user->id, $expires);
+
+        return $this->mailer->send($user->email, $user->pseudo, $token);
+    }
+
     private function checkAddress(string $address): void
     {
         if ($address !== '' && $this->attempts->blocked(LoginPolicy::addressKey($address), Millis::of($this->clock->now()))) {
@@ -240,6 +321,6 @@ final class AuthService
 
     private static function member(User $user): Member
     {
-        return new Member($user->id, $user->pseudo, $user->role, $user->suspended, $user->provider === Provider::Guest);
+        return new Member($user->id, $user->pseudo, $user->role, $user->suspended, $user->provider === Provider::Guest, $user->needsEmailConfirmation());
     }
 }

@@ -15,7 +15,7 @@ final class UserViews
     /**
      * L'e-mail n'est visible que par le titulaire du compte et par un administrateur.
      *
-     * @return array{id: string, pseudo: string, email: ?string, provider: string, role: string, banned: bool, stats: array{w: int, l: int, d: int}, createdAt: int}
+     * @return array{id: string, pseudo: string, email: ?string, provider: string, role: string, banned: bool, emailPending: bool, stats: array{w: int, l: int, d: int}, createdAt: int}
      */
     public function user(User $user, ?Member $viewer, ?Stats $stats = null): array
     {
@@ -29,6 +29,8 @@ final class UserViews
             'provider' => $user->provider->value,
             'role' => $user->role->value,
             'banned' => $user->suspended,
+            // Faux pour un invité (aucune adresse) et pour un compte dont l'adresse est confirmée.
+            'emailPending' => $user->needsEmailConfirmation(),
             'stats' => $stats->toArray(),
             'createdAt' => Millis::of($user->createdAt),
         ];

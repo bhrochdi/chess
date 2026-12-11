@@ -89,6 +89,12 @@
   <button type="button" class="primary top-login" id="btnAuth">Connexion</button>
 </header>
 
+<!-- Adresse e-mail à confirmer (auth.js) : visible tant que le lien reçu par e-mail n'a pas été ouvert. -->
+<div class="email-banner" id="emailBanner" role="status" hidden>
+  <span id="emailBannerText">Confirme ton adresse e-mail pour écrire en privé et t’inscrire aux tournois : un lien t’a été envoyé.</span>
+  <button type="button" id="emailResend">Renvoyer l’e-mail</button>
+</div>
+
 <!-- ================= JOUER (#/jouer) : accueil du site ================= -->
 <div class="view" id="view-play" data-nav="jouer">
   <div class="stack">

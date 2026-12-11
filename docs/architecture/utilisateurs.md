@@ -11,15 +11,19 @@ PDO est `src/Infra/User/PdoUserRepository.php`, le contrôleur
 - `UserAdminService` : liste des comptes et opérations d'administration.
 - `PresenceService` : battement de présence et liste des joueurs en ligne.
 
-Ports : `UserRepository` (implémenté par `PdoUserRepository`) et
-`PasswordHasher` (`password_hash` / `password_verify`, dans `Infra`).
+Ports : `UserRepository` (implémenté par `PdoUserRepository`),
+`PasswordHasher` (`password_hash` / `password_verify`, dans `Infra`),
+`EmailTokens` (`PdoEmailTokens`) et `ConfirmationMailer`
+(`Infra\Mail\MailConfirmationSender`) : voir [Confirmation de l'adresse
+e-mail](#confirmation-de-ladresse-e-mail).
 `UserFields` porte les règles des champs : pseudo de 2 à 16 caractères
 (lettres, chiffres, `-`, `_`), e-mail valide, mot de passe de 6 à 72 octets
 (bcrypt ignore les octets suivants).
 
 La migration `400-presence.sql` ajoute `users.last_seen_at`.
 `501-nettoyage-utilisateurs.sql` supprime `users.stats`,
-`legacy_salt` et `legacy_hash`.
+`legacy_salt` et `legacy_hash`. `702-confirmation-email.sql` ajoute
+`users.email_confirmed_at` et la table `email_confirmations`.
 
 ## API (`api/auth.php`)
 
@@ -28,7 +32,9 @@ suivent le [tableau des contrats communs](infrastructure.md#contrats-communs-des
 
 | Action | Paramètres | Accès | Réponse |
 |--------|------------|-------|---------|
-| `register` | `pseudo`, `email`, `password` | visiteur | `{ user }` ; le premier compte inscrit devient administrateur ; 429 après trop d'inscriptions (voir plus bas) |
+| `register` | `pseudo`, `email`, `password` | visiteur | `{ user }` ; le premier compte inscrit devient administrateur ; un e-mail de confirmation part ; 429 après trop d'inscriptions (voir plus bas) |
+| `confirmEmail` | `token` | tous, sans session | `{ confirmed: true }` ; 422 « Lien de confirmation invalide ou expiré. » |
+| `resendConfirmation` | | compte inscrit | `{ sent }` ; 409 si l'adresse est déjà confirmée, 429 après 3 envois dans l'heure |
 | `login` | `identifiant` (pseudo ou e-mail), `password` | visiteur | `{ user }` ; 429 après trop d'échecs (voir plus bas) |
 | `logout` | | tous | `{}` |
 | `me` | | tous | `{ user }`, `null` sans session |
@@ -55,10 +61,47 @@ Règles :
   répondent 409 ; un interblocage MySQL (1213) aussi, avec « Inscription
   simultanée, réessaie. ».
 
-Un compte est `{ id, pseudo, email, provider, role, banned, stats, createdAt }`.
+Un compte est `{ id, pseudo, email, provider, role, banned, emailPending, stats, createdAt }`.
 L'e-mail n'est visible que par son propriétaire et par les administrateurs ; les
 autres reçoivent `null`. Aucune réponse ne contient de mot de passe ni de
 hachage.
+
+## Confirmation de l'adresse e-mail
+
+À l'inscription, le compte est créé et connecté tout de suite, puis un e-mail part
+avec un lien valable 48 heures : `https://le-cercle.space/?confirmer=<jeton>`.
+Tant que ce lien n'a pas été ouvert, `emailPending` vaut `true` : le compte joue,
+lit ses messages et discute au salon, mais `Access::confirmedMember()` lui refuse
+(403 « Confirme ton adresse e-mail pour utiliser cette fonction. ») l'envoi d'un
+message privé et l'inscription ou la désinscription d'un tournoi. Un invité n'a pas
+d'adresse : `emailPending` vaut toujours `false` pour lui, mais il n'envoie pas
+non plus de message privé ni ne s'inscrit à un tournoi.
+
+- Le jeton fait 48 caractères hexadécimaux (192 bits). Seule son empreinte
+  SHA-256 est stockée (`email_confirmations`), avec son échéance ; il sert une
+  fois. Un nouveau lien annule le précédent du même compte ; la suppression du
+  compte emporte ses jetons (clé étrangère).
+- `confirmEmail` ne demande pas de session : le lien s'ouvre souvent dans un
+  autre navigateur que celui de l'inscription. Il ne connecte personne.
+- Une inscription ne dépend pas de la remise de l'e-mail : si l'envoi échoue, le
+  compte existe et « Renvoyer l'e-mail » le redemande. `resendConfirmation`
+  répond `{ sent: false }` si le service d'envoi refuse le message. Il est
+  limité à 3 envois par heure et par compte (`Throttle`, clé `confirm:<id>`).
+- L'e-mail part par la fonction `mail()` de PHP (relais de l'hébergeur, aucun
+  identifiant stocké), en texte UTF-8, expéditeur `no-reply@` le domaine du
+  site. L'adresse est contrôlée une seconde fois (`FILTER_VALIDATE_EMAIL`) avant
+  l'envoi : ni virgule ni chevron ne peuvent ajouter de destinataire.
+- Les comptes inscrits avant la migration 702 sont considérés comme confirmés.
+- **Désactivation** : `MAIL_CONFIRMATION=off` dans l'environnement, ou
+  `'mail_confirmation' => false` dans `api/config.php`. Tout compte inscrit est
+  alors confirmé d'emblée et aucun e-mail ne part. Docker
+  (`docker-compose.yml`, donc la CI) l'active : le conteneur n'a pas de service
+  d'envoi. Par défaut, la confirmation est demandée (hébergement OVH).
+
+Côté navigateur, un bandeau sous la barre du haut l'annonce tant que
+`emailPending` est vrai, avec « Renvoyer l'e-mail ». Au démarrage, `main.js`
+transmet le paramètre `confirmer` de l'adresse à `confirmEmail`, puis l'efface
+de la barre d'adresse (`history.replaceState`).
 
 ## Invités
 
@@ -66,7 +109,8 @@ Un invité est un vrai compte (`provider = 'guest'`) sans e-mail ni mot de passe
 Il sert d'identité serveur pour jouer, discuter et utiliser le jeu local.
 Sans pseudo choisi, il s'appelle `Invite_` suivi de 8 caractères hexadécimaux.
 Un invité ne peut pas devenir administrateur (`claimAdmin` 403, `promote` 409),
-ne peut pas s'inscrire à un tournoi et ne peut plus se reconnecter après une
+ne peut pas s'inscrire à un tournoi, n'envoie pas de message privé (il lit ceux
+qu'il reçoit) et ne peut plus se reconnecter après une
 déconnexion. Les invités ne comptent pas pour la règle du premier compte
 administrateur.
 

@@ -11,7 +11,7 @@ use LeCercle\Shared\Role;
 /** Comptes lus dans la table `users`. */
 final class PdoMembers implements Members
 {
-    private const COLUMNS = 'SELECT id, pseudo, role, banned, provider FROM users';
+    private const COLUMNS = 'SELECT id, pseudo, role, banned, provider, email_confirmed_at FROM users';
 
     public function __construct(private readonly \PDO $pdo) {}
 
@@ -59,6 +59,8 @@ final class PdoMembers implements Members
                 Role::tryFrom((string) $row['role']) ?? Role::User,
                 (int) $row['banned'] === 1,
                 $row['provider'] === 'guest',
+                // Même règle que User::needsEmailConfirmation() : seul un compte « local » a une adresse à confirmer.
+                $row['provider'] === 'local' && $row['email_confirmed_at'] === null,
             );
         }
 

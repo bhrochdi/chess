@@ -22,7 +22,7 @@ use LeCercle\Tournament\TournamentViews;
 /**
  * Montage commun des tests du service : membres alice, bob, carol, dave, zoe
  * (identifiant le plus petit, pseudo le dernier dans l'ordre alphabétique),
- * eve suspendue, un invité et l'admin root.
+ * eve suspendue, newbie (adresse e-mail à confirmer), un invité et l'admin root.
  */
 final class TournamentServiceFixture
 {
@@ -33,6 +33,7 @@ final class TournamentServiceFixture
     public const EVE = 'u000000000005';
     public const GUEST = 'u000000000006';
     public const ZOE = 'u000000000000';
+    public const PENDING = 'u00000000000a';
     public const ROOT = 'u000000000009';
 
     public readonly InMemoryMembers $members;
@@ -65,6 +66,7 @@ final class TournamentServiceFixture
             new Member(self::ZOE, 'zoe', Role::User, false, false),
             new Member(self::EVE, 'eve', Role::User, true, false),
             new Member(self::GUEST, 'Invite_ab12', Role::User, false, true),
+            new Member(self::PENDING, 'newbie', Role::User, false, false, true),
             new Member(self::ROOT, 'root', Role::Admin, false, false),
         );
         $this->session = new FakeSession();

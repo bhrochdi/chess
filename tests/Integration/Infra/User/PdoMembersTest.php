@@ -34,6 +34,19 @@ final class PdoMembersTest extends DatabaseTestCase
         self::assertNull((new PdoMembers(self::pdo()))->find('u0000000000ff'));
     }
 
+    public function testEmailPendingOnlyForALocalAccountWithoutConfirmation(): void
+    {
+        $this->insert('u000000000001', 'alice');
+        $this->insert('u000000000002', 'bob');
+        $this->insert('u000000000003', 'Invite_ab12', 'guest');
+        self::pdo()->exec("UPDATE users SET email_confirmed_at = '2026-12-10 12:00:00.000' WHERE id = 'u000000000002'");
+        $members = new PdoMembers(self::pdo());
+
+        self::assertTrue($members->find('u000000000001')?->emailPending);
+        self::assertFalse($members->find('u000000000002')?->emailPending);
+        self::assertFalse($members->find('u000000000003')?->emailPending, 'un invité n\'a pas d\'adresse à confirmer');
+    }
+
     public function testGuestAndSuspended(): void
     {
         $this->insert('u000000000003', 'Invite_ab12', 'guest', 'user', 1);

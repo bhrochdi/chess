@@ -42,6 +42,29 @@ final class AccessTest extends TestCase
         self::assertSame('alice', $access->member()->pseudo);
     }
 
+    public function testConfirmedMemberRefusesAnAddressStillToConfirm(): void
+    {
+        $pending = $this->access('u000000000004', MemberFactory::pending());
+
+        self::assertSame('dave', $pending->member()->pseudo, 'member() reste permis : lire, jouer, discuter au salon');
+        $this->expectException(ForbiddenException::class);
+        $this->expectExceptionMessage(Access::EMAIL_PENDING);
+        $pending->confirmedMember();
+    }
+
+    public function testConfirmedMemberAcceptsConfirmedAccountsAndGuests(): void
+    {
+        self::assertSame('alice', $this->access('u000000000001', MemberFactory::user())->confirmedMember()->pseudo);
+        self::assertTrue($this->access('u000000000003', MemberFactory::guest())->confirmedMember()->guest);
+    }
+
+    public function testConfirmedMemberKeepsTheOtherRefusals(): void
+    {
+        $this->expectException(ForbiddenException::class);
+        $this->expectExceptionMessage(Access::SUSPENDED);
+        $this->access('u000000000002', MemberFactory::suspended())->confirmedMember();
+    }
+
     public function testSuspendedMemberIsRefused(): void
     {
         $access = $this->access('u000000000002', MemberFactory::suspended());

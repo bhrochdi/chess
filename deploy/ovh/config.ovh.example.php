@@ -9,6 +9,10 @@
  * /home/<compte>/lecercle-data/le-cercle.sqlite. Le dossier, le fichier et les
  * tables se créent à la première visite.
  *
+ * Confirmation des adresses e-mail : active par défaut, les e-mails partent par
+ * la fonction mail() de PHP, relayée par OVH (expéditeur no-reply@le-cercle.space).
+ * Pour la couper : 'mail_confirmation' => false.
+ *
  * Ne jamais versionner le fichier rempli.
  */
 

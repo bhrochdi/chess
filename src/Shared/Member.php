@@ -13,6 +13,8 @@ final readonly class Member
         public Role $role,
         public bool $suspended,
         public bool $guest,
+        /** Compte inscrit dont l'adresse e-mail n'est pas encore confirmée : certaines fonctions lui sont fermées. */
+        public bool $emailPending = false,
     ) {}
 
     public function isAdmin(): bool

@@ -82,8 +82,11 @@ async function openThread(peerPseudo) {
   showDmRoute();
   dmLastId = null;
   $('dmTitle').textContent = 'Conversation avec ' + dmPeer.pseudo;
-  $('dmInput').disabled = false;
-  $('dmSend').disabled = false;
+  /* Le serveur refuse l'envoi à un invité (403) : le champ le dit au lieu d'attendre l'erreur. */
+  const guest = !isRegistered();
+  $('dmInput').disabled = guest;
+  $('dmSend').disabled = guest;
+  $('dmInput').placeholder = guest ? 'Crée un compte pour écrire en privé.' : 'Message privé…';
   await refreshDm();
   refreshThreads();
 }

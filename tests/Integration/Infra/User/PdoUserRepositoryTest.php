@@ -60,6 +60,23 @@ final class PdoUserRepositoryTest extends DatabaseTestCase
         self::assertContains('400-presence', $names->fetchAll(\PDO::FETCH_COLUMN));
     }
 
+    public function testEmailConfirmationIsStoredAndRead(): void
+    {
+        $repo = $this->repo();
+        $repo->add($this->alice());
+        $found = $repo->find('u000000000001');
+        self::assertNotNull($found);
+        self::assertNull($found->emailConfirmedAt);
+        self::assertTrue($found->needsEmailConfirmation());
+
+        $repo->save($found->withEmailConfirmed(new \DateTimeImmutable('2026-12-10 12:34:56.789', new \DateTimeZone('UTC'))));
+
+        $after = $repo->find('u000000000001');
+        self::assertNotNull($after);
+        self::assertSame('2026-12-10 12:34:56.789', $after->emailConfirmedAt?->format('Y-m-d H:i:s.v'));
+        self::assertFalse($after->needsEmailConfirmation());
+    }
+
     public function testRoundTrip(): void
     {
         $repo = $this->repo();

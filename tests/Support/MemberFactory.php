@@ -25,6 +25,12 @@ final class MemberFactory
         return new Member($id, $pseudo, Role::User, true, false);
     }
 
+    /** Compte inscrit dont l'adresse e-mail n'est pas encore confirmée. */
+    public static function pending(string $id = 'u000000000004', string $pseudo = 'dave'): Member
+    {
+        return new Member($id, $pseudo, Role::User, false, false, true);
+    }
+
     public static function guest(string $id = 'u000000000003', string $pseudo = 'Invite_ab12'): Member
     {
         return new Member($id, $pseudo, Role::User, false, true);

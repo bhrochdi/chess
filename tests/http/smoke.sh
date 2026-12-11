@@ -92,7 +92,7 @@ new_session() { : >"$jar"; }
 
 register_user() {
     user_pseudo="smk$(printf '%08d' $((RANDOM * RANDOM % 100000000)))"
-    expect_api 200 /api/auth.php "{\"action\":\"register\",\"pseudo\":\"$user_pseudo\",\"email\":\"$user_pseudo@exemple.fr\",\"password\":\"motdepasse-smoke\"}" '"ok":true'
+    expect_api 200 /api/auth.php "{\"action\":\"register\",\"pseudo\":\"$user_pseudo\",\"email\":\"$user_pseudo@example.org\",\"password\":\"motdepasse-smoke\"}" '"ok":true'
 }
 
 for check in "$(dirname "${BASH_SOURCE[0]}")"/smoke.d/*.sh; do
