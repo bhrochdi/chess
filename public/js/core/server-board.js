@@ -5,20 +5,11 @@
 const PIECE_VALUE = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0 };
 const PLY_FLASH_MS = 900;   // durée de ply-flash (styles.css)
 
-/* Pièce d'une case. Blancs : glyphe contour (♔…♙), posé sur le glyphe plein que la feuille de style dessine
-   depuis data-fill ; le texte de la case reste ainsi le glyphe de la pièce. Noirs : glyphe plein seul.
-   \uFE0E impose le rendu texte (♟ s'afficherait sinon en émoji). */
+/* Même dessin pour le plateau, les prises et le choix de promotion. */
 function pieceEl(p) {
   const pc = document.createElement('span');
   pc.className = 'pc';
-  if (PIECE_SHAPES[p.t]) {         // fou et roi : dessin SVG (pieceSymbol, util.js)
-    pc.append(pieceSymbol(p.col, p.t));
-  } else if (p.col === 'w') {
-    pc.textContent = GLYPH.w[p.t];
-    pc.dataset.fill = GLYPH.b[p.t] + '\uFE0E';
-  } else {
-    pc.textContent = GLYPH.b[p.t] + '\uFE0E';
-  }
+  pc.append(pieceSymbol(p.col, p.t));
   return pc;
 }
 
@@ -29,6 +20,23 @@ function ServerBoard(boardEl, opts) {
   const filesEl = frame.querySelector('.files');
   let selected = null;
   let targets = [];       // coups UCI partant de la case choisie
+  let tabSquare = 0;
+  boardEl.addEventListener('focusin', event => {
+    const index = Array.prototype.indexOf.call(boardEl.children, event.target);
+    if (index < 0 || index === tabSquare) return;
+    boardEl.children[tabSquare].tabIndex = -1;
+    tabSquare = index;
+    event.target.tabIndex = 0;
+  });
+  boardEl.addEventListener('keydown', event => {
+    if (opts.getGame()?.replayPly !== undefined) return;
+    const delta = { ArrowUp: -8, ArrowDown: 8, ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    const next = tabSquare + delta;
+    if (next < 0 || next >= 64 || (Math.abs(delta) === 1 && (next >> 3) !== (tabSquare >> 3))) return;
+    boardEl.children[next].focus();
+  });
 
   let painted = null;     // état et sélection dont les cases sont à l’écran
 
@@ -76,6 +84,8 @@ function ServerBoard(boardEl, opts) {
     const before = painted;
     painted = { game, selected, flipped };
     coords();
+    const focused = boardEl.contains(document.activeElement)
+      ? Array.prototype.indexOf.call(boardEl.children, document.activeElement) : -1;
     boardEl.innerHTML = '';
     if (!game) return;
     const previous = before && before.game;
@@ -94,20 +104,18 @@ function ServerBoard(boardEl, opts) {
     /* Un coup qui vient d'être joué (et lui seul, pas un simple redessin) anime le plateau : dernier coup qui
        s'allume, éclat sur une prise, pouls sur le roi mis en échec. */
     boardEl.classList.toggle('fresh', Boolean(advanced));
-    let captured = false;
-    if (advanced && last.length && previous.fen) {
-      const to = last[1];
-      captured = Boolean(parseFen(previous.fen).board[to.r][to.c]);
-    }
+    // La SAN du serveur désigne aussi une prise en passant, dont la case d'arrivée était vide.
+    const captured = advanced && last.length && game.moves[ply(game) - 1]?.includes('x');
     for (let i = 0; i < 64; i++) {
       const vr = Math.floor(i / 8), vc = i % 8;
       const r = opts.flipped() ? 7 - vr : vr;
       const c = opts.flipped() ? 7 - vc : vc;
       const sq = document.createElement('div');
       sq.className = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
-      sq.tabIndex = 0;
-      sq.setAttribute('role', 'gridcell');
+      sq.tabIndex = i === tabSquare ? 0 : -1;
+      sq.setAttribute('role', 'button');
       const p = pos.board[r][c];
+      sq.setAttribute('aria-label', nameOf(r, c) + (p ? ', ' + PIECE_NAMES[p.t] + ', ' + (p.col === 'w' ? 'blancs' : 'noirs') : ', case vide'));
       if (p) {
         sq.appendChild(pieceEl(p));
         sq.classList.add(p.col === 'w' ? 'piece-w' : 'piece-b');
@@ -122,6 +130,7 @@ function ServerBoard(boardEl, opts) {
       sq.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
       boardEl.appendChild(sq);
     }
+    if (focused >= 0) boardEl.children[focused].focus({ preventScroll: true });
     if (advanced && last.length) {
       const [from, to] = last;
       slide(from, to, flipped);
@@ -159,9 +168,16 @@ function renderServerSide(rootEl, game) {
 /* En relecture (game.replayPly défini), le coup affiché est surligné et onPick(n) reçoit le demi-coup cliqué
    (n = 1 pour le premier coup). Sinon, le dernier coup est surligné et la liste défile jusqu'en bas. */
 function renderServerMoves(el, game, onPick) {
-  el.innerHTML = '';
   const replaying = game.replayPly !== undefined;
   const current = replaying ? game.replayPly - 1 : game.moves.length - 1;
+  const position = [game.id, current, Boolean(onPick), game.moves.join(' ')].join('|');
+  if (el.dataset.position === position) return;
+  const follow = !el.children.length || el.scrollHeight - el.scrollTop - el.clientHeight < 28
+    || el.dataset.game !== String(game.id);
+  const scroll = el.scrollTop;
+  el.dataset.position = position;
+  el.dataset.game = String(game.id);
+  el.innerHTML = '';
   let currentEl = null;
   for (let i = 0; i < game.moves.length; i += 2) {
     const num = document.createElement('span');
@@ -197,26 +213,32 @@ function renderServerMoves(el, game, onPick) {
     currentEl.style.animationDelay = -since + 'ms';
   }
   if (replaying && currentEl) el.scrollTop = Math.max(0, currentEl.offsetTop - el.offsetTop - el.clientHeight / 2);
-  else if (!replaying) el.scrollTop = el.scrollHeight;
+  else if (!replaying) el.scrollTop = follow ? el.scrollHeight : scroll;
 }
 
 /* receivedAt : Date.now() au moment où l'état a été reçu. */
 function renderServerClocks(el, game, names, receivedAt) {
-  el.innerHTML = '';
+  const turn = game.status === 'playing' ? game.fen.split(' ')[1] : null;
   for (const col of ['b', 'w']) {
-    const d = document.createElement('div');
-    d.className = 'clock';
-    const ms = remainingMs(game.clock, col, receivedAt, Date.now());
-    if (game.clock && game.status === 'playing' && game.clock.running === col) d.classList.add('running');
-    if (ms !== null && ms <= 0) d.classList.add('flag');
-    /* Moins de 10 s : la pendule bat. La pendule est redessinée sans cesse : le battement est calé sur l'heure,
-       pour reprendre où il en était au lieu de repartir de zéro à chaque dessin. */
-    else if (d.classList.contains('running') && ms !== null && ms <= LOW_TIME_MS) {
-      d.classList.add('low');
-      d.style.animationDelay = -(Date.now() % 1000) + 'ms';
+    let d = el.querySelector('[data-clock="' + col + '"]');
+    if (!d) {
+      d = document.createElement('div');
+      d.className = 'clock';
+      d.dataset.clock = col;
+      const who = document.createElement('span');
+      who.className = 'who';
+      d.append(who, document.createElement('span'));
+      el.appendChild(d);
     }
-    d.innerHTML = '<span class="who">' + esc(names[col]) + '</span>' + fmtClock(ms === null ? null : ms / 1000);
-    el.appendChild(d);
+    const ms = remainingMs(game.clock, col, receivedAt, Date.now());
+    const running = game.status === 'playing' && game.clock?.running === col;
+    d.classList.toggle('running', running);
+    d.classList.toggle('on-turn', turn === col);
+    d.classList.toggle('flag', ms !== null && ms <= 0);
+    d.classList.toggle('low', running && ms !== null && ms > 0 && ms <= LOW_TIME_MS);
+    const time = fmtClock(ms === null ? null : ms / 1000);
+    if (d.firstChild.textContent !== names[col]) d.firstChild.textContent = names[col];
+    if (d.lastChild.textContent !== time) d.lastChild.textContent = time;
   }
 }
 
@@ -225,6 +247,9 @@ function showServerEnd(game, visible = () => true) {
   const t = endText(game);
   setTimeout(() => {
     if (!visible()) return;
+    const winner = { '1-0': 'w', '0-1': 'b' }[game.result];
+    const ownSide = game.yourColor === 'w' || game.yourColor === 'b';
+    $('endOverlay').dataset.outcome = !winner ? 'draw' : ownSide && game.yourColor !== winner ? 'loss' : 'win';
     $('endTitle').textContent = t.title;
     $('endText').textContent = t.detail + '  (' + game.result + ')';
     // Invitation douce : seul l'invité, qui n'a pas de compte durable, la reçoit, et il peut la fermer d'un clic.

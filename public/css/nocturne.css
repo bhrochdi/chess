@@ -174,7 +174,6 @@ input::placeholder, textarea::placeholder { color: var(--lc-text-subtle); opacit
 .ranks span, .files span { color: #d5b996; }
 .board-frame { gap: 7px; }
 .pc { color: #21142a; filter: drop-shadow(0 2px 1px #24131c42); }
-.piece-w .pc::before { color: #fff9e7; }
 .sq.move-hint::before { background: #29163299; box-shadow: 0 0 0 1px #fff3d494; }
 .sq.capture-hint::before { border-color: #572445bf; }
 .sq.selected { box-shadow: inset 0 0 0 3px #773d82, inset 0 0 0 5px #fff3bb; }

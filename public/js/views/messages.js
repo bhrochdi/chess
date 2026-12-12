@@ -75,7 +75,7 @@ async function openThread(peerPseudo) {
   if (!requirePseudo()) return;
   try { dmPeer = (await api('direct-messages', 'open', { pseudo: peerPseudo })).peer; }
   catch (e) {
-    alert(e.message);
+    notifyClub(e.message);
     showDmRoute();
     return;
   }
@@ -119,6 +119,6 @@ async function sendDm() {
   if (!v) return;
   $('dmInput').value = '';
   /* Message refusé : le texte revient dans le champ. */
-  try { await api('direct-messages', 'send', { peerId: dmPeer.id, text: v }); } catch (e) { if (!$('dmInput').value) $('dmInput').value = v; alert(e.message); }
+  try { await api('direct-messages', 'send', { peerId: dmPeer.id, text: v }); } catch (e) { if (!$('dmInput').value) $('dmInput').value = v; notifyClub(e.message); }
   await refreshDm();
 }

@@ -57,7 +57,7 @@ async function localRequest(action, payload = {}) {
     adopt((await api('games', action, Object.assign({ id: LG.id }, payload))).game);
   } catch (e) {
     if (e.status === 409) { try { adopt((await api('games', 'get', { id: LG.id })).game); } catch (_) { /* reste affichée */ } }
-    if (e.status !== 409 || !/avancé/.test(e.message)) alert(e.message);
+    if (e.status !== 409 || !/avancé/.test(e.message)) notifyClub(e.message);
   } finally {
     localBusy = false;
     renderLocal();
@@ -65,6 +65,8 @@ async function localRequest(action, payload = {}) {
 }
 
 function renderLocal() {
+  $('view-local').classList.toggle('before-play', !LG || LG.moves.length === 0);
+  $('view-local').classList.toggle('preparing', !LG && Boolean(localLoading || localCreating));
   if (!LG) {
     localBoard.render();
     renderServerSide($('view-local'), LOCAL_EMPTY);
@@ -105,7 +107,7 @@ async function localNew() {
   try {
     game = (await api('games', 'create', { mode: s.mode, level: s.level, tc: s.tc })).game;
   } catch (e) {
-    alert(e.message);
+    notifyClub(e.message);
   } finally {
     localCreating--;
   }
@@ -183,7 +185,7 @@ $('btnLocalUndo').addEventListener('click', () => {
 });
 $('btnLocalPgn').addEventListener('click', async () => {
   if (!LG || !LG.moves.length) return;
-  try { await downloadPgn(LG.id); } catch (e) { alert(e.message); }
+  try { await downloadPgn(LG.id); } catch (e) { notifyClub(e.message); }
 });
 
 /* Pendule : affichage toutes les 250 ms, signal sonore sous 10 s (pas pour l'ordinateur) ; à zéro, une relecture

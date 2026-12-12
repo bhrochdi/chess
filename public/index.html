@@ -37,6 +37,7 @@
 <meta name="theme-color" content="#17111e">
 <link rel="stylesheet" href="css/nocturne.css" id="nightCss">
 <link rel="stylesheet" href="css/jour.css" id="dayCss">
+<link rel="stylesheet" href="css/club.css">
 <!-- Thème clair ou sombre (theme.js) : appliqué ici, avant le premier affichage. -->
 <script src="js/theme.js"></script>
 </head>
@@ -120,17 +121,17 @@
       <h2 class="section-title" id="playNewTitle">Nouvelle partie</h2>
       <div class="play-tiles">
         <a class="play-tile" href="#/jouer/ordinateur">
-          <span class="play-tile-ic"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg></span>
+          <svg class="mode-art" viewBox="0 0 160 96" aria-hidden="true" focusable="false"><use href="img/modes.svg#ordinateur"/></svg>
           <span class="play-tile-name">Contre l'ordinateur</span>
           <span class="play-tile-sub">Trois niveaux : débutant, club et maître.</span>
         </a>
         <a class="play-tile" href="#/jouer/a-deux">
-          <span class="play-tile-ic"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          <svg class="mode-art" viewBox="0 0 160 96" aria-hidden="true" focusable="false"><use href="img/modes.svg#duo"/></svg>
           <span class="play-tile-name">À deux, sur cet écran</span>
           <span class="play-tile-sub">Chacun son tour, sur le même appareil.</span>
         </a>
         <a class="play-tile" href="#/jouer/en-ligne">
-          <span class="play-tile-ic"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+          <svg class="mode-art" viewBox="0 0 160 96" aria-hidden="true" focusable="false"><use href="img/modes.svg#ligne"/></svg>
           <span class="play-tile-name">En ligne</span>
           <span class="play-tile-sub">Crée un défi, ou relève celui d'un membre du club.</span>
         </a>
@@ -214,7 +215,7 @@
       <div class="board-wrap">
         <div class="board-frame">
           <div class="ranks"></div>
-          <div class="board" id="localBoard" role="grid" aria-label="Échiquier local"></div>
+          <div class="board" id="localBoard" role="group" aria-label="Échiquier local"></div>
           <div></div>
           <div class="files"></div>
         </div>
@@ -233,7 +234,7 @@
         <h2>Feuille de partie</h2>
         <div class="movelist" id="localMoves"></div>
       </div>
-      <div class="card stack" style="gap:18px">
+      <div class="card stack game-settings" style="gap:18px">
         <div class="choice">
           <label class="opt" for="localMode">Adversaire</label>
           <select id="localMode" class="visually-hidden">
@@ -282,7 +283,7 @@
       <div class="board-wrap">
         <div class="board-frame">
           <div class="ranks"></div>
-          <div class="board" id="onlineBoard" role="grid" aria-label="Échiquier en ligne"></div>
+          <div class="board" id="onlineBoard" role="group" aria-label="Échiquier en ligne"></div>
           <div></div>
           <div class="files"></div>
         </div>
@@ -726,7 +727,7 @@
       <div class="acad-progress" aria-hidden="true"><span id="acadProgress"></span></div>
       <div class="board-frame">
         <div class="ranks"></div>
-        <div class="board" id="acadBoard" role="grid" aria-label="Échiquier de la leçon"></div>
+        <div class="board" id="acadBoard" role="group" aria-label="Échiquier de la leçon"></div>
         <div></div>
         <div class="files"></div>
       </div>
@@ -951,16 +952,20 @@
   <button type="button" class="link-btn" id="cookieLater">Continuer sans choisir</button>
 </aside>
 <footer class="privacy-footer"><button type="button" class="link-btn" id="cookieEdit">Gérer les cookies</button></footer>
+<aside class="club-notice" id="clubNotice" aria-label="Notification" hidden>
+  <span id="clubNoticeText" role="status"></span>
+  <button id="clubNoticeClose" type="button" aria-label="Fermer la notification">×</button>
+</aside>
 
 <!-- ================= MODALES ================= -->
-<div class="overlay" id="promoOverlay">
+<div class="overlay" id="promoOverlay" role="dialog" aria-modal="true" aria-labelledby="promoTitle">
   <div class="modal">
-    <h3>Promotion du pion</h3>
+    <h3 id="promoTitle">Promotion du pion</h3>
     <div class="promo-choices" id="promoChoices"></div>
   </div>
 </div>
 
-<div class="overlay" id="endOverlay">
+<div class="overlay" id="endOverlay" role="dialog" aria-modal="true" aria-labelledby="endTitle">
   <div class="modal">
     <h3 id="endTitle"></h3>
     <p id="endText"></p>
@@ -970,10 +975,10 @@
   </div>
 </div>
 
-<div class="overlay" id="authOverlay">
+<div class="overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <div class="modal" style="width:430px; text-align:left">
     <button class="modal-close" id="authClose" aria-label="Fermer">✕</button>
-    <h3 style="text-align:center">Bienvenue au Cercle</h3>
+    <h3 id="authTitle">Bienvenue au Cercle</h3>
 
     <div id="authForm">
       <div class="auth-tabs">
@@ -981,18 +986,18 @@
         <button id="tabRegister">Créer un compte</button>
       </div>
       <div class="fields">
-        <div id="fEmail" style="display:none"><label class="opt">Adresse e-mail</label><input type="text" id="authEmail" maxlength="60" placeholder="toi@exemple.com"></div>
-        <div><label class="opt" id="authPseudoLabel">Pseudo ou e-mail</label><input type="text" id="authPseudo" maxlength="60" placeholder="ex. CavalierNoir"></div>
-        <div><label class="opt">Mot de passe</label><input type="password" id="authPass" maxlength="64" placeholder="6 caractères minimum"></div>
+        <div id="fEmail" style="display:none"><label class="opt" for="authEmail">Adresse e-mail</label><input type="email" id="authEmail" maxlength="60" autocomplete="email" placeholder="toi@exemple.com"></div>
+        <div><label class="opt" for="authPseudo" id="authPseudoLabel">Pseudo ou e-mail</label><input type="text" id="authPseudo" maxlength="60" autocomplete="username" placeholder="ex. CavalierNoir"></div>
+        <div><label class="opt" for="authPass">Mot de passe</label><input type="password" id="authPass" maxlength="64" placeholder="6 caractères minimum"></div>
       </div>
-      <p class="small" id="authMsg" style="color:var(--check); min-height:16px; margin-bottom:8px"></p>
+      <p class="small" id="authMsg" role="status"></p>
       <button class="primary" id="authSubmit" style="width:100%">Se connecter</button>
       <button id="authGuest" style="width:100%; margin-top:8px">Continuer en invité</button>
     </div>
   </div>
 </div>
 
-<div class="overlay" id="confirmOverlay">
+<div class="overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
   <div class="modal">
     <h3 id="confirmTitle"></h3>
     <p id="confirmText"></p>

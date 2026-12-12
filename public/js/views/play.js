@@ -129,12 +129,12 @@ $('btnCreateGame').addEventListener('click', async () => {
   try {
     const { game } = await api('games', 'create', { mode: 'online', tc, color: $('newColor').value });
     enterOnlineGame(game.id);
-  } catch (e) { alert(e.message); }
+  } catch (e) { notifyClub(e.message); }
 });
 async function joinGame(id) {
   if (!requirePseudo()) return;
   try {
     await api('games', 'join', { id });
     enterOnlineGame(id);
-  } catch (e) { alert(e.message); refreshGames(); }
+  } catch (e) { notifyClub(e.message); refreshGames(); }
 }

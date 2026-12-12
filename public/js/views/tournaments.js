@@ -86,7 +86,7 @@ async function renderTournDetail() {
 
 async function tournamentRegistration(id, action) {
   if (!requirePseudo()) return;
-  try { await api('tournaments', action, { id }); } catch (e) { alert(e.message); }
+  try { await api('tournaments', action, { id }); } catch (e) { notifyClub(e.message); }
   refreshTournois();
 }
 setInterval(() => { if (currentView === 'tournois' && !document.hidden) refreshTournois(); }, 6000);

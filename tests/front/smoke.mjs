@@ -102,6 +102,23 @@ async function http() {
   /* Le bandeau des cookies s'ouvre tant qu'aucun choix n'est fait ; le refus est mémorisé pour ce navigateur. */
   S('cookies : refus de la mesure d\'audience');
   await wait('#cookiePanel', { state: 'visible' });
+  const originalViewport = page.viewportSize();
+  for (const width of [360, 390, 768, 1024, 1366, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const theme of ['clair', 'nuit']) {
+      await page.click('#btnTheme');
+      const layout = await page.evaluate(() => ({
+        theme: document.documentElement.dataset.theme,
+        width: document.documentElement.scrollWidth,
+        tilesEnd: document.querySelector('#view-play .play-tiles').getBoundingClientRect().bottom,
+        consentStart: document.querySelector('#cookiePanel').getBoundingClientRect().top
+      }));
+      if (layout.theme !== theme || layout.width > width || layout.tilesEnd > layout.consentStart) {
+        throw new Error('Disposition de l’accueil à ' + width + ' px : ' + JSON.stringify(layout));
+      }
+    }
+  }
+  await page.setViewportSize(originalViewport);
   await page.click('#cookieNo');
   await wait('#cookiePanel', { state: 'hidden' });
 
