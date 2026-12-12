@@ -42,6 +42,22 @@ stateDiagram-v2
     end note
 ```
 
+## Échiquier et feuille de partie
+
+Le plateau présente les déplacements autorisés reçus du serveur. Au clavier,
+Tab atteint le plateau, les flèches parcourent les cases et Entrée ou Espace
+sélectionne la pièce puis sa destination. En relecture, les flèches gauche et
+droite parcourent les coups de la partie.
+
+Avant le premier coup, les réglages locaux passent en tête du panneau de jeu.
+Pendant la partie, la feuille suit les nouveaux coups tant que le joueur
+n’est pas remonté dans l’historique. Les deux pendules indiquent le trait
+même pour une partie sans limite de temps.
+
+La vue en ligne partage la lecture en cours entre deux rafraîchissements
+successifs. Lors du retrait d’un défi, elle attend la fin de cette lecture
+avant de demander la suppression au serveur.
+
 ## Pendule
 
 - L'heure de référence est celle du serveur. `clock` donne les temps restants à

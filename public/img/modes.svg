@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 96">
+  <defs>
+    <g id="plinth" stroke-linejoin="round" stroke-width="1.2">
+      <path d="m0 0 26-10 26 10-26 11z" fill="currentColor" fill-opacity=".13"/>
+      <path d="m0 0 26 11 26-11v5L26 17 0 5z" fill="currentColor" fill-opacity=".24"/>
+      <path d="M26 11v6" fill="none"/>
+    </g>
+    <g id="horse" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+      <path d="M5 42c0-8 4-14 13-21l-9 4-6-3 2-6L17 6l3-5 4 5 4-2c11 7 14 21 9 38z" fill="currentColor" fill-opacity=".24"/>
+      <path d="m8 18 2-1m6-4 3-1m7-2c6 6 8 12 7 19M6 42h30l4 6H2z" fill="none"/>
+    </g>
+    <g id="tower" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M2 1h7v6h5V1h7v6h5V1h7v14l-5 5 1 14 5 4 1 5H0l1-5 5-4 1-14-5-5z" fill="currentColor" fill-opacity=".18"/>
+      <path d="M5 14h25M7 20h21M6 34h22M4 39h27" fill="none"/>
+    </g>
+  </defs>
+  <symbol id="ordinateur" viewBox="0 0 160 96">
+    <g fill="none" stroke="currentColor" stroke-linejoin="round">
+      <g opacity=".5"><path d="m9 70 29-12 18 7m-34 15 23-10 15 6m39-24 14-6 16 6 18-8m-44 17 20-8 14 6"/>
+        <circle cx="8" cy="70" r="2"/><circle cx="20" cy="81" r="2"/><circle cx="148" cy="44" r="2"/></g>
+      <use href="#plinth" transform="translate(45 64) scale(1.15)"/>
+      <use href="#horse" transform="translate(52 10) scale(1.12)"/>
+      <path d="m51 79 23 10 36-15" opacity=".5"/>
+    </g>
+  </symbol>
+  <symbol id="duo" viewBox="0 0 160 96">
+    <g fill="none" stroke="currentColor">
+      <use href="#plinth" transform="translate(18 68)"/>
+      <use href="#horse" transform="translate(64 21) scale(-1 1)"/>
+      <use href="#plinth" transform="translate(87 49) scale(.93)"/>
+      <use href="#horse" transform="translate(93 9) scale(.88)"/>
+      <path d="m15 81 29 12 37-15m5-14 27 10 32-14M74 41l11-5m-9 9 6-2" opacity=".5"/>
+    </g>
+  </symbol>
+  <symbol id="ligne" viewBox="0 0 160 96">
+    <g fill="none" stroke="currentColor">
+      <path d="M24 65C15 16 101-6 129 34M32 58c15-31 63-42 85-26" stroke-dasharray="3 4" opacity=".65"/>
+      <use href="#plinth" transform="translate(16 68)"/>
+      <use href="#tower" transform="translate(26 29) scale(.94)"/>
+      <use href="#plinth" transform="translate(87 44) scale(.9)"/>
+      <use href="#tower" transform="translate(98 11) scale(.76)"/>
+      <path d="m57 82 18-7 13 5 26-11m-49 17 12-5 12 5 25-11" opacity=".6"/>
+      <circle cx="115" cy="69" r="2"/><circle cx="26" cy="36" r="2"/>
+    </g>
+  </symbol>
+</svg>

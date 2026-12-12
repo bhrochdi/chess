@@ -76,6 +76,6 @@ async function sendSalon() {
   if (!v) return;
   $('salonInput').value = '';
   /* Message refusé (envoi trop rapide, salon archivé…) : le texte revient dans le champ. */
-  try { await api('rooms', 'send', { roomId: salonRoomId, text: v }); } catch (e) { if (!$('salonInput').value) $('salonInput').value = v; alert(e.message); }
+  try { await api('rooms', 'send', { roomId: salonRoomId, text: v }); } catch (e) { if (!$('salonInput').value) $('salonInput').value = v; notifyClub(e.message); }
   refreshSalon();
 }

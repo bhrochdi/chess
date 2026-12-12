@@ -58,7 +58,7 @@ async function onlineRequest(action, payload = {}) {
     if (e.status === 409) {
       try { adoptOnline(page, (await api('games', 'get', { id: page.id })).game); } catch (_) { /* prochain passage */ }
     }
-    if (stillOpen(page) && (e.status !== 409 || !/avancé/.test(e.message))) alert(e.message);
+    if (stillOpen(page) && (e.status !== 409 || !/avancé/.test(e.message))) notifyClub(e.message);
   } finally {
     if (stillOpen(page)) {
       onlineBusy = false;
@@ -121,12 +121,22 @@ function leaveOnlineGame() {
 async function cancelChallenge(id, page = null) {
   if (!await askConfirm('Annuler le défi ?', 'Il disparaîtra de la liste des parties ouvertes.')) return false;
   if (page && (!stillOpen(page) || currentView !== 'online')) return false;
+  const watched = onlinePage?.id === id ? onlinePage : null;
+  if (watched?.cancelling) return false;
   try {
+    if (watched) {
+      watched.cancelling = true;
+      await watched.refresh;
+      if (page && (!stillOpen(page) || currentView !== 'online')) return false;
+    }
     await api('games', 'cancel', { id });
+    if (!page && watched && stillOpen(watched)) closeOnlineGame(false);
     return true;
   } catch (e) {
-    alert(e.message);
+    notifyClub(e.message);
     return false;
+  } finally {
+    if (watched) watched.cancelling = false;
   }
 }
 
@@ -145,9 +155,14 @@ $('btnOnlineLeave').addEventListener('click', () => {
 
 /* Relecture périodique : la version affichée est renvoyée au serveur, qui répond « unchanged » si rien
    n'a bougé. Elle ne vaut que pour la même partie et le même compte. */
-async function syncOnline() {
+function syncOnline() {
   const page = onlinePage;
-  if (!stillOpen(page)) return;
+  if (!stillOpen(page) || page.cancelling) return;
+  if (!page.refresh) page.refresh = readOnline(page).finally(() => { page.refresh = null; });
+  return page.refresh;
+}
+
+async function readOnline(page) {
   const known = OR?.version;
   try {
     const res = await api('games', 'get', known ? { id: page.id, known } : { id: page.id });
@@ -155,7 +170,7 @@ async function syncOnline() {
   } catch (e) {
     if (e.status === 404 && stillOpen(page)) { closeOnlineGame(true); return; }
   }
-  if (stillOpen(page)) await syncGameChat();
+  if (stillOpen(page) && !page.cancelling) await syncGameChat();
 }
 
 /* Inviter un ami (défi en attente) ou partager la partie : le lien mène à la page publique /partie/<id>, qui porte
@@ -296,7 +311,7 @@ $('btnResign').addEventListener('click', async () => {
 $('btnDraw').addEventListener('click', () => onlineRequest('offerDraw'));
 $('btnOnlinePgn').addEventListener('click', async () => {
   if (!OR || !OR.moves.length) return;
-  try { await downloadPgn(OR.id); } catch (e) { alert(e.message); }
+  try { await downloadPgn(OR.id); } catch (e) { notifyClub(e.message); }
 });
 
 /* -------- Commentaires en direct sur la partie -------- */
@@ -326,7 +341,7 @@ async function sendGameChat() {
   } catch (e) {
     if (!stillOpen(page)) return;
     if (!$('gameChatInput').value) $('gameChatInput').value = v;
-    alert(e.message);
+    notifyClub(e.message);
   }
   if (stillOpen(page)) await syncGameChat();
 }

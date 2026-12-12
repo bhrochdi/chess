@@ -72,3 +72,22 @@ test('une confirmation d’abandon ne suit pas le joueur sur un autre plateau', 
   await dialog;
   assertEqual([OR.id, pending.length], ['E', 0]);
 });
+
+test('retirer un défi attend sa lecture et empêche une nouvelle requête pendant le retrait', async () => {
+  openOnlineGame('defi');
+  const read = pending.shift();
+  const refresh = onlinePage.refresh;
+  const cancelled = cancelChallenge('defi', onlinePage);
+  confirmResign(true);
+  await Promise.resolve();
+  syncOnline();
+  assertEqual(pending.length, 0);
+  await receive(read, 'defi');
+  await refresh;
+  const cancel = pending.shift();
+  assertEqual([cancel.action, cancel.id], ['cancel', 'defi']);
+  syncOnline();
+  assertEqual(pending.length, 0);
+  cancel.resolve({});
+  assertEqual(await cancelled, true);
+});

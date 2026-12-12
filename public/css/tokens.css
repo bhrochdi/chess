@@ -4,6 +4,13 @@
    Formes : arrondis généreux, boutons en pilule — le cercle comme motif. */
 
 :root {
+  --club-display: Georgia, 'Times New Roman', serif;
+  --club-paper: #f5ebdd;
+  --club-gold: #e8bc78;
+  --club-night: #0c0914;
+  --club-surface: #171122;
+  --club-plum: #382044;
+  --club-green: #35d399;
   --lc-ink-50:  oklch(0.97 0.008 285);
   --lc-ink-100: oklch(0.93 0.014 285);
   --lc-ink-200: oklch(0.86 0.022 285);

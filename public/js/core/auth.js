@@ -81,7 +81,7 @@ function refreshProfileUI() {
 /* Vrai si un compte (inscrit ou invité) est connecté ; sinon ouvre la fenêtre de connexion. */
 function requirePseudo() {
   if (!currentUser) { openAuth(); return false; }
-  if (currentUser.banned) { alert('Ton compte est suspendu par l’administration.'); return false; }
+  if (currentUser.banned) { notifyClub('Ton compte est suspendu par l’administration.'); return false; }
   return true;
 }
 
@@ -93,12 +93,15 @@ function openAuth(mode = 'login') {
      dans le pseudo. */
   setTimeout(() => {
     const active = document.activeElement;
-    if (!(active && active.tagName === 'INPUT' && $('authOverlay').contains(active))) $('authPseudo').focus();
+    if ($('authOverlay').classList.contains('show') && !(active && active.tagName === 'INPUT' && $('authOverlay').contains(active))) {
+      $(authMode === 'register' ? 'authEmail' : 'authPseudo').focus();
+    }
   }, 60);
 }
 
 function setAuthMode(m) {
   authMode = m;
+  $('authPass').autocomplete = m === 'register' ? 'new-password' : 'current-password';
   $('tabLogin').classList.toggle('active', m === 'login');
   $('tabRegister').classList.toggle('active', m === 'register');
   $('fEmail').style.display = m === 'register' ? '' : 'none';
@@ -157,7 +160,7 @@ $('authGuest').addEventListener('click', async () => {
 });
 /* Depuis l'accueil, en un clic : le serveur choisit le pseudo (Invite_…). */
 $('welcomeGuest').addEventListener('click', async () => {
-  try { finishLogin((await api('auth', 'guest', {})).user); } catch (e) { alert(e.message); }
+  try { finishLogin((await api('auth', 'guest', {})).user); } catch (e) { notifyClub(e.message); }
 });
 
 /* -------- Confirmation de l'adresse e-mail -------- */
@@ -190,22 +193,22 @@ async function confirmEmailFromLink() {
   try {
     await api('auth', 'confirmEmail', { token });
     await loadSession();   /* ce navigateur est peut-être connecté au même compte : le bandeau disparaît */
-    alert('Adresse e-mail confirmée. Merci !');
+    notifyClub('Adresse e-mail confirmée. Merci !');
   } catch (e) {
-    alert(e.message);
+    notifyClub(e.message);
   }
 }
 
 /* -------- Déconnexion -------- */
 $('btnLogout').addEventListener('click', async () => {
-  try { await api('auth', 'logout'); } catch (e) { alert('Déconnexion non confirmée. Réessaie.'); return; }
+  try { await api('auth', 'logout'); } catch (e) { notifyClub('Déconnexion non confirmée. Réessaie.'); return; }
   finishLogout();
 });
 
 $('btnLogoutAll').addEventListener('click', async () => {
   closeAccountMenu();
   if (!await askConfirm('Déconnecter tous mes appareils ?', 'Tu devras te reconnecter sur chaque appareil, celui-ci compris.')) return;
-  try { await api('security', 'logoutAll'); } catch (e) { alert(e.message); return; }
+  try { await api('security', 'logoutAll'); } catch (e) { notifyClub(e.message); return; }
   finishLogout();
 });
 
