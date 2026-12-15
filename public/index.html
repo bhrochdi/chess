@@ -697,8 +697,56 @@
             <p>Le premier compte inscrit sur la plateforme l'est d'office ; ensuite, seul un administrateur peut en
               nommer un autre. L'administration s'ouvre par le menu du compte, en haut à droite.</p></div></details>
         </div>
+        <p class="small">Pas de réponse ici ? <a href="#/contact">Écris-nous</a>.</p>
       </section>
     </div>
+  </div>
+</div>
+
+<!-- ================= CONTACT (#/contact) : message à l'équipe du club, envoyé par e-mail =================
+     Les limites (longueurs, envois par heure) sont celles de src/Contact/ContactService : docs/architecture/contact.md. -->
+<div class="view" id="view-contact" data-title="Contact">
+  <div class="stack contact-wrap">
+    <section class="card" aria-labelledby="contactTitle">
+      <h2 id="contactTitle">Nous contacter</h2>
+      <p class="small">Une question, un problème, une idée de tournoi ? Écris-nous : la réponse arrive à l'adresse
+        e-mail que tu indiques. Tu peux aussi écrire directement à
+        <a href="mailto:contact@le-cercle.space">contact@le-cercle.space</a>.</p>
+
+      <form id="contactForm" class="contact-form" novalidate>
+        <div class="contact-row">
+          <div><label class="opt" for="contactName">Nom ou pseudo</label>
+            <input type="text" id="contactName" name="name" required minlength="2" maxlength="80" autocomplete="name"></div>
+          <div><label class="opt" for="contactEmail">Adresse e-mail</label>
+            <input type="email" id="contactEmail" name="email" required maxlength="160" autocomplete="email" placeholder="toi@exemple.com"></div>
+        </div>
+        <div><label class="opt" for="contactTopic">Sujet</label>
+          <select id="contactTopic" name="topic" required>
+            <option value="">Choisir un sujet</option>
+            <option value="question">Question</option>
+            <option value="compte">Mon compte</option>
+            <option value="bug">Signaler un problème</option>
+            <option value="tournoi">Tournois / club</option>
+            <option value="partenariat">Partenariat</option>
+            <option value="autre">Autre</option>
+          </select></div>
+        <div><label class="opt" for="contactMessage">Message</label>
+          <textarea id="contactMessage" name="message" rows="7" required minlength="10" maxlength="5000"></textarea>
+          <p class="contact-count small" id="contactCount" aria-live="polite">0 / 5000</p></div>
+
+        <!-- Champ piège : caché aux humains, rempli par les robots ; le serveur ignore alors le message. -->
+        <div class="contact-trap" aria-hidden="true">
+          <label for="contactWebsite">Site web</label>
+          <input type="text" id="contactWebsite" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <p class="small">Ton nom et ton adresse servent seulement à te répondre : le message part par e-mail et
+          n'est pas gardé sur le site.</p>
+        <p class="acad-error" id="contactError" role="alert"></p>
+        <p class="contact-done" id="contactDone" role="status"></p>
+        <button type="submit" class="primary" id="contactSend">Envoyer</button>
+      </form>
+    </section>
   </div>
 </div>
 
@@ -951,7 +999,7 @@
   <p class="small" id="cookieStatus" role="status"></p>
   <button type="button" class="link-btn" id="cookieLater">Continuer sans choisir</button>
 </aside>
-<footer class="privacy-footer"><button type="button" class="link-btn" id="cookieEdit">Gérer les cookies</button></footer>
+<footer class="privacy-footer"><a class="link-btn" href="#/contact">Contact</a> · <button type="button" class="link-btn" id="cookieEdit">Gérer les cookies</button></footer>
 <aside class="club-notice" id="clubNotice" aria-label="Notification" hidden>
   <span id="clubNoticeText" role="status"></span>
   <button id="clubNoticeClose" type="button" aria-label="Fermer la notification">×</button>
@@ -1074,6 +1122,9 @@
 
 <!-- Vue Aide -->
 <script src="js/views/help.js"></script>
+
+<!-- Vue Contact -->
+<script src="js/views/contact.js"></script>
 
 <!-- Menu du compte et page « Mon profil » -->
 <script src="js/views/profile.js"></script>
