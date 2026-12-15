@@ -17,6 +17,10 @@ final class ShareCard
     private const PANEL = ['x0' => 40, 'x1' => 610, 'y0' => 200, 'y1' => 440];
     private const TEXT_X = 74;
     private const TEXT_WIDTH = 520;
+    /** Tailles essayées pour le titre, de la plus grande à la plus petite. */
+    private const TITLE_SIZES = [50, 44, 38];
+    private const TITLE_LINES = 3;
+    private const LINE_HEIGHT = 1.24;
 
     public function __construct(private readonly string $background, private readonly string $font) {}
 
@@ -46,15 +50,10 @@ final class ShareCard
         $y = self::PANEL['y0'] + 36;
         imagettftext($image, 20, 0, self::TEXT_X, $y, $kickerColor, $this->font, mb_strtoupper($this->fit($kicker, 20, self::TEXT_WIDTH)));
         $y += 28;
-        $wrapped = $this->wrap($title, 50, self::TEXT_WIDTH);
-        $lines = \array_slice($wrapped, 0, 3);
-        if (\count($wrapped) > 3) {
-            // Titre trop long : la dernière ligne finit par une ellipse plutôt que de s'arrêter net.
-            $lines[2] = $this->fit($lines[2] . '…', 50, self::TEXT_WIDTH);
-        }
+        ['size' => $size, 'lines' => $lines] = $this->titleLayout($title);
         foreach ($lines as $line) {
-            $y += 62;
-            imagettftext($image, 50, 0, self::TEXT_X, $y, $titleColor, $this->font, $line);
+            $y += (int) round($size * self::LINE_HEIGHT);
+            imagettftext($image, $size, 0, self::TEXT_X, $y, $titleColor, $this->font, $line);
         }
         $y += 46;
         foreach (\array_slice($this->wrap($subtitle, 26, self::TEXT_WIDTH), 0, 2) as $line) {
@@ -66,6 +65,27 @@ final class ShareCard
         imagejpeg($image, null, 85);
 
         return (string) ob_get_clean();
+    }
+
+    /**
+     * Mise en page du titre : la plus grande taille où il tient en entier sur trois lignes. Un titre trop long
+     * même à la plus petite taille garde trois lignes, la dernière finissant par une ellipse.
+     *
+     * @return array{size: int, lines: list<string>}
+     */
+    public function titleLayout(string $title): array
+    {
+        foreach (self::TITLE_SIZES as $size) {
+            $wrapped = $this->wrap($title, $size, self::TEXT_WIDTH);
+            if (\count($wrapped) <= self::TITLE_LINES) {
+                return ['size' => $size, 'lines' => $wrapped];
+            }
+        }
+        $size = self::TITLE_SIZES[\count(self::TITLE_SIZES) - 1];
+        $lines = \array_slice($this->wrap($title, $size, self::TEXT_WIDTH), 0, self::TITLE_LINES);
+        $lines[self::TITLE_LINES - 1] = $this->fit($lines[self::TITLE_LINES - 1] . '…', $size, self::TEXT_WIDTH);
+
+        return ['size' => $size, 'lines' => $lines];
     }
 
     /** Efface le texte du fond : chaque ligne reprend un dégradé entre les couleurs des deux bords du panneau. */

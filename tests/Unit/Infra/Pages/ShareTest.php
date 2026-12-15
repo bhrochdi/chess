@@ -120,4 +120,26 @@ final class ShareTest extends TestCase
         self::assertLessThan(250_000, \strlen($jpeg), 'WhatsApp ignore les aperçus trop lourds');
         self::assertFalse((new ShareCard('/absent.jpg', '/absent.ttf'))->available());
     }
+
+    public function testShareCardShrinksTheTitleBeforeCuttingIt(): void
+    {
+        $card = new ShareCard(__DIR__ . '/../../../../public/img/le-cercle-partage.jpg', __DIR__ . '/../../../../content/share/BricolageGrotesque.ttf');
+        if (!$card->available()) {
+            self::markTestSkipped('GD avec FreeType indisponible.');
+        }
+
+        // Titres d'articles coupés à la taille 50 (« expliquées… », « pour… ») : ils doivent tenir en entier.
+        foreach (['Les règles des échecs expliquées simplement', 'Les meilleures ouvertures d\'échecs pour débutants'] as $title) {
+            $layout = $card->titleLayout($title);
+            self::assertLessThanOrEqual(3, \count($layout['lines']), $title);
+            self::assertSame($title, implode(' ', $layout['lines']), $title);
+        }
+
+        self::assertSame(50, $card->titleLayout('Les règles')['size'], 'un titre court garde la grande taille');
+
+        $long = $card->titleLayout(str_repeat('Un titre très long ', 20));
+        self::assertCount(3, $long['lines']);
+        self::assertSame(38, $long['size']);
+        self::assertStringEndsWith('…', $long['lines'][2]);
+    }
 }

@@ -48,6 +48,8 @@ quand même. Les parties contre l'ordinateur et à deux sur un écran sont priv�
 
 **Image dynamique.** `ShareCard` repeint la zone de texte de l'image du site (`public/img/le-cercle-partage.jpg`)
 avec le genre, le titre et le sous-titre de la page, en Bricolage Grotesque (`content/share/`, licence OFL).
+Le titre tient sur trois lignes au plus : il est écrit en taille 50, puis 44, puis 38, à la plus grande taille
+où il tient en entier ; ce n'est qu'au-delà, en taille 38, que la troisième ligne finit par une ellipse.
 Les textes viennent du serveur ; la requête n'apporte que l'identifiant, jamais un texte libre. Le JPEG pèse
 environ 90 Ko (WhatsApp ignore les aperçus trop lourds) et se met en cache une dizaine de minutes. Il demande
 l'extension GD avec FreeType : sans elle, `ShareCard::available()` est faux, les pages gardent l'image fixe et
