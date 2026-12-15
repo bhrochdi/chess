@@ -10,6 +10,7 @@ flowchart LR
     A(["Administrateur<br/>(+ ce que fait le joueur)"])
     V --> UC3["UC3 Regarder une partie"]
     V --> UC9["UC9 Entrer sur le site"]
+    V --> UC13["UC13 Contacter l'équipe du club"]
     I --> UC1["UC1 Jouer contre l'ordinateur<br/>ou à deux sur un écran"]
     I --> UC2["UC2 Jouer en ligne"]
     I --> UC4["UC4 Discuter en salon"]
@@ -322,3 +323,26 @@ au journal d'administration.
 `public/js/views/admin-lessons.js`.
 
 **Détail :** [Académie](academie.md#éditeur-des-leçons).
+
+## UC13 — Contacter l'équipe du club
+
+**Acteur :** tout visiteur, avec ou sans compte. **Vue :** lien « Contact » du
+pied de page, ou de la fin de la FAQ (`#/contact`).
+
+Le visiteur indique son nom, son adresse e-mail, un sujet et son message. Un
+membre inscrit trouve son pseudo et son adresse déjà remplis. Le message part
+par e-mail vers `contact@le-cercle.space` ; la réponse de l'équipe arrive à
+l'adresse indiquée.
+
+**Pourquoi :** donner un moyen d'écrire au club sans créer de compte ni
+chercher une adresse.
+
+**Garanties du serveur :** champs validés et ramenés à des en-têtes sûrs ;
+5 messages par heure et par connexion, 60 pour tout le site ; un robot qui
+remplit le champ piège reçoit une réponse normale sans que rien ne parte. Rien
+n'est gardé en base.
+
+**Code :** `src/Contact/`, `src/Infra/Mail/MailContactSender.php`,
+`api/contact.php` ; `public/js/views/contact.js`.
+
+**Détail :** [Contact](contact.md).

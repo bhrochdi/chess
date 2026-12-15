@@ -45,7 +45,7 @@ navigateur. Un compte invité donne cette identité sans imposer d'inscription.
 
 ## Sommaire
 
-1. [Cas d'utilisation](cas-d-utilisation.md) : UC1 à UC12, pourquoi chaque fonction existe et ce que le serveur garantit.
+1. [Cas d'utilisation](cas-d-utilisation.md) : UC1 à UC13, pourquoi chaque fonction existe et ce que le serveur garantit.
 2. [Organisation du code](organisation-du-code.md) : dossiers, règles de dépendance, navigateur, polling.
 
 Modules serveur (classes, états, API, tables et règles) :
@@ -58,6 +58,7 @@ Modules serveur (classes, états, API, tables et règles) :
 8. [Tournois](tournois.md) : appariements, classement, états, `api/tournaments.php`.
 9. [Académie](academie.md) : leçons en base, éditeur d'administration, progression, `api/academy.php`.
 10. [Administration](administration.md) : journal et tableau de bord.
+11. [Contact](contact.md) : formulaire de contact, envoi par e-mail, `api/contact.php`.
 
 11. [Pages publiques](pages-publiques.md) : pages lisibles par les moteurs de recherche et les aperçus de partage, plan du site.
 11. [Sécurité et tests](securite-et-tests.md) : menaces et réponses, niveaux de test, CI.
