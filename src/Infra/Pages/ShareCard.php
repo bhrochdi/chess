@@ -82,8 +82,9 @@ final class ShareCard
             }
         }
         $size = self::TITLE_SIZES[\count(self::TITLE_SIZES) - 1];
-        $lines = \array_slice($this->wrap($title, $size, self::TEXT_WIDTH), 0, self::TITLE_LINES);
-        $lines[self::TITLE_LINES - 1] = $this->fit($lines[self::TITLE_LINES - 1] . '…', $size, self::TEXT_WIDTH);
+        $wrapped = $this->wrap($title, $size, self::TEXT_WIDTH);
+        $lines = \array_slice($wrapped, 0, self::TITLE_LINES - 1);
+        $lines[] = $this->fit(($wrapped[self::TITLE_LINES - 1] ?? '') . '…', $size, self::TEXT_WIDTH);
 
         return ['size' => $size, 'lines' => $lines];
     }
