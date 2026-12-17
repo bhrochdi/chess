@@ -262,13 +262,25 @@ répond sur `localhost` : aucun accès distant à la base n'est à ouvrir.
 4. Supprimer la copie SQLite du serveur, tester le site sur l'adresse `odns.fr`,
    puis basculer le DNS (voir ci-dessous).
 
-**Bascule du DNS** (le domaine reste chez OVH) : abaisser la durée de vie (TTL)
-des enregistrements la veille ; remplacer l'enregistrement A de `le-cercle.space`
-et de `www` par l'adresse IP du serveur o2switch, et supprimer les enregistrements AAAA
-qui visent OVH ; laisser les enregistrements MX et SPF d'OVH si la messagerie y reste, et ajouter
-le serveur o2switch au SPF, car `mail()` envoie désormais depuis o2switch. Puis
-lancer AutoSSL dans cPanel : tant que le certificat n'est pas émis, le site en
-HTTPS affiche une erreur de certificat.
+**Bascule du DNS** (le domaine reste chez OVH). La veille, abaisser la durée de vie (TTL) des
+enregistrements. Puis, dans la zone DNS d'OVH :
+
+- remplacer les enregistrements A de `le-cercle.space` et de `www` par l'adresse IP du
+  serveur o2switch, et supprimer les AAAA qui visent OVH ;
+- laisser les MX, DKIM et CNAME de messagerie si les boîtes e-mail restent chez OVH ;
+- compléter le SPF sans retirer celui d'OVH, car `mail()` envoie désormais depuis o2switch :
+  `v=spf1 include:mx.ovh.com ip4:<IP du serveur> -all`.
+
+**Certificat HTTPS.** À l'ajout d'un domaine, o2switch installe un certificat auto-signé, et la
+page « SSL/TLS Status » n'a aucun bouton pour lancer AutoSSL. Une fois le DNS propagé, ouvrir
+cPanel → Sécurité → **Let's Encrypt™ SSL** → « Issue » en face du domaine, et ne laisser
+cochés que `<domaine>` et `www.<domaine>` : décocher les noms en `.odns.fr` et `mail.<domaine>`
+(qui pointe vers la messagerie d'OVH), sinon la validation de tout le certificat échoue. Le
+renouvellement est automatique. Tant que le certificat n'est pas émis, le `.htaccess` redirige
+vers un HTTPS qui affiche un avertissement : enchaîner les deux étapes sans attendre.
+
+Tiger Protect, la protection anti-robots d'o2switch, redirige une fois chaque navigateur pour
+lui poser un cookie et bloque les navigateurs automatisés (`HeadlessChrome`).
 
 ### Domaine et partage des liens
 
