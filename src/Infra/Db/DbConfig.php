@@ -33,7 +33,8 @@ final readonly class DbConfig
         if (preg_match('/\A[A-Za-z0-9.-]{1,253}\z/', $host) !== 1) {
             throw new InvalidArgumentException('Hôte de base de données invalide.');
         }
-        if (preg_match('/\A[A-Za-z0-9_]{1,64}\z/', $name) !== 1) {
+        // Tiret admis : cPanel (o2switch) l'accepte dans les noms de base, et il ne sépare rien dans le DSN.
+        if (preg_match('/\A[A-Za-z0-9_-]{1,64}\z/', $name) !== 1) {
             throw new InvalidArgumentException('Nom de base de données invalide.');
         }
         if (preg_match('/\A[a-z0-9]{1,32}\z/', $charset) !== 1) {

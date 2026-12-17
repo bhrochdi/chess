@@ -156,6 +156,16 @@ final class DbConfigTest extends TestCase
         DbConfig::sqlite("/data/base.sqlite\n");
     }
 
+    public function testAcceptsAHyphenInTheDatabaseName(): void
+    {
+        $config = DbConfig::fromEnvironment([
+            'DB_HOST' => 'localhost', 'DB_NAME' => 'compte_le-cercle', 'DB_USER' => 'u',
+        ]);
+
+        self::assertNotNull($config);
+        self::assertSame('mysql:host=localhost;port=3306;dbname=compte_le-cercle;charset=utf8mb4', $config->dsn());
+    }
+
     public function testWithName(): void
     {
         $config = DbConfig::load([], self::FIXTURES . '/config-valid.php')->withName('le_cercle_test');
