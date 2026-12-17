@@ -224,7 +224,10 @@ O2S_HOST=… O2S_USER=… O2S_PASS=… deploy/o2switch/deploy.sh public/index.ht
 ```
 
 `deploy.sh --essai` affiche la liste sans rien envoyer ; `O2S_MODE=ssh` passe
-par `ssh` et `tar` au lieu de FTPS. Le script n'envoie jamais `api/config.php` et
+par `ssh` et `tar` au lieu de FTPS. Avec un compte FTP dédié au site
+(`deploy@<domaine>`, dont la racine est le dossier du domaine), poser `O2S_DIR=.`.
+Une coupure pendant l'envoi est retentée ; un échec persistant arrête le script
+avec un code d'erreur. Le script n'envoie jamais `api/config.php` et
 ne supprime rien sur le serveur. Ce fichier se crée une fois, sur le serveur, à
 partir de `deploy/o2switch/config.o2switch.example.php` (hôte `localhost`).
 

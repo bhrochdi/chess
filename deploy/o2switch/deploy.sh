@@ -10,9 +10,10 @@
 #
 # Identifiants lus dans l'environnement, jamais dans le dépôt :
 #   O2S_HOST  serveur o2switch (nom affiché dans cPanel)
-#   O2S_USER  compte cPanel (ou compte FTP dont la racine est le dossier personnel)
+#   O2S_USER  compte FTP (compte dédié deploy@<domaine>, dont la racine est le
+#             dossier du domaine : O2S_DIR=.) ou compte cPanel
 #   O2S_PASS  mot de passe FTP (mode ftp seulement)
-#   O2S_DIR   dossier du domaine, relatif au dossier personnel (défaut : le-cercle.space)
+#   O2S_DIR   dossier du domaine, relatif à la racine du compte FTP (défaut : le-cercle.space)
 #   O2S_MODE  ftp (défaut, FTPS sur le port 21) ou ssh (IP autorisée dans
 #             cPanel > Autorisation SSH, clé chargée dans l'agent ou ~/.ssh)
 #
@@ -55,7 +56,7 @@ echo "${#files[@]} fichier(s) vers ~/$dir ($mode)"
 if ((dry)); then printf '  %s\n' "${files[@]}"; exit 0; fi
 
 : "${O2S_HOST:?O2S_HOST manquant}" "${O2S_USER:?O2S_USER manquant}"
-[[ $O2S_HOST =~ ^[A-Za-z0-9.-]+$ && $O2S_USER =~ ^[A-Za-z0-9._-]+$ ]] || { echo "O2S_HOST ou O2S_USER invalide" >&2; exit 2; }
+[[ $O2S_HOST =~ ^[A-Za-z0-9.-]+$ && $O2S_USER =~ ^[A-Za-z0-9._@-]+$ ]] || { echo "O2S_HOST ou O2S_USER invalide" >&2; exit 2; }
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -94,7 +95,9 @@ local_of() { if [[ $1 == .htaccess && -n $staged_htaccess ]]; then printf '%s' "
 if [[ $mode == ftp ]]; then
     up="$tmp/upload.cfg"
     cp "$cfg" "$up"
-    echo 'ftp-create-dirs' >> "$up"
+    # Une coupure (connexion réinitialisée) est retentée ; un échec persistant arrête l'envoi
+    # avec un code d'erreur, au lieu de passer en silence au fichier suivant.
+    printf '%s\n' ftp-create-dirs 'retry = 3' retry-all-errors fail-early >> "$up"
     for f in "${files[@]}"; do
         echo "upload-file = $(esc "$(winpath "$(local_of "$f")")")"
         echo "url = \"$base/$f\""
