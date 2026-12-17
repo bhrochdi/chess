@@ -104,6 +104,8 @@ une transaction `BEGIN IMMEDIATE` puis pose le numéro. Le DDL de SQLite est
 transactionnel : une migration en échec ne laisse rien, et deux requêtes
 simultanées ne migrent qu'une fois. Une mise à jour se limite donc à envoyer le
 code.
+Sous MySQL ou MariaDB (o2switch), rien de tel : `php bin/migrate.php` se lance
+après l'envoi d'une nouvelle migration.
 
 Tests d'intégration : `tests/Integration/` utilise la base `le_cercle_test`
 (créée par `docker/mysql/initdb/02-test-database.sh`) et refuse toute base dont
@@ -116,7 +118,9 @@ de verrou de ligne InnoDB sont propres à MySQL (`requireMysql()`) ;
 
 Racine web : Apache sert `public/` et, sous l'alias `/api`, le
 dossier `api/` (`docker/php/apache-site.conf` ; hôte virtuel équivalent pour
-WampServer dans le [README](../../README.md#wampserver)). `src/`, `vendor/`, `sql/`, `tests/` et le reste
+WampServer dans le [README](../../README.md#wampserver) ; sur les mutualisés OVH
+et o2switch, `.htaccess` racine construit par `deploy/ovh/package.php`, qui ne
+redirige vers HTTPS que le vrai domaine chez o2switch). `src/`, `vendor/`, `sql/`, `tests/` et le reste
 du dépôt ne sont pas sous la racine web ; `api/.htaccess` répond 404 pour
 `api/config*.php`. La page, les scripts et les styles sont servis avec
 `Cache-Control: no-cache` (`docker/php/apache-site.conf`,
