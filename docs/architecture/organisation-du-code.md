@@ -13,6 +13,7 @@ src/
   Academy/     leçons de l'Académie et progression des membres
   User/        comptes, connexion, invités, présence, administration des comptes
   Admin/       journal et tableau de bord (lecture)
+  Contact/     formulaire de contact, envoyé par e-mail
   Shared/      ports communs : horloge, session, transactions, exceptions, accès
   Infra/       implémentations : PDO, HTTP, session PHP, horloge système, liens
 sql/migrations numérotées, seule source du schéma (php bin/migrate.php)

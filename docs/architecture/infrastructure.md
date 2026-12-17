@@ -24,7 +24,7 @@ sans argument ou avec `'now'`. Les services (`Game`, `Chat`, `Tournament`,
 | `Shared\Role`, `Member`, `Members`, `Infra\User\PdoMembers` | Rôle, compte (pseudo, suspendu, invité) et lecture des comptes par identifiant ou pseudo, sans casse. `findMany` résout plusieurs identifiants en une requête. |
 | `Shared\Access` | Acteur de la requête : `viewer()` (null si personne n'est connecté), `member()` (403 si non connecté ou suspendu), `admin()` (403 si non administrateur). |
 | `Shared\AdminJournal`, `Infra\Admin\PdoAdminJournal` | Une ligne dans `admin_log` par action d'administration, avec la phrase française affichée dans le journal. |
-| `Shared\Throttle`, `Infra\Db\PdoThrottle` | Limite de débit : `allow(clé, max, fenêtre, instant)` compte un événement, ou répond faux si `max` événements sont déjà comptés dans la fenêtre. Table `throttle_hits`, clés stockées sous leur empreinte SHA-256, lignes de plus de 24 h effacées à chaque écriture. L'événement est inscrit avant d'être compté, hors transaction : des requêtes simultanées ne dépassent pas la limite ensemble. Utilisé pour les créations de comptes, de parties et les messages ; le service qui refuse lève `TooManyRequestsException`. |
+| `Shared\Throttle`, `Infra\Db\PdoThrottle` | Limite de débit : `allow(clé, max, fenêtre, instant)` compte un événement, ou répond faux si `max` événements sont déjà comptés dans la fenêtre. Table `throttle_hits`, clés stockées sous leur empreinte SHA-256, lignes de plus de 24 h effacées à chaque écriture. L'événement est inscrit avant d'être compté, hors transaction : des requêtes simultanées ne dépassent pas la limite ensemble. Utilisé pour les créations de comptes, de parties, les messages et le formulaire de contact ; le service qui refuse lève `TooManyRequestsException`. |
 | `Shared\MemberRef` | Personne telle que l'API la renvoie, `{id, pseudo}` ; un compte supprimé devient `(compte supprimé)`. |
 | `Shared\Millis` | Conversion entre `DateTimeImmutable` et millisecondes depuis l'époque Unix. |
 | `Shared\TimeControl` | Cadence `{base, inc}` en secondes (base 1 à 10 800, incrément 0 à 180), commune aux parties et aux tournois. |
@@ -130,7 +130,7 @@ Toutes les ressources suivent les mêmes règles.
 
 1. Un point d'entrée par ressource : `api/games.php`, `rooms.php`,
    `direct-messages.php`, `game-comments.php`, `tournaments.php`, `auth.php`,
-   `admin.php`, `academy.php`. Le
+   `admin.php`, `academy.php`, `contact.php`. Le
    fichier construit le graphe d'objets et passe `(new <Ressource>Controller(...))->routes()`
    à `HttpKernel::serve`. Le contrôleur est dans
    `src/Infra/Http/Api/<Ressource>Controller.php` : il associe chaque action à

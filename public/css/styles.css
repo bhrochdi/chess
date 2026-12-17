@@ -1385,3 +1385,34 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 /* Invitation à créer un compte, en fin de partie d'un invité */
 .end-invite { padding: 10px 12px; border-radius: 10px; background: var(--lc-violet-50); color: var(--lc-ink-800); }
 .end-invite button.link-btn { margin-left: 4px; }
+
+/* Contact (#/contact) : formulaire envoyé à l'équipe du club */
+.contact-wrap { max-width: 680px; margin: 0 auto; width: 100%; }
+.contact-form { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
+.contact-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 600px) { .contact-row { grid-template-columns: 1fr; } }
+.contact-form input, .contact-form select { width: 100%; }
+.contact-form input[type=email] {
+  height: 40px; padding: 0 16px;
+  border: 1.5px solid var(--lc-border-strong); border-radius: var(--lc-r-pill);
+  background: var(--lc-card); color: var(--lc-text-strong);
+  font-family: var(--lc-font); font-size: 14px;
+}
+.contact-form textarea {
+  width: 100%; min-height: 160px; padding: 10px 16px; resize: vertical;
+  border: 1.5px solid var(--lc-border-strong); border-radius: var(--lc-r-s);
+  background: var(--lc-card); color: var(--lc-text-strong);
+  font-family: var(--lc-font); font-size: 14px; line-height: 1.5;
+}
+.contact-form input[type=email]:focus, .contact-form textarea:focus {
+  outline: none; border-color: var(--lc-accent); box-shadow: var(--lc-focus);
+}
+.contact-form [aria-invalid="true"] { border-color: var(--lc-danger-600); }
+.contact-count { margin: 4px 0 0; text-align: right; color: var(--lc-text-muted); }
+.contact-form .acad-error { margin: 0; }
+.contact-done:empty { display: none; }
+.contact-done { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--lc-violet-50); color: var(--lc-ink-800); }
+.contact-form button[type=submit] { align-self: flex-start; }
+/* Champ piège : hors de l'écran plutôt que display:none, que certains robots savent repérer. */
+.contact-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.privacy-footer a.link-btn { font-weight: 600; }
