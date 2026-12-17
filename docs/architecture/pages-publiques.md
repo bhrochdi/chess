@@ -127,6 +127,8 @@ adresses ci-dessus.
 - **WampServer** : la même ligne `AliasMatch` dans l'hôte virtuel (voir le README).
 - **OVH** : `RewriteRule` dans `deploy/ovh/.htaccess` (le mutualisé n'accepte ni
   Alias ni hôte virtuel).
+- **o2switch** : les mêmes règles, reprises de ce fichier par
+  `deploy/ovh/package.php --cible=o2switch`.
 
 `robots.txt` reste un fichier statique ; il référence le sitemap.
 

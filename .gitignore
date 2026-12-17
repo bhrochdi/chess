@@ -23,3 +23,6 @@ build/
 
 # Paramètres FTP de l'hébergement (identifiants, jamais versionnés)
 OVH FTP.txt
+
+# Identifiants d'hébergement (jamais versionnés)
+o2switch.txt

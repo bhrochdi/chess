@@ -198,38 +198,89 @@ SQLite sert aussi ailleurs (`'db_driver' => 'sqlite'`, `'db_path' => …` dans
 `api/config.php`, voir `api/config.example.php`) ; le fichier doit rester hors
 de toute racine web.
 
-#### Transférer les données SQLite d'OVH vers MySQL
+### Hébergement o2switch (cPanel, MariaDB)
 
-Le transfert s'effectue depuis un poste PHP 8.3 qui peut joindre MySQL distant.
-Il crée le schéma MySQL, puis copie les lignes dans une transaction. Il refuse
-une source SQLite qui n'est pas à jour ou une cible contenant déjà des données.
+Même paquet qu'OVH, construit avec `--cible=o2switch` : le `.htaccess` racine
+reprend les règles d'OVH, mais n'impose HTTPS que sur le vrai domaine, pour que
+l'adresse de test `<domaine>.<compte>.odns.fr` reste utilisable avant la bascule
+du DNS ; pas de `.ovhconfig`, pas de script SQL.
 
-1. Mettre temporairement le site OVH en maintenance, puis télécharger le fichier
-   SQLite configuré dans `www/api/config.php` (par défaut
-   `/home/<compte>/lecercle-data/le-cercle.sqlite`). En garder une copie intacte.
-2. Dans cPanel o2switch, créer une base et un utilisateur MySQL dédié, leur
-   accorder les privilèges nécessaires, puis autoriser temporairement l'adresse
-   IP publique du poste depuis lequel le transfert sera lancé. Utiliser le nom
-   d'hôte et le port indiqués par o2switch ; ne pas ouvrir l'accès à tous les
-   hôtes.
-3. Copier `deploy/ovh/config.mysql.example.php` hors du dépôt, par exemple dans
-   `C:\Users\<vous>\o2switch.php`, et y renseigner les identifiants. Le fichier
-   rempli ne doit jamais être envoyé au dépôt.
-4. Depuis la racine du dépôt, lancer :
+À créer une fois dans cPanel :
+
+1. **Bases de données MySQL** : une base `<compte>_lecercle` et un utilisateur
+   `<compte>_lecercle`, avec tous les privilèges sur cette base.
+2. **MultiPHP Manager** : PHP 8.3 pour le domaine (la version d'OVH). Le réglage
+   s'écrit dans le `.htaccess` racine ; `deploy.sh` le conserve à chaque envoi.
+3. **Autorisation SSH** (facultatif) : l'adresse IP du poste, pour lancer
+   `bin/migrate.php` sur le serveur. Sans SSH, l'envoi passe par FTPS.
+
+Construire, puis envoyer depuis Git Bash (identifiants dans l'environnement,
+jamais dans le dépôt) :
+
+```
+php deploy/ovh/package.php --cible=o2switch    # build/o2switch/
+O2S_HOST=… O2S_USER=… O2S_PASS=… deploy/o2switch/deploy.sh          # tout le paquet
+O2S_HOST=… O2S_USER=… O2S_PASS=… deploy/o2switch/deploy.sh public/index.html   # une mise à jour
+```
+
+`deploy.sh --essai` affiche la liste sans rien envoyer ; `O2S_MODE=ssh` passe
+par `ssh` et `tar` au lieu de FTPS. Avec un compte FTP dédié au site
+(`deploy@<domaine>`, dont la racine est le dossier du domaine), poser `O2S_DIR=.`.
+Une coupure pendant l'envoi est retentée ; un échec persistant arrête le script
+avec un code d'erreur. Le script n'envoie jamais `api/config.php` et
+ne supprime rien sur le serveur. Ce fichier se crée une fois, sur le serveur, à
+partir de `deploy/o2switch/config.o2switch.example.php` (hôte `localhost`).
+
+Sous MySQL, le site ne met pas son schéma à niveau de lui-même (contrairement à
+SQLite) : après l'envoi d'une nouvelle migration, lancer `php bin/migrate.php`
+dans le dossier du domaine.
+
+#### Transférer les données SQLite d'OVH vers o2switch
+
+Le transfert crée le schéma, puis copie les lignes dans une transaction. Il
+refuse une source SQLite qui n'est pas à jour, ou une cible qui contient déjà
+des données (le salon « général » et l'académie, que les migrations insèrent,
+sont remplacés par ceux de la source). Il tourne sur o2switch, où MariaDB
+répond sur `localhost` : aucun accès distant à la base n'est à ouvrir.
+
+1. Télécharger par SFTP le fichier SQLite d'OVH
+   (`/home/<compte OVH>/lecercle-data/le-cercle.sqlite`) et en garder une copie
+   intacte. Pour la version définitive, couper d'abord les écritures sur OVH,
+   sinon tout ce qui y sera écrit ensuite sera perdu à la bascule.
+2. Envoyer le paquet, créer `api/config.php` sur le serveur, puis déposer la
+   copie SQLite hors du dossier du domaine (par exemple `~/lecercle-data/`).
+3. En SSH, dans le dossier du domaine :
 
    ```
-   php bin/migrate-sqlite-to-mysql.php --source="C:\chemin\le-cercle.sqlite" --target-config="C:\Users\<vous>\o2switch.php"
+   php bin/migrate-sqlite-to-mysql.php --source=$HOME/lecercle-data/le-cercle.sqlite --target-config=api/config.php
    ```
 
    Confirmer en tapant `TRANSFERER`. Le script affiche le nombre de lignes
-   copiées par table et annule la copie si une vérification échoue.
-5. Si les nombres sont corrects, mettre la même configuration MySQL dans
-   `www/api/config.php` sur OVH, et autoriser également l'adresse IP sortante
-   du serveur OVH dans l'accès distant o2switch. Retirer ensuite l'IP du poste
-   de la liste d'accès, tester le site, puis désactiver la maintenance.
+   copiées par table et annule la copie si une vérification échoue. Sans SSH,
+   un script PHP temporaire, protégé par un jeton et supprimé aussitôt, fait le
+   même appel à `SqliteToMysqlMigrator`.
+4. Supprimer la copie SQLite du serveur, tester le site sur l'adresse `odns.fr`,
+   puis basculer le DNS (voir ci-dessous).
 
-Ne pas importer `build/ovh-base.sql` en plus : le script applique lui-même les
-migrations. Conserver la sauvegarde SQLite jusqu'à validation complète du site.
+**Bascule du DNS** (le domaine reste chez OVH). La veille, abaisser la durée de vie (TTL) des
+enregistrements. Puis, dans la zone DNS d'OVH :
+
+- remplacer les enregistrements A de `le-cercle.space` et de `www` par l'adresse IP du
+  serveur o2switch, et supprimer les AAAA qui visent OVH ;
+- laisser les MX, DKIM et CNAME de messagerie si les boîtes e-mail restent chez OVH ;
+- compléter le SPF sans retirer celui d'OVH, car `mail()` envoie désormais depuis o2switch :
+  `v=spf1 include:mx.ovh.com ip4:<IP du serveur> -all`.
+
+**Certificat HTTPS.** À l'ajout d'un domaine, o2switch installe un certificat auto-signé, et la
+page « SSL/TLS Status » n'a aucun bouton pour lancer AutoSSL. Une fois le DNS propagé, ouvrir
+cPanel → Sécurité → **Let's Encrypt™ SSL** → « Issue » en face du domaine, et ne laisser
+cochés que `<domaine>` et `www.<domaine>` : décocher les noms en `.odns.fr` et `mail.<domaine>`
+(qui pointe vers la messagerie d'OVH), sinon la validation de tout le certificat échoue. Le
+renouvellement est automatique. Tant que le certificat n'est pas émis, le `.htaccess` redirige
+vers un HTTPS qui affiche un avertissement : enchaîner les deux étapes sans attendre.
+
+Tiger Protect, la protection anti-robots d'o2switch, redirige une fois chaque navigateur pour
+lui poser un cookie et bloque les navigateurs automatisés (`HeadlessChrome`).
 
 ### Domaine et partage des liens
 

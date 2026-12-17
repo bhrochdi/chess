@@ -33,6 +33,7 @@ sans argument ou avec `'now'`. Les services (`Game`, `Chat`, `Tournament`,
 | `Infra\Db\PdoFactory` | Connexion PDO : exceptions, requêtes préparées natives, session MySQL en UTC ; sous SQLite, une `SqlitePdo`. |
 | `Infra\Db\Driver` | Moteur de la connexion (`Driver::of($pdo)`) et les seuls écarts de SQL : `forUpdate()` (vide sous SQLite), dossier des migrations. Les deux upserts (`dm_reads`, `archived_stats`) choisissent leur forme par `match` sur le moteur. |
 | `Infra\Db\SqlitePdo` | Connexion SQLite : transactions en `BEGIN IMMEDIATE` (le verrou d'écriture de toute la base, pris dès le début, remplace `FOR UPDATE`), `busy_timeout` de 10 s, clés étrangères appliquées, collation `unicode_ci` et `LOWER()` Unicode (sans casse ni accents, comme `utf8mb4_unicode_ci`). Journal en mode `delete` : le WAL ne tient pas sur un disque réseau de mutualisé. |
+| `Infra\Db\SqliteToMysqlMigrator` | Transfert ponctuel des données SQLite vers un schéma MySQL (ou MariaDB) à jour : refuse les schémas SQLite en retard et toute cible qui contient déjà des données, crée le schéma, copie les tables dans une transaction et vérifie les nombres de lignes. Les tables que les migrations remplissent elles-mêmes (`rooms`, `academy_lessons`, `academy_steps`) ne comptent pas comme données : elles sont vidées puis recopiées depuis la source. Lancé par `bin/migrate-sqlite-to-mysql.php`, sur le poste ou sur le serveur. |
 | `Infra\Db\UniqueViolation` | Violation d'une clé unique sous les deux moteurs : nom de la clé lu en fin de message MySQL (`for key 'users.uniq_pseudo'`), colonnes sous SQLite (`UNIQUE constraint failed: users.pseudo`). |
 | `Infra\Db\Migration`, `MigrationDirectory`, `Migrator` | Lecture de `sql/migrations/` (ou `sql/migrations-sqlite/`) et application des migrations pas encore enregistrées (`php bin/migrate.php`). Sous SQLite, `migrateIfBehind()` le fait aussi à la première connexion de chaque requête (voir ci-dessous). |
 | `Infra\Http\JsonRequest`, `JsonResponse` | Corps JSON `{"action": …}` lu avec des types stricts ; réponses `{"ok": true, …}` ou `{"ok": false, "error": …}`. |
@@ -103,6 +104,8 @@ une transaction `BEGIN IMMEDIATE` puis pose le numéro. Le DDL de SQLite est
 transactionnel : une migration en échec ne laisse rien, et deux requêtes
 simultanées ne migrent qu'une fois. Une mise à jour se limite donc à envoyer le
 code.
+Sous MySQL ou MariaDB (o2switch), rien de tel : `php bin/migrate.php` se lance
+après l'envoi d'une nouvelle migration.
 
 Tests d'intégration : `tests/Integration/` utilise la base `le_cercle_test`
 (créée par `docker/mysql/initdb/02-test-database.sh`) et refuse toute base dont
@@ -115,7 +118,9 @@ de verrou de ligne InnoDB sont propres à MySQL (`requireMysql()`) ;
 
 Racine web : Apache sert `public/` et, sous l'alias `/api`, le
 dossier `api/` (`docker/php/apache-site.conf` ; hôte virtuel équivalent pour
-WampServer dans le [README](../../README.md#wampserver)). `src/`, `vendor/`, `sql/`, `tests/` et le reste
+WampServer dans le [README](../../README.md#wampserver) ; sur les mutualisés OVH
+et o2switch, `.htaccess` racine construit par `deploy/ovh/package.php`, qui ne
+redirige vers HTTPS que le vrai domaine chez o2switch). `src/`, `vendor/`, `sql/`, `tests/` et le reste
 du dépôt ne sont pas sous la racine web ; `api/.htaccess` répond 404 pour
 `api/config*.php`. La page, les scripts et les styles sont servis avec
 `Cache-Control: no-cache` (`docker/php/apache-site.conf`,
