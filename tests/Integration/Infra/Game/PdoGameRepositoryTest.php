@@ -265,7 +265,8 @@ final class PdoGameRepositoryTest extends DatabaseTestCase
                 self::fail('La ligne aurait dû être verrouillée.');
             } catch (\PDOException $e) {
                 self::assertSame('HY000', $e->getCode());
-                self::assertSame(3572, $e->errorInfo[1] ?? null);
+                // MySQL : 3572 (ER_LOCK_NOWAIT) ; MariaDB (o2switch) : 1205 (ER_LOCK_WAIT_TIMEOUT).
+                self::assertContains($e->errorInfo[1] ?? null, [3572, 1205]);
             }
         } finally {
             self::pdo()->rollBack();

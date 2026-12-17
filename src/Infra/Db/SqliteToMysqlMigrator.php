@@ -17,6 +17,13 @@ final class SqliteToMysqlMigrator
 {
     private const BATCH_SIZE = 100;
 
+    /**
+     * Tables que les migrations remplissent elles-mêmes (salon « general », contenu de
+     * l'académie) : une base neuve n'y est jamais vide. La source en a sa propre copie,
+     * peut-être modifiée depuis par l'administration : la cible est vidée puis recopiée.
+     */
+    private const SEEDED_TABLES = ['rooms', 'academy_lessons', 'academy_steps'];
+
     public function __construct(
         private readonly PDO $source,
         private readonly PDO $target,
@@ -39,11 +46,7 @@ final class SqliteToMysqlMigrator
             throw new RuntimeException("La base SQLite est au schéma $version ; le schéma attendu est $latest. Visitez le site OVH pour le mettre à jour avant le transfert.");
         }
 
-        foreach (array_diff($this->mysqlTables(), ['schema_migrations']) as $table) {
-            if ($this->rowCount($this->target, $table) !== 0) {
-                throw new RuntimeException('La base MySQL cible contient déjà des données ; le transfert est annulé.');
-            }
-        }
+        $this->assertTargetIsFresh();
 
         (new Migrator($this->target, Driver::Mysql->migrationsDirectory()))->migrate();
 
@@ -54,11 +57,7 @@ final class SqliteToMysqlMigrator
             throw new RuntimeException('Tables absentes du schéma MySQL : ' . implode(', ', $missingTables) . '.');
         }
 
-        foreach (array_diff($targetTables, ['schema_migrations']) as $table) {
-            if ($this->rowCount($this->target, $table) !== 0) {
-                throw new RuntimeException('La base MySQL cible contient déjà des données ; le transfert est annulé.');
-            }
-        }
+        $this->assertTargetIsFresh();
 
         foreach ($sourceTables as $table) {
             if ($this->sqliteColumns($table) !== $this->mysqlColumns($table)) {
@@ -67,6 +66,16 @@ final class SqliteToMysqlMigrator
         }
 
         return $this->copyTables($sourceTables);
+    }
+
+    /** Refuse une cible qui contient autre chose que les lignes insérées par les migrations. */
+    private function assertTargetIsFresh(): void
+    {
+        foreach (array_diff($this->mysqlTables(), ['schema_migrations'], self::SEEDED_TABLES) as $table) {
+            if ($this->rowCount($this->target, $table) !== 0) {
+                throw new RuntimeException("La base MySQL cible contient déjà des données (table $table) ; le transfert est annulé.");
+            }
+        }
     }
 
     /**
@@ -79,6 +88,9 @@ final class SqliteToMysqlMigrator
         $this->target->exec('SET FOREIGN_KEY_CHECKS = 0');
         try {
             $this->target->beginTransaction();
+            foreach (array_intersect(self::SEEDED_TABLES, $tables) as $table) {
+                $this->target->exec('DELETE FROM ' . self::quoteIdentifier($table));
+            }
             $counts = [];
             foreach ($tables as $table) {
                 $columns = $this->sqliteColumns($table);
