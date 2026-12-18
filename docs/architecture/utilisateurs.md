@@ -7,9 +7,13 @@ PDO est `src/Infra/User/PdoUserRepository.php`, le contrôleur
 `src/Infra/Http/Api/AuthController.php`, branché par `api/auth.php`.
 
 - `AuthService` : inscription, connexion, déconnexion, compte courant, comptes
-  invités, prise du rôle d'administrateur par le premier compte.
+  invités, prise du rôle d'administrateur par le premier compte, profil
+  public, mise à jour de son propre profil et classement (voir [Classement
+  Elo](#classement-elo) et [Profil public](#profil-public)).
 - `UserAdminService` : liste des comptes et opérations d'administration.
 - `PresenceService` : battement de présence et liste des joueurs en ligne.
+- `RatingService` : mise à jour du classement Elo des deux comptes à la fin
+  d'une partie en ligne.
 
 Ports : `UserRepository` (implémenté par `PdoUserRepository`),
 `PasswordHasher` (`password_hash` / `password_verify`, dans `Infra`),
@@ -24,6 +28,9 @@ La migration `400-presence.sql` ajoute `users.last_seen_at`.
 `501-nettoyage-utilisateurs.sql` supprime `users.stats`,
 `legacy_salt` et `legacy_hash`. `702-confirmation-email.sql` ajoute
 `users.email_confirmed_at` et la table `email_confirmations`.
+`703-classement-elo.sql` ajoute `users.rating` (1200 par défaut, indexé).
+`704-profil-public.sql` ajoute `users.bio` (160 caractères maximum) et
+`users.avatar_url` (255 caractères maximum), tous deux facultatifs.
 
 ## API (`api/auth.php`)
 
@@ -41,10 +48,14 @@ suivent le [tableau des contrats communs](infrastructure.md#contrats-communs-des
 | `guest` | `pseudo?` | visiteur | `{ user }` : compte invité ; 429 après trop de créations (voir plus bas) |
 | `claimAdmin` | | compte inscrit | `{ user }` ; 409 si un administrateur existe |
 | `list` | | admin | `{ users }` |
-| `adminUpdate` | `targetId`, `op` | admin | `{}` |
+| `adminUpdate` | `targetId`, `op`, `role?` | admin ou modérateur (voir [Administration](#administration)) | `{}` |
+| `adminEditProfile` | `targetId`, `pseudo?`, `email?`, `bio?`, `avatarUrl?` | admin | `{}` : modifie l'identité ou le profil d'un compte |
 | `purgeGuests` | | admin | `{ deleted }` : invités inactifs depuis 30 jours supprimés |
 | `heartbeat` | | joueur | `{}` |
 | `online` | | tous | `{ players }` : `{ id, pseudo }` vus depuis 70 s |
+| `profile` | `id` | tous | `{ user }` : profil public d'un compte ; 404 si inconnu |
+| `updateProfile` | `bio?`, `avatarUrl?` | tous (invité compris) | `{ user }` : met à jour son propre profil |
+| `leaderboard` | | tous | `{ users }` : les 50 meilleurs comptes par `rating` décroissant |
 
 Règles :
 
@@ -61,10 +72,17 @@ Règles :
   répondent 409 ; un interblocage MySQL (1213) aussi, avec « Inscription
   simultanée, réessaie. ».
 
-Un compte est `{ id, pseudo, email, provider, role, banned, emailPending, stats, createdAt }`.
+Un compte est `{ id, pseudo, email, provider, role, banned, emailPending,
+stats, rating, bio, avatarUrl, createdAt }`.
 L'e-mail n'est visible que par son propriétaire et par les administrateurs ; les
-autres reçoivent `null`. Aucune réponse ne contient de mot de passe ni de
+autres reçoivent `null`. `rating`, `bio` et `avatarUrl` sont visibles de tous
+(c'est le profil public). Aucune réponse ne contient de mot de passe ni de
 hachage.
+
+Pour un invité, `pseudo` sert de nom affiché ; `email`, `bio` et `avatarUrl`
+valent toujours `null`, et `rating` reste à 1200 : une partie en ligne où l'un
+des deux joueurs est invité ne met à jour le classement de personne (voir
+[Classement Elo](#classement-elo)).
 
 ## Confirmation de l'adresse e-mail
 
@@ -128,19 +146,73 @@ secondes, triés par pseudo.
 
 ## Administration
 
-`adminUpdate` accepte `ban`, `unban`, `promote`, `demote` et `delete`. Chaque opération est inscrite au journal (`admin_log`) dans la même
-transaction que la modification :
+Trois rôles (`Shared\Role`) : `user`, `moderator` et `admin`. Un modérateur est
+un compte inscrit ordinaire (`Member::isModerator()`), `isStaff()` valant vrai
+pour un modérateur ou un administrateur. `Access::staff()` (403 « Action
+réservée aux administrateurs et modérateurs. ») autorise les deux ;
+`Access::admin()` (403 « Action réservée aux administrateurs. ») reste
+strictement limité aux administrateurs.
 
-| Opération | Phrase du journal | Refus |
-|-----------|-------------------|-------|
-| `ban` | `Suspension de X` | 409 sur soi-même |
-| `unban` | `Réactivation de X` | |
-| `promote` | `Rôle de X → admin` | 409 pour un invité |
-| `demote` | `Rôle de X → user` | 409 pour le dernier administrateur |
-| `delete` | `Suppression du compte X` | 409 sur soi-même |
+`adminUpdate` accepte `ban`, `unban`, `promote`, `demote`, `delete` et
+`setRole`. `ban`/`unban` sont accessibles au modérateur et à l'administrateur ;
+les autres opérations restent réservées à l'administrateur. Chaque opération
+est inscrite au journal (`admin_log`) dans la même transaction que la
+modification :
+
+| Opération | Accès | Phrase du journal | Refus |
+|-----------|-------|--------------------|-------|
+| `ban` | admin ou modérateur | `Suspension de X` | 409 sur soi-même ; un modérateur ne peut viser qu'un compte `user` (403) |
+| `unban` | admin ou modérateur | `Réactivation de X` | un modérateur ne peut viser qu'un compte `user` (403) |
+| `promote` | admin | `Rôle de X → admin` | 409 pour un invité |
+| `demote` | admin | `Rôle de X → user` | 409 pour le dernier administrateur |
+| `delete` | admin | `Suppression du compte X` | 409 sur soi-même |
+| `setRole` (`role`) | admin | `Rôle de X → <role>` | 422 rôle inconnu ; 409 pour élever un invité ou rétrograder le dernier administrateur |
 
 Une opération inconnue répond 422 « Opération inconnue. », un compte inconnu
-404 « Utilisateur introuvable. ».
+404 « Utilisateur introuvable. ». `setRole` prend un rôle explicite
+(`user`, `moderator` ou `admin`) dans le paramètre `role` ; `promote` et
+`demote` restent les raccourcis existants vers `admin`/`user`.
+
+`adminEditProfile` (`targetId`, `pseudo?`, `email?`, `bio?`, `avatarUrl?`,
+admin uniquement) modifie l'identité ou le profil d'un compte sans passer par
+l'intéressé : un paramètre absent (`null`) laisse le champ inchangé, une
+chaîne vide efface `bio`/`avatarUrl` (`pseudo`/`email` suivent les mêmes
+règles de validation que l'inscription, avec contrôle d'unicité). Journal :
+`Profil de X modifié par un administrateur`.
+
+## Classement Elo
+
+`users.rating` démarre à 1200 (`Elo::DEFAULT_RATING`). À la fin d'une partie en
+ligne (`GameMode::Online`) entre deux comptes inscrits (ni invité ni partie
+locale ou contre l'ordinateur), `RatingService::applyGameResult()` recalcule
+les deux classements avec la formule Elo classique (`User\Elo`, `K = 32`,
+score attendu logistique) et les écrit en une seule transaction
+(`UserRepository::updateRatings`). Une partie nulle entre deux comptes de même
+classement ne change rien ; sinon la somme des points échangés est toujours
+nulle (ce que vérifie `EloTest`). Si l'un des deux joueurs est invité, ou s'il
+s'agit d'une seule et même personne (ne devrait pas arriver), aucun
+classement n'est modifié.
+
+Le branchement se fait côté `Infra\Link\GameTournamentServices::gameFinished()`
+(déjà appelé par le port `GameEndListener` à la fin de toute partie), qui lit
+l'instantané de la partie (`GameService::snapshot`, sans contrôle d'accès) pour
+connaître son mode et ses deux joueurs, puis appelle `RatingService` si la
+partie était en ligne. Ce choix évite de faire dépendre `src/User` de
+`src/Game` (la dépendance irait à l'encontre de la règle d'architecture) et ne
+change ni la signature de `GameEndListener`, ni les tests qui l'utilisent.
+
+`leaderboard` (action publique) renvoie les comptes inscrits non invités triés
+par `rating` décroissant puis par pseudo, via `UserRepository::topByRating`.
+
+## Profil public
+
+`bio` (160 caractères maximum, `UserFields::bio`) et `avatarUrl` (URL
+`http://` ou `https://`, 255 caractères maximum, `UserFields::avatarUrl`) sont
+facultatifs et publics. `profile` (action publique, `id`) renvoie le profil
+d'un compte quelconque ; 404 « Utilisateur introuvable. » si l'id est inconnu.
+`updateProfile` (tout compte connecté, invité compris) modifie son propre
+profil : un paramètre absent laisse le champ inchangé, une chaîne vide
+l'efface.
 
 ## Statistiques
 
