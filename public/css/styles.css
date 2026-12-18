@@ -356,7 +356,7 @@ select {
   }
   #view-local { --board-chrome: 216px; }
   #onlineGameUI { --board-chrome: 350px; }
-  .game-layout .side { max-height: calc(var(--vh) - var(--lc-nav-h) - 48px); overflow-y: auto; }
+  #onlineGameUI .side { max-height: calc(var(--vh) - var(--lc-nav-h) - 48px); overflow-y: auto; }
 }
 
 /* ---------- Pendules ---------- */

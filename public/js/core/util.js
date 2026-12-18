@@ -10,6 +10,10 @@ const esc = t => { const d = document.createElement('div'); d.textContent = t ==
 const fmtTime = ts => new Date(ts).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' });
 const fmtClock = sec => {
   if (sec == null) return '—';
+  if (sec > 0 && sec < 10) {
+    const tenths = Math.ceil(sec * 10);
+    return '0:' + String(Math.floor(tenths / 10)).padStart(2, '0') + ',' + tenths % 10;
+  }
   sec = Math.max(0, Math.ceil(sec));
   const m = Math.floor(sec / 60), s = sec % 60;
   return m + ':' + String(s).padStart(2, '0');

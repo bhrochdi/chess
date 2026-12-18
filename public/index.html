@@ -249,6 +249,40 @@
       </div>
     </div>
     <div class="side">
+      <details class="card game-settings" id="localOptions" open>
+        <summary>Options de partie</summary>
+        <div class="stack">
+          <div class="choice">
+            <label class="opt" for="localMode">Adversaire</label>
+            <select id="localMode" class="visually-hidden">
+              <option value="human" data-tile="Deux joueurs">Deux joueurs (même écran)</option>
+              <option value="ai-2" data-tile="Débutant">Ordinateur — débutant</option>
+              <option value="ai-3" data-tile="Club" selected>Ordinateur — club</option>
+              <option value="ai-4" data-tile="Maître">Ordinateur — maître (réflexion longue)</option>
+            </select>
+            <div class="tiles tiles-seg" data-tiles-for="localMode"></div>
+          </div>
+          <div class="choice">
+            <label class="opt" for="localTc">Cadence · changer lance une nouvelle partie</label>
+            <select id="localTc" class="visually-hidden">
+              <option value="inf" data-tile="∞" data-tile-sub="sans pendule">Sans pendule</option>
+              <option value="180|2" data-tile="3+2" data-tile-sub="blitz">3 min + 2 s</option>
+              <option value="300|0" data-tile="5" data-tile-sub="blitz">5 min</option>
+              <option value="600|0" data-tile="10" data-tile-sub="rapide" selected>10 min</option>
+              <option value="900|10" data-tile="15+10" data-tile-sub="rapide">15 min + 10 s</option>
+            </select>
+            <div class="tiles tiles-tc" data-tiles-for="localTc"></div>
+          </div>
+          <div class="toolbar">
+            <button class="primary" id="btnLocalNew">Nouvelle partie</button>
+            <button id="btnLocalUndo">↶ Annuler</button>
+          </div>
+          <div class="toolbar">
+            <button id="btnLocalFlip">⇅ Retourner</button>
+            <button id="btnLocalPgn">⤓ Export PGN</button>
+          </div>
+        </div>
+      </details>
       <div class="card">
         <h2 id="localTitle">Contre l'ordinateur</h2>
         <div class="status-line" id="localStatus"></div>
@@ -260,37 +294,6 @@
       <div class="scoresheet">
         <h2>Feuille de partie</h2>
         <div class="movelist" id="localMoves"></div>
-      </div>
-      <div class="card stack game-settings" style="gap:18px">
-        <div class="choice">
-          <label class="opt" for="localMode">Adversaire</label>
-          <select id="localMode" class="visually-hidden">
-            <option value="human" data-tile="Deux joueurs">Deux joueurs (même écran)</option>
-            <option value="ai-2" data-tile="Débutant">Ordinateur — débutant</option>
-            <option value="ai-3" data-tile="Club" selected>Ordinateur — club</option>
-            <option value="ai-4" data-tile="Maître">Ordinateur — maître (réflexion longue)</option>
-          </select>
-          <div class="tiles tiles-seg" data-tiles-for="localMode"></div>
-        </div>
-        <div class="choice">
-          <label class="opt" for="localTc">Cadence</label>
-          <select id="localTc" class="visually-hidden">
-            <option value="inf" data-tile="∞" data-tile-sub="sans pendule" selected>Sans pendule</option>
-            <option value="180|2" data-tile="3+2" data-tile-sub="blitz">3 min + 2 s</option>
-            <option value="300|0" data-tile="5" data-tile-sub="blitz">5 min</option>
-            <option value="600|0" data-tile="10" data-tile-sub="rapide">10 min</option>
-            <option value="900|10" data-tile="15+10" data-tile-sub="rapide">15 min + 10 s</option>
-          </select>
-          <div class="tiles tiles-tc" data-tiles-for="localTc"></div>
-        </div>
-        <div class="toolbar">
-          <button class="primary" id="btnLocalNew">Nouvelle partie</button>
-          <button id="btnLocalUndo">↶ Annuler</button>
-        </div>
-        <div class="toolbar">
-          <button id="btnLocalFlip">⇅ Retourner</button>
-          <button id="btnLocalPgn">⤓ Export PGN</button>
-        </div>
       </div>
     </div>
   </div>
