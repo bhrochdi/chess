@@ -65,7 +65,11 @@ async function localRequest(action, payload = {}) {
 }
 
 function renderLocal() {
-  $('view-local').classList.toggle('before-play', !LG || LG.moves.length === 0);
+  const beforePlay = !LG || LG.moves.length === 0;
+  if ($('view-local').classList.contains('before-play') !== beforePlay) {
+    $('localOptions').open = beforePlay;
+  }
+  $('view-local').classList.toggle('before-play', beforePlay);
   $('view-local').classList.toggle('preparing', !LG && Boolean(localLoading || localCreating));
   if (!LG) {
     localBoard.render();
@@ -188,7 +192,7 @@ $('btnLocalPgn').addEventListener('click', async () => {
   try { await downloadPgn(LG.id); } catch (e) { notifyClub(e.message); }
 });
 
-/* Pendule : affichage toutes les 250 ms, signal sonore sous 10 s (pas pour l'ordinateur) ; à zéro, une relecture
+/* Pendule : affichage au dixième, signal sonore sous 10 s (pas pour l'ordinateur) ; à zéro, une relecture
    fait constater la chute par le serveur. */
 setInterval(async () => {
   if (currentView !== 'local' || !LG || LG.status !== 'playing' || !LG.clock || !LG.clock.running) return;
@@ -200,6 +204,6 @@ setInterval(async () => {
     flagAsked = true;
     try { adopt((await api('games', 'get', { id: LG.id })).game); } catch (e) { /* prochain tic */ }
   }
-}, 250);
+}, 100);
 
 renderLocal();
