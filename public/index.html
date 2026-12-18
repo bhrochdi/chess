@@ -81,6 +81,7 @@
     <div class="account-menu" id="accountMenu" hidden>
       <div class="account-head"><strong id="menuName"></strong><span class="small" id="menuSub"></span></div>
       <a class="menu-item" id="menuProfile" href="#/profil"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Mon profil</a>
+      <a class="menu-item" id="menuLeaderboard" href="#/classement"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M5 9a3 3 0 0 1-3-3V5h3"/><path d="M19 9a3 3 0 0 0 3-3V5h-3"/></svg>Classement</a>
       <button type="button" class="menu-item" id="menuRegister" hidden><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>Créer un compte</button>
       <a class="menu-item" id="menuAdmin" href="#/admin" hidden><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>Administration</a>
       <button type="button" class="menu-item" id="btnLogoutAll" hidden>Déconnecter tous mes appareils</button>
@@ -151,6 +152,9 @@
         <span id="profileLine" class="small">Connecte-toi pour accéder aux fonctions en ligne.</span>
         <button class="primary" id="profileAuth">Connexion / Créer un compte</button>
       </div>
+      <!-- Classement Elo et lien vers le classement public (comptes inscrits), rempli par auth.js -->
+      <p class="small" id="profileRating" hidden>Classement : <strong id="profileRatingN"></strong> ·
+        <a href="#/classement">Voir le classement</a></p>
       <!-- Bilan des parties en ligne terminées (comptes inscrits), rempli par auth.js -->
       <div class="profile-stats" id="profileStats" hidden>
         <div class="pstats">
@@ -162,12 +166,35 @@
       </div>
       <!-- Leçons de l'Académie terminées (comptes inscrits), rempli par academy.js -->
       <p class="small" id="profileAcademy" hidden></p>
+      <!-- Présentation et avatar (tout compte connecté, invité compris) : public, modifiable par son titulaire -->
+      <div class="stack" id="profileEdit" hidden style="gap:8px; margin-top:14px; max-width:420px">
+        <h3 style="margin:0">Mon profil public</h3>
+        <img id="profileAvatarPreview" alt="" hidden style="width:48px; height:48px; border-radius:50%; object-fit:cover">
+        <label class="small" for="profileBio">Présentation (160 caractères maximum)</label>
+        <textarea id="profileBio" maxlength="160" rows="2"></textarea>
+        <label class="small" for="profileAvatarUrl">Adresse de l'avatar (http:// ou https://)</label>
+        <input type="text" id="profileAvatarUrl" placeholder="https://…">
+        <div class="toolbar">
+          <button class="primary" id="profileEditSave">Enregistrer</button>
+          <span class="small" id="profileEditMsg"></span>
+        </div>
+      </div>
       <p class="small" style="margin-top:10px">
         Les parties en ligne et les salons sont <strong>visibles par les autres joueurs</strong> ; les messages
         privés ne sont lus que par leurs deux correspondants, mais ne sont pas chiffrés.
         L'affichage se met à jour toutes les 2 à 3 secondes.
       </p>
     </div>
+  </div>
+</div>
+
+<!-- ================= CLASSEMENT (#/classement) : les 50 meilleurs comptes par classement Elo ================= -->
+<div class="view" id="view-leaderboard" data-title="Classement">
+  <div class="card">
+    <h2>Classement</h2>
+    <p class="small">Classement Elo des parties en ligne entre comptes inscrits (K = 32). Les invités n'y figurent
+      pas : leurs parties ne modifient le classement de personne.</p>
+    <div class="list" id="leaderboardList" data-empty="Aucun compte classé pour l'instant."></div>
   </div>
 </div>
 
@@ -859,7 +886,7 @@
         <h2>Utilisateurs</h2>
         <div style="overflow-x:auto">
           <table class="admin-table">
-            <thead><tr><th>Pseudo</th><th>E-mail</th><th>Fournisseur</th><th>V/D/N</th><th>Créé le</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Pseudo</th><th>E-mail</th><th>Fournisseur</th><th>V/D/N</th><th>Classement</th><th>Créé le</th><th>Actions</th></tr></thead>
             <tbody id="admUsers"></tbody>
           </table>
         </div>
@@ -1128,6 +1155,7 @@
 
 <!-- Menu du compte et page « Mon profil » -->
 <script src="js/views/profile.js"></script>
+<script src="js/views/leaderboard.js"></script>
 
 <!-- Vue Académie -->
 <script src="js/views/academy.js"></script>

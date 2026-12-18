@@ -87,10 +87,12 @@ function renderAdminUsers(users) {
     const tr = document.createElement('tr');
     tr.innerHTML = '<td><strong>' + esc(u.pseudo) + '</strong>' +
       (u.role === 'admin' ? ' <span class="role-badge">ADMIN</span>' : '') +
+      (u.role === 'moderator' ? ' <span class="role-badge">MODÉRATEUR</span>' : '') +
       (u.banned ? ' <span class="ban-badge">SUSPENDU</span>' : '') + '</td>' +
       '<td class="small">' + esc(u.email || '—') + '</td>' +
       '<td class="small">' + esc(u.provider) + '</td>' +
       '<td class="small">' + u.stats.w + '/' + u.stats.l + '/' + u.stats.d + '</td>' +
+      '<td class="small">' + u.rating + '</td>' +
       '<td class="small">' + new Date(u.createdAt).toLocaleDateString('fr-FR') + '</td>';
     const td = document.createElement('td');
     td.className = 'actions';
@@ -99,18 +101,45 @@ function renderAdminUsers(users) {
     }
     td.appendChild(adminBtn(u.banned ? 'Réactiver' : 'Suspendre', () => adminApply(u.id, u.banned ? 'unban' : 'ban'), u.banned ? '' : 'danger'));
     if (u.role === 'admin') td.appendChild(adminBtn('Rétrograder', () => adminApply(u.id, 'demote')));
-    else if (u.provider !== 'guest') td.appendChild(adminBtn('Promouvoir', () => adminApply(u.id, 'promote')));
+    else if (u.provider !== 'guest') {
+      td.appendChild(adminBtn('Promouvoir', () => adminApply(u.id, 'promote')));
+      td.appendChild(u.role === 'moderator'
+        ? adminBtn('Retirer modérateur', () => adminApply(u.id, 'setRole', 'user'))
+        : adminBtn('Nommer modérateur', () => adminApply(u.id, 'setRole', 'moderator')));
+    }
+    if (u.provider !== 'guest') td.appendChild(adminBtn('Modifier', () => adminEditProfilePrompt(u)));
     td.appendChild(adminBtn('Supprimer', () => adminDeleteUser(u), 'danger'));
     tr.appendChild(td);
     tb.appendChild(tr);
   }
 }
 
-async function adminApply(targetId, op) {
-  try { await api('auth', 'adminUpdate', { targetId, op }); }
+async function adminApply(targetId, op, role) {
+  try { await api('auth', 'adminUpdate', role === undefined ? { targetId, op } : { targetId, op, role }); }
   catch (e) { alert(e.message); return; }
   if (currentUser && targetId === currentUser.id) {     // mon propre rôle a pu changer
     location.reload();
+    return;
+  }
+  refreshAdmin();
+}
+
+/* Édition du pseudo, de l'e-mail, de la présentation et de l'avatar d'un compte par un administrateur :
+   une chaîne vide efface le champ (bio, avatar), le pseudo et l'e-mail restent inchangés si le champ est
+   laissé tel quel. */
+async function adminEditProfilePrompt(u) {
+  const pseudo = window.prompt('Pseudo de ' + u.pseudo + ' :', u.pseudo);
+  if (pseudo === null) return;
+  const email = u.provider === 'local' ? window.prompt('E-mail :', u.email || '') : u.email;
+  if (email === null) return;
+  const bio = window.prompt('Présentation (160 caractères maximum, vide pour l’effacer) :', u.bio || '');
+  if (bio === null) return;
+  const avatarUrl = window.prompt('Adresse de l’avatar (http:// ou https://, vide pour l’effacer) :', u.avatarUrl || '');
+  if (avatarUrl === null) return;
+  try {
+    await api('auth', 'adminEditProfile', { targetId: u.id, pseudo, email, bio, avatarUrl });
+  } catch (e) {
+    alert(e.message);
     return;
   }
   refreshAdmin();
