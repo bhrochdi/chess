@@ -13,9 +13,10 @@ final class UserViews
     public function __construct(private readonly GameStats $stats) {}
 
     /**
-     * L'e-mail n'est visible que par le titulaire du compte et par un administrateur.
+     * L'e-mail n'est visible que par le titulaire du compte et par un administrateur. Le classement, la bio
+     * et l'avatar sont publics : ils n'ont rien de confidentiel.
      *
-     * @return array{id: string, pseudo: string, email: ?string, provider: string, role: string, banned: bool, emailPending: bool, stats: array{w: int, l: int, d: int}, createdAt: int}
+     * @return array{id: string, pseudo: string, email: ?string, provider: string, role: string, banned: bool, emailPending: bool, stats: array{w: int, l: int, d: int}, rating: int, bio: ?string, avatarUrl: ?string, createdAt: int}
      */
     public function user(User $user, ?Member $viewer, ?Stats $stats = null): array
     {
@@ -32,6 +33,9 @@ final class UserViews
             // Faux pour un invité (aucune adresse) et pour un compte dont l'adresse est confirmée.
             'emailPending' => $user->needsEmailConfirmation(),
             'stats' => $stats->toArray(),
+            'rating' => $user->rating,
+            'bio' => $user->bio,
+            'avatarUrl' => $user->avatarUrl,
             'createdAt' => Millis::of($user->createdAt),
         ];
     }

@@ -89,4 +89,72 @@ final class UserFieldsTest extends TestCase
         $p = str_repeat('x', 72);
         self::assertSame($p, UserFields::password($p));
     }
+
+    public function testBioIsTrimmed(): void
+    {
+        self::assertSame('Joueuse du dimanche', UserFields::bio(' Joueuse du dimanche '));
+    }
+
+    /** @return iterable<string, array{?string}> */
+    public static function emptyBios(): iterable
+    {
+        yield 'null' => [null];
+        yield 'vide' => [''];
+        yield 'espaces' => ['   '];
+    }
+
+    #[DataProvider('emptyBios')]
+    public function testBioAbsentOrEmptyIsNull(?string $bio): void
+    {
+        self::assertNull(UserFields::bio($bio));
+    }
+
+    public function testBioTooLongIsRejected(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('Présentation : 160 caractères maximum.');
+        UserFields::bio(str_repeat('a', 161));
+    }
+
+    public function testBioAtMaxLengthIsValid(): void
+    {
+        $bio = str_repeat('a', 160);
+        self::assertSame($bio, UserFields::bio($bio));
+    }
+
+    /** @return iterable<string, array{?string}> */
+    public static function emptyAvatars(): iterable
+    {
+        yield 'null' => [null];
+        yield 'vide' => [''];
+        yield 'espaces' => ['   '];
+    }
+
+    #[DataProvider('emptyAvatars')]
+    public function testAvatarAbsentOrEmptyIsNull(?string $url): void
+    {
+        self::assertNull(UserFields::avatarUrl($url));
+    }
+
+    public function testAvatarAccepted(): void
+    {
+        self::assertSame('https://example.com/a.png', UserFields::avatarUrl(' https://example.com/a.png '));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function badAvatars(): iterable
+    {
+        yield 'sans schéma' => ['example.com/a.png'];
+        yield 'javascript' => ['javascript:alert(1)'];
+        yield 'pas une url' => ['ceci n’est pas une url'];
+        yield 'trop long' => ['https://example.com/' . str_repeat('a', 240) . '.png'];
+    }
+
+    #[DataProvider('badAvatars')]
+    public function testAvatarRejected(string $url): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('Adresse d’avatar invalide (http:// ou https://, 255 caractères maximum).');
+        UserFields::avatarUrl($url);
+    }
 }

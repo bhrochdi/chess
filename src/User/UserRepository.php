@@ -31,6 +31,16 @@ interface UserRepository
 
     public function countAdmins(): int;
 
+    /**
+     * Classement Elo décroissant, pseudo croissant à égalité ; invités exclus.
+     *
+     * @return list<User>
+     */
+    public function topByRating(int $limit): array;
+
+    /** Classements des deux comptes mis à jour ensemble, hors transaction d'écriture d'une partie. */
+    public function updateRatings(string $whiteId, int $whiteRating, string $blackId, int $blackRating): void;
+
     public function delete(string $id): void;
 
     /** @return list<User> du plus ancien au plus récent */

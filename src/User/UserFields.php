@@ -41,4 +41,32 @@ final class UserFields
 
         return $password;
     }
+
+    /** Chaîne vide ou absente → pas de bio (null). */
+    public static function bio(?string $bio): ?string
+    {
+        $bio = $bio === null ? null : trim($bio);
+        if ($bio === null || $bio === '') {
+            return null;
+        }
+        if (mb_strlen($bio) > 160) {
+            throw new ValidationException('Présentation : 160 caractères maximum.');
+        }
+
+        return $bio;
+    }
+
+    /** Chaîne vide ou absente → pas d'avatar (null, initiales du pseudo). */
+    public static function avatarUrl(?string $url): ?string
+    {
+        $url = $url === null ? null : trim($url);
+        if ($url === null || $url === '') {
+            return null;
+        }
+        if (strlen($url) > 255 || filter_var($url, FILTER_VALIDATE_URL) === false || !preg_match('#\Ahttps?://#i', $url)) {
+            throw new ValidationException('Adresse d’avatar invalide (http:// ou https://, 255 caractères maximum).');
+        }
+
+        return $url;
+    }
 }

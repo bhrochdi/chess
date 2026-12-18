@@ -99,6 +99,20 @@ final class InMemoryUserRepositoryTest extends TestCase
         self::assertSame(3, \count($repo->all()));
     }
 
+    public function testUpdateRatingsAndTopByRating(): void
+    {
+        $repo = new InMemoryUserRepository();
+        $repo->add($this->user('u1', 'alice', 'a@x.fr'));
+        $repo->add($this->user('u2', 'bob', 'b@x.fr'));
+        $repo->add(User::guest('u3', 'Invite_aaaaaaaa', new \DateTimeImmutable('2026-01-01 00:00:00')));
+
+        $repo->updateRatings('u1', 1216, 'u2', 1184);
+
+        self::assertSame(1216, $repo->find('u1')?->rating);
+        self::assertSame(1184, $repo->find('u2')?->rating);
+        self::assertSame(['u1', 'u2'], array_map(static fn(User $u): string => $u->id, $repo->topByRating(10)));
+    }
+
     public function testCountRegisteredIgnoresGuests(): void
     {
         $repo = new InMemoryUserRepository();

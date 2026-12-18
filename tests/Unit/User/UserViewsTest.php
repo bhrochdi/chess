@@ -58,12 +58,25 @@ final class UserViewsTest extends TestCase
     {
         $view = (new UserViews(new FixedGameStats(['u000000000001' => new Stats(3, 2, 1)])))->user($this->alice()->withSuspended(true), null);
 
-        self::assertSame(['id', 'pseudo', 'email', 'provider', 'role', 'banned', 'emailPending', 'stats', 'createdAt'], array_keys($view));
+        self::assertSame(['id', 'pseudo', 'email', 'provider', 'role', 'banned', 'emailPending', 'stats', 'rating', 'bio', 'avatarUrl', 'createdAt'], array_keys($view));
         self::assertSame('local', $view['provider']);
         self::assertSame('user', $view['role']);
         self::assertTrue($view['banned']);
         self::assertTrue($view['emailPending']);
         self::assertSame(['w' => 3, 'l' => 2, 'd' => 1], $view['stats']);
+        self::assertSame(\LeCercle\User\Elo::DEFAULT_RATING, $view['rating']);
+        self::assertNull($view['bio']);
+        self::assertNull($view['avatarUrl']);
         self::assertSame(Millis::of(new \DateTimeImmutable('2026-03-04 05:06:07.089')), $view['createdAt']);
+    }
+
+    public function testRatingBioAndAvatarAreAlwaysVisible(): void
+    {
+        $alice = $this->alice()->withRating(1534)->withProfile('Joueuse du dimanche', 'https://example.com/a.png');
+        $view = (new UserViews(new FixedGameStats()))->user($alice, null);
+
+        self::assertSame(1534, $view['rating']);
+        self::assertSame('Joueuse du dimanche', $view['bio']);
+        self::assertSame('https://example.com/a.png', $view['avatarUrl']);
     }
 }

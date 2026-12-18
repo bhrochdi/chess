@@ -17,7 +17,7 @@ use LeCercle\User\UserRepository;
 /** Comptes stockés dans la table `users`. */
 final class PdoUserRepository implements UserRepository
 {
-    private const SELECT = 'SELECT id, pseudo, email, provider, role, pass_hash, banned, created_at, last_seen_at, email_confirmed_at FROM users';
+    private const SELECT = 'SELECT id, pseudo, email, provider, role, pass_hash, banned, created_at, last_seen_at, email_confirmed_at, rating, bio, avatar_url FROM users';
 
     public function __construct(private readonly \PDO $pdo) {}
 
@@ -29,8 +29,8 @@ final class PdoUserRepository implements UserRepository
     public function add(User $user): void
     {
         $stmt = $this->pdo->prepare(
-            'INSERT INTO users (id, pseudo, email, provider, role, pass_hash, banned, created_at, last_seen_at, email_confirmed_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO users (id, pseudo, email, provider, role, pass_hash, banned, created_at, last_seen_at, email_confirmed_at, rating, bio, avatar_url)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         );
         try {
             $stmt->execute([
@@ -44,6 +44,9 @@ final class PdoUserRepository implements UserRepository
                 Millis::of($user->createdAt),
                 $user->lastSeenAt === null ? null : SqlTime::format($user->lastSeenAt),
                 $user->emailConfirmedAt === null ? null : SqlTime::format($user->emailConfirmedAt),
+                $user->rating,
+                $user->bio,
+                $user->avatarUrl,
             ]);
         } catch (\PDOException $e) {
             // Deux inscriptions simultanées peuvent passer les contrôles du service : la base tranche.
@@ -63,7 +66,7 @@ final class PdoUserRepository implements UserRepository
         $stmt = $this->pdo->prepare(
             // Une ancienne session ne doit ni hériter d'un nouveau rôle, ni survivre à une suspension.
             'UPDATE users SET session_version = session_version + CASE WHEN role <> ? OR banned <> ? THEN 1 ELSE 0 END,
-                pseudo = ?, email = ?, role = ?, pass_hash = ?, banned = ?, email_confirmed_at = ? WHERE id = ?',
+                pseudo = ?, email = ?, role = ?, pass_hash = ?, banned = ?, email_confirmed_at = ?, rating = ?, bio = ?, avatar_url = ? WHERE id = ?',
         );
         $stmt->execute([
             $user->role->value,
@@ -74,8 +77,23 @@ final class PdoUserRepository implements UserRepository
             $user->passwordHash,
             $user->suspended ? 1 : 0,
             $user->emailConfirmedAt === null ? null : SqlTime::format($user->emailConfirmedAt),
+            $user->rating,
+            $user->bio,
+            $user->avatarUrl,
             $user->id,
         ]);
+    }
+
+    public function topByRating(int $limit): array
+    {
+        return $this->fetch(" WHERE provider <> 'guest' ORDER BY rating DESC, pseudo LIMIT " . max(0, $limit), []);
+    }
+
+    public function updateRatings(string $whiteId, int $whiteRating, string $blackId, int $blackRating): void
+    {
+        $stmt = $this->pdo->prepare('UPDATE users SET rating = ? WHERE id = ?');
+        $stmt->execute([$whiteRating, $whiteId]);
+        $stmt->execute([$blackRating, $blackId]);
     }
 
     public function find(string $id): ?User
@@ -194,6 +212,9 @@ final class PdoUserRepository implements UserRepository
                 Millis::toDateTime((int) $row['created_at']),
                 $row['last_seen_at'] === null ? null : SqlTime::parse((string) $row['last_seen_at']),
                 $row['email_confirmed_at'] === null ? null : SqlTime::parse((string) $row['email_confirmed_at']),
+                (int) $row['rating'],
+                $row['bio'] === null ? null : (string) $row['bio'],
+                $row['avatar_url'] === null ? null : (string) $row['avatar_url'],
             );
         }
 
