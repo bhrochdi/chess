@@ -170,9 +170,9 @@ final class UserAdminServiceTest extends TestCase
 
         $updated = $this->users->find(self::ALICE);
         self::assertSame('alicia', $updated?->pseudo);
-        self::assertSame('alice@b.fr', $updated?->email);
-        self::assertSame('Joueuse du dimanche', $updated?->bio);
-        self::assertSame('https://example.com/a.png', $updated?->avatarUrl);
+        self::assertSame('alice@b.fr', $updated->email);
+        self::assertSame('Joueuse du dimanche', $updated->bio);
+        self::assertSame('https://example.com/a.png', $updated->avatarUrl);
         self::assertSame([['actor' => self::ROOT, 'action' => 'Profil de alice modifié par un administrateur']], $this->journal->entries);
     }
 

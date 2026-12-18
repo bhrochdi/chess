@@ -377,7 +377,7 @@ final class AuthControllerTest extends TestCase
         self::assertSame([200, ['ok' => true]], $this->call('{"action":"adminEditProfile","targetId":"' . $bob . '","bio":"Nouveau joueur","avatarUrl":"https://example.com/b.png"}', $alice));
         $edited = $this->users->find($bob);
         self::assertSame('Nouveau joueur', $edited?->bio);
-        self::assertSame('https://example.com/b.png', $edited?->avatarUrl);
+        self::assertSame('https://example.com/b.png', $edited->avatarUrl);
         self::assertSame([403, ['ok' => false, 'error' => 'Action réservée aux administrateurs.']], $this->call('{"action":"adminEditProfile","targetId":"' . $alice . '","bio":"x"}', $bob));
     }
 
