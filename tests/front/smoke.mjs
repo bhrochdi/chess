@@ -231,6 +231,7 @@ async function http() {
   await wait('#localBoard .piece-arrives .pc');
 
   S('annulation contre l\'ordinateur');
+  await page.click('#localOptions summary');
   await page.click('#btnLocalUndo');
   await until(page,
     () => [...document.querySelectorAll('#localMoves .ply')].filter((s) => s.textContent.trim()).length === 0,
