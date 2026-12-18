@@ -356,15 +356,17 @@ final class AuthControllerTest extends TestCase
 
     public function testAdminUpdateSetRole(): void
     {
-        $alice = $this->register('alice');
+        $alice = $this->register('alice');   // première inscrite : administratrice
         $bob = $this->register('bob');
+        $carol = $this->register('carol');
 
         self::assertSame([200, ['ok' => true]], $this->call('{"action":"adminUpdate","targetId":"' . $bob . '","op":"setRole","role":"moderator"}', $alice));
         self::assertSame('moderator', $this->users->find($bob)?->role->value);
 
-        // Un modérateur peut suspendre un simple compte, mais pas en promouvoir un autre.
-        self::assertSame([200, ['ok' => true]], $this->call('{"action":"adminUpdate","targetId":"' . $alice . '","op":"ban"}', $bob));
-        self::assertSame([403, ['ok' => false, 'error' => 'Action réservée aux administrateurs.']], $this->call('{"action":"adminUpdate","targetId":"' . $alice . '","op":"setRole","role":"admin"}', $bob));
+        // Un modérateur peut suspendre un simple compte, mais pas en promouvoir un autre ni suspendre un administrateur.
+        self::assertSame([200, ['ok' => true]], $this->call('{"action":"adminUpdate","targetId":"' . $carol . '","op":"ban"}', $bob));
+        self::assertSame([403, ['ok' => false, 'error' => 'Action réservée aux administrateurs.']], $this->call('{"action":"adminUpdate","targetId":"' . $carol . '","op":"setRole","role":"admin"}', $bob));
+        self::assertSame([403, ['ok' => false, 'error' => 'Action réservée aux administrateurs.']], $this->call('{"action":"adminUpdate","targetId":"' . $alice . '","op":"ban"}', $bob));
     }
 
     public function testAdminEditProfile(): void
@@ -373,8 +375,9 @@ final class AuthControllerTest extends TestCase
         $bob = $this->register('bob');
 
         self::assertSame([200, ['ok' => true]], $this->call('{"action":"adminEditProfile","targetId":"' . $bob . '","bio":"Nouveau joueur","avatarUrl":"https://example.com/b.png"}', $alice));
-        self::assertSame('Nouveau joueur', $this->users->find($bob)?->bio);
-        self::assertSame('https://example.com/b.png', $this->users->find($bob)?->avatarUrl);
+        $edited = $this->users->find($bob);
+        self::assertSame('Nouveau joueur', $edited?->bio);
+        self::assertSame('https://example.com/b.png', $edited?->avatarUrl);
         self::assertSame([403, ['ok' => false, 'error' => 'Action réservée aux administrateurs.']], $this->call('{"action":"adminEditProfile","targetId":"' . $alice . '","bio":"x"}', $bob));
     }
 

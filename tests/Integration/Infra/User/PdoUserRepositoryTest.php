@@ -338,7 +338,7 @@ final class PdoUserRepositoryTest extends DatabaseTestCase
             'INSERT INTO users (id, pseudo, email, provider, role, pass_hash, banned, created_at)
              VALUES (?, ?, ?, ?, ?, NULL, 0, ?)',
         );
-        $stmt->execute(['u000000000001', 'carol', 'c@x.fr', 'facebook', 'moderator', 1794477601500]);
+        $stmt->execute(['u000000000001', 'carol', 'c@x.fr', 'facebook', 'bot', 1794477601500]);
 
         $user = $this->repo()->find('u000000000001');
 

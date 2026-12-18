@@ -60,7 +60,7 @@ final class PdoMembersTest extends DatabaseTestCase
 
     public function testUnknownRoleFallsBackToUser(): void
     {
-        $this->insert('u000000000004', 'carol', 'local', 'moderator');
+        $this->insert('u000000000004', 'carol', 'local', 'bot');
 
         self::assertSame(Role::User, (new PdoMembers(self::pdo()))->find('u000000000004')?->role);
     }
