@@ -44,11 +44,27 @@ final class AuthController
             'claimAdmin' => fn(): JsonResponse => JsonResponse::ok(['user' => $this->auth->claimAdmin()]),
             'list' => fn(): JsonResponse => JsonResponse::ok(['users' => $this->admin->list()]),
             'adminUpdate' => function (JsonRequest $r): JsonResponse {
-                $this->admin->update($r->string('targetId'), $r->string('op'));
+                $this->admin->update($r->string('targetId'), $r->string('op'), $r->optionalString('role'));
+
+                return JsonResponse::ok();
+            },
+            'adminEditProfile' => function (JsonRequest $r): JsonResponse {
+                $this->admin->editProfile(
+                    $r->string('targetId'),
+                    $r->optionalString('pseudo'),
+                    $r->optionalString('email'),
+                    $r->optionalString('bio'),
+                    $r->optionalString('avatarUrl'),
+                );
 
                 return JsonResponse::ok();
             },
             'purgeGuests' => fn(): JsonResponse => JsonResponse::ok(['deleted' => $this->admin->purgeGuests()]),
+            'profile' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok(['user' => $this->auth->profile($r->string('id'))]),
+            'updateProfile' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok([
+                'user' => $this->auth->updateProfile($r->optionalString('bio'), $r->optionalString('avatarUrl')),
+            ]),
+            'leaderboard' => fn(): JsonResponse => JsonResponse::ok(['users' => $this->auth->leaderboard()]),
             'heartbeat' => function (): JsonResponse {
                 $this->presence->heartbeat();
 

@@ -95,7 +95,7 @@ final class AuthControllerTest extends TestCase
         self::assertSame(200, $status);
         self::assertTrue($body['ok']);
         self::assertIsArray($body['user']);
-        self::assertSame(['id', 'pseudo', 'email', 'provider', 'role', 'banned', 'emailPending', 'stats', 'createdAt'], array_keys($body['user']));
+        self::assertSame(['id', 'pseudo', 'email', 'provider', 'role', 'banned', 'emailPending', 'stats', 'rating', 'bio', 'avatarUrl', 'createdAt'], array_keys($body['user']));
         self::assertSame('alice', $body['user']['pseudo']);
         self::assertSame('alice@x.fr', $body['user']['email']);
         self::assertSame($body['user']['id'], $this->session->id());
@@ -350,7 +350,66 @@ final class AuthControllerTest extends TestCase
         self::assertSame([404, ['ok' => false, 'error' => 'Utilisateur introuvable.']], $this->call('{"action":"adminUpdate","targetId":"u-inconnu","op":"ban"}', $alice));
         self::assertSame([409, ['ok' => false, 'error' => 'Impossible de se suspendre soi-même.']], $this->call('{"action":"adminUpdate","targetId":"' . $alice . '","op":"ban"}', $alice));
         self::assertSame([422, ['ok' => false, 'error' => 'Paramètre « op » manquant ou invalide.']], $this->call('{"action":"adminUpdate","targetId":"' . $bob . '"}', $alice));
-        self::assertSame([403, ['ok' => false, 'error' => 'Action réservée aux administrateurs.']], $this->call('{"action":"adminUpdate","targetId":"' . $alice . '","op":"ban"}', $bob));
+        self::assertSame([403, ['ok' => false, 'error' => 'Action réservée aux administrateurs et modérateurs.']], $this->call('{"action":"adminUpdate","targetId":"' . $alice . '","op":"ban"}', $bob));
+        self::assertSame([403, ['ok' => false, 'error' => 'Action réservée aux administrateurs.']], $this->call('{"action":"adminUpdate","targetId":"' . $alice . '","op":"promote"}', $bob));
+    }
+
+    public function testAdminUpdateSetRole(): void
+    {
+        $alice = $this->register('alice');
+        $bob = $this->register('bob');
+
+        self::assertSame([200, ['ok' => true]], $this->call('{"action":"adminUpdate","targetId":"' . $bob . '","op":"setRole","role":"moderator"}', $alice));
+        self::assertSame('moderator', $this->users->find($bob)?->role->value);
+
+        // Un modérateur peut suspendre un simple compte, mais pas en promouvoir un autre.
+        self::assertSame([200, ['ok' => true]], $this->call('{"action":"adminUpdate","targetId":"' . $alice . '","op":"ban"}', $bob));
+        self::assertSame([403, ['ok' => false, 'error' => 'Action réservée aux administrateurs.']], $this->call('{"action":"adminUpdate","targetId":"' . $alice . '","op":"setRole","role":"admin"}', $bob));
+    }
+
+    public function testAdminEditProfile(): void
+    {
+        $alice = $this->register('alice');
+        $bob = $this->register('bob');
+
+        self::assertSame([200, ['ok' => true]], $this->call('{"action":"adminEditProfile","targetId":"' . $bob . '","bio":"Nouveau joueur","avatarUrl":"https://example.com/b.png"}', $alice));
+        self::assertSame('Nouveau joueur', $this->users->find($bob)?->bio);
+        self::assertSame('https://example.com/b.png', $this->users->find($bob)?->avatarUrl);
+        self::assertSame([403, ['ok' => false, 'error' => 'Action réservée aux administrateurs.']], $this->call('{"action":"adminEditProfile","targetId":"' . $alice . '","bio":"x"}', $bob));
+    }
+
+    public function testProfileIsPublic(): void
+    {
+        $alice = $this->register('alice');
+
+        [$status, $body] = $this->callAnonymous('{"action":"profile","id":"' . $alice . '"}');
+
+        self::assertSame(200, $status, $this->json);
+        self::assertSame('alice', $body['user']['pseudo']);
+        self::assertNull($body['user']['email']);
+    }
+
+    public function testUpdateOwnProfile(): void
+    {
+        $alice = $this->register('alice');
+
+        [$status, $body] = $this->call('{"action":"updateProfile","bio":"Joueuse du dimanche","avatarUrl":"https://example.com/a.png"}', $alice);
+
+        self::assertSame(200, $status, $this->json);
+        self::assertSame('Joueuse du dimanche', $body['user']['bio']);
+        self::assertSame([403, ['ok' => false, 'error' => 'Connexion requise.']], $this->callAnonymous('{"action":"updateProfile","bio":"x"}'));
+    }
+
+    public function testLeaderboard(): void
+    {
+        $alice = $this->register('alice');
+        $this->register('bob');
+        $this->users->updateRatings($alice, 1300, (string) $this->users->findByLogin('bob')?->id, 1100);
+
+        [$status, $body] = $this->callAnonymous('{"action":"leaderboard"}');
+
+        self::assertSame(200, $status);
+        self::assertSame(['alice', 'bob'], array_column($body['users'], 'pseudo'));
     }
 
     public function testPurgeGuests(): void

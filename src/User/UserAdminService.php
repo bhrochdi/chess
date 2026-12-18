@@ -8,6 +8,7 @@ use LeCercle\Shared\Access;
 use LeCercle\Shared\AdminJournal;
 use LeCercle\Shared\Clock;
 use LeCercle\Shared\ConflictException;
+use LeCercle\Shared\ForbiddenException;
 use LeCercle\Shared\NotFoundException;
 use LeCercle\Shared\Role;
 use LeCercle\Shared\TransactionRunner;
@@ -16,7 +17,10 @@ use LeCercle\Shared\ValidationException;
 /** Opérations d'administration sur les comptes : chacune est journalisée dans la même transaction. */
 final class UserAdminService
 {
-    private const OPERATIONS = ['ban', 'unban', 'promote', 'demote', 'delete'];
+    private const OPERATIONS = ['ban', 'unban', 'promote', 'demote', 'delete', 'setRole'];
+
+    /** Ouvertes aux modérateurs comme aux administrateurs ; les autres sont réservées aux administrateurs. */
+    private const STAFF_OPERATIONS = ['ban', 'unban'];
 
     /** Un invité sans activité depuis 30 jours peut être purgé. */
     private const GUEST_TTL = 'P30D';
@@ -42,16 +46,18 @@ final class UserAdminService
         return $this->views->users($this->users->all(), $admin);
     }
 
-    public function update(string $targetId, string $op): void
+    /** $role : requis pour `setRole` (« user », « moderator » ou « admin »), ignoré sinon. */
+    public function update(string $targetId, string $op, ?string $role = null): void
     {
-        $admin = $this->access->admin();
         if (!\in_array($op, self::OPERATIONS, true)) {
             throw new ValidationException('Opération inconnue.');
         }
+        // Un modérateur peut suspendre et réactiver ; les autres opérations restent réservées aux administrateurs.
+        $actor = \in_array($op, self::STAFF_OPERATIONS, true) ? $this->access->staff() : $this->access->admin();
 
-        $this->transactions->run(function () use ($admin, $targetId, $op): void {
+        $this->transactions->run(function () use ($actor, $targetId, $op, $role): void {
             $target = $this->users->find($targetId) ?? throw new NotFoundException('Utilisateur introuvable.');
-            $self = $target->id === $admin->id;
+            $self = $target->id === $actor->id;
             $name = $target->pseudo;
 
             switch ($op) {
@@ -59,10 +65,16 @@ final class UserAdminService
                     if ($self) {
                         throw new ConflictException('Impossible de se suspendre soi-même.');
                     }
+                    if (!$actor->isAdmin() && $target->role !== Role::User) {
+                        throw new ForbiddenException(Access::ADMIN_ONLY);
+                    }
                     $this->users->save($target->withSuspended(true));
                     $action = 'Suspension de ' . $name;
                     break;
                 case 'unban':
+                    if (!$actor->isAdmin() && $target->role !== Role::User) {
+                        throw new ForbiddenException(Access::ADMIN_ONLY);
+                    }
                     $this->users->save($target->withSuspended(false));
                     $action = 'Réactivation de ' . $name;
                     break;
@@ -80,6 +92,17 @@ final class UserAdminService
                     $this->users->save($target->withRole(Role::User));
                     $action = 'Rôle de ' . $name . ' → user';
                     break;
+                case 'setRole':
+                    $newRole = Role::tryFrom((string) $role) ?? throw new ValidationException('Rôle inconnu.');
+                    if ($target->provider === Provider::Guest && $newRole !== Role::User) {
+                        throw new ConflictException('Un compte invité ne peut pas recevoir ce rôle.');
+                    }
+                    if ($target->role === Role::Admin && $newRole !== Role::Admin && $this->users->countAdmins() <= 1) {
+                        throw new ConflictException('Impossible de rétrograder le dernier administrateur.');
+                    }
+                    $this->users->save($target->withRole($newRole));
+                    $action = 'Rôle de ' . $name . ' → ' . $newRole->value;
+                    break;
                 default:
                     if ($self) {
                         throw new ConflictException('Impossible de supprimer son propre compte.');
@@ -88,7 +111,37 @@ final class UserAdminService
                     $action = 'Suppression du compte ' . $name;
             }
 
-            $this->journal->record($admin->id, $action);
+            $this->journal->record($actor->id, $action);
+        });
+    }
+
+    /**
+     * Modifie le pseudo, l'e-mail, la bio ou l'avatar d'un compte, à la place de son titulaire. Chaque champ
+     * omis (null) reste inchangé ; une chaîne vide efface la bio ou l'avatar. Réservé aux administrateurs.
+     */
+    public function editProfile(string $targetId, ?string $pseudo, ?string $email, ?string $bio, ?string $avatarUrl): void
+    {
+        $admin = $this->access->admin();
+
+        $this->transactions->run(function () use ($admin, $targetId, $pseudo, $email, $bio, $avatarUrl): void {
+            $target = $this->users->find($targetId) ?? throw new NotFoundException('Utilisateur introuvable.');
+            $name = $target->pseudo;
+
+            $newPseudo = $pseudo === null ? $target->pseudo : UserFields::pseudo($pseudo);
+            if ($newPseudo !== $target->pseudo && $this->users->pseudoTaken($newPseudo)) {
+                throw new ConflictException('Ce pseudo est déjà pris.');
+            }
+            // L'e-mail d'un invité ou d'un fournisseur externe n'est pas modifiable ici.
+            $newEmail = $email === null || $target->provider !== Provider::Local ? $target->email : UserFields::email($email);
+            if ($newEmail !== null && $newEmail !== $target->email && $this->users->emailTaken($newEmail)) {
+                throw new ConflictException('Un compte existe déjà avec cet e-mail.');
+            }
+            $newBio = $bio === null ? $target->bio : UserFields::bio($bio);
+            $newAvatar = $avatarUrl === null ? $target->avatarUrl : UserFields::avatarUrl($avatarUrl);
+
+            $updated = $target->withIdentity($newPseudo, $newEmail)->withProfile($newBio, $newAvatar);
+            $this->users->save($updated);
+            $this->journal->record($admin->id, 'Profil de ' . $name . ' modifié par un administrateur');
         });
     }
 

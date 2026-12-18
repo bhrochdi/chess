@@ -164,6 +164,39 @@ final class UserAdminServiceTest extends TestCase
         self::assertSame(['w' => 0, 'l' => 0, 'd' => 0], $rows[self::BOB]);
     }
 
+    public function testEditProfileUpdatesOnlyTheGivenFields(): void
+    {
+        $this->service->editProfile(self::ALICE, 'alicia', null, 'Joueuse du dimanche', 'https://example.com/a.png');
+
+        $updated = $this->users->find(self::ALICE);
+        self::assertSame('alicia', $updated?->pseudo);
+        self::assertSame('alice@b.fr', $updated->email);
+        self::assertSame('Joueuse du dimanche', $updated->bio);
+        self::assertSame('https://example.com/a.png', $updated->avatarUrl);
+        self::assertSame([['actor' => self::ROOT, 'action' => 'Profil de alice modifié par un administrateur']], $this->journal->entries);
+    }
+
+    public function testEditProfileEmptyStringClearsBioAndAvatar(): void
+    {
+        $this->service->editProfile(self::ALICE, null, null, 'une bio', 'https://example.com/a.png');
+        $this->service->editProfile(self::ALICE, null, null, '', '');
+
+        $updated = $this->users->find(self::ALICE);
+        self::assertNull($updated?->bio);
+        self::assertNull($updated->avatarUrl);
+    }
+
+    public function testEditProfileRejectsATakenPseudo(): void
+    {
+        $this->expectRefusal(ConflictException::class, 'Ce pseudo est déjà pris.', fn() => $this->service->editProfile(self::ALICE, 'bob', null, null, null));
+    }
+
+    public function testEditProfileIsAdminOnly(): void
+    {
+        $this->session->logIn(self::ALICE);
+        $this->expectRefusal(ForbiddenException::class, 'Action réservée aux administrateurs.', fn() => $this->service->editProfile(self::BOB, 'robert', null, null, null));
+    }
+
     public function testDelete(): void
     {
         $this->service->update(self::ALICE, 'delete');
@@ -182,9 +215,76 @@ final class UserAdminServiceTest extends TestCase
     public function testNonAdminCannotUpdate(): void
     {
         $this->session->logIn(self::ALICE);
-        $this->expectRefusal(ForbiddenException::class, 'Action réservée aux administrateurs.', fn() => $this->service->update(self::BOB, 'unban'));
+        $this->expectRefusal(ForbiddenException::class, 'Action réservée aux administrateurs.', fn() => $this->service->update(self::BOB, 'promote'));
+        self::assertSame(Role::User, $this->users->find(self::BOB)?->role);
+        self::assertSame([], $this->journal->entries);
+    }
+
+    public function testNonStaffCannotBanOrUnban(): void
+    {
+        $this->session->logIn(self::ALICE);
+        $this->expectRefusal(ForbiddenException::class, 'Action réservée aux administrateurs et modérateurs.', fn() => $this->service->update(self::BOB, 'unban'));
         self::assertTrue($this->users->find(self::BOB)?->suspended);
         self::assertSame([], $this->journal->entries);
+    }
+
+    public function testModeratorCanBanAndUnbanAPlainUser(): void
+    {
+        $this->users->save($this->users->find(self::ALICE)?->withRole(Role::Moderator) ?? throw new \LogicException());
+        $this->session->logIn(self::ALICE);
+
+        $this->service->update(self::BOB, 'unban');
+        self::assertFalse($this->users->find(self::BOB)?->suspended);
+        self::assertSame([['actor' => self::ALICE, 'action' => 'Réactivation de bob']], $this->journal->entries);
+    }
+
+    public function testModeratorCannotBanAnAdminOrAnotherModerator(): void
+    {
+        $this->users->save($this->users->find(self::ALICE)?->withRole(Role::Moderator) ?? throw new \LogicException());
+        $this->session->logIn(self::ALICE);
+
+        $this->expectRefusal(ForbiddenException::class, 'Action réservée aux administrateurs.', fn() => $this->service->update(self::ROOT, 'ban'));
+        self::assertFalse($this->users->find(self::ROOT)?->suspended);
+    }
+
+    public function testModeratorCannotPromoteDemoteOrDelete(): void
+    {
+        $this->users->save($this->users->find(self::ALICE)?->withRole(Role::Moderator) ?? throw new \LogicException());
+        $this->session->logIn(self::ALICE);
+
+        $this->expectRefusal(ForbiddenException::class, 'Action réservée aux administrateurs.', fn() => $this->service->update(self::BOB, 'setRole', 'admin'));
+        self::assertSame(Role::User, $this->users->find(self::BOB)?->role);
+    }
+
+    public function testSetRolePromotesToModeratorAndBackToUser(): void
+    {
+        $this->service->update(self::ALICE, 'setRole', 'moderator');
+        self::assertSame(Role::Moderator, $this->users->find(self::ALICE)?->role);
+        $this->service->update(self::ALICE, 'setRole', 'user');
+        self::assertSame(Role::User, $this->users->find(self::ALICE)->role);
+        self::assertSame(
+            ['Rôle de alice → moderator', 'Rôle de alice → user'],
+            array_column($this->journal->entries, 'action'),
+        );
+    }
+
+    public function testSetRoleRejectsAnUnknownRole(): void
+    {
+        $this->expectRefusal(ValidationException::class, 'Rôle inconnu.', fn() => $this->service->update(self::ALICE, 'setRole', 'superadmin'));
+    }
+
+    public function testSetRoleCannotDemoteTheLastAdmin(): void
+    {
+        $this->expectRefusal(ConflictException::class, 'Impossible de rétrograder le dernier administrateur.', fn() => $this->service->update(self::ROOT, 'setRole', 'user'));
+        self::assertSame(Role::Admin, $this->users->find(self::ROOT)?->role);
+    }
+
+    public function testSetRoleRejectsAnElevatedRoleForAGuest(): void
+    {
+        $now = new \DateTimeImmutable('2026-05-06 07:08:09', new \DateTimeZone('UTC'));
+        $this->users->add(User::guest('u0000000000aa', 'Invite_ab12cd34', $now));
+
+        $this->expectRefusal(ConflictException::class, 'Un compte invité ne peut pas recevoir ce rôle.', fn() => $this->service->update('u0000000000aa', 'setRole', 'moderator'));
     }
 
     public function testSuspendedAdminIsRefused(): void
