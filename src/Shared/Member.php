@@ -21,4 +21,15 @@ final readonly class Member
     {
         return $this->role === Role::Admin;
     }
+
+    public function isModerator(): bool
+    {
+        return $this->role === Role::Moderator;
+    }
+
+    /** Administrateur ou modérateur : droits de modération courants (suspension des comptes, parties). */
+    public function isStaff(): bool
+    {
+        return $this->role === Role::Admin || $this->role === Role::Moderator;
+    }
 }

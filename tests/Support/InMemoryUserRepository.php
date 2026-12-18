@@ -96,6 +96,24 @@ final class InMemoryUserRepository implements UserRepository
         return \count(array_filter($this->byId, static fn(User $u): bool => $u->role === Role::Admin && !$u->suspended));
     }
 
+    public function topByRating(int $limit): array
+    {
+        $users = array_values(array_filter($this->byId, static fn(User $u): bool => $u->provider !== Provider::Guest));
+        usort($users, static fn(User $a, User $b): int => $b->rating <=> $a->rating ?: strcasecmp($a->pseudo, $b->pseudo));
+
+        return \array_slice($users, 0, max(0, $limit));
+    }
+
+    public function updateRatings(string $whiteId, int $whiteRating, string $blackId, int $blackRating): void
+    {
+        if (isset($this->byId[$whiteId])) {
+            $this->byId[$whiteId] = $this->byId[$whiteId]->withRating($whiteRating);
+        }
+        if (isset($this->byId[$blackId])) {
+            $this->byId[$blackId] = $this->byId[$blackId]->withRating($blackRating);
+        }
+    }
+
     public function delete(string $id): void
     {
         unset($this->byId[$id]);
@@ -149,6 +167,9 @@ final class InMemoryUserRepository implements UserRepository
             $user->createdAt,
             $now,
             $user->emailConfirmedAt,
+            $user->rating,
+            $user->bio,
+            $user->avatarUrl,
         );
     }
 }

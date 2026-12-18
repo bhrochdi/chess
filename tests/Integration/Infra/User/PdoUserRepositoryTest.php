@@ -105,6 +105,60 @@ final class PdoUserRepositoryTest extends DatabaseTestCase
         self::assertNull($repo->find('u0000000000ff'));
     }
 
+    public function testRatingAndProfileRoundTrip(): void
+    {
+        $repo = $this->repo();
+        $repo->add($this->alice());
+
+        $found = $repo->find('u000000000001');
+        self::assertNotNull($found);
+        self::assertSame(1200, $found->rating);
+        self::assertNull($found->bio);
+        self::assertNull($found->avatarUrl);
+
+        $repo->save($found->withRating(1534)->withProfile('Joueuse du dimanche', 'https://example.com/a.png'));
+
+        $after = $repo->find('u000000000001');
+        self::assertNotNull($after);
+        self::assertSame(1534, $after->rating);
+        self::assertSame('Joueuse du dimanche', $after->bio);
+        self::assertSame('https://example.com/a.png', $after->avatarUrl);
+
+        $repo->save($after->withProfile(null, null));
+        self::assertNull($repo->find('u000000000001')?->bio);
+    }
+
+    private function bob(string $id = 'u000000000002'): User
+    {
+        return new User($id, 'Bob', 'bob@x.fr', Provider::Local, Role::User, '$2y$10$hashhashhashhashhashhash', false, $this->t0());
+    }
+
+    public function testUpdateRatingsChangesBothAccountsTogether(): void
+    {
+        $repo = $this->repo();
+        $repo->add($this->alice());
+        $repo->add($this->bob());
+
+        $repo->updateRatings('u000000000001', 1216, 'u000000000002', 1184);
+
+        self::assertSame(1216, $repo->find('u000000000001')?->rating);
+        self::assertSame(1184, $repo->find('u000000000002')?->rating);
+    }
+
+    public function testTopByRatingOrdersByRatingThenPseudoAndExcludesGuests(): void
+    {
+        $repo = $this->repo();
+        $repo->add($this->alice()); // 1200
+        $repo->add($this->bob());
+        $repo->save(($repo->find('u000000000002') ?? throw new \LogicException())->withRating(1400));
+        $repo->add(User::guest('u000000000003', 'Invite_aaaaaaaa', $this->t0()));
+
+        $top = $repo->topByRating(10);
+
+        self::assertSame(['u000000000002', 'u000000000001'], array_map(static fn(User $u): string => $u->id, $top));
+        self::assertSame([1400, 1200], array_map(static fn(User $u): int => $u->rating, $top));
+    }
+
     public function testGuestRoundTrip(): void
     {
         $repo = $this->repo();
@@ -284,7 +338,7 @@ final class PdoUserRepositoryTest extends DatabaseTestCase
             'INSERT INTO users (id, pseudo, email, provider, role, pass_hash, banned, created_at)
              VALUES (?, ?, ?, ?, ?, NULL, 0, ?)',
         );
-        $stmt->execute(['u000000000001', 'carol', 'c@x.fr', 'facebook', 'moderator', 1794477601500]);
+        $stmt->execute(['u000000000001', 'carol', 'c@x.fr', 'facebook', 'bot', 1794477601500]);
 
         $user = $this->repo()->find('u000000000001');
 

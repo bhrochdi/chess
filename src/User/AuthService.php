@@ -11,6 +11,7 @@ use LeCercle\Shared\ForbiddenException;
 use LeCercle\Shared\LoginPolicy;
 use LeCercle\Shared\Member;
 use LeCercle\Shared\Millis;
+use LeCercle\Shared\NotFoundException;
 use LeCercle\Shared\Role;
 use LeCercle\Shared\SessionLogin;
 use LeCercle\Shared\Throttle;
@@ -287,6 +288,52 @@ final class AuthService
         $user = $viewer === null ? null : $this->users->find($viewer->id);
 
         return $user === null ? null : $this->views->user($user, $viewer);
+    }
+
+    /**
+     * Profil public d'un compte (pseudo, rôle, classement, bilan, bio, avatar) ; l'e-mail n'y figure que pour
+     * le titulaire ou un administrateur (UserViews::user()).
+     *
+     * @return array<string, mixed>
+     *
+     * @throws NotFoundException « Utilisateur introuvable. »
+     */
+    public function profile(string $id): array
+    {
+        $user = $this->users->find($id) ?? throw new NotFoundException('Utilisateur introuvable.');
+
+        return $this->views->user($user, $this->access->viewer());
+    }
+
+    /**
+     * Bio et avatar du compte connecté. Une chaîne vide efface le champ (bio : aucune présentation ; avatar :
+     * initiales du pseudo).
+     *
+     * @return array<string, mixed>
+     */
+    public function updateProfile(?string $bio, ?string $avatarUrl): array
+    {
+        $member = $this->access->member();
+
+        return $this->transactions->run(function () use ($member, $bio, $avatarUrl): array {
+            $user = $this->users->find($member->id) ?? throw new ForbiddenException(Access::LOGIN_REQUIRED);
+            $updated = $user->withProfile(UserFields::bio($bio), UserFields::avatarUrl($avatarUrl));
+            $this->users->save($updated);
+
+            return $this->views->user($updated, $member);
+        });
+    }
+
+    /**
+     * Classement Elo public, du mieux classé au moins bien classé ; les invités n'y figurent pas.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function leaderboard(int $limit = 50): array
+    {
+        $viewer = $this->access->viewer();
+
+        return $this->views->users($this->users->topByRating($limit), $viewer);
     }
 
     private function sendConfirmation(User $user): bool

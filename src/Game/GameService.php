@@ -210,6 +210,12 @@ final class GameService
         });
     }
 
+    /** Partie telle que stockée, sans contrôle d'accès ; pour le lien jeu-joueurs (classement Elo). */
+    public function snapshot(string $id): GameSnapshot
+    {
+        return $this->games->get($id)->snapshot();
+    }
+
     /** @return list<array<string, mixed>> */
     public function adminList(): array
     {

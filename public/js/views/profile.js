@@ -48,3 +48,19 @@ window.addEventListener('blur', () => closeAccountMenu());
 window.addEventListener('hashchange', () => closeAccountMenu());
 
 $('menuRegister').addEventListener('click', () => openAuth('register'));
+
+/* -------- Présentation et avatar : modifiables par tout compte connecté -------- */
+$('profileEditSave').addEventListener('click', async () => {
+  const msg = $('profileEditMsg');
+  msg.textContent = '';
+  try {
+    const { user } = await api('auth', 'updateProfile', {
+      bio: $('profileBio').value.trim(),
+      avatarUrl: $('profileAvatarUrl').value.trim(),
+    });
+    if (currentUser) { currentUser = user; refreshProfileUI(); }
+    msg.textContent = 'Profil mis à jour.';
+  } catch (e) {
+    msg.textContent = e.message;
+  }
+});

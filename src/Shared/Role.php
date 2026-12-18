@@ -8,5 +8,7 @@ namespace LeCercle\Shared;
 enum Role: string
 {
     case User = 'user';
+    /** Modère les comptes (suspension) et les parties, mais ne change aucun rôle et n'accède pas à la sécurité. */
+    case Moderator = 'moderator';
     case Admin = 'admin';
 }

@@ -20,6 +20,11 @@ final readonly class User
         public \DateTimeImmutable $createdAt,
         public ?\DateTimeImmutable $lastSeenAt = null,
         public ?\DateTimeImmutable $emailConfirmedAt = null,
+        public int $rating = Elo::DEFAULT_RATING,
+        /** Courte présentation libre, facultative. */
+        public ?string $bio = null,
+        /** Image hébergée ailleurs ; aucun envoi de fichier côté serveur. Null : initiales du pseudo. */
+        public ?string $avatarUrl = null,
     ) {}
 
     public static function registered(
@@ -52,6 +57,9 @@ final readonly class User
             $this->createdAt,
             $this->lastSeenAt,
             $this->emailConfirmedAt,
+            $this->rating,
+            $this->bio,
+            $this->avatarUrl,
         );
     }
 
@@ -68,6 +76,9 @@ final readonly class User
             $this->createdAt,
             $this->lastSeenAt,
             $this->emailConfirmedAt,
+            $this->rating,
+            $this->bio,
+            $this->avatarUrl,
         );
     }
 
@@ -84,6 +95,9 @@ final readonly class User
             $this->createdAt,
             $this->lastSeenAt,
             $this->emailConfirmedAt,
+            $this->rating,
+            $this->bio,
+            $this->avatarUrl,
         );
     }
 
@@ -100,6 +114,69 @@ final readonly class User
             $this->createdAt,
             $this->lastSeenAt,
             $now,
+            $this->rating,
+            $this->bio,
+            $this->avatarUrl,
+        );
+    }
+
+    /** Nouveau classement Elo (après une partie en ligne terminée entre deux comptes inscrits). */
+    public function withRating(int $rating): self
+    {
+        return new self(
+            $this->id,
+            $this->pseudo,
+            $this->email,
+            $this->provider,
+            $this->role,
+            $this->passwordHash,
+            $this->suspended,
+            $this->createdAt,
+            $this->lastSeenAt,
+            $this->emailConfirmedAt,
+            $rating,
+            $this->bio,
+            $this->avatarUrl,
+        );
+    }
+
+    /** Pseudo et e-mail modifiés par l'intéressé ou par un administrateur. */
+    public function withIdentity(string $pseudo, ?string $email): self
+    {
+        return new self(
+            $this->id,
+            $pseudo,
+            $email,
+            $this->provider,
+            $this->role,
+            $this->passwordHash,
+            $this->suspended,
+            $this->createdAt,
+            $this->lastSeenAt,
+            $this->emailConfirmedAt,
+            $this->rating,
+            $this->bio,
+            $this->avatarUrl,
+        );
+    }
+
+    /** Bio et avatar modifiés par l'intéressé ou par un administrateur. */
+    public function withProfile(?string $bio, ?string $avatarUrl): self
+    {
+        return new self(
+            $this->id,
+            $this->pseudo,
+            $this->email,
+            $this->provider,
+            $this->role,
+            $this->passwordHash,
+            $this->suspended,
+            $this->createdAt,
+            $this->lastSeenAt,
+            $this->emailConfirmedAt,
+            $this->rating,
+            $bio,
+            $avatarUrl,
         );
     }
 

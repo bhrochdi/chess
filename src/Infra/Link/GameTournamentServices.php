@@ -8,6 +8,7 @@ use LeCercle\Chess\Ai\SystemRandom;
 use LeCercle\Chess\Result;
 use LeCercle\Game\ChessRules;
 use LeCercle\Game\GameEndListener;
+use LeCercle\Game\GameMode;
 use LeCercle\Game\GameService;
 use LeCercle\Game\GameViews;
 use LeCercle\Game\MinimaxComputerPlayers;
@@ -15,19 +16,23 @@ use LeCercle\Infra\Game\PdoGameRepository;
 use LeCercle\Infra\Game\PdoResultArchive;
 use LeCercle\Infra\Infrastructure;
 use LeCercle\Infra\Tournament\PdoTournamentRepository;
+use LeCercle\Infra\User\PdoUserRepository;
 use LeCercle\Shared\TimeControl;
 use LeCercle\Tournament\PairingGames;
 use LeCercle\Tournament\TournamentService;
 use LeCercle\Tournament\TournamentViews;
+use LeCercle\User\RatingService;
 
 /**
- * Relie parties et tournois sans que l'un connaisse l'autre : un appariement crée sa partie,
- * une partie terminée reporte son résultat dans la même transaction.
+ * Relie parties, tournois et classement sans qu'ils se connaissent entre eux : un appariement crée sa
+ * partie, une partie terminée reporte son résultat de tournoi et ajuste le classement Elo, dans la même
+ * transaction.
  */
 final class GameTournamentServices implements GameEndListener, PairingGames
 {
     private ?GameService $games = null;
     private ?TournamentService $tournaments = null;
+    private ?RatingService $ratings = null;
 
     public function __construct(private readonly Infrastructure $infra) {}
 
@@ -72,6 +77,15 @@ final class GameTournamentServices implements GameEndListener, PairingGames
     public function gameFinished(string $gameId, Result $result): void
     {
         $this->tournaments()->recordGameResult($gameId, $result);
+        $snapshot = $this->games()->snapshot($gameId);
+        if ($snapshot->mode === GameMode::Online) {
+            $this->ratings()->applyGameResult($snapshot->whiteId, $snapshot->blackId, $result);
+        }
+    }
+
+    private function ratings(): RatingService
+    {
+        return $this->ratings ??= new RatingService(new PdoUserRepository($this->infra->pdo()), $this->infra->transactions());
     }
 
     public function create(string $whiteId, string $blackId, ?TimeControl $tc): string

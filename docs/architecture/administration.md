@@ -27,6 +27,14 @@ Une tuile ouvre son sujet seul, sous un lien « ← Administration » ; une
 adresse de sujet inconnue ramène à `#/admin`. La ligne du journal donne une
 date plutôt qu'un total, l'API n'en renvoyant que les 200 dernières entrées.
 
+Le sujet « Comptes » (tuile Utilisateurs) montre, en plus des opérations déjà
+décrites, le classement Elo de chaque compte et permet de le nommer ou de le
+retirer du rôle de modérateur (`setRole`, voir [Administration des
+comptes](utilisateurs.md#administration)), ainsi que de modifier son pseudo,
+son e-mail, sa présentation et son avatar (`adminEditProfile`). Ces actions
+restent réservées aux administrateurs côté serveur ; un modérateur n'a pas
+accès à la page `#/admin`, seules `ban`/`unban` lui sont ouvertes côté API.
+
 Ports : `JournalReader` et `DashboardCounts`, implémentés dans
 `src/Infra/Admin/`. Les écritures d'administration restent dans leur module
 (`Game`, `Chat`, `Tournament`, `User`, `Academy`), qui journalise lui-même :

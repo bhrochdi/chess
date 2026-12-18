@@ -10,6 +10,7 @@ final class Access
     public const LOGIN_REQUIRED = 'Connexion requise.';
     public const SUSPENDED = 'Compte suspendu par l’administration.';
     public const ADMIN_ONLY = 'Action réservée aux administrateurs.';
+    public const STAFF_ONLY = 'Action réservée aux administrateurs et modérateurs.';
     public const EMAIL_PENDING = 'Confirme ton adresse e-mail pour utiliser cette fonction.';
 
     public function __construct(private readonly CurrentUser $user, private readonly Members $members) {}
@@ -49,5 +50,13 @@ final class Access
         $member = $this->member();
 
         return $member->isAdmin() ? $member : throw new ForbiddenException(self::ADMIN_ONLY);
+    }
+
+    /** Administrateur ou modérateur : droits de modération courants (suspension des comptes, parties). */
+    public function staff(): Member
+    {
+        $member = $this->member();
+
+        return $member->isStaff() ? $member : throw new ForbiddenException(self::STAFF_ONLY);
     }
 }

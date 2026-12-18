@@ -34,6 +34,7 @@ const isRegistered = () => !!currentUser && currentUser.provider !== 'guest';
 function refreshProfileUI() {
   const registered = isRegistered();
   const admin = !!currentUser && !currentUser.banned && currentUser.role === 'admin';
+  const moderator = !!currentUser && !currentUser.banned && currentUser.role === 'moderator';
   if (!admin) {
     $('menuAdmin').hidden = true;
     $('menuSub').replaceChildren();
@@ -44,7 +45,7 @@ function refreshProfileUI() {
     }
     clearSecurity();
   }
-  const role = admin ? ' <span class="role-badge">ADMIN</span>' : '';
+  const role = admin ? ' <span class="role-badge">ADMIN</span>' : moderator ? ' <span class="role-badge">MODÉRATEUR</span>' : '';
   $('btnLogoutAll').hidden = !registered;
   $('topUser').hidden = !currentUser;
   $('btnAuth').hidden = !!currentUser;
@@ -63,6 +64,17 @@ function refreshProfileUI() {
   $('emailBanner').hidden = !(registered && currentUser.emailPending);
   $('profileStats').hidden = !registered;
   $('profileAuth').hidden = registered;
+  $('profileRating').hidden = !registered;
+  if (registered) $('profileRatingN').textContent = currentUser.rating;
+  /* Présentation et avatar : modifiables par tout compte connecté, invité compris. */
+  $('profileEdit').hidden = !currentUser;
+  if (currentUser) {
+    $('profileBio').value = currentUser.bio || '';
+    $('profileAvatarUrl').value = currentUser.avatarUrl || '';
+    $('profileAvatarPreview').hidden = !currentUser.avatarUrl;
+    if (currentUser.avatarUrl) $('profileAvatarPreview').src = currentUser.avatarUrl;
+    $('profileEditMsg').textContent = '';
+  }
   if (registered) {
     $('profileLine').innerHTML = 'Connecté : <strong class="pseudo-tag">' + esc(pseudo) + '</strong>' + role + ' ' +
       '<span class="small">(' + esc(currentUser.email || '—') + ')</span>';

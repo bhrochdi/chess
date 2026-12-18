@@ -69,7 +69,7 @@ final class InitialSchemaTest extends DatabaseTestCase
             'tournament_pairings' => 'tournament_id,round,board,white_id,black_id,result,game_id',
             'tournament_players' => 'tournament_id,user_id,seq',
             'tournaments' => 'id,name,description,format,tc_base,tc_inc,status,registration_open,planned_rounds,current_round,created_by,created_at,started_at,finished_at',
-            'users' => 'id,pseudo,email,provider,role,pass_hash,banned,created_at,last_seen_at,session_version,email_confirmed_at',
+            'users' => 'id,pseudo,email,provider,role,pass_hash,banned,created_at,last_seen_at,session_version,email_confirmed_at,rating,bio,avatar_url',
         ];
         $actual = [];
         foreach (self::tableNames() as $table) {
