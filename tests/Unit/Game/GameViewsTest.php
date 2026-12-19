@@ -83,7 +83,7 @@ final class GameViewsTest extends TestCase
         self::assertFalse($view['inCheck']);
         self::assertSame(['w' => [], 'b' => []], $view['captured']);
         self::assertSame(
-            ['whiteMs' => 299000, 'blackMs' => 298500, 'running' => 'b', 'serverNow' => Millis::of($this->at(2500))],
+            ['whiteMs' => 299000, 'blackMs' => 298500, 'running' => 'b', 'countUp' => false, 'serverNow' => Millis::of($this->at(2500))],
             $view['clock'],
         );
         self::assertNull($view['drawOffer']);
