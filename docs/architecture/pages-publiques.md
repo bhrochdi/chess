@@ -71,6 +71,12 @@ peut rester affichée après la correction.
 inscription ; l'invitation se ferme avec le bouton « Fermer » comme le reste de la fenêtre. L'inscription crée
 un nouveau compte : les parties de l'invité ne lui sont pas transférées (voir l'aide).
 
+## Maillage depuis l'application
+
+L'accueil (`public/index.html`) est une application rendue en JavaScript : un robot n'y trouve aucun lien
+sans exécuter le script. Son pied de page porte donc des liens HTML simples vers `/blog`, `/lecon`, `/tournoi`
+et `/aide`, pour que les pages publiques soient découvertes sans passer par le seul sitemap.
+
 ## Blog
 
 Les articles sont des fichiers du dépôt, relus comme le reste du code : `content/blog/catalogue.json`
