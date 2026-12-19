@@ -245,9 +245,9 @@ final readonly class PublicSite
             . '<p class="meta">Publié le ' . $date . '</p>' . $a['body'] . $cta
             . ShareLinks::row($this->site->to($path), $a['title'] . ' — Le Cercle', 'Partager cet article') . '</article>',
             [['@context' => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => $a['title'], 'description' => $a['description'],
-                'datePublished' => $a['published'], 'inLanguage' => 'fr', 'mainEntityOfPage' => $this->site->to($path),
+                'datePublished' => (new \DateTimeImmutable($a['published'], new \DateTimeZone('Europe/Paris')))->format('c'), 'inLanguage' => 'fr', 'mainEntityOfPage' => $this->site->to($path),
                 'image' => [$this->site->to('/img/le-cercle-partage.jpg')],
-                'author' => ['@type' => 'Organization', 'name' => 'Le Cercle'],
+                'author' => ['@type' => 'Organization', 'name' => 'Le Cercle', 'url' => $this->site->to('/')],
                 'publisher' => ['@type' => 'Organization', 'name' => 'Le Cercle', 'url' => $this->site->to('/')]]],
             'article',
             image: $this->image('blog/' . $slug),

@@ -31,7 +31,8 @@ final class BlogTest extends TestCase
         self::assertStringContainsString('<p>Bonjour <a href="/#/jouer/ordinateur">jouer</a>.</p>', $page->bodyHtml);
         self::assertStringContainsString('href="/#/jouer/ordinateur">Jouer maintenant', $page->bodyHtml);
         self::assertSame('BlogPosting', $page->jsonLd[0]['@type']);
-        self::assertSame('2026-12-09', $page->jsonLd[0]['datePublished']);
+        self::assertSame('2026-12-09T00:00:00+01:00', $page->jsonLd[0]['datePublished']);
+        self::assertSame('https://le-cercle.space/', $page->jsonLd[0]['author']['url']);
         self::assertNull($site->page('blog/absent'));
 
         $list = $site->page('blog');
