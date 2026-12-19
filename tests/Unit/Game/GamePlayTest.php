@@ -83,14 +83,17 @@ final class GamePlayTest extends TestCase
         self::assertSame(['w' => [], 'b' => []], $game->captured());
     }
 
-    public function testUntimedGameHasNoClock(): void
+    /** Sans cadence, la pendule n'est pas absente : c'est un chrono ascendant (temps de réflexion écoulé). */
+    public function testUntimedGameHasAnAscendingCountUpClock(): void
     {
         $game = $this->local();
         $game->play(self::ALICE, 'e2e4', $this->rules, $this->t0);
 
-        self::assertNull($game->clock());
-        self::assertNull($game->moves()[0]->whiteMs);
-        self::assertNull($game->moves()[0]->blackMs);
+        $clock = $this->clockOf($game);
+        self::assertTrue($clock->countUp);
+        self::assertSame(Color::Black, $clock->running);
+        self::assertSame(0, $game->moves()[0]->whiteMs);
+        self::assertSame(0, $game->moves()[0]->blackMs);
     }
 
     public function testComputerGameOwnerPlaysWhite(): void

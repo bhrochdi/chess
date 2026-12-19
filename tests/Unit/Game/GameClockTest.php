@@ -108,4 +108,51 @@ final class GameClockTest extends TestCase
         self::assertEquals($this->t0, $c->since);
         self::assertSame(2000, $c->incrementMs);
     }
+
+    public function testCountUpStartsAtZeroNotRunning(): void
+    {
+        $c = GameClock::startCountUp();
+        self::assertTrue($c->countUp);
+        self::assertSame(0, $c->whiteMs);
+        self::assertSame(0, $c->blackMs);
+        self::assertSame(0, $c->incrementMs);
+        self::assertNull($c->running);
+    }
+
+    public function testCountUpRisesInsteadOfFalling(): void
+    {
+        $c = GameClock::startCountUp()->runFor(Color::White, $this->t0);
+        self::assertSame(1500, $c->remainingMs(Color::White, $this->at(1500)));
+        self::assertSame(0, $c->remainingMs(Color::Black, $this->at(1500)));
+    }
+
+    public function testCountUpFirstMoveOfAStoppedClockChargesNothing(): void
+    {
+        $c = GameClock::startCountUp()->afterMove(Color::White, $this->at(9000));
+        self::assertSame(0, $c->whiteMs);
+        self::assertSame(Color::Black, $c->running);
+        self::assertTrue($c->countUp);
+    }
+
+    public function testCountUpMoveAccumulatesElapsedWithNoIncrement(): void
+    {
+        $c = GameClock::startCountUp()->runFor(Color::White, $this->t0)->afterMove(Color::White, $this->at(1500));
+        self::assertSame(1500, $c->whiteMs);
+        self::assertSame(0, $c->blackMs);
+        self::assertSame(Color::Black, $c->running);
+    }
+
+    public function testCountUpNeverFlags(): void
+    {
+        $c = GameClock::startCountUp()->runFor(Color::White, $this->t0);
+        self::assertNull($c->flagged($this->at(10 ** 9)));
+    }
+
+    public function testCountUpStoppedKeepsCountingUpOnResume(): void
+    {
+        $c = GameClock::startCountUp()->runFor(Color::White, $this->t0)->stopped($this->at(1000));
+        self::assertSame(1000, $c->whiteMs);
+        self::assertNull($c->running);
+        self::assertTrue($c->countUp);
+    }
 }

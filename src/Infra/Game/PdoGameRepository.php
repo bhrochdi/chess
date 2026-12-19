@@ -255,13 +255,16 @@ final class PdoGameRepository implements GameRepository
         if ($row['white_ms'] === null || $row['black_ms'] === null) {
             return null;
         }
+        $tc = $this->timeControlOf($row);
 
         return new GameClock(
             (int) $row['white_ms'],
             (int) $row['black_ms'],
-            ($this->timeControlOf($row)->incrementSeconds ?? 0) * 1000,
+            ($tc?->incrementSeconds ?? 0) * 1000,
             $row['clock_running'] === null ? null : Color::from((string) $row['clock_running']),
             $row['clock_since'] === null ? null : SqlTime::parse((string) $row['clock_since']),
+            // Sans cadence (tc_base/tc_inc absents) mais des temps stockés : chrono ascendant.
+            $tc === null,
         );
     }
 

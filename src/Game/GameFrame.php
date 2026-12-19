@@ -6,7 +6,8 @@ namespace LeCercle\Game;
 
 /**
  * État de la partie après un demi-coup donné, pour la relecture coup par coup ; le rang 0 est la
- * position de départ. Les temps sont ceux des pendules après le coup, null sans cadence.
+ * position de départ. Les temps sont ceux des pendules après le coup (chrono ascendant sans cadence) ;
+ * null seulement pour une partie sans cadence jouée avant l'ajout du chrono ascendant.
  */
 final readonly class GameFrame
 {

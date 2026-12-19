@@ -170,7 +170,12 @@ final class GameViews
         ];
     }
 
-    /** @return array{whiteMs: int, blackMs: int, running: ?string, serverNow: int}|null */
+    /**
+     * Sans cadence (`countUp` vrai), whiteMs/blackMs montent (temps de réflexion déjà écoulé) au lieu de
+     * descendre : le front les affiche comme un chrono, jamais comme un compte à rebours.
+     *
+     * @return array{whiteMs: int, blackMs: int, running: ?string, countUp: bool, serverNow: int}|null
+     */
     private function clock(?GameClock $clock, \DateTimeImmutable $now): ?array
     {
         if ($clock === null) {
@@ -181,8 +186,9 @@ final class GameViews
             'whiteMs' => $clock->remainingMs(Color::White, $now),
             'blackMs' => $clock->remainingMs(Color::Black, $now),
             'running' => $clock->running?->value,
+            'countUp' => $clock->countUp,
             // Exception documentée à « les clés d'instants finissent par At » : c'est l'instant de référence
-            // du serveur, d'où le front compte à rebours à partir de whiteMs/blackMs.
+            // du serveur, d'où le front compte à rebours (ou le chrono ascendant monte) à partir de whiteMs/blackMs.
             'serverNow' => Millis::of($now),
         ];
     }

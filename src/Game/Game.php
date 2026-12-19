@@ -74,7 +74,7 @@ final class Game
             null,
             $tc,
             GameStatus::Open,
-            $tc === null ? null : GameClock::start($tc),
+            $tc === null ? GameClock::startCountUp() : GameClock::start($tc),
             null,
             null,
             null,
@@ -95,7 +95,7 @@ final class Game
             null,
             $tc,
             GameStatus::Playing,
-            $tc === null ? null : GameClock::start($tc),
+            $tc === null ? GameClock::startCountUp() : GameClock::start($tc),
             null,
             null,
             null,
@@ -380,7 +380,12 @@ final class Game
     {
         $walker = clone $this;
         $walker->resetBoard();
-        $base = $this->timeControl === null ? null : $this->timeControl->baseSeconds * 1000;
+        $base = match (true) {
+            $this->timeControl !== null => $this->timeControl->baseSeconds * 1000,
+            // Chrono ascendant : les deux camps partent de 0 ; ancienne partie sans cadence ni pendule : rien à montrer.
+            $this->clock?->countUp === true => 0,
+            default => null,
+        };
         $frames = [new GameFrame($walker->position->toFen(), $rules->inCheck($walker->position), null, $walker->captured, $base, $base)];
         foreach ($this->moves as $played) {
             $walker->advance($rules->moveFromUci($walker->position, $played->uci));
@@ -422,7 +427,7 @@ final class Game
         return $this->updatedAt;
     }
 
-    /** Partie en cours dès sa création ; la pendule n'existe que si une cadence est donnée. */
+    /** Partie en cours dès sa création ; sans cadence, la pendule est un chrono ascendant. */
     private static function started(
         string $id,
         GameMode $mode,
@@ -441,7 +446,7 @@ final class Game
             $level,
             $tc,
             GameStatus::Playing,
-            $tc === null ? null : GameClock::start($tc),
+            $tc === null ? GameClock::startCountUp() : GameClock::start($tc),
             null,
             null,
             null,
@@ -488,18 +493,22 @@ final class Game
         return $winner === Color::White ? Result::WhiteWins : Result::BlackWins;
     }
 
-    /** Sans coup : temps complets, pendule arrêtée ; sinon les temps du dernier coup restant, le camp au trait partant de $now. */
-    private function clockAfterUndo(\DateTimeImmutable $now): ?GameClock
+    /**
+     * Sans coup : temps complets (ou chrono ascendant remis à 0 sans cadence), pendule arrêtée ; sinon les
+     * temps du dernier coup restant, le camp au trait partant de $now.
+     */
+    private function clockAfterUndo(\DateTimeImmutable $now): GameClock
     {
-        if ($this->timeControl === null) {
-            return null;
-        }
-        $full = GameClock::start($this->timeControl);
+        $full = $this->timeControl === null ? GameClock::startCountUp() : GameClock::start($this->timeControl);
         $last = $this->moves[\count($this->moves) - 1] ?? null;
         if ($last === null) {
             return $full;
         }
         if ($last->whiteMs === null || $last->blackMs === null) {
+            // Partie sans cadence jouée avant l'ajout du chrono ascendant : aucun temps à reprendre.
+            if ($this->timeControl === null) {
+                return $full;
+            }
             throw new \UnexpectedValueException('Partie ' . $this->id . ' : temps manquants au coup ' . \count($this->moves) . '.');
         }
 
