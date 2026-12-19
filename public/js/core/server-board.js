@@ -216,9 +216,12 @@ function renderServerMoves(el, game, onPick) {
   else if (!replaying) el.scrollTop = follow ? el.scrollHeight : scroll;
 }
 
-/* receivedAt : Date.now() au moment où l'état a été reçu. */
+/* receivedAt : Date.now() au moment où l'état a été reçu. Sans cadence, game.clock existe quand même (un
+   chrono ascendant, game.clock.countUp) : le temps de réflexion de chaque camp s'affiche et monte, mais
+   sans les signaux « pendule basse » (flag, low) qui n'ont pas de sens pour un chrono qui ne s'arrête pas. */
 function renderServerClocks(el, game, names, receivedAt) {
   const turn = game.status === 'playing' ? game.fen.split(' ')[1] : null;
+  const countUp = Boolean(game.clock && game.clock.countUp);
   for (const col of ['b', 'w']) {
     let d = el.querySelector('[data-clock="' + col + '"]');
     if (!d) {
@@ -234,9 +237,10 @@ function renderServerClocks(el, game, names, receivedAt) {
     const running = game.status === 'playing' && game.clock?.running === col;
     d.classList.toggle('running', running);
     d.classList.toggle('on-turn', turn === col);
-    d.classList.toggle('flag', ms !== null && ms <= 0);
-    d.classList.toggle('low', running && ms !== null && ms > 0 && ms <= LOW_TIME_MS);
-    const time = fmtClock(ms === null ? null : ms / 1000);
+    d.classList.toggle('countup', countUp);
+    d.classList.toggle('flag', !countUp && ms !== null && ms <= 0);
+    d.classList.toggle('low', !countUp && running && ms !== null && ms > 0 && ms <= LOW_TIME_MS);
+    const time = countUp ? fmtElapsed(ms === null ? null : ms / 1000) : fmtClock(ms === null ? null : ms / 1000);
     if (d.firstChild.textContent !== names[col]) d.firstChild.textContent = names[col];
     if (d.lastChild.textContent !== time) d.lastChild.textContent = time;
   }

@@ -19,6 +19,16 @@ const fmtClock = sec => {
   return m + ':' + String(s).padStart(2, '0');
 };
 
+/* Chrono ascendant (partie sans pendule) : temps de réflexion déjà écoulé, en m:ss (h:mm:ss au-delà d'une
+   heure). Pas de dixièmes de seconde ici : ils signalaient l'approche d'une chute de drapeau, qui n'existe
+   pas pour un chrono ascendant. */
+const fmtElapsed = sec => {
+  if (sec == null) return '—';
+  sec = Math.max(0, Math.floor(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0');
+};
+
 /* Pièces dessinées en SVG (grille 48 × 48) plutôt qu'avec la police du navigateur, dont le dessin
    varie d'un système à l'autre. Le col et le socle sont communs ; piece-svg-detail trace les filets. */
 const PIECE_BASE = `<path d="M17 29H31L30 33H18Z"/>

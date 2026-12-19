@@ -2,11 +2,15 @@
 /* ===================== État de partie reçu du serveur =====================
    Fonctions pures : pendule affichée, choix de l'état le plus récent, textes de fin. */
 
-/* Temps restant d'un camp à l'instant now, à partir de la pendule reçue à receivedAt (ms). */
+/* Temps restant d'un camp à l'instant now, à partir de la pendule reçue à receivedAt (ms). Sans cadence
+   (clock.countUp), ms est un chrono ascendant : le temps écoulé depuis receivedAt s'ajoute au lieu de se
+   retrancher, et n'est jamais plafonné (rien ne force un chrono ascendant à zéro). */
 function remainingMs(clock, color, receivedAt, now) {
   if (!clock) return null;
   const ms = color === 'w' ? clock.whiteMs : clock.blackMs;
-  return clock.running === color ? Math.max(0, ms - (now - receivedAt)) : ms;
+  if (clock.running !== color) return ms;
+  const elapsed = Math.max(0, now - receivedAt);
+  return clock.countUp ? ms + elapsed : Math.max(0, ms - elapsed);
 }
 
 /* Vrai si l'état a est plus récent que b (une réponse en retard ne fait pas reculer l'échiquier). */
@@ -30,7 +34,7 @@ function replayGame(game, frames, ply) {
     inCheck: f.inCheck,
     lastMove: f.lastMove,
     captured: f.captured,
-    clock: f.clock ? { whiteMs: f.clock.whiteMs, blackMs: f.clock.blackMs, running: null } : null,
+    clock: f.clock ? { whiteMs: f.clock.whiteMs, blackMs: f.clock.blackMs, running: null, countUp: Boolean(game.clock && game.clock.countUp) } : null,
     legalMoves: [],
     replayPly: i
   });
