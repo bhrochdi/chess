@@ -1335,6 +1335,7 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 
 /* Préférences accessibles en bas de chaque vue. */
 .privacy-footer { text-align: center; padding: 8px 16px 24px; }
+.privacy-footer nav { display: inline; }
 #cookiePanel {
   position: fixed; z-index: 8; left: 16px; bottom: 16px;
   width: min(430px, calc(100% - 32px)); max-height: 72dvh; overflow-y: auto;
