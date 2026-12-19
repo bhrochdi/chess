@@ -210,18 +210,15 @@ Le thème « salon de nuit » tient dans `css/nocturne.css`, chargé après
 l'accueil, les tuiles, l'échiquier, les pendules et la liste des tournois,
 sans toucher au mouvement de `styles.css`. Il n'y ajoute que des décors (la
 poussière dorée de l'accueil, la figure des tuiles, l'éclat doré du coup joué).
-`js/nocturne.js`, chargé en dernier, pose la poussière et fait suivre la souris
-à un halo sur l'accueil et les tuiles ; il ne touche à aucun gestionnaire de
-clic ni à aucun état du jeu.
+Aucun script ne l'accompagne : l'accueil n'a plus de halo ni de poussière
+dorée posés en JavaScript.
 
-Le bandeau de l'accueil porte aussi un échiquier de découverte, « Le saut du
-cavalier » (`#heroDemo`, style dans `css/club.css`) : `js/nocturne.js` y pose
-un cavalier sur d4, les cases d'arrivée sont des boutons (clavier et lecteur
-d'écran compris) et le bouton ↻ le replace. C'est une démonstration purement
-locale : le saut du cavalier y est un simple décalage, sans partie, sans appel
-d'API ni règle d'échecs ; le serveur reste seul juge des coups. Il est masqué
-(`hidden`) tant que le script n'a pas tourné et passe sous le texte sur
-téléphone (≤ 680 px).
+L'accueil de `css/club.css` est ivoire et cobalt : bandeau pleine largeur
+(`img/accueil-cavalier.webp`), un seul bouton « Jouer en invité » (la connexion
+reste dans la barre du haut, `#btnAuth`) et trois tuiles-images
+(`img/mode-ordinateur.webp`, `mode-duo.webp`, `mode-en-ligne.webp`) dont le
+sous-titre reste lisible par les lecteurs d'écran (`visually-hidden`). Pure
+mise en forme : aucun gestionnaire ni appel d'API.
 
 Le thème clair, « salon de jour », est son jumeau dans `css/jour.css`, chargé
 juste après : marbre ivoire, encre d'ébène, vert de tournoi pour les actions,

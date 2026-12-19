@@ -102,21 +102,10 @@
   <div class="stack">
     <section class="club-hero" aria-labelledby="welcomeTitle">
       <div class="hero-copy">
-        <p class="hero-kicker">Club d’échecs en ligne</p>
-        <h2 id="welcomeTitle">À toi de <em>jouer.</em></h2>
-        <p class="hero-summary">Défie un membre du club, joue à deux ou mesure-toi à l’ordinateur.</p>
+        <h2 id="welcomeTitle">À toi de jouer.</h2>
         <div class="welcome-actions" id="welcomeCard" hidden>
-          <button class="primary" id="welcomeGuest">Jouer en invité <span aria-hidden="true">→</span></button>
-          <button id="welcomeAuth">Connexion / Créer un compte</button>
+          <button class="primary" id="welcomeGuest">Jouer en invité</button>
         </div>
-      </div>
-      <div class="hero-demo" id="heroDemo" hidden>
-        <div class="hero-demo-heading">
-          <strong>Le saut du cavalier</strong>
-          <button type="button" id="heroReset" class="hero-reset" aria-label="Replacer le cavalier sur d4" title="Recommencer">↻</button>
-        </div>
-        <div class="hero-board" id="heroBoard" role="group" aria-label="Échiquier de démonstration"></div>
-        <p class="hero-demo-status" id="heroStatus" role="status">Choisis une case lumineuse pour déplacer le cavalier.</p>
       </div>
     </section>
 
@@ -130,19 +119,19 @@
       <h2 class="section-title" id="playNewTitle">Nouvelle partie</h2>
       <div class="play-tiles">
         <a class="play-tile" href="#/jouer/ordinateur">
-          <svg class="mode-art" viewBox="0 0 160 96" aria-hidden="true" focusable="false"><use href="img/modes.svg#ordinateur"/></svg>
+          <img class="mode-art" src="img/mode-ordinateur.webp" alt="" width="516" height="274">
           <span class="play-tile-name">Contre l'ordinateur</span>
-          <span class="play-tile-sub">Trois niveaux : débutant, club et maître.</span>
+          <span class="visually-hidden">Trois niveaux : débutant, club et maître.</span>
         </a>
         <a class="play-tile" href="#/jouer/a-deux">
-          <svg class="mode-art" viewBox="0 0 160 96" aria-hidden="true" focusable="false"><use href="img/modes.svg#duo"/></svg>
-          <span class="play-tile-name">À deux, sur cet écran</span>
-          <span class="play-tile-sub">Chacun son tour, sur le même appareil.</span>
+          <img class="mode-art" src="img/mode-duo.webp" alt="" width="514" height="274">
+          <span class="play-tile-name">À deux</span>
+          <span class="visually-hidden">Chacun son tour, sur le même appareil.</span>
         </a>
         <a class="play-tile" href="#/jouer/en-ligne">
-          <svg class="mode-art" viewBox="0 0 160 96" aria-hidden="true" focusable="false"><use href="img/modes.svg#ligne"/></svg>
+          <img class="mode-art" src="img/mode-en-ligne.webp" alt="" width="516" height="274">
           <span class="play-tile-name">En ligne</span>
-          <span class="play-tile-sub">Crée un défi, ou relève celui d'un membre du club.</span>
+          <span class="visually-hidden">Crée un défi, ou relève celui d'un membre du club.</span>
         </a>
       </div>
     </section>
@@ -1186,7 +1175,5 @@
 <script src="js/core/cookies.js"></script>
 <script src="js/main.js"></script>
 
-<!-- Salon de nuit : décors seulement (poussière, halo sous la souris) -->
-<script src="js/nocturne.js"></script>
 </body>
 </html>

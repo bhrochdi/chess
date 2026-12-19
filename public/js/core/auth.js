@@ -124,7 +124,6 @@ function setAuthMode(m) {
 $('tabLogin').addEventListener('click', () => setAuthMode('login'));
 $('tabRegister').addEventListener('click', () => setAuthMode('register'));
 $('btnAuth').addEventListener('click', () => openAuth());
-$('welcomeAuth').addEventListener('click', () => openAuth());
 /* Invité connecté : son bouton ouvre la création de compte ; sinon, la connexion. */
 $('profileAuth').addEventListener('click', () => openAuth(currentUser ? 'register' : 'login'));
 $('authClose').addEventListener('click', () => $('authOverlay').classList.remove('show'));
