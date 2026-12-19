@@ -45,10 +45,15 @@ Le Cercle est un logiciel libre, sous [licence AGPL-3.0](#licence).
 
 - **Jeu local** contre l'ordinateur (débutant, club, maître) ou à deux sur un
   écran, avec pendule, annulation de coup, échiquier retournable et export PGN.
-  La partie reprend après un rechargement.
-- **Parties en ligne** : défis ouverts, pendule tenue par le serveur, nulle,
-  abandon, spectateurs et commentaires en direct sous la partie. Chaque joueur
-  retrouve ses parties terminées et les revoit coup par coup.
+  La partie reprend après un rechargement. Sans cadence, un chrono ascendant
+  affiche le temps de réflexion déjà utilisé par chaque camp.
+- **Parties en ligne** : défis ouverts, pendule tenue par le serveur (chrono
+  ascendant sans cadence), nulle, abandon, spectateurs et commentaires en
+  direct sous la partie. Chaque joueur retrouve ses parties terminées et les
+  revoit coup par coup.
+- **Classement Elo** des comptes inscrits, recalculé à la fin de chaque partie
+  en ligne entre deux d'entre eux (les invités n'y figurent pas), et profil
+  public (bio, statistiques) consultable par tous.
 - **Discussions** : salons thématiques avec badge de non-lus, messages privés.
 - **Tournois** toutes rondes, élimination directe ou système suisse. Chaque
   rencontre est une partie en ligne, et son résultat s'inscrit au classement
@@ -66,8 +71,9 @@ Le Cercle est un logiciel libre, sous [licence AGPL-3.0](#licence).
 - **Sons** : coups, prises, échecs, début et fin de partie, pendule sous
   10 secondes, nouveaux messages privés. Ils sont synthétisés par le navigateur
   (aucun fichier audio) et un bouton de la barre supérieure les coupe.
-- **Aide** intégrée : guide (premiers pas, jeu, règles et notation, cadences,
-  discussions, tournois, sons) et questions fréquentes avec recherche.
+- **Aide** intégrée : guide (premiers pas, jeu, en ligne, classement, règles et
+  notation, cadences, discussions, tournois, sons) et questions fréquentes avec
+  recherche.
 - **Une adresse par page** : le bouton Retour du navigateur fonctionne, et une
   partie ou un tournoi se partage par son lien.
 - Interface en français, adaptée au téléphone (les six sections dans une

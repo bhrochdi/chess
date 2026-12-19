@@ -199,6 +199,8 @@ setInterval(async () => {
   renderServerClocks($('localClocks'), LG, { w: 'Blancs', b: LG.mode === 'ai' ? 'Ordinateur' : 'Noirs' }, lgReceivedAt);
   const running = LG.clock.running;
   const left = remainingMs(LG.clock, running, lgReceivedAt, Date.now());
+  // Chrono ascendant (sans cadence) : ni signal de pendule basse, ni chute de drapeau à constater.
+  if (LG.clock.countUp) return;
   if (LG.yourColor === 'both' || LG.yourColor === running) warnLowTime(LG.id, running, left);
   if (!flagAsked && left <= 0) {
     flagAsked = true;

@@ -152,7 +152,8 @@ final class PdoGameRepositoryTest extends DatabaseTestCase
         self::assertSame(['ai_level' => 'ai-3', 'mode' => 'ai'], $row->fetch());
     }
 
-    public function testRoundTripOfAnUntimedGameWithoutClock(): void
+    /** Sans cadence, la pendule stockée est un chrono ascendant (temps de réflexion), pas une pendule absente. */
+    public function testRoundTripOfAnUntimedGameWithACountUpClock(): void
     {
         $id = $this->repo->nextId();
         $game = Game::local($id, 'alice', null, self::t0());
@@ -162,11 +163,12 @@ final class PdoGameRepositoryTest extends DatabaseTestCase
 
         $this->assertSameSnapshot($game->snapshot(), $loaded->snapshot());
         self::assertNull($loaded->timeControl());
-        self::assertNull($loaded->clock());
+        self::assertNotNull($loaded->clock());
+        self::assertTrue($loaded->clock()->countUp);
         self::assertSame(GameMode::Local, $loaded->mode());
         $row = self::pdo()->query("SELECT tc_base, tc_inc, white_ms, black_ms, clock_running FROM games WHERE id = '$id'");
         self::assertNotFalse($row);
-        self::assertSame(['tc_base' => null, 'tc_inc' => null, 'white_ms' => null, 'black_ms' => null, 'clock_running' => null], $row->fetch());
+        self::assertSame(['tc_base' => null, 'tc_inc' => null, 'white_ms' => 0, 'black_ms' => 0, 'clock_running' => null], $row->fetch());
     }
 
     public function testRoundTripKeepsDrawOfferAndFinish(): void
@@ -507,13 +509,17 @@ final class PdoGameRepositoryTest extends DatabaseTestCase
         );
     }
 
-    public function testPulseOfAGameWithoutClockOrMoves(): void
+    /** Sans cadence et sans coup joué, la pendule du pouls est un chrono ascendant arrêté (pas d'absence de pendule). */
+    public function testPulseOfAnUntimedGameWithoutMoves(): void
     {
         $this->repo->add(Game::local('g0000000000e2', 'alice', null, self::t0()));
 
         $pulse = $this->repo->pulse('g0000000000e2');
 
-        self::assertSame([GameMode::Local, 0, null, null], [$pulse->mode, $pulse->plyCount, $pulse->drawOffer, $pulse->clock]);
+        self::assertSame([GameMode::Local, 0, null], [$pulse->mode, $pulse->plyCount, $pulse->drawOffer]);
+        self::assertNotNull($pulse->clock);
+        self::assertTrue($pulse->clock->countUp);
+        self::assertNull($pulse->clock->running);
         self::assertFalse($pulse->flagFallen(self::t0()->modify('+1 day')));
     }
 

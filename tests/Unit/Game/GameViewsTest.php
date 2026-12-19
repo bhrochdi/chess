@@ -83,7 +83,7 @@ final class GameViewsTest extends TestCase
         self::assertFalse($view['inCheck']);
         self::assertSame(['w' => [], 'b' => []], $view['captured']);
         self::assertSame(
-            ['whiteMs' => 299000, 'blackMs' => 298500, 'running' => 'b', 'serverNow' => Millis::of($this->at(2500))],
+            ['whiteMs' => 299000, 'blackMs' => 298500, 'running' => 'b', 'countUp' => false, 'serverNow' => Millis::of($this->at(2500))],
             $view['clock'],
         );
         self::assertNull($view['drawOffer']);
@@ -140,7 +140,12 @@ final class GameViewsTest extends TestCase
         self::assertSame('both', $view['yourColor']);
         self::assertCount(20, $view['legalMoves']);
         self::assertNull($view['tc']);
-        self::assertNull($view['clock']);
+        // Sans cadence, la pendule exposée est un chrono ascendant arrêté, pas une absence de pendule.
+        self::assertNotNull($view['clock']);
+        self::assertTrue($view['clock']['countUp']);
+        self::assertNull($view['clock']['running']);
+        self::assertSame(0, $view['clock']['whiteMs']);
+        self::assertSame(0, $view['clock']['blackMs']);
     }
 
     public function testComputerGameHasNoBlackPlayer(): void

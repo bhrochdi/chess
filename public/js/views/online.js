@@ -291,6 +291,8 @@ document.addEventListener('keydown', e => {
 setInterval(async () => {
   if (currentView !== 'online' || !OR || OR.status !== 'playing' || !OR.clock || !OR.clock.running) return;
   renderServerClocks($('onlineClocks'), OR, playerNames(), orReceivedAt);
+  // Chrono ascendant (sans cadence) : ni signal de pendule basse, ni chute de drapeau à constater.
+  if (OR.clock.countUp) return;
   const left = remainingMs(OR.clock, OR.clock.running, orReceivedAt, Date.now());
   if (OR.yourColor === OR.clock.running) warnLowTime(OR.id, OR.clock.running, left);
   if (!orFlagAsked && left <= 0) {

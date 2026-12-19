@@ -72,6 +72,25 @@ avant de demander la suppression au serveur.
   joué, la partie revient terminée (`temps`).
 - Contre l'ordinateur, son temps de réflexion est décompté de sa pendule.
 
+### Sans cadence : chrono ascendant
+
+Une partie sans cadence (`tc` à `null`) n'est pas sans pendule : `GameClock`
+tient alors un **chrono ascendant** (`countUp`), qui compte le temps de
+réflexion déjà utilisé par chaque camp au lieu de le décompter. Mêmes règles de
+départ et de trait que la pendule normale (arrêté jusqu'au premier coup ou au
+`join`, incrément toujours nul) ; seules deux choses changent :
+
+- `remainingMs` **ajoute** le temps écoulé depuis `since` au lieu de le
+  soustraire ; le total n'est jamais plafonné, et `flagged()` ne tombe jamais
+  (rien ne force la fin d'une partie sans cadence).
+- Le front (`fmtElapsed`, `js/core/util.js`) l'affiche comme un chronomètre qui
+  monte, sans les signaux de pendule basse (`low`, `flag`) réservés à un vrai
+  compte à rebours.
+
+Une partie déjà en cours avant l'ajout de ce chrono (pendule absente en base)
+continue sans lui : `clock` reste `null` pour elle jusqu'à sa prochaine
+annulation de coup, qui lui donne un chrono ascendant remis à zéro.
+
 ## API (`api/games.php`)
 
 Toutes les actions sont des `POST` JSON `{ "action": "…", … }`. Une autre action
@@ -113,7 +132,9 @@ contre l'ordinateur n'y figurent pas). Le service en demande une de plus que
 la page pour savoir s'il en reste, sans requête de comptage. `replay` renvoie
 une entrée par demi-coup, `frames[0]` étant la position de départ :
 `{ fen, inCheck, lastMove, captured, clock }`, avec `clock` à
-`{ whiteMs, blackMs }` (temps restants après le coup) ou `null` sans cadence.
+`{ whiteMs, blackMs }` (temps restants après le coup, ou chrono ascendant écoulé
+sans cadence) ; `null` seulement pour une partie sans cadence jouée avant
+l'ajout du chrono ascendant.
 Les positions sont calculées par le serveur en rejouant les coups stockés :
 le navigateur n'applique aucune règle, même pour revenir en arrière. La
 relecture d'une partie en cours est permise (mêmes droits que `get`), mais
@@ -168,7 +189,7 @@ Champs de `game` :
 | `moves`, `lastMove` | Coups en SAN (lettres anglaises, le front traduit) ; dernier coup `{ from, to }`. |
 | `legalMoves` | Coups UCI du camp au trait, seulement si le visiteur peut le jouer ; sinon `[]`. |
 | `inCheck`, `captured` | Échec au roi ; pièces prises par chaque camp (lettres FEN). |
-| `clock` | `{ whiteMs, blackMs, running, serverNow }` ou `null` sans cadence. |
+| `clock` | `{ whiteMs, blackMs, running, countUp, serverNow }` ; `countUp` vrai sans cadence (`whiteMs`/`blackMs` montent, chrono ascendant) ; `null` seulement pour une partie sans cadence jouée avant l'ajout du chrono ascendant. |
 | `drawOffer` | Couleur qui propose la nulle, ou `null`. |
 | `result`, `reason` | `1-0`, `0-1`, `1/2-1/2` ; `mat`, `pat`, `50coups`, `repetition`, `materiel`, `abandon`, `accord`, `temps`. |
 | `yourColor` | Ce que le visiteur peut jouer : `w`, `b`, `both` (local) ou `null`. |

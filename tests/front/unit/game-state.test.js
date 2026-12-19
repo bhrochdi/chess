@@ -1,10 +1,17 @@
 const clock = { whiteMs: 60000, blackMs: 30000, running: 'w', serverNow: 1000 };
+const countUpClock = { whiteMs: 1000, blackMs: 4000, running: 'b', countUp: true };
 
 test('temps restant du camp au trait décompté depuis la réception', () => {
   assertEqual(remainingMs(clock, 'w', 5000, 7500), 57500);
   assertEqual(remainingMs(clock, 'b', 5000, 7500), 30000, 'pendule arrêtée');
   assertEqual(remainingMs(clock, 'w', 5000, 500000), 0, 'jamais négatif');
-  assertEqual(remainingMs(null, 'w', 0, 0), null, 'sans cadence');
+  assertEqual(remainingMs(null, 'w', 0, 0), null, 'sans pendule stockée (ancienne partie)');
+});
+
+test('chrono ascendant (sans cadence) : le temps de réflexion monte au lieu de descendre', () => {
+  assertEqual(remainingMs(countUpClock, 'b', 5000, 7500), 6500, 'monte pour le camp au trait');
+  assertEqual(remainingMs(countUpClock, 'w', 5000, 7500), 1000, 'arrêté pour l’autre camp');
+  assertEqual(remainingMs(countUpClock, 'b', 5000, 500000), 499000, 'jamais plafonné');
 });
 
 test('état plus récent', () => {
@@ -50,7 +57,7 @@ const live = { id: 'g1', status: 'finished', moves: ['e4', 'Qh4'], fen: 'live', 
 test('relecture : position, dernier coup, prises et pendule du demi-coup demandé', () => {
   const g = replayGame(live, frames, 1);
   assertEqual([g.fen, g.lastMove, g.replayPly], ['after-e4 b', { from: 'e2', to: 'e4' }, 1]);
-  assertEqual(g.clock, { whiteMs: 298000, blackMs: 300000, running: null }, 'pendule arrêtée');
+  assertEqual(g.clock, { whiteMs: 298000, blackMs: 300000, running: null, countUp: false }, 'pendule arrêtée');
   assertEqual(g.legalMoves, [], 'aucun coup jouable');
   assertEqual(g.moves, ['e4', 'Qh4'], 'feuille de partie complète');
   assertEqual(live.fen, 'live', 'la partie reçue ne change pas');
@@ -60,6 +67,12 @@ test('relecture : bornes, échec et partie sans pendule', () => {
   assertEqual(replayGame(live, frames, -3).replayPly, 0);
   const last = replayGame(live, frames, 99);
   assertEqual([last.replayPly, last.inCheck, last.clock, last.captured.b], [2, true, null, ['P']]);
+});
+
+test('relecture : le chrono ascendant d’une partie sans cadence se propage aux demi-coups', () => {
+  const countUpLive = Object.assign({}, live, { clock: { whiteMs: 1, blackMs: 2, running: 'w', countUp: true } });
+  const g = replayGame(countUpLive, frames, 1);
+  assertEqual(g.clock, { whiteMs: 298000, blackMs: 300000, running: null, countUp: true });
 });
 
 test('historique vu par le joueur', () => {

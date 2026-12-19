@@ -105,7 +105,9 @@ final class GameRulesOfPlayTest extends TestCase
 
         $game->join(self::BOB, $this->t0);
         self::assertSame(self::BOB, $game->whiteId());
-        self::assertNull($game->clock());
+        // Sans cadence, la pendule n'est pas absente : chrono ascendant, lancé pour les blancs qui rejoignent.
+        self::assertTrue($this->clockOf($game)->countUp);
+        self::assertSame(Color::White, $this->clockOf($game)->running);
     }
 
     public function testJoinStartsTheGameAndWhitesClock(): void

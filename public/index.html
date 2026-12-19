@@ -207,11 +207,9 @@
         <div class="choice">
           <label class="opt" for="newTc">Cadence</label>
           <select id="newTc" class="visually-hidden">
-            <option value="180|2" data-tile="3+2" data-tile-sub="blitz">Blitz — 3 min + 2 s</option>
-            <option value="300|0" data-tile="5" data-tile-sub="blitz" selected>Blitz — 5 min</option>
+            <option value="inf" data-tile="∞" data-tile-sub="sans pendule" selected>Sans pendule</option>
+            <option value="300|0" data-tile="5" data-tile-sub="blitz">Blitz — 5 min</option>
             <option value="600|0" data-tile="10" data-tile-sub="rapide">Rapide — 10 min</option>
-            <option value="900|10" data-tile="15+10" data-tile-sub="rapide">Rapide — 15 min + 10 s</option>
-            <option value="inf" data-tile="∞" data-tile-sub="sans pendule">Sans pendule</option>
           </select>
           <div class="tiles tiles-tc" data-tiles-for="newTc"></div>
         </div>
@@ -265,11 +263,9 @@
           <div class="choice">
             <label class="opt" for="localTc">Cadence · changer lance une nouvelle partie</label>
             <select id="localTc" class="visually-hidden">
-              <option value="inf" data-tile="∞" data-tile-sub="sans pendule">Sans pendule</option>
-              <option value="180|2" data-tile="3+2" data-tile-sub="blitz">3 min + 2 s</option>
+              <option value="inf" data-tile="∞" data-tile-sub="sans pendule" selected>Sans pendule</option>
               <option value="300|0" data-tile="5" data-tile-sub="blitz">5 min</option>
-              <option value="600|0" data-tile="10" data-tile-sub="rapide" selected>10 min</option>
-              <option value="900|10" data-tile="15+10" data-tile-sub="rapide">15 min + 10 s</option>
+              <option value="600|0" data-tile="10" data-tile-sub="rapide">10 min</option>
             </select>
             <div class="tiles tiles-tc" data-tiles-for="localTc"></div>
           </div>
@@ -464,6 +460,7 @@
         <li><a href="#/aide/demarrer">Bien démarrer</a></li>
         <li><a href="#/aide/jouer">Jouer une partie</a></li>
         <li><a href="#/aide/en-ligne">Jouer en ligne</a></li>
+        <li><a href="#/aide/classement">Classement</a></li>
         <li><a href="#/aide/regles">Règles et notation</a></li>
         <li><a href="#/aide/cadences">Cadences et pendule</a></li>
         <li><a href="#/aide/discuter">Discuter</a></li>
@@ -551,6 +548,17 @@
           partie terminée se revoit coup par coup : boutons ⏮ ◀ ▶ ⏭, flèches <kbd>←</kbd> <kbd>→</kbd> du clavier,
           ou clic sur un coup de la feuille de partie. Tes parties terminées sont listées sous les parties en
           cours, avec <strong>↺ Revoir</strong>.</p>
+      </section>
+
+      <section class="card help-section" id="aide-classement" tabindex="-1">
+        <h2>Classement</h2>
+        <p>Chaque compte inscrit a un <strong>classement Elo</strong>, visible sur <strong>Ton compte → Mon
+          profil</strong> et dans <strong>Classement</strong>, qui liste les 50 meilleurs comptes du club. Il
+          démarre à <strong>1200</strong> et évolue à la fin de chaque partie <strong>en ligne</strong> entre deux
+          comptes inscrits : le gagnant en gagne, le perdant en perd, d'autant plus que l'écart entre les deux
+          classements était grand ; une nulle entre classements égaux ne change rien.</p>
+        <p class="help-note">Les parties jouées en invité, en local ou contre l'ordinateur ne comptent pour aucun
+          classement.</p>
       </section>
 
       <section class="card help-section" id="aide-regles" tabindex="-1">

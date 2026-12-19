@@ -147,13 +147,16 @@ final class GameHistoryTest extends TestCase
         self::assertSame(['whiteMs' => 56_000, 'blackMs' => 58_000], $frames[3]['clock']);
     }
 
-    public function testReplayWithoutClockHasNoTimes(): void
+    public function testReplayWithoutClockShowsAnAscendingChrono(): void
     {
         $this->as(self::ALICE);
         $id = $this->service->create('local', null, null, null)['id'];
         $this->service->move($id, 'e2e4', 0);
 
-        self::assertSame([null, null], array_column($this->service->replay($id)['frames'], 'clock'));
+        self::assertSame(
+            [['whiteMs' => 0, 'blackMs' => 0], ['whiteMs' => 0, 'blackMs' => 0]],
+            array_column($this->service->replay($id)['frames'], 'clock'),
+        );
     }
 
     public function testAnOnlineGameCanBeReplayedBySpectatorsButALocalOneOnlyByItsOwner(): void
