@@ -110,6 +110,14 @@
           <button id="welcomeAuth">Connexion / Créer un compte</button>
         </div>
       </div>
+      <div class="hero-demo" id="heroDemo" hidden>
+        <div class="hero-demo-heading">
+          <strong>Le saut du cavalier</strong>
+          <button type="button" id="heroReset" class="hero-reset" aria-label="Replacer le cavalier sur d4" title="Recommencer">↻</button>
+        </div>
+        <div class="hero-board" id="heroBoard" role="group" aria-label="Échiquier de démonstration"></div>
+        <p class="hero-demo-status" id="heroStatus" role="status">Choisis une case lumineuse pour déplacer le cavalier.</p>
+      </div>
     </section>
 
     <!-- Parties non terminées du joueur (api games/mine), remplies par play.js -->
