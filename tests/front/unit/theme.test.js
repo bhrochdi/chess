@@ -1,9 +1,9 @@
-// Thème clair ou sombre (js/theme.js) : sombre tant que rien n'est choisi, le bouton bascule et le choix est gardé.
+// Thème clair ou sombre (js/theme.js) : clair tant que rien n'est choisi, le bouton bascule et le choix est gardé.
 const storage = {};
 let storageBroken = false;
 const nightCss = { disabled: false };
 const dayCss = { disabled: false };
-const themeColor = { content: '#17111e' };
+const themeColor = { content: '#101727' };
 let button = null;
 let ready = null;
 
@@ -39,33 +39,34 @@ function openPage() {
 }
 const reset = () => { for (const k of Object.keys(storage)) delete storage[k]; storageBroken = false; };
 
-test('Aucun choix gardé : thème sombre, feuille du salon de nuit active', () => {
+test('Aucun choix gardé : thème clair, feuille du salon de jour active', () => {
   reset();
   const b = openPage();
-  assertEqual(root(), 'nuit');
-  assertEqual(nightCss.disabled, false);
-  assertEqual(dayCss.disabled, true);
-  assertEqual(themeColor.content, '#17111e');
-  assertEqual(b.attrs['aria-pressed'], 'true');
-  assertEqual(b.title.startsWith('Thème sombre'), true);
+  assertEqual(root(), 'clair');
+  assertEqual(nightCss.disabled, true);
+  assertEqual(dayCss.disabled, false);
+  assertEqual(themeColor.content, '#f8f3ed');
+  assertEqual(b.attrs['aria-pressed'], 'false');
+  assertEqual(b.title.startsWith('Thème clair'), true);
 });
 
-test('Valeur gardée inconnue ou abîmée : sombre', () => {
+test('Valeur gardée inconnue ou abîmée : clair', () => {
   for (const value of ['', 'sombre', 'dark', 'CLAIR', 'null']) {
     reset();
     storage['lecercle.theme'] = value;
-    assertEqual(readThemePref(), 'nuit', JSON.stringify(value));
+    assertEqual(readThemePref(), 'clair', JSON.stringify(value));
   }
 });
 
 test('Un clic passe en clair : salon de jour à la place du salon de nuit, bouton relâché, choix gardé', () => {
   reset();
+  storage['lecercle.theme'] = 'nuit';
   const b = openPage();
   b.listeners.click();
   assertEqual(root(), 'clair');
   assertEqual(nightCss.disabled, true);
   assertEqual(dayCss.disabled, false);
-  assertEqual(themeColor.content, '#f1e7da');
+  assertEqual(themeColor.content, '#f8f3ed');
   assertEqual(b.attrs['aria-pressed'], 'false');
   assertEqual(b.title.startsWith('Thème clair'), true);
   assertEqual(storage['lecercle.theme'], 'clair');
@@ -73,19 +74,21 @@ test('Un clic passe en clair : salon de jour à la place du salon de nuit, bouto
 
 test('Un second clic revient au sombre', () => {
   reset();
+  storage['lecercle.theme'] = 'nuit';
   const b = openPage();
   b.listeners.click();
   b.listeners.click();
   assertEqual(root(), 'nuit');
   assertEqual(nightCss.disabled, false);
   assertEqual(dayCss.disabled, true);
-  assertEqual(themeColor.content, '#17111e');
+  assertEqual(themeColor.content, '#101727');
   assertEqual(b.attrs['aria-pressed'], 'true');
   assertEqual(storage['lecercle.theme'], 'nuit');
 });
 
 test('Le choix clair survit à un rechargement ; le sombre aussi', () => {
   reset();
+  storage['lecercle.theme'] = 'nuit';
   openPage().listeners.click();
   assertEqual(readThemePref(), 'clair');
   const reloaded = openPage();   // nouvelle page, même stockage
@@ -98,16 +101,16 @@ test('Le choix clair survit à un rechargement ; le sombre aussi', () => {
   assertEqual(nightCss.disabled, false);
 });
 
-test('Stockage refusé (navigation privée) : sombre, et le clic bascule quand même', () => {
+test('Stockage refusé (navigation privée) : clair, et le clic bascule quand même', () => {
   reset();
   storageBroken = true;
   const b = openPage();
+  assertEqual(root(), 'clair');
+  b.listeners.click();
   assertEqual(root(), 'nuit');
+  assertEqual(nightCss.disabled, false);
   b.listeners.click();
   assertEqual(root(), 'clair');
-  assertEqual(nightCss.disabled, true);
-  b.listeners.click();
-  assertEqual(root(), 'nuit');
 });
 
 test('Page sans bouton ni feuille (pages publiques) : le thème s\'applique sans erreur', () => {

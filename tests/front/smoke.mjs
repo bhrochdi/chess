@@ -105,7 +105,7 @@ async function http() {
   const originalViewport = page.viewportSize();
   for (const width of [360, 390, 768, 1024, 1366, 1920]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const theme of ['clair', 'nuit']) {
+    for (const theme of ['nuit', 'clair']) {
       await page.click('#btnTheme');
       const layout = await page.evaluate(() => ({
         theme: document.documentElement.dataset.theme,
@@ -122,8 +122,8 @@ async function http() {
   await page.click('#cookieNo');
   await wait('#cookiePanel', { state: 'hidden' });
 
-  /* Thème : sombre dans un navigateur neuf ; le bouton bascule, le choix survit au rechargement. */
-  S('thème : sombre par défaut');
+  /* Thème : clair dans un navigateur neuf ; le bouton bascule, le choix survit au rechargement. */
+  S('thème : clair par défaut');
   const theme = () => page.evaluate(() => ({
     root: document.documentElement.dataset.theme,
     pressed: document.getElementById('btnTheme').getAttribute('aria-pressed'),
@@ -136,6 +136,9 @@ async function http() {
       throw new Error('thème attendu ' + JSON.stringify({ root, pressed, nightOff, dayOff: !nightOff }) + ', obtenu ' + JSON.stringify(got));
     }
   };
+  const initial = await theme();
+  expectTheme(initial, 'clair', 'false', true);
+  await page.click('#btnTheme');
   const dark = await theme();
   expectTheme(dark, 'nuit', 'true', false);
 

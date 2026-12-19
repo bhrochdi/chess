@@ -18,7 +18,7 @@ done
 help_page=$(curl -s "$base/aide")
 grep -q '"@type":"FAQPage"' <<<"$help_page" || fail "GET /aide : données FAQPage absentes"
 
-# Thème : sombre par défaut, le choix clair de l'application est repris par un script externe (la CSP interdit l'en ligne).
+# Thème : clair par défaut, le choix de l'application est repris par un script externe (la CSP interdit l'en ligne).
 grep -q '<script src="/js/theme.js"></script>' <<<"$help_page" || fail "GET /aide : theme.js absent"
 expect_status 200 GET /js/theme.js
 expect_status 200 GET /css/pages.css

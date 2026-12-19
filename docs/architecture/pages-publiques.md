@@ -113,12 +113,9 @@ requête, aucun cookie. L'activer suppose aussi d'élargir la CSP (`script-src` 
 - `SiteUrl` : base des liens absolus, tirée de la requête ; un `Host` qui n'a pas
   la forme d'un nom d'hôte est remplacé par `le-cercle.space`.
 - `Sitemap` : le plan du site. `public/sitemap.xml` n'existe plus.
-- Style : `public/css/pages.css` (jetons de `tokens.css`). Sombre par défaut, comme
-  l'application, sans dépendre du réglage du système ; le thème clair y reprend en
-  dur les couleurs du salon de jour (`css/jour.css`, non chargé ici). Le choix fait dans
-  l'application (`lecercle.theme`) est repris par `js/theme.js`, script externe
-  chargé dans `<head>` (la page n'a aucun autre script que ses données JSON-LD).
-  Pas de bouton de bascule sur ces pages : on le change dans l'application.
+- Style : `public/css/pages.css` (jetons de `tokens.css`). Le thème ivoire et cobalt est celui de la première visite.
+  Le script externe `js/theme.js`, chargé dans `<head>`, reprend le choix clair ou sombre
+  enregistré dans l’application (`lecercle.theme`).
 
 Un tournoi qui n'a pas démarré n'a pas de date : il n'est pas décrit comme
 `Event` (schema.org exige `startDate`). La page existe quand même et est
