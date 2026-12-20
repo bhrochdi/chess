@@ -263,3 +263,9 @@ input, select, textarea { max-width: 100%; }
   .help-table th, .help-table td { padding: 8px 5px; font-size: 13px; overflow-wrap: anywhere; }
   .help-table th { white-space: normal; font-size: 10.5px; letter-spacing: .02em; }
 }
+
+/* Messagerie privée : filet entre la liste et la conversation, tant que les deux sont côte à côte. */
+.dm-layout > .chatbox { border-left: 1px solid var(--panel-edge); padding-left: 16px; }
+@media (max-width: 820px) {
+  .dm-layout > .chatbox { border-left: 0; padding-left: 0; }
+}
