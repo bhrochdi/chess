@@ -10,6 +10,10 @@ const DEFAULT_PATH = '/jouer';
 const HOME_TITLE = document.title;
 
 let currentView = null;
+let clubTab = 'salons';     // sous-onglet de la vue Club (modifié par views/club.js)
+/* Vrai si la vue Club affiche le sous-onglet tab. Ici et non dans club.js : chargé avant les fichiers qui
+   l'appellent depuis une minuterie (salon.js, messages.js), il ne peut pas être « not defined ». */
+const inClub = tab => currentView === 'club' && clubTab === tab;
 let routedHash = null;      // fragment déjà affiché : Retour déclenche popstate puis hashchange, un seul compte
 let navIndex = 0;           // rang de l'entrée d'historique courante parmi celles du site (0 : arrivée sur le site)
 const routes = new Map();   // premier segment de l'adresse → fonction(segments suivants)

@@ -14,6 +14,7 @@ for (const file of readdirSync(here).filter((f) => f.endsWith('.test.js')).sort(
   const context = vm.createContext({ console });
   for (const src of sources) vm.runInContext(readFileSync(join(root, src), 'utf8'), context, { filename: src });
   context.loadScript = src => vm.runInContext(readFileSync(join(root, src), 'utf8'), context, { filename: src });
+  context.readText = src => readFileSync(join(root, src), 'utf8');
   const tests = [];
   context.test = (name, fn) => tests.push([name, fn]);
   context.assertEqual = (actual, expected, label) => {

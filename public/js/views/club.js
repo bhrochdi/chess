@@ -5,10 +5,8 @@
    sous-onglets, la pastille de l'onglet Club et la liste des joueurs en ligne.
 ============================================================ */
 const CLUB_TABS = { salons: 'Salons', messages: 'Messages', joueurs: 'Joueurs en ligne' };
-let clubTab = 'salons';
-
-/* Vrai si la vue Club affiche le sous-onglet tab. */
-const inClub = tab => currentView === 'club' && clubTab === tab;
+/* clubTab et inClub (sous-onglet affiché) vivent dans core/navigation.js : salon.js et messages.js les lisent
+   dans des minuteries, avant même que ce fichier, chargé après eux, soit exécuté. */
 
 /* #/club seul rouvre le dernier sous-onglet. */
 defineRoute('club', ([tab, peer]) => {
