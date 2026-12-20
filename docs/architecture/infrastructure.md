@@ -127,7 +127,10 @@ du dépôt ne sont pas sous la racine web ; `api/.htaccess` répond 404 pour
 `deploy/ovh/public.htaccess`, hôte virtuel du README) : le navigateur les
 revérifie à chaque visite et reçoit 304 s'ils n'ont pas changé, si bien
 qu'une mise à jour s'affiche sans rechargement forcé. `tests/http/smoke.sh`
-vérifie le 404 et cet en-tête.
+vérifie le 404 et cet en-tête. Les mutualisés envoient aussi
+`Strict-Transport-Security: max-age=31536000` sur les réponses HTTPS
+(`deploy/ovh/public.htaccess`, `env=HTTPS`), sans `includeSubDomains` ni
+`preload` ; le Docker et WampServer, en HTTP, n'en envoient pas.
 
 # Contrats communs des API
 
