@@ -197,7 +197,7 @@ input, select, textarea { max-width: 100%; }
 .tile, .auth-tabs button, .modal-close, .promo-choices button { min-height: 44px; }
 .modal-close { min-width: 44px; }
 .game-settings { border-top: 2px solid var(--lc-accent); }
-.game-settings summary { cursor: pointer; font-weight: 700; }
+.game-settings summary { cursor: pointer; font-weight: 700; padding-block: 12px; }
 .game-settings > .stack { margin-top: 16px; gap: 18px; }
 .before-play .game-settings { order: -1; }
 .before-play .scoresheet:has(.movelist:empty) { display: none; }
