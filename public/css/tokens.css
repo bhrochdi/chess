@@ -103,3 +103,7 @@
 }
 
 ::selection { background: var(--lc-violet-100); color: var(--lc-ink-800); }
+
+.club-logo { display: block; width: clamp(98px, 10vw, 150px); height: auto; }
+.club-logo-night, :root[data-theme="nuit"] .club-logo { display: none; }
+:root[data-theme="nuit"] .club-logo-night { display: block; }

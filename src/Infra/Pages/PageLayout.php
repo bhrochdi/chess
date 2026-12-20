@@ -73,7 +73,8 @@ final readonly class PageLayout
             {$ld}</head>
             <body>
             <header class="site-head">
-              <a class="brand" href="/"><span>Le Cercle</span></a>
+              <a class="brand" href="/" title="Retour à l’accueil"><img class="club-logo" src="/img/logo.svg" alt="Le Cercle" width="162" height="44">
+                <img class="club-logo club-logo-night" src="/img/logo-blanc.svg" alt="Le Cercle" width="162" height="44"></a>
               <nav aria-label="Navigation principale">
                 <a href="/blog">Blog</a>
                 <a href="/tournoi">Tournois</a>

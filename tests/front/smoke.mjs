@@ -127,36 +127,35 @@ async function http() {
   const theme = () => page.evaluate(() => ({
     root: document.documentElement.dataset.theme,
     pressed: document.getElementById('btnTheme').getAttribute('aria-pressed'),
-    nightOff: document.getElementById('nightCss').disabled,
-    dayOff: document.getElementById('dayCss').disabled,
     bg: getComputedStyle(document.body).backgroundColor,
   }));
-  const expectTheme = (got, root, pressed, nightOff) => {
-    if (got.root !== root || got.pressed !== pressed || got.nightOff !== nightOff || got.dayOff !== !nightOff) {
-      throw new Error('thème attendu ' + JSON.stringify({ root, pressed, nightOff, dayOff: !nightOff }) + ', obtenu ' + JSON.stringify(got));
+  const expectTheme = (got, root, pressed) => {
+    const bg = root === 'clair' ? 'rgb(248, 243, 237)' : 'rgb(16, 23, 39)';
+    if (got.root !== root || got.pressed !== pressed || got.bg !== bg) {
+      throw new Error('thème attendu ' + JSON.stringify({ root, pressed, bg }) + ', obtenu ' + JSON.stringify(got));
     }
   };
   const initial = await theme();
-  expectTheme(initial, 'clair', 'false', true);
+  expectTheme(initial, 'clair', 'false');
   await page.click('#btnTheme');
   const dark = await theme();
-  expectTheme(dark, 'nuit', 'true', false);
+  expectTheme(dark, 'nuit', 'true');
 
   S('thème : clair, puis rechargement');
   await page.click('#btnTheme');
   const light = await theme();
-  expectTheme(light, 'clair', 'false', true);
+  expectTheme(light, 'clair', 'false');
   if (light.bg === dark.bg) throw new Error('le fond doit changer avec le thème : ' + dark.bg);
   await page.reload();
   await until(page, () => document.querySelectorAll('#localBoard .sq').length === 64, null, { timeout: T });
-  expectTheme(await theme(), 'clair', 'false', true);
+  expectTheme(await theme(), 'clair', 'false');
 
   S('thème : retour au sombre, puis rechargement');
   await page.click('#btnTheme');
-  expectTheme(await theme(), 'nuit', 'true', false);
+  expectTheme(await theme(), 'nuit', 'true');
   await page.reload();
   await until(page, () => document.querySelectorAll('#localBoard .sq').length === 64, null, { timeout: T });
-  expectTheme(await theme(), 'nuit', 'true', false);
+  expectTheme(await theme(), 'nuit', 'true');
   if ((await theme()).bg !== dark.bg) throw new Error('le fond sombre doit revenir');
 
   S('inscription');

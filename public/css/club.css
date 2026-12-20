@@ -8,14 +8,18 @@ body { background: var(--lc-page); }
 
 /* Navigation commune aux vues de l’application. */
 header {
-  --lc-text-on-nav: var(--lc-text-strong);
+  --lc-text-on-nav: #191918;
   background: var(--lc-nav); border-bottom: 1px solid var(--lc-border-strong); box-shadow: none;
 }
-:is(.brand-le,.brand-cercle) { color: var(--lc-text-strong); font-weight: 700; }
-.brand-mark { display: none; }
-.brand-name { font-size: clamp(22px,2vw,32px); letter-spacing: -.065em; }
+:root[data-theme="nuit"] header { --lc-text-on-nav: #f8f3ed; }
 header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text-on-nav); }
 .mainnav a:is(:hover,.active) { color: var(--lc-link); background: transparent; box-shadow: none; }
+@media (max-width: 999px) {
+  header .mainnav { background: var(--lc-nav); border-top: 1px solid var(--lc-border-strong); }
+  header .mainnav a { color: var(--lc-text-on-nav); font-weight: 600; }
+  header .mainnav a.active { color: var(--lc-link); background: var(--lc-violet-50); }
+  header .mainnav a:focus-visible { outline: 2px solid var(--lc-link); outline-offset: -3px; }
+}
 .nav-ink { background: var(--lc-accent); height: 2px; top: auto; bottom: 2px; }
 #btnAuth { color: white; background: #142fc4; border: none; border-radius: 3px; }
 @media (min-width: 1000px) {
@@ -26,7 +30,7 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
 
 #view-play {
   --paper: var(--club-ivory); --cobalt: var(--club-cobalt); --inset: clamp(16px,2.5vw,60px);
-  max-width: none; padding: 0 0 20px; background: var(--paper); color: #131210;
+  max-width: none; padding: 0 0 20px; background: var(--lc-page); color: var(--lc-text-strong);
 }
 #view-play > .stack { height: auto; gap: clamp(18px,1.8vw,32px); }
 #view-play > .stack > :not(.club-hero) { margin-inline: var(--inset); }
@@ -40,6 +44,11 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
   animation: none; transform: none;
 }
 #view-play .club-hero::after { content: none; }
+:root[data-theme="nuit"] #view-play .club-hero { color: #fff; }
+:root[data-theme="nuit"] #view-play .club-hero::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, #101727 0%, #101727f5 43%, #10172760 75%, transparent);
+}
 #view-play .hero-copy { max-width: 58%; }
 #view-play .club-hero h2 {
   font: 700 clamp(44px,7.1vw,145px)/1.02 var(--lc-font-titre); letter-spacing: -.065em;
@@ -54,7 +63,7 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
 #view-play #welcomeGuest:hover { background: #091f91; }
 #view-play :is(#welcomeGuest,.play-tile):focus-visible { outline: 3px solid #121212; outline-offset: 3px; }
 #view-play .section-title {
-  margin: 0 0 .55em; color: #111; font: 700 clamp(28px,2.9vw,54px)/1.12 var(--lc-font-titre);
+  margin: 0 0 .55em; color: var(--lc-text-strong); font: 700 clamp(28px,2.9vw,54px)/1.12 var(--lc-font-titre);
   letter-spacing: -.055em;
 }
 #view-play .section-title::after { content: none; }
@@ -69,8 +78,8 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
   position: absolute; top: 7%; left: 5%; margin: 0; color: #111;
   font: 700 clamp(17px,1.95vw,38px)/1.12 var(--lc-font-titre); letter-spacing: -.05em;
 }
-#view-play .play-help { color: #534c46; }
-#view-play .play-help button { color: var(--cobalt); }
+#view-play .play-help { color: var(--lc-text-muted); }
+#view-play .play-help button { color: var(--lc-link); }
 @media (max-width: 650px) {
   #view-play .club-hero { aspect-ratio: auto; min-height: 252px; padding: 28px var(--inset); }
   #view-play .club-hero::before { background-size: auto 100%; background-position: 80% center; }
