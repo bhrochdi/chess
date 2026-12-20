@@ -251,3 +251,15 @@ input, select, textarea { max-width: 100%; }
 }
 @keyframes club-wait { to { opacity: .45; transform: rotate(-12deg); } }
 @keyframes club-seal { from { opacity: 0; transform: translateY(5px) scale(.9); } }
+
+/* Zones de clic d'au moins 44 px sur écran tactile ou étroit : sommaire de l'aide, liens de l'accueil. */
+@media (pointer: coarse), (max-width: 820px) {
+  .help-toc a { display: inline-flex; align-items: center; min-height: 44px; }
+  #view-play .play-help button.link-btn { display: inline-flex; align-items: center; min-height: 44px; vertical-align: middle; }
+  .privacy-footer a.link-btn { display: inline-flex; align-items: center; min-height: 44px; }
+}
+/* Tableau de l'aide : tient dans la largeur d'un téléphone au lieu de défiler. */
+@media (max-width: 600px) {
+  .help-table th, .help-table td { padding: 8px 5px; font-size: 13px; overflow-wrap: anywhere; }
+  .help-table th { white-space: normal; font-size: 10.5px; letter-spacing: .02em; }
+}

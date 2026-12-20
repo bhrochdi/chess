@@ -107,3 +107,7 @@
 .club-logo { display: block; width: clamp(98px, 10vw, 150px); height: auto; }
 .club-logo-night, :root[data-theme="nuit"] .club-logo { display: none; }
 :root[data-theme="nuit"] .club-logo-night { display: block; }
+
+/* Zones de clic d'au moins 44 px : logo de la barre, liens du blog. */
+.brand-link, .site-head .brand { display: inline-flex; align-items: center; min-height: 44px; }
+.rows li > a { display: flex; align-items: center; min-height: 44px; }
