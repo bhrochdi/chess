@@ -19,6 +19,7 @@
 | Injection HTML dans les messages | `esc()` sur toute valeur insérée dans la page ; en seconde ligne, la politique de sécurité du contenu (CSP) de la page n'exécute que les scripts du site (`script-src 'self'`, aucun script en ligne, pas d'`eval`) |
 | Page affichée dans un cadre d'un autre site (clic détourné) | `frame-ancestors 'none'` et `X-Frame-Options: DENY` |
 | Vol du cookie de session | cookie `HttpOnly` et `SameSite=Lax` ; `Secure` dès que le site est servi en HTTPS (`Infrastructure::isHttps()`) |
+| Retour en HTTP après une première visite (interception) | `Strict-Transport-Security: max-age=31536000` sur les réponses HTTPS des mutualisés (`deploy/ovh/public.htaccess`) |
 | Réponse interprétée comme un autre type de fichier | `X-Content-Type-Options: nosniff` sur la page et sur chaque réponse de l'API |
 | Fichiers sensibles servis par Apache | racine web limitée à `public/` ; `api/config*.php` répond 404 ; identifiants hors du dépôt (`api/config.php`, `.env`) |
 | Abus d'un administrateur | journal écrit dans la même transaction que chaque action d'administration |
