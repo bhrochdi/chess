@@ -1,48 +1,36 @@
 /* Composition commune aux deux salons. Les teintes de surface et d'encre viennent du thème actif. */
-:root {
-  --hero-ground: #231223;
-  --panel-pad: clamp(16px, 2vw, 28px);
-}
-:root[data-theme="nuit"] {
-  --lc-page: var(--club-night);
-  --lc-card: var(--club-surface);
-  --lc-gris-900: var(--club-paper);
-  --night-gold: var(--club-gold);
-  --lc-succes-500: var(--club-green);
-}
-:root[data-theme="clair"] {
-  --hero-ground: var(--day-marbre);
-  --lc-text-subtle: #716455;
-  --lc-text-muted: #65594f;
-}
-header { border-bottom: 1px solid var(--lc-border); }
-.brand-link .brand-mark { width: 34px; height: 34px; }
+:root { --panel-pad: clamp(16px, 2vw, 28px); }
+body { background: var(--lc-page); }
 .top-icon, .account-btn, .top-login, .top-online { min-height: 44px; }
 .top-icon { min-width: 44px; }
 .top-online { color: var(--lc-text-on-nav); font-variant-numeric: tabular-nums; font-weight: 700; }
 .top-online .top-dot { background: var(--lc-succes-500); box-shadow: 0 0 0 3px color-mix(in srgb,var(--lc-succes-500) 18%,transparent); }
 
-/* Accueil ivoire et cobalt. Les commandes du compte gardent leur thème dans le menu. */
-body:has(#view-play.active) header {
-  --lc-text-on-nav: #161415; --lc-nav: #f7f2ec;
-  background: var(--lc-nav); border-bottom: 1px solid #282522; box-shadow: none;
+/* Navigation commune aux vues de l’application. */
+header {
+  --lc-text-on-nav: #191918;
+  background: var(--lc-nav); border-bottom: 1px solid var(--lc-border-strong); box-shadow: none;
 }
-body:has(#view-play.active) :is(.brand-le,.brand-cercle) { color: #111; font-weight: 700; }
-body:has(#view-play.active) .brand-mark { display: none; }
-body:has(#view-play.active) .brand-name { font-size: clamp(22px,2vw,32px); letter-spacing: -.065em; }
-body:has(#view-play.active) header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: #181615; }
-body:has(#view-play.active) .mainnav a:is(:hover,.active) { color: #1332bf; background: transparent; box-shadow: none; }
-body:has(#view-play.active) .nav-ink { background: #1433c9; height: 2px; top: auto; bottom: 2px; }
-body:has(#view-play.active) #btnAuth { color: white; background: #142fc4; border: none; border-radius: 3px; }
+:root[data-theme="nuit"] header { --lc-text-on-nav: #f8f3ed; }
+header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text-on-nav); }
+.mainnav a:is(:hover,.active) { color: var(--lc-link); background: transparent; box-shadow: none; }
+@media (max-width: 999px) {
+  header .mainnav { background: var(--lc-nav); border-top: 1px solid var(--lc-border-strong); }
+  header .mainnav a { color: var(--lc-text-on-nav); font-weight: 600; }
+  header .mainnav a.active { color: var(--lc-link); background: var(--lc-violet-50); }
+  header .mainnav a:focus-visible { outline: 2px solid var(--lc-link); outline-offset: -3px; }
+}
+.nav-ink { background: var(--lc-accent); height: 2px; top: auto; bottom: 2px; }
+#btnAuth { color: white; background: #142fc4; border: none; border-radius: 3px; }
 @media (min-width: 1000px) {
-  body:has(#view-play.active) header { padding-inline: 3vw; gap: clamp(10px,1.6vw,26px); }
-  body:has(#view-play.active) .mainnav .ic { display: none; }
-  body:has(#view-play.active) .mainnav a { font-size: clamp(14px,1.1vw,18px); font-weight: 650; }
+  header { padding-inline: 3vw; gap: clamp(10px,1.6vw,26px); }
+  .mainnav .ic { display: none; }
+  .mainnav a { font-size: clamp(14px,1.1vw,18px); font-weight: 650; }
 }
 
 #view-play {
-  --paper: #f8f3ed; --cobalt: #1031c9; --inset: clamp(16px,2.5vw,60px);
-  max-width: none; padding: 0 0 20px; background: var(--paper); color: #131210;
+  --paper: var(--club-ivory); --cobalt: var(--club-cobalt); --inset: clamp(16px,2.5vw,60px);
+  max-width: none; padding: 0 0 20px; background: var(--lc-page); color: var(--lc-text-strong);
 }
 #view-play > .stack { height: auto; gap: clamp(18px,1.8vw,32px); }
 #view-play > .stack > :not(.club-hero) { margin-inline: var(--inset); }
@@ -56,6 +44,11 @@ body:has(#view-play.active) #btnAuth { color: white; background: #142fc4; border
   animation: none; transform: none;
 }
 #view-play .club-hero::after { content: none; }
+:root[data-theme="nuit"] #view-play .club-hero { color: #fff; }
+:root[data-theme="nuit"] #view-play .club-hero::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, #101727 0%, #101727f5 43%, #10172760 75%, transparent);
+}
 #view-play .hero-copy { max-width: 58%; }
 #view-play .club-hero h2 {
   font: 700 clamp(44px,7.1vw,145px)/1.02 var(--lc-font-titre); letter-spacing: -.065em;
@@ -70,7 +63,7 @@ body:has(#view-play.active) #btnAuth { color: white; background: #142fc4; border
 #view-play #welcomeGuest:hover { background: #091f91; }
 #view-play :is(#welcomeGuest,.play-tile):focus-visible { outline: 3px solid #121212; outline-offset: 3px; }
 #view-play .section-title {
-  margin: 0 0 .55em; color: #111; font: 700 clamp(28px,2.9vw,54px)/1.12 var(--lc-font-titre);
+  margin: 0 0 .55em; color: var(--lc-text-strong); font: 700 clamp(28px,2.9vw,54px)/1.12 var(--lc-font-titre);
   letter-spacing: -.055em;
 }
 #view-play .section-title::after { content: none; }
@@ -85,8 +78,8 @@ body:has(#view-play.active) #btnAuth { color: white; background: #142fc4; border
   position: absolute; top: 7%; left: 5%; margin: 0; color: #111;
   font: 700 clamp(17px,1.95vw,38px)/1.12 var(--lc-font-titre); letter-spacing: -.05em;
 }
-#view-play .play-help { color: #534c46; }
-#view-play .play-help button { color: var(--cobalt); }
+#view-play .play-help { color: var(--lc-text-muted); }
+#view-play .play-help button { color: var(--lc-link); }
 @media (max-width: 650px) {
   #view-play .club-hero { aspect-ratio: auto; min-height: 252px; padding: 28px var(--inset); }
   #view-play .club-hero::before { background-size: auto 100%; background-position: 80% center; }
@@ -117,7 +110,40 @@ body:has(#view-play.active) #btnAuth { color: white; background: #142fc4; border
 .privacy-footer { margin-top: 8px; }
 
 /* Les rubriques utilisent la même typographie et le même rythme que la table de jeu. */
-.card, .scoresheet { border-radius: 8px 18px 8px 8px; }
+.card, .scoresheet, .modal, .account-menu { border-radius: 4px; background: var(--lc-card); }
+.card.profile-card, #resumeCard { background: var(--lc-card); border-color: var(--lc-border); color: var(--lc-text-body); }
+.card h2, .scoresheet h2, .modal h3 { color: var(--lc-text-strong); }
+button.primary { border-radius: 3px; background: var(--club-cobalt); color: white; box-shadow: none; }
+button.primary:hover:not(:disabled) { background: #0b269e; color: white; box-shadow: none; }
+:is(.tiles-seg .tile,.auth-tabs button,.subnav a).active { background: var(--lc-violet-50); color: var(--lc-link); }
+.board { box-shadow: 0 0 0 1px var(--lc-border-strong); }
+.ranks span, .files span { color: var(--lc-text-muted); }
+.clock { background: var(--lc-card); }
+.clock.running:not(.flag) { background: var(--club-cobalt); border-color: var(--club-cobalt); color: white; box-shadow: none; }
+.clock.running:not(.flag) .who { color: inherit; }
+:is(#tournListCard,#acadIntroCard) > h2 {
+  display: flex; align-items: center; padding: clamp(16px,3vw,40px);
+  min-height: clamp(96px,13vw,170px); border-radius: 0; color: #111;
+  background: #f4eee8 url('../img/accueil-cavalier.webp') right center / cover no-repeat;
+  font: 700 clamp(28px,4vw,60px)/1 var(--club-display);
+}
+:is(#tournListCard,#acadIntroCard) > h2::after { content: none; }
+#tournList .item { background: var(--lc-card); border-color: var(--lc-border); }
+#tournList .item strong { color: var(--lc-text-strong); }
+#tournList .item button { color: var(--lc-link); border-color: var(--lc-border-strong); }
+.play-tile.acad-kind:nth-child(n), .admin-topics > .play-tile:nth-child(n) {
+  --tile-ink: var(--lc-link); --tile-tint: var(--lc-violet-100); background: var(--lc-violet-50); border-color: var(--lc-border); border-radius: 4px;
+}
+.view, .card, .scoresheet, .subnav, .chatinput input, .dm-layout > * { min-width: 0; }
+.subnav { flex-wrap: wrap; }
+input, select, textarea { max-width: 100%; }
+@media (max-width: 600px) {
+  .view { padding: 18px 12px 34px; }
+  .card:not(.acad-card), .scoresheet { padding: 16px; }
+  .modal { width: min(100%, 440px); }
+  .card h2, .modal h3, .item, .chatlog { overflow-wrap: anywhere; }
+}
+
 .subnav { padding: 5px; border: 1px solid var(--lc-border); background: var(--lc-card); }
 .subnav a { min-height: 44px; align-content: center; }
 .help-section { border-block-start: 2px solid var(--lc-border-strong); }
@@ -129,7 +155,7 @@ body:has(#view-play.active) #btnAuth { color: white; background: #142fc4; border
 .game-layout .scoresheet { border-top: 2px solid var(--lc-border-strong); }
 .game-layout .scoresheet h2 { margin-bottom: 12px; }
 .card h2, .scoresheet h2, .modal h3 {
-  font-family: var(--club-display); font-weight: 400; letter-spacing: -.035em;
+  font-family: var(--club-display); font-weight: 700; letter-spacing: -.035em;
 }
 :is(#view-watch,#view-lobby,#view-profile,#view-club,#view-aide) .card > h2:first-child {
   padding-bottom: 12px; border-bottom: 1px solid var(--lc-border); font-size: clamp(24px,2.5vw,34px);

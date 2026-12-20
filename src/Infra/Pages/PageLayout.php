@@ -63,7 +63,7 @@ final readonly class PageLayout
             <link rel="icon" href="/img/favicon-96.png" type="image/png" sizes="96x96">
             <link rel="icon" href="/img/favicon-192.png" type="image/png" sizes="192x192">
             <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-            <meta name="theme-color" content="#17111e">
+            <meta name="theme-color" content="#f8f3ed">
             <link rel="preconnect" href="https://fonts.googleapis.com">
             <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
             <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
@@ -73,7 +73,8 @@ final readonly class PageLayout
             {$ld}</head>
             <body>
             <header class="site-head">
-              <a class="brand" href="/"><img src="/img/logo-marque.svg" alt="" width="32" height="32"><span>Le Cercle</span></a>
+              <a class="brand" href="/" title="Retour à l’accueil"><img class="club-logo" src="/img/logo.svg" alt="Le Cercle" width="162" height="44">
+                <img class="club-logo club-logo-night" src="/img/logo-blanc.svg" alt="Le Cercle" width="162" height="44"></a>
               <nav aria-label="Navigation principale">
                 <a href="/blog">Blog</a>
                 <a href="/tournoi">Tournois</a>

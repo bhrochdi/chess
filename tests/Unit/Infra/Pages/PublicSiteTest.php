@@ -126,13 +126,13 @@ final class PublicSiteTest extends TestCase
         self::assertDoesNotMatchRegularExpression('#<script(?![^>]*\bsrc=|[^>]*ld\+json)#', $html);
     }
 
-    public function testPublicStylesheetIsDarkByDefault(): void
+    public function testPublicStylesheetIsLightByDefault(): void
     {
         $css = (string) file_get_contents(__DIR__ . '/../../../../public/css/pages.css');
 
-        self::assertStringContainsString(':root {' . "\n" . '  color-scheme: dark;', $css);
-        self::assertStringContainsString(':root[data-theme="clair"]', $css);
-        // Le thème ne dépend plus du réglage du système : sombre tant que rien n'est choisi.
+        self::assertStringContainsString(':root {' . "\n" . '  color-scheme: light;', $css);
+        self::assertStringContainsString(':root[data-theme="nuit"]', $css);
+        // Le thème ne dépend plus du réglage du système : clair tant que rien n'est choisi.
         self::assertStringNotContainsString('prefers-color-scheme', $css);
     }
 

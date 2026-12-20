@@ -1,25 +1,15 @@
 'use strict';
-/* ===================== Thème clair ou sombre =====================
-   Chargé dans <head>, juste après les feuilles css/nocturne.css (id nightCss) et css/jour.css
-   (id dayCss) : le choix gardé dans ce navigateur est appliqué avant le premier affichage, sans éclair
-   de l'autre thème. Sombre par défaut. Chaque thème active sa feuille et désactive l'autre ; toutes
-   deux ne font que redéfinir l'habillage de styles.css. La couleur de la barre du navigateur
-   (meta theme-color) suit. Le bouton de la barre supérieure (btnTheme) n'existe pas encore à ce
-   stade : il est branché quand la page est lue. */
+/* Le choix mémorisé est appliqué dans <head>. Les deux palettes sont déjà chargées. */
 
 const THEME_PREF_KEY = 'lecercle.theme';
 
 function readThemePref() {
-  try { return localStorage.getItem(THEME_PREF_KEY) === 'clair' ? 'clair' : 'nuit'; } catch (e) { return 'nuit'; }
+  try { return localStorage.getItem(THEME_PREF_KEY) === 'nuit' ? 'nuit' : 'clair'; } catch (e) { return 'clair'; }
 }
 
 function applyTheme(theme) {
-  const sheet = document.getElementById('nightCss');
-  if (sheet) sheet.disabled = theme !== 'nuit';
-  const day = document.getElementById('dayCss');
-  if (day) day.disabled = theme === 'nuit';
   const bar = document.querySelector('meta[name="theme-color"]');
-  if (bar) bar.content = theme === 'nuit' ? '#17111e' : '#f1e7da';
+  if (bar) bar.content = theme === 'nuit' ? '#101727' : '#f8f3ed';
   document.documentElement.dataset.theme = theme;
   const button = document.getElementById('btnTheme');
   if (button) {
