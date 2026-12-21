@@ -121,7 +121,7 @@ final class GameViews
     {
         return match ($game->mode()) {
             GameMode::Local => ['Joueur Blancs', 'Joueur Noirs'],
-            GameMode::Computer => ['Joueur Blancs', 'Ordinateur'],
+            GameMode::Computer => $game->ownerColor() === Color::White ? ['Joueur Blancs', 'Ordinateur'] : ['Ordinateur', 'Joueur Noirs'],
             GameMode::Online => $this->seatNames($game->whiteId(), $game->blackId()),
         };
     }
@@ -160,8 +160,8 @@ final class GameViews
     {
         [$white, $black] = match ($mode) {
             GameMode::Local => [$ownerId, $ownerId],
-            GameMode::Computer => [$ownerId, null],
-            GameMode::Online => [$whiteId, $blackId],
+            // Le siège de l'ordinateur est celui qui reste vide.
+            GameMode::Computer, GameMode::Online => [$whiteId, $blackId],
         };
 
         return [

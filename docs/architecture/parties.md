@@ -99,12 +99,12 @@ répond 400 « Action inconnue. » ; un paramètre absent ou mal typé, 422
 
 | Action | Paramètres | Accès | Réponse | Erreurs |
 |--------|------------|-------|---------|---------|
-| `create` | `mode`, `level` (ordinateur), `tc` (`{ base, inc }` en secondes ou `null`), `color` (en ligne : `w`, `b`, `random`) | compte | `{ game }` : `playing` (local, ordinateur) ou `open` (en ligne) | 403 ; 422 mode, niveau, couleur ou cadence ; 429 au-delà du débit de création |
+| `create` | `mode`, `level` (ordinateur), `tc` (`{ base, inc }` en secondes ou `null`), `color` (en ligne ou contre l'ordinateur : `w`, `b`, `random` ; contre l'ordinateur, absente = les blancs) | compte | `{ game }` : `playing` (local, ordinateur) ou `open` (en ligne) | 403 ; 422 mode, niveau, couleur ou cadence ; 429 au-delà du débit de création |
 | `join` | `id` | compte | `{ game }` `playing` ; un joueur de la partie la reçoit telle quelle | 404 ; 409 « Cette partie a déjà commencé. » |
 | `cancel` | `id` | auteur du défi | `{}` ; le défi et ses commentaires sont supprimés, rien n'est compté | 404 ; 403 « Seul l’auteur du défi peut l’annuler. » ; 409 « Seul un défi qui attend encore un adversaire peut être annulé. » |
 | `get` | `id`, `known?` (la `version` affichée) | tous (local, ordinateur : propriétaire seulement) | `{ game }` ; `{ unchanged: true }` si `known` est la version courante | 404 « Partie introuvable. » |
 | `move` | `id`, `uci`, `ply` (nombre de coups connus du client) | joueur au trait | `{ game }`, réponse de l'ordinateur comprise | 404 ; 403 ; 409 pas en cours, pas ton tour, « La partie a avancé : recharge-la. » ; 422 « Coup illégal. » |
-| `resign` | `id` | joueur en ligne | `{ game }` terminée, `abandon` | 404 ; 403 ; 409 |
+| `resign` | `id` | joueur en ligne, ou propriétaire d'une partie contre l'ordinateur (jamais à deux sur un écran) | `{ game }` terminée, `abandon` | 404 ; 403 ; 409 |
 | `offerDraw` | `id` | joueur en ligne | `{ game }` avec `drawOffer` | 404 ; 403 ; 409 |
 | `acceptDraw` | `id` | joueur en ligne face à une offre | `{ game }` terminée `1/2-1/2`, `accord` | 404 ; 403 ; 409 |
 | `history` | `offset?` (0 par défaut, 0 à 10 000) | compte | `{ games, more }` : parties en ligne terminées du visiteur (tournois compris), 20 par page, les plus récentes d'abord ; `more` dit s'il en reste | 403 ; 422 « Page d’historique invalide. » |
