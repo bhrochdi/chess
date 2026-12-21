@@ -198,8 +198,39 @@ final class GameRulesOfPlayTest extends TestCase
     public function testResignInALocalGameIsConflict(): void
     {
         $this->expectException(ConflictException::class);
-        $this->expectExceptionMessage('Abandon réservé aux parties en ligne.');
+        $this->expectExceptionMessage('Abandon réservé aux parties en ligne et contre l’ordinateur.');
         $this->local()->resign(self::ALICE, $this->t0);
+    }
+
+    public function testResignAgainstTheComputerLosesTheGame(): void
+    {
+        $white = Game::againstComputer('g000000000001', self::ALICE, AiLevel::Master, null, $this->t0);
+        $white->resign(self::ALICE, $this->at(1000));
+
+        self::assertSame(GameStatus::Finished, $white->status());
+        self::assertSame(Result::BlackWins, $white->result());
+        self::assertSame(FinishReason::Resignation, $white->reason());
+
+        $black = Game::againstComputer('g000000000002', self::ALICE, AiLevel::Master, null, $this->t0, Color::Black);
+        $black->resign(self::ALICE, $this->at(1000));
+
+        self::assertSame(Result::WhiteWins, $black->result());
+    }
+
+    public function testOnlyTheOwnerResignsAgainstTheComputer(): void
+    {
+        $game = Game::againstComputer('g000000000001', self::ALICE, AiLevel::Master, null, $this->t0);
+
+        $this->expectException(ForbiddenException::class);
+        $game->resign(self::BOB, $this->t0);
+    }
+
+    public function testDrawStaysOnlineOnlyAgainstTheComputer(): void
+    {
+        $game = Game::againstComputer('g000000000001', self::ALICE, AiLevel::Master, null, $this->t0);
+
+        $this->expectException(ConflictException::class);
+        $game->offerDraw(self::ALICE, $this->t0);
     }
 
     public function testResignOfAFinishedGameIsConflict(): void

@@ -314,6 +314,21 @@ final class GameServiceTest extends TestCase
         self::assertSame(GameStatus::Finished, $this->games->get($id)->status());
     }
 
+    public function testResignAgainstTheComputerIsRecordedAsALoss(): void
+    {
+        $service = $this->service(new ScriptedComputerPlayers($this->rules, ['e7e5']));
+        $this->as(self::ALICE);
+        $id = $service->create('ai', 'ai-4', null, null)['id'];
+        $service->move($id, 'e2e4', 0);
+
+        $view = $service->resign($id);
+
+        self::assertSame('finished', $view['status']);
+        self::assertSame('0-1', $view['result']);
+        self::assertSame('abandon', $view['reason']);
+        self::assertSame([], $this->archive->kept, 'une partie contre l’ordinateur ne compte pas au classement');
+    }
+
     public function testOfferDraw(): void
     {
         $service = $this->service();

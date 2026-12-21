@@ -89,6 +89,9 @@ tel quel. Aucune réponse 500.
      `#/jouer/ordinateur` et le titre à « Contre l'ordinateur » ; après chaque
      coup, « l'ordinateur réfléchit… », puis l'ordinateur répond.
    - Attendu : **↶ Annuler** retire le coup de l'ordinateur et le vôtre.
+   - Contre l'ordinateur, **⚐ Abandonner** puis confirmer.
+   - Attendu : la partie se termine « par abandon », défaite du joueur ; le
+     bouton n'existe pas en mode **À deux** ; le classement ne bouge pas.
    - Contre l'ordinateur, choisir **Ta couleur** → **Noirs**.
    - Attendu : une nouvelle partie commence, l'ordinateur joue le premier coup,
      l'échiquier est retourné (Noirs en bas) et les pendules disent « Ordinateur »
