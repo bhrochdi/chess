@@ -79,6 +79,7 @@ function renderLocal() {
     $('localStatus').textContent = localLoading || localCreating ? 'Préparation de la partie…'
       : 'Connecte-toi ou joue en invité, puis clique sur « Nouvelle partie ».';
     $('btnLocalUndo').disabled = true;
+    $('btnLocalResign').hidden = true;
     return;
   }
   localBoard.render();
@@ -98,6 +99,9 @@ function renderLocal() {
     st.innerHTML = '<span class="turn-dot" style="background:' + colDot + '"></span>' + name + chk + think;
   }
   $('btnLocalUndo').disabled = localBusy || LG.moves.length === 0;
+  // Abandon : contre l'ordinateur seulement (à deux sur un écran, personne n'abandonne).
+  $('btnLocalResign').hidden = LG.mode !== 'ai';
+  $('btnLocalResign').disabled = localBusy || LG.status !== 'playing';
 }
 
 async function localNew() {
@@ -186,6 +190,12 @@ $('btnLocalFlip').addEventListener('click', () => { localFlipped = !localFlipped
 $('btnLocalUndo').addEventListener('click', () => {
   $('endOverlay').classList.remove('show');
   localRequest('undo');
+});
+$('btnLocalResign').addEventListener('click', async () => {
+  if (!LG || LG.mode !== 'ai' || LG.status !== 'playing') return;
+  const id = LG.id;
+  if (!await askConfirm('Abandonner ?', 'La partie sera perdue contre l’ordinateur.')) return;
+  if (LG && LG.id === id) localRequest('resign');   // sinon la partie a changé pendant la question
 });
 $('btnLocalPgn').addEventListener('click', async () => {
   if (!LG || !LG.moves.length) return;

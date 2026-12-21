@@ -225,7 +225,7 @@ final class Game
 
     public function resign(string $userId, \DateTimeImmutable $now): void
     {
-        $color = $this->onlinePlayerColor($userId, 'Abandon réservé aux parties en ligne.');
+        $color = $this->onlinePlayerColor($userId, 'Abandon réservé aux parties en ligne et contre l’ordinateur.', withComputer: true);
         $this->finish(self::winOf($color->opponent()), FinishReason::Resignation, $now);
     }
 
@@ -471,10 +471,13 @@ final class Game
         }
     }
 
-    /** Couleur du joueur $userId dans une partie en ligne en cours ; sinon l'erreur adaptée. */
-    private function onlinePlayerColor(string $userId, string $notOnlineMessage): Color
+    /**
+     * Couleur du joueur $userId dans une partie en ligne en cours (ou contre l'ordinateur, si $withComputer) ;
+     * sinon l'erreur adaptée. Contre l'ordinateur, le propriétaire est le seul joueur.
+     */
+    private function onlinePlayerColor(string $userId, string $notOnlineMessage, bool $withComputer = false): Color
     {
-        if ($this->mode !== GameMode::Online) {
+        if ($this->mode !== GameMode::Online && !($withComputer && $this->mode === GameMode::Computer)) {
             throw new ConflictException($notOnlineMessage);
         }
         if ($this->status !== GameStatus::Playing) {

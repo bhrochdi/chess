@@ -89,6 +89,9 @@ tel quel. Aucune réponse 500.
      `#/jouer/ordinateur` et le titre à « Contre l'ordinateur » ; après chaque
      coup, « l'ordinateur réfléchit… », puis l'ordinateur répond.
    - Attendu : **↶ Annuler** retire le coup de l'ordinateur et le vôtre.
+   - Contre l'ordinateur, **⚐ Abandonner** puis confirmer.
+   - Attendu : la partie se termine « par abandon », défaite du joueur ; le
+     bouton n'existe pas en mode **À deux** ; le classement ne bouge pas.
 6. Recharger la page ; puis **Jouer** → **À deux, sur cet écran**, et retour à
    **Contre l'ordinateur**.
    - Attendu : chaque page reprend sa dernière partie, là où elle en était.

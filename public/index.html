@@ -265,6 +265,7 @@
           <div class="toolbar">
             <button id="btnLocalFlip">⇅ Retourner</button>
             <button id="btnLocalPgn">⤓ Export PGN</button>
+            <button id="btnLocalResign" class="danger" hidden>⚐ Abandonner</button>
           </div>
         </div>
       </details>
@@ -510,6 +511,8 @@
         <ul>
           <li><strong>↶ Annuler</strong> reprend le dernier coup ; contre l'ordinateur, sa réponse est retirée avec.</li>
           <li><strong>⇅ Retourner</strong> tourne l'échiquier.</li>
+          <li><strong>⚐ Abandonner</strong> (contre l'ordinateur seulement, après confirmation) termine la partie perdue,
+            sans passer par le mat ; elle ne compte pas au classement.</li>
           <li><strong>⤓ Export PGN</strong> télécharge la partie, lisible par tout logiciel d'échecs.</li>
         </ul>
         <p>La partie est gardée par le serveur : après un rechargement, ou depuis un autre appareil connecté au
