@@ -24,6 +24,7 @@ final class GamesController
                 $r->optionalString('color'),
             )),
             'join' => fn(JsonRequest $r): JsonResponse => $this->game($this->games->join($r->string('id'))),
+            'rematch' => fn(JsonRequest $r): JsonResponse => $this->game($this->games->rematch($r->string('id'))),
             'cancel' => function (JsonRequest $r): JsonResponse {
                 $this->games->cancel($r->string('id'));
 

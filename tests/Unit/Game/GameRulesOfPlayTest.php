@@ -376,6 +376,24 @@ final class GameRulesOfPlayTest extends TestCase
         self::assertEquals($this->at(9000), $game->updatedAt());
     }
 
+    public function testRematchChallengeCanOnlyBeJoinedByItsInvitedOpponent(): void
+    {
+        $game = Game::online('g000000000002', self::ALICE, Color::Black, null, $this->t0, 'g000000000001', self::BOB);
+
+        self::assertSame('g000000000001', $game->rematchOf());
+        self::assertSame(self::BOB, $game->invitedId());
+        try {
+            $game->join(self::CAROL, $this->t0);
+            self::fail('ForbiddenException attendue');
+        } catch (ForbiddenException $e) {
+            self::assertSame('Cette revanche est réservée à l’adversaire de la partie.', $e->getMessage());
+        }
+
+        $game->join(self::BOB, $this->t0);
+        self::assertSame(GameStatus::Playing, $game->status());
+        self::assertSame(self::BOB, $game->whiteId());
+    }
+
     public function testUndoAgainstTheComputerWithBlackKeepsItsOpeningMove(): void
     {
         $game = Game::againstComputer('g000000000001', self::ALICE, AiLevel::Beginner, null, $this->t0, Color::Black);

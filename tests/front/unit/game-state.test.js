@@ -21,6 +21,10 @@ test('état plus récent', () => {
   assertEqual(newer({ moves: ['e4'], status: 'finished' }, a), true, 'statut changé');
   assertEqual(newer(a, null), true);
   assertEqual(newer(a, { ...a, status: 'finished' }), false);
+  const done = { moves: ['e4'], status: 'finished', updatedAt: 5, rematch: null };
+  assertEqual(newer({ ...done, rematch: { id: 'g1', mine: false } }, done), true, 'revanche proposée');
+  assertEqual(newer(done, { ...done, rematch: { id: 'g1', mine: false } }), true, 'revanche retirée');
+  assertEqual(newer({ ...done, rematch: { id: 'g1', mine: true } }, { ...done, rematch: { id: 'g1', mine: false } }), false, 'même revanche');
   assertEqual(newer({ ...a, updatedAt: 10, drawOffer: 'b' }, { ...a, updatedAt: 11 }), false);
   assertEqual(newer({ ...a, drawOffer: 'w' }, a), true);
   assertEqual(newer({ ...a, drawOffer: 'b' }, { ...a, drawOffer: 'w' }), true);

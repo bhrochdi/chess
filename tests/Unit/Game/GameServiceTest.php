@@ -8,6 +8,7 @@ use LeCercle\Chess\Ai\AiLevel;
 use LeCercle\Game\GameService;
 use LeCercle\Game\GameStatus;
 use LeCercle\Shared\ConflictException;
+use LeCercle\Shared\ForbiddenException;
 use LeCercle\Shared\Millis;
 use LeCercle\Shared\ValidationException;
 use LeCercle\Tests\Support\CountingMembers;
@@ -312,6 +313,91 @@ final class GameServiceTest extends TestCase
         self::assertSame('0-1', $view['result']);
         self::assertSame('abandon', $view['reason']);
         self::assertSame(GameStatus::Finished, $this->games->get($id)->status());
+    }
+
+    public function testRematchIsAChallengeWithSwappedColoursForTheOpponentOnly(): void
+    {
+        $service = $this->service();
+        $id = $this->onlineGame($service, ['base' => 180, 'inc' => 2]);
+        $service->resign($id);
+
+        $view = $service->rematch($id);
+
+        self::assertSame('open', $view['status']);
+        self::assertSame('b', $view['yourColor'], 'alice avait les blancs : elle prend les noirs');
+        self::assertSame(['base' => 180, 'inc' => 2], $view['tc']);
+        self::assertNull($view['white'], 'le siège blanc attend bob');
+        $rematch = $this->games->get($view['id']);
+        self::assertSame($id, $rematch->rematchOf());
+        self::assertSame(self::BOB, $rematch->invitedId());
+
+        $this->as(self::BOB);
+        $source = $service->get($id);
+        self::assertSame(['id' => $view['id'], 'mine' => false], $source['rematch']);
+        self::assertSame('playing', $service->join($view['id'])['status']);
+        $this->as(self::ALICE);
+        self::assertSame(['id' => $view['id'], 'mine' => true], $service->get($id)['rematch']);
+    }
+
+    public function testRematchChallengeIsHiddenFromTheLobbyAndRefusedToOthers(): void
+    {
+        $service = $this->service();
+        $id = $this->onlineGame($service);
+        $service->resign($id);
+        $rematchId = $service->rematch($id)['id'];
+
+        self::assertNotContains($rematchId, array_column($service->lobby(), 'id'));
+
+        $this->as(self::CAROL);
+        try {
+            $service->join($rematchId);
+            self::fail('ForbiddenException attendue');
+        } catch (ForbiddenException $e) {
+            self::assertSame('Cette revanche est réservée à l’adversaire de la partie.', $e->getMessage());
+        }
+    }
+
+    public function testRematchIsRefusedWhileTheGameIsRunningOrOffline(): void
+    {
+        $service = $this->service();
+        $running = $this->onlineGame($service);
+        $local = $service->create('local', null, null, null)['id'];
+
+        foreach ([$running, $local] as $id) {
+            try {
+                $service->rematch($id);
+                self::fail('ConflictException attendue');
+            } catch (ConflictException $e) {
+                self::assertSame('La revanche se propose à la fin d’une partie en ligne.', $e->getMessage());
+            }
+        }
+    }
+
+    public function testRematchIsRefusedToSpectatorsAndOnlyOneAtATime(): void
+    {
+        $service = $this->service();
+        $id = $this->onlineGame($service);
+        $service->resign($id);
+
+        $this->as(self::CAROL);
+        try {
+            $service->rematch($id);
+            self::fail('ForbiddenException attendue');
+        } catch (ForbiddenException $e) {
+            self::assertSame('Tu ne joues pas cette partie.', $e->getMessage());
+        }
+
+        $this->as(self::BOB);
+        $first = $service->rematch($id)['id'];
+        try {
+            $service->rematch($id);
+            self::fail('ConflictException attendue');
+        } catch (ConflictException $e) {
+            self::assertSame('Une revanche est déjà proposée.', $e->getMessage());
+        }
+
+        $service->cancel($first);
+        self::assertNotSame($first, $service->rematch($id)['id'], 'après le retrait du défi, une nouvelle revanche est possible');
     }
 
     public function testResignAgainstTheComputerIsRecordedAsALoss(): void

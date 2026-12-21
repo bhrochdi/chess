@@ -179,6 +179,16 @@ tel quel. Aucune réponse 500.
     - Attendu : le « mode spectateur » ou la couleur jouée se met à jour à la
       relecture suivante, sans attendre un coup.
 
+## 3 bis. Revanche
+
+1. Deux comptes jouent une partie en ligne ; l'un abandonne. Fermer la fenêtre de fin.
+   - Attendu : les deux joueurs voient **↻ Revanche** (pas les spectateurs).
+2. **Alice** clique **↻ Revanche**.
+   - Attendu : elle arrive sur un défi en attente, couleurs inversées, même cadence ; il
+     n'est pas dans la liste « Jouer → En ligne ».
+3. **Bob**, sur la partie terminée (3 s au plus) : le bouton devient **↻ Accepter la revanche**.
+   - Attendu : un clic lance la partie ; un troisième compte ne peut pas la rejoindre.
+
 ## 4. Salons
 
 1. **Alice** et **Bob** : **Club** → **Salons**, salon « Général ».
