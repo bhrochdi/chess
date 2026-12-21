@@ -33,12 +33,15 @@ function localSettings() {
   return {
     mode: mode === 'human' ? 'local' : 'ai',
     level: mode === 'human' ? null : mode,
+    color: mode === 'human' ? null : $('localColor').value,
     tc: tcv === 'inf' ? null : { base: +tcv.split('|')[0], inc: +tcv.split('|')[1] }
   };
 }
 
 function adopt(game) {
   const before = LG && LG.id === game.id ? LG : null;
+  // Une nouvelle partie contre l'ordinateur avec les noirs s'affiche du côté du joueur ; ⇅ Retourner reste possible.
+  if (!before) localFlipped = game.mode === 'ai' && game.yourColor === 'b';
   LG = game;
   lgReceivedAt = Date.now();
   flagAsked = false;
@@ -64,6 +67,12 @@ async function localRequest(action, payload = {}) {
   }
 }
 
+/* Noms des camps pour la pendule : l'ordinateur tient le camp opposé à celui du joueur. */
+function localSideNames(game) {
+  if (game.mode !== 'ai') return { w: 'Blancs', b: 'Noirs' };
+  return game.yourColor === 'b' ? { w: 'Ordinateur', b: 'Noirs' } : { w: 'Blancs', b: 'Ordinateur' };
+}
+
 function renderLocal() {
   const beforePlay = !LG || LG.moves.length === 0;
   if ($('view-local').classList.contains('before-play') !== beforePlay) {
@@ -85,7 +94,7 @@ function renderLocal() {
   localBoard.render();
   renderServerSide($('view-local'), LG);
   renderServerMoves($('localMoves'), LG);
-  renderServerClocks($('localClocks'), LG, { w: 'Blancs', b: LG.mode === 'ai' ? 'Ordinateur' : 'Noirs' }, lgReceivedAt);
+  renderServerClocks($('localClocks'), LG, localSideNames(LG), lgReceivedAt);
   const st = $('localStatus');
   if (LG.status === 'finished') {
     const t = endText(LG);
@@ -112,7 +121,7 @@ async function localNew() {
   renderLocal();
   let game = null;
   try {
-    game = (await api('games', 'create', { mode: s.mode, level: s.level, tc: s.tc })).game;
+    game = (await api('games', 'create', { mode: s.mode, level: s.level, color: s.color, tc: s.tc })).game;
   } catch (e) {
     notifyClub(e.message);
   } finally {
@@ -139,6 +148,7 @@ function setLocalMode(value) {
   if (value !== 'human') lastAiLevel = value;
   $('localMode').value = value;
   syncChoiceTiles($('localMode'));
+  $('localColorChoice').hidden = value === 'human';   // deux joueurs sur un écran : pas de couleur à choisir
 }
 
 /* Reprend la dernière partie de la sorte de la page, sinon en crée une. Le sélecteur d'adversaire suit :
@@ -157,7 +167,11 @@ async function enterLocal() {
     if (!mine.length) { await localNew(); return; }
     const game = (await api('games', 'get', { id: mine[0].id })).game;
     if (localKind !== kind) return;
-    if (game.mode === 'ai') setLocalMode(game.level);
+    if (game.mode === 'ai') {
+      setLocalMode(game.level);
+      $('localColor').value = game.yourColor === 'b' ? 'b' : 'w';
+      syncChoiceTiles($('localColor'));
+    }
     $('localTc').value = game.tc ? game.tc.base + '|' + game.tc.inc : 'inf';
     syncChoiceTiles($('localTc'));
     adopt(game);
@@ -178,6 +192,7 @@ $('localMode').addEventListener('change', () => {
   const value = $('localMode').value;
   if (value !== 'human') lastAiLevel = value;
   const kind = value === 'human' ? 'local' : 'ai';
+  $('localColorChoice').hidden = kind === 'local';
   if (kind !== localKind) {
     setLocalKind(kind);
     setRoute(LOCAL_PAGES[kind].path);
@@ -186,6 +201,7 @@ $('localMode').addEventListener('change', () => {
   if (currentUser) localNew();
 });
 $('localTc').addEventListener('change', () => { if (currentUser) localNew(); });
+$('localColor').addEventListener('change', () => { if (currentUser) localNew(); });
 $('btnLocalFlip').addEventListener('click', () => { localFlipped = !localFlipped; renderLocal(); });
 $('btnLocalUndo').addEventListener('click', () => {
   $('endOverlay').classList.remove('show');
@@ -200,7 +216,7 @@ $('btnLocalPgn').addEventListener('click', async () => {
    fait constater la chute par le serveur. */
 setInterval(async () => {
   if (currentView !== 'local' || !LG || LG.status !== 'playing' || !LG.clock || !LG.clock.running) return;
-  renderServerClocks($('localClocks'), LG, { w: 'Blancs', b: LG.mode === 'ai' ? 'Ordinateur' : 'Noirs' }, lgReceivedAt);
+  renderServerClocks($('localClocks'), LG, localSideNames(LG), lgReceivedAt);
   const running = LG.clock.running;
   const left = remainingMs(LG.clock, running, lgReceivedAt, Date.now());
   // Chrono ascendant (sans cadence) : ni signal de pendule basse, ni chute de drapeau à constater.

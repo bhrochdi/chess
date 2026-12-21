@@ -89,6 +89,11 @@ tel quel. Aucune réponse 500.
      `#/jouer/ordinateur` et le titre à « Contre l'ordinateur » ; après chaque
      coup, « l'ordinateur réfléchit… », puis l'ordinateur répond.
    - Attendu : **↶ Annuler** retire le coup de l'ordinateur et le vôtre.
+   - Contre l'ordinateur, choisir **Ta couleur** → **Noirs**.
+   - Attendu : une nouvelle partie commence, l'ordinateur joue le premier coup,
+     l'échiquier est retourné (Noirs en bas) et les pendules disent « Ordinateur »
+     en haut ; **↶ Annuler** retire ton coup et la réponse, jamais l'ouverture.
+     **Au hasard** tire une couleur ; avec **À deux**, le choix n'apparaît pas.
 6. Recharger la page ; puis **Jouer** → **À deux, sur cet écran**, et retour à
    **Contre l'ordinateur**.
    - Attendu : chaque page reprend sa dernière partie, là où elle en était.

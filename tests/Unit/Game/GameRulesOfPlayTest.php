@@ -345,6 +345,26 @@ final class GameRulesOfPlayTest extends TestCase
         self::assertEquals($this->at(9000), $game->updatedAt());
     }
 
+    public function testUndoAgainstTheComputerWithBlackKeepsItsOpeningMove(): void
+    {
+        $game = Game::againstComputer('g000000000001', self::ALICE, AiLevel::Beginner, null, $this->t0, Color::Black);
+        $game->playComputer($this->rules->moveFromUci($game->position(), 'e2e4'), $this->rules, $this->t0);
+        $game->play(self::ALICE, 'e7e5', $this->rules, $this->t0);
+        $game->playComputer($this->rules->moveFromUci($game->position(), 'g1f3'), $this->rules, $this->t0);
+
+        $game->undo(self::ALICE, $this->rules, $this->t0);
+
+        self::assertSame(['e2e4'], array_map(static fn($m): string => $m->uci, $game->moves()), 'le coup du joueur et la réponse sont retirés');
+        self::assertFalse($game->computerToMove(), 'le trait revient au joueur');
+
+        try {
+            $game->undo(self::ALICE, $this->rules, $this->t0);
+            self::fail('ConflictException attendue : seul l’ouverture de l’ordinateur reste');
+        } catch (ConflictException $e) {
+            self::assertSame('Aucun coup à annuler.', $e->getMessage());
+        }
+    }
+
     public function testUndoAfterMateReopensTheGame(): void
     {
         $game = $this->local(new TimeControl(300, 0));
