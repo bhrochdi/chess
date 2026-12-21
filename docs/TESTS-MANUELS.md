@@ -75,7 +75,7 @@ tel quel. Aucune réponse 500.
 1. Déconnecté : **Jouer** → **Contre l'ordinateur**.
    - Attendu : position de départ ; le statut invite à se connecter ou à jouer
      en invité.
-2. Connecté : **Jouer** → **À deux, sur cet écran**, cadence **5** (blitz), puis
+2. Connecté : **Jouer** → **À deux, sur cet écran**, cadence **3+2** (blitz), puis
    **Nouvelle partie**.
    - Attendu : seuls les coups légaux sont proposés (pastilles) ; le roque, la
      prise en passant et la promotion (choix de la pièce) fonctionnent.
@@ -89,6 +89,14 @@ tel quel. Aucune réponse 500.
      `#/jouer/ordinateur` et le titre à « Contre l'ordinateur » ; après chaque
      coup, « l'ordinateur réfléchit… », puis l'ordinateur répond.
    - Attendu : **↶ Annuler** retire le coup de l'ordinateur et le vôtre.
+   - Contre l'ordinateur, **⚐ Abandonner** puis confirmer.
+   - Attendu : la partie se termine « par abandon », défaite du joueur ; le
+     bouton n'existe pas en mode **À deux** ; le classement ne bouge pas.
+   - Contre l'ordinateur, choisir **Ta couleur** → **Noirs**.
+   - Attendu : une nouvelle partie commence, l'ordinateur joue le premier coup,
+     l'échiquier est retourné (Noirs en bas) et les pendules disent « Ordinateur »
+     en haut ; **↶ Annuler** retire ton coup et la réponse, jamais l'ouverture.
+     **Au hasard** tire une couleur ; avec **À deux**, le choix n'apparaît pas.
 6. Recharger la page ; puis **Jouer** → **À deux, sur cet écran**, et retour à
    **Contre l'ordinateur**.
    - Attendu : chaque page reprend sa dernière partie, là où elle en était.
@@ -103,6 +111,16 @@ tel quel. Aucune réponse 500.
      la tuile active suit et une nouvelle partie commence, comme avec la souris.
    - Attendu : après un rechargement (étape 6), les tuiles actives sont celles
      de la partie reprise.
+10. Contre l'ordinateur, finir une partie (abandon impossible : laisser tomber
+    la pendule en **5**, ou se faire mater).
+    - Attendu : la fenêtre de résultat propose **Nouvelle partie** (bouton
+      principal, qui a le focus : Entrée relance) et **Fermer** ; Échap la ferme.
+    - Attendu : **Nouvelle partie** ferme la fenêtre et lance une partie, avec
+      l'adversaire et la cadence choisis.
+    - Attendu : après **Fermer**, un bouton **Nouvelle partie** reste sous le
+      résultat, dans la carte du statut, sans rouvrir les options ; il disparaît
+      dès la nouvelle partie lancée.
+    - Attendu : en ligne (section 3), la fenêtre de fin n'a que **Fermer**.
 
 ## 3. Partie en ligne
 

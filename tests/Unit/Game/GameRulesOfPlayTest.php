@@ -198,8 +198,39 @@ final class GameRulesOfPlayTest extends TestCase
     public function testResignInALocalGameIsConflict(): void
     {
         $this->expectException(ConflictException::class);
-        $this->expectExceptionMessage('Abandon réservé aux parties en ligne.');
+        $this->expectExceptionMessage('Abandon réservé aux parties en ligne et contre l’ordinateur.');
         $this->local()->resign(self::ALICE, $this->t0);
+    }
+
+    public function testResignAgainstTheComputerLosesTheGame(): void
+    {
+        $white = Game::againstComputer('g000000000001', self::ALICE, AiLevel::Master, null, $this->t0);
+        $white->resign(self::ALICE, $this->at(1000));
+
+        self::assertSame(GameStatus::Finished, $white->status());
+        self::assertSame(Result::BlackWins, $white->result());
+        self::assertSame(FinishReason::Resignation, $white->reason());
+
+        $black = Game::againstComputer('g000000000002', self::ALICE, AiLevel::Master, null, $this->t0, Color::Black);
+        $black->resign(self::ALICE, $this->at(1000));
+
+        self::assertSame(Result::WhiteWins, $black->result());
+    }
+
+    public function testOnlyTheOwnerResignsAgainstTheComputer(): void
+    {
+        $game = Game::againstComputer('g000000000001', self::ALICE, AiLevel::Master, null, $this->t0);
+
+        $this->expectException(ForbiddenException::class);
+        $game->resign(self::BOB, $this->t0);
+    }
+
+    public function testDrawStaysOnlineOnlyAgainstTheComputer(): void
+    {
+        $game = Game::againstComputer('g000000000001', self::ALICE, AiLevel::Master, null, $this->t0);
+
+        $this->expectException(ConflictException::class);
+        $game->offerDraw(self::ALICE, $this->t0);
     }
 
     public function testResignOfAFinishedGameIsConflict(): void
@@ -361,6 +392,26 @@ final class GameRulesOfPlayTest extends TestCase
         $game->join(self::BOB, $this->t0);
         self::assertSame(GameStatus::Playing, $game->status());
         self::assertSame(self::BOB, $game->whiteId());
+    }
+
+    public function testUndoAgainstTheComputerWithBlackKeepsItsOpeningMove(): void
+    {
+        $game = Game::againstComputer('g000000000001', self::ALICE, AiLevel::Beginner, null, $this->t0, Color::Black);
+        $game->playComputer($this->rules->moveFromUci($game->position(), 'e2e4'), $this->rules, $this->t0);
+        $game->play(self::ALICE, 'e7e5', $this->rules, $this->t0);
+        $game->playComputer($this->rules->moveFromUci($game->position(), 'g1f3'), $this->rules, $this->t0);
+
+        $game->undo(self::ALICE, $this->rules, $this->t0);
+
+        self::assertSame(['e2e4'], array_map(static fn($m): string => $m->uci, $game->moves()), 'le coup du joueur et la réponse sont retirés');
+        self::assertFalse($game->computerToMove(), 'le trait revient au joueur');
+
+        try {
+            $game->undo(self::ALICE, $this->rules, $this->t0);
+            self::fail('ConflictException attendue : seul l’ouverture de l’ordinateur reste');
+        } catch (ConflictException $e) {
+            self::assertSame('Aucun coup à annuler.', $e->getMessage());
+        }
     }
 
     public function testUndoAfterMateReopensTheGame(): void

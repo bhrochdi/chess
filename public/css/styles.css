@@ -1386,6 +1386,8 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 /* Invitation à créer un compte, en fin de partie d'un invité */
 .end-invite { padding: 10px 12px; border-radius: 10px; background: var(--lc-violet-50); color: var(--lc-ink-800); }
 .end-invite button.link-btn { margin-left: 4px; }
+.end-actions { justify-content: center; }
+#btnLocalAgain { width: 100%; margin-top: 10px; }
 
 /* Contact (#/contact) : formulaire envoyé à l'équipe du club */
 .contact-wrap { max-width: 680px; margin: 0 auto; width: 100%; }

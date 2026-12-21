@@ -68,7 +68,8 @@ peut rester affichée après la correction.
 
 À la fin d'une partie (contre l'ordinateur, locale ou en ligne), la fenêtre de résultat propose à un **invité**
 (et à lui seul) de créer un compte gratuit : « Créer mon compte » ouvre l'inscription. Le jeu reste sans
-inscription ; l'invitation se ferme avec le bouton « Fermer » comme le reste de la fenêtre. L'inscription crée
+inscription ; l'invitation se ferme avec le bouton « Fermer » comme le reste de la fenêtre (contre
+l'ordinateur ou à deux, la fenêtre propose aussi « Nouvelle partie »). L'inscription crée
 un nouveau compte : les parties de l'invité ne lui sont pas transférées (voir l'aide).
 
 ## Maillage depuis l'application

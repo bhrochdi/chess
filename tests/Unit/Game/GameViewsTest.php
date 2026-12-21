@@ -330,6 +330,8 @@ final class GameViewsTest extends TestCase
         self::assertSame(['alice', 'bob'], $views->playerNames($this->onlineAfterE4()));
         self::assertSame(['Joueur Blancs', 'Joueur Noirs'], $views->playerNames($local));
         self::assertSame(['Joueur Blancs', 'Ordinateur'], $views->playerNames($ai));
+        $aiBlack = Game::againstComputer('g000000000004', self::ALICE, AiLevel::Club, null, $this->t0, Color::Black);
+        self::assertSame(['Ordinateur', 'Joueur Noirs'], $views->playerNames($aiBlack));
     }
 
     public function testPlayerNamesAskForMembersOnce(): void
