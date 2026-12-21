@@ -246,7 +246,11 @@ function renderServerClocks(el, game, names, receivedAt) {
   }
 }
 
-function showServerEnd(game, visible = () => true) {
+/* Action du bouton « Nouvelle partie » de la fenêtre de fin : fournie par la vue qui sait relancer une
+   partie (contre l'ordinateur, à deux), absente pour une partie en ligne. */
+let endNewAction = null;
+
+function showServerEnd(game, visible = () => true, options = {}) {
   if (game.status !== 'finished') return;
   const t = endText(game);
   setTimeout(() => {
@@ -258,9 +262,21 @@ function showServerEnd(game, visible = () => true) {
     $('endText').textContent = t.detail + '  (' + game.result + ')';
     // Invitation douce : seul l'invité, qui n'a pas de compte durable, la reçoit, et il peut la fermer d'un clic.
     $('endInvite').hidden = !(currentUser && currentUser.provider === 'guest');
+    // Un seul bouton principal : « Nouvelle partie » quand la vue en propose une, sinon « Fermer ».
+    endNewAction = options.onNew || null;
+    $('endNew').hidden = !endNewAction;
+    $('endClose').classList.toggle('primary', !endNewAction);
     $('endOverlay').classList.add('show');
+    // Le focus va à « Nouvelle partie » (Entrée relance), même avant l'invitation de l'invité. La micro-tâche
+    // passe après celle de modals.js, qui a mémorisé le déclencheur à qui rendre le focus à la fermeture.
+    if (endNewAction) queueMicrotask(() => $('endNew').focus());
   }, 400);
 }
+
+$('endNew').addEventListener('click', () => {
+  $('endOverlay').classList.remove('show');
+  if (endNewAction) endNewAction();
+});
 
 /* Télécharge le PGN préparé par le serveur. */
 async function downloadPgn(gameId) {
