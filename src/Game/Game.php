@@ -46,6 +46,8 @@ final class Game
         private ?FinishReason $reason,
         private readonly \DateTimeImmutable $createdAt,
         private \DateTimeImmutable $updatedAt,
+        private readonly ?string $rematchOf = null,
+        private readonly ?string $invitedId = null,
     ) {
         $this->resetBoard();
     }
@@ -63,8 +65,15 @@ final class Game
     }
 
     /** Partie en ligne : le créateur prend la couleur choisie et attend un adversaire. */
-    public static function online(string $id, string $creatorId, Color $creatorColor, ?TimeControl $tc, \DateTimeImmutable $now): self
-    {
+    public static function online(
+        string $id,
+        string $creatorId,
+        Color $creatorColor,
+        ?TimeControl $tc,
+        \DateTimeImmutable $now,
+        ?string $rematchOf = null,
+        ?string $invitedId = null,
+    ): self {
         return new self(
             $id,
             GameMode::Online,
@@ -80,6 +89,8 @@ final class Game
             null,
             $now,
             $now,
+            $rematchOf,
+            $invitedId,
         );
     }
 
@@ -122,6 +133,8 @@ final class Game
             $s->reason,
             $s->createdAt,
             $s->updatedAt,
+            $s->rematchOf,
+            $s->invitedId,
         );
         $game->replay($s->moves, $rules);
 
@@ -146,6 +159,8 @@ final class Game
             $this->reason,
             $this->createdAt,
             $this->updatedAt,
+            $this->rematchOf,
+            $this->invitedId,
         );
     }
 
@@ -212,6 +227,9 @@ final class Game
         }
         if ($this->status !== GameStatus::Open) {
             throw new ConflictException('Cette partie a déjà commencé.');
+        }
+        if ($this->invitedId !== null && $userId !== $this->invitedId) {
+            throw new ForbiddenException('Cette revanche est réservée à l’adversaire de la partie.');
         }
         if ($this->whiteId === null) {
             $this->whiteId = $userId;
@@ -326,6 +344,18 @@ final class Game
     public function whiteId(): ?string
     {
         return $this->whiteId;
+    }
+
+    /** Partie terminée dont celle-ci est la revanche. */
+    public function rematchOf(): ?string
+    {
+        return $this->rematchOf;
+    }
+
+    /** Seul membre qui peut rejoindre ce défi (revanche), ou null s'il est ouvert à tous. */
+    public function invitedId(): ?string
+    {
+        return $this->invitedId;
     }
 
     public function blackId(): ?string

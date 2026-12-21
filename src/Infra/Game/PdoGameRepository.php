@@ -27,7 +27,7 @@ use LeCercle\Shared\TimeControl;
 final class PdoGameRepository implements GameRepository
 {
     private const COLUMNS = 'id, mode, status, owner_id, white_id, black_id, ai_level, tc_base, tc_inc, white_ms, black_ms,'
-        . ' clock_running, clock_since, draw_offer, result, reason, created_at, updated_at';
+        . ' clock_running, clock_since, draw_offer, result, reason, created_at, updated_at, rematch_of, invited_id';
 
     public function __construct(private readonly \PDO $pdo, private readonly ChessRules $rules) {}
 
@@ -40,7 +40,7 @@ final class PdoGameRepository implements GameRepository
     {
         $s = $game->snapshot();
         $stmt = $this->pdo->prepare(
-            'INSERT INTO games (' . self::COLUMNS . ') VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO games (' . self::COLUMNS . ') VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         );
         $stmt->execute([
             $s->id,
@@ -61,6 +61,8 @@ final class PdoGameRepository implements GameRepository
             $s->reason?->value,
             SqlTime::format($s->createdAt),
             SqlTime::format($s->updatedAt),
+            $s->rematchOf,
+            $s->invitedId,
         ]);
         $this->insertMoves($s->id, $s->moves, 0);
     }
@@ -79,7 +81,9 @@ final class PdoGameRepository implements GameRepository
     {
         $stmt = $this->pdo->prepare(
             'SELECT mode, owner_id, status, tc_base, tc_inc, white_ms, black_ms, clock_running, clock_since, draw_offer, updated_at,'
-            . ' (SELECT COUNT(*) FROM game_moves WHERE game_id = games.id) AS ply_count FROM games WHERE id = ?',
+            . ' (SELECT COUNT(*) FROM game_moves WHERE game_id = games.id) AS ply_count,'
+            . ' (SELECT r.id FROM games r WHERE r.rematch_of = games.id ORDER BY r.created_at, r.id LIMIT 1) AS rematch_id'
+            . ' FROM games WHERE id = ?',
         );
         $stmt->execute([$id]);
         $row = $stmt->fetch(\PDO::FETCH_ASSOC);
@@ -95,6 +99,7 @@ final class PdoGameRepository implements GameRepository
             $row['draw_offer'] === null ? null : Color::from((string) $row['draw_offer']),
             $this->clockOf($row),
             SqlTime::parse((string) $row['updated_at']),
+            $row['rematch_id'] === null ? null : (string) $row['rematch_id'],
         );
     }
 
@@ -157,6 +162,7 @@ final class PdoGameRepository implements GameRepository
         $stmt = $this->pdo->prepare(
             'SELECT ' . self::COLUMNS . " FROM games WHERE mode = 'online'"
             . " AND (status IN ('open', 'playing') OR (status = 'finished' AND updated_at >= ?))"
+            . " AND NOT (status = 'open' AND invited_id IS NOT NULL)"
             . ' ORDER BY updated_at DESC, id LIMIT ?',
         );
         $stmt->bindValue(1, SqlTime::format($finishedSince));
@@ -191,6 +197,16 @@ final class PdoGameRepository implements GameRepository
         $stmt->bindValue(4, $limit, \PDO::PARAM_INT);
 
         return $this->summaries($stmt);
+    }
+
+    public function findRematch(string $gameId): ?GameSummary
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT ' . self::COLUMNS . ' FROM games WHERE rematch_of = ? ORDER BY created_at, id LIMIT 1',
+        );
+        $stmt->bindValue(1, $gameId);
+
+        return $this->summaries($stmt)[0] ?? null;
     }
 
     /** @param ''|' FOR UPDATE' $lock */
@@ -246,6 +262,8 @@ final class PdoGameRepository implements GameRepository
             $row['reason'] === null ? null : FinishReason::from((string) $row['reason']),
             SqlTime::parse((string) $row['created_at']),
             SqlTime::parse((string) $row['updated_at']),
+            $row['rematch_of'] === null ? null : (string) $row['rematch_of'],
+            $row['invited_id'] === null ? null : (string) $row['invited_id'],
         );
     }
 

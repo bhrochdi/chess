@@ -21,9 +21,11 @@ final readonly class GamePulse
         public ?Color $drawOffer,
         public ?GameClock $clock,
         public \DateTimeImmutable $updatedAt,
+        public ?string $rematchId = null,
     ) {}
 
-    public static function of(Game $game): self
+    /** @param ?string $rematchId partie de revanche proposée à partir de celle-ci, si elle existe */
+    public static function of(Game $game, ?string $rematchId = null): self
     {
         return new self(
             $game->mode(),
@@ -33,21 +35,28 @@ final readonly class GamePulse
             $game->drawOffer(),
             $game->clock(),
             $game->updatedAt(),
+            $rematchId,
         );
     }
 
     /**
      * Jeton d'état : change à chaque écriture de la partie (coup, siège pris, proposition de nulle, fin,
-     * annulation). Le navigateur le renvoie pour savoir si son affichage est à jour.
+     * annulation) et quand une revanche lui est proposée. Le navigateur le renvoie pour savoir si son affichage est à jour.
      */
     public function version(): string
     {
-        return implode('.', [
+        $parts = [
             Millis::of($this->updatedAt),
             $this->plyCount,
             $this->status->value,
             $this->drawOffer->value ?? '-',
-        ]);
+        ];
+        // Une revanche proposée ne réécrit pas la partie terminée : elle change quand même ce qu'on y voit.
+        if ($this->rematchId !== null) {
+            $parts[] = $this->rematchId;
+        }
+
+        return implode('.', $parts);
     }
 
     /** Le camp au trait n'a plus de temps : la partie doit être relue en entier pour que la chute soit enregistrée. */

@@ -112,6 +112,41 @@ final class GameService
     }
 
     /**
+     * Propose la revanche d'une partie en ligne terminée : un défi aux couleurs inversées, à la même cadence,
+     * que seul l'adversaire peut rejoindre. Une seule revanche à la fois par partie ; si l'auteur retire son
+     * défi, une nouvelle peut être proposée.
+     *
+     * @return array<string, mixed> la partie de revanche, en attente de l'adversaire
+     */
+    public function rematch(string $id): array
+    {
+        $actor = $this->access->member();
+        if (!$this->throttle->allow('challenge:' . $actor->id, self::MAX_CHALLENGES, self::CREATE_WINDOW_MS, Millis::of($this->clock->now()))) {
+            throw new TooManyRequestsException(self::TOO_MANY_CHALLENGES);
+        }
+        $game = $this->transactions->run(function () use ($id, $actor): Game {
+            $source = $this->games->getForUpdate($id);
+            if ($source->mode() !== GameMode::Online || $source->status() !== GameStatus::Finished) {
+                throw new ConflictException('La revanche se propose à la fin d’une partie en ligne.');
+            }
+            $colors = $source->colorsOf($actor->id);
+            $opponentId = $colors === [Color::White] ? $source->blackId() : ($colors === [Color::Black] ? $source->whiteId() : null);
+            if ($opponentId === null) {
+                throw new ForbiddenException('Tu ne joues pas cette partie.');
+            }
+            if ($this->games->findRematch($id) !== null) {
+                throw new ConflictException('Une revanche est déjà proposée.');
+            }
+            $game = Game::online($this->games->nextId(), $actor->id, $colors[0]->opponent(), $source->timeControl(), $this->clock->now(), $id, $opponentId);
+            $this->games->add($game);
+
+            return $game;
+        });
+
+        return $this->view($game, $actor);
+    }
+
+    /**
      * Retire un défi que personne n'a rejoint : la partie et ses commentaires sont supprimés, rien n'est
      * compté dans les statistiques. Sous verrou : un adversaire qui rejoint au même instant passe avant
      * ou après, jamais les deux.
@@ -452,6 +487,10 @@ final class GameService
      */
     private function view(Game $game, ?Member $viewer): array
     {
-        return $this->views->game($game, $viewer, $this->clock->now());
+        $rematch = $game->mode() === GameMode::Online && $game->status() === GameStatus::Finished
+            ? $this->games->findRematch($game->id())
+            : null;
+
+        return $this->views->game($game, $viewer, $this->clock->now(), $rematch);
     }
 }

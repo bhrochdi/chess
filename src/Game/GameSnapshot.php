@@ -29,5 +29,7 @@ final readonly class GameSnapshot
         public ?FinishReason $reason,
         public \DateTimeImmutable $createdAt,
         public \DateTimeImmutable $updatedAt,
+        public ?string $rematchOf = null,
+        public ?string $invitedId = null,
     ) {}
 }

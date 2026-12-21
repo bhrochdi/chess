@@ -20,7 +20,7 @@ final class GameViews
      *
      * @return array<string, mixed> le « game » du contrat de l'API
      */
-    public function game(Game $game, ?Member $viewer, \DateTimeImmutable $now): array
+    public function game(Game $game, ?Member $viewer, \DateTimeImmutable $now, ?GameSummary $rematch = null): array
     {
         [$white, $black] = $this->seatRefs($game->mode(), $game->ownerId(), $game->whiteId(), $game->blackId(), $this->resolve([
             $game->whiteId(),
@@ -58,8 +58,10 @@ final class GameViews
             },
             'createdAt' => Millis::of($game->createdAt()),
             'updatedAt' => Millis::of($game->updatedAt()),
+            // Revanche proposée à partir de cette partie terminée : `mine` vaut vrai pour son auteur.
+            'rematch' => $rematch === null ? null : ['id' => $rematch->id, 'mine' => $rematch->ownerId === $viewer?->id],
             // Jeton à renvoyer dans « known » à la relecture suivante : le serveur répond alors « unchanged » si rien n'a bougé.
-            'version' => GamePulse::of($game)->version(),
+            'version' => GamePulse::of($game, $rematch?->id)->version(),
         ];
     }
 

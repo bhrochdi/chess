@@ -21,7 +21,9 @@ function newer(a, b) {
   if (a.status !== b.status) return b.status !== 'finished' && a.status !== 'open';
   if (a.updatedAt !== b.updatedAt) return a.updatedAt > b.updatedAt;
   // Une contre-proposition peut être enregistrée à la même milliseconde.
-  return !!a.drawOffer && a.drawOffer !== b.drawOffer;
+  if (a.drawOffer && a.drawOffer !== b.drawOffer) return true;
+  // Une revanche proposée (ou retirée) n'écrit pas la partie terminée : seul son identifiant change.
+  return (a.rematch ? a.rematch.id : null) !== (b.rematch ? b.rematch.id : null);
 }
 
 /* Relecture : la partie telle qu'elle était après le demi-coup ply (0 = position de départ), à partir des

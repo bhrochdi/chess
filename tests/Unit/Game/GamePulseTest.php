@@ -22,14 +22,24 @@ final class GamePulseTest extends TestCase
         ?Color $drawOffer = null,
         ?GameClock $clock = null,
         int $updatedAt = self::T,
+        ?string $rematchId = null,
     ): GamePulse {
-        return new GamePulse(GameMode::Online, 'alice', $status, $plyCount, $drawOffer, $clock, Millis::toDateTime($updatedAt));
+        return new GamePulse(GameMode::Online, 'alice', $status, $plyCount, $drawOffer, $clock, Millis::toDateTime($updatedAt), $rematchId);
     }
 
     public function testVersionCarriesInstantPlyStatusAndDrawOffer(): void
     {
         self::assertSame('1794477600000.3.playing.-', $this->pulse()->version());
         self::assertSame('1794477600000.3.playing.w', $this->pulse(drawOffer: Color::White)->version());
+    }
+
+    public function testVersionKeepsItsShapeWithoutARematchAndGrowsWithOne(): void
+    {
+        self::assertSame('1794477600000.3.finished.-', $this->pulse(GameStatus::Finished)->version());
+        self::assertSame(
+            '1794477600000.3.finished.-.g000000000009',
+            $this->pulse(GameStatus::Finished, rematchId: 'g000000000009')->version(),
+        );
     }
 
     public function testVersionChangesWithEachPart(): void
@@ -40,9 +50,10 @@ final class GamePulseTest extends TestCase
             $this->pulse(plyCount: 4)->version(),
             $this->pulse(status: GameStatus::Finished)->version(),
             $this->pulse(drawOffer: Color::Black)->version(),
+            $this->pulse(rematchId: 'g000000000009')->version(),
         ];
 
-        self::assertCount(5, array_unique($versions));
+        self::assertCount(6, array_unique($versions));
     }
 
     public function testFlagFallenOnlyWhenTheRunningSideIsOutOfTime(): void

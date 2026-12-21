@@ -52,6 +52,7 @@ interface GameRepository
 
     /**
      * Parties en ligne ouvertes ou en cours, plus celles terminées depuis $finishedSince ; les plus récentes d'abord.
+     * Un défi de revanche encore ouvert est réservé à son adversaire : il n'y figure pas.
      *
      * @return list<GameSummary>
      */
@@ -70,4 +71,7 @@ interface GameRepository
      * @return list<GameSummary>
      */
     public function unfinishedOf(string $userId, int $limit): array;
+
+    /** Revanche proposée à partir de la partie $gameId (la plus ancienne s'il y en avait plusieurs), si elle existe encore. */
+    public function findRematch(string $gameId): ?GameSummary;
 }

@@ -234,8 +234,18 @@ function renderOnline() {
   $('btnCancelChallenge').hidden = !waiting;
   $('btnResign').hidden = waiting;
   $('btnDraw').hidden = waiting;
+  renderRematch(isPlayer);
   $('btnResign').disabled = !isPlayer || OR.status !== 'playing';
   $('btnDraw').disabled = !isPlayer || OR.status !== 'playing' || OR.drawOffer === OR.yourColor;
+}
+
+/* Revanche : proposée par un joueur d'une partie terminée, acceptée par l'autre depuis la même page. */
+function renderRematch(isPlayer) {
+  const button = $('btnRematch');
+  button.hidden = !(isPlayer && OR.status === 'finished');
+  if (button.hidden) return;
+  const rematch = OR.rematch;
+  button.textContent = !rematch ? '↻ Revanche' : rematch.mine ? '↻ Revanche proposée : ouvrir' : '↻ Accepter la revanche';
 }
 
 /* -------- Relecture coup par coup -------- */
@@ -311,6 +321,22 @@ $('btnResign').addEventListener('click', async () => {
   if (await askConfirm('Abandonner ?', 'La partie sera comptée perdue.') && stillOpen(page)) onlineRequest('resign');
 });
 $('btnDraw').addEventListener('click', () => onlineRequest('offerDraw'));
+$('btnRematch').addEventListener('click', async () => {
+  if (!OR || OR.status !== 'finished') return;
+  const page = onlinePage;
+  try {
+    const rematch = OR.rematch;
+    if (!rematch) {
+      const { game } = await api('games', 'rematch', { id: OR.id });
+      if (stillOpen(page)) enterOnlineGame(game.id);   // l'auteur attend son adversaire sur la page du défi
+    } else if (rematch.mine) {
+      enterOnlineGame(rematch.id);
+    } else {
+      await api('games', 'join', { id: rematch.id });
+      if (stillOpen(page)) enterOnlineGame(rematch.id);
+    }
+  } catch (e) { notifyClub(e.message); }
+});
 $('btnOnlinePgn').addEventListener('click', async () => {
   if (!OR || !OR.moves.length) return;
   try { await downloadPgn(OR.id); } catch (e) { notifyClub(e.message); }

@@ -101,6 +101,7 @@ répond 400 « Action inconnue. » ; un paramètre absent ou mal typé, 422
 |--------|------------|-------|---------|---------|
 | `create` | `mode`, `level` (ordinateur), `tc` (`{ base, inc }` en secondes ou `null`), `color` (en ligne : `w`, `b`, `random`) | compte | `{ game }` : `playing` (local, ordinateur) ou `open` (en ligne) | 403 ; 422 mode, niveau, couleur ou cadence ; 429 au-delà du débit de création |
 | `join` | `id` | compte | `{ game }` `playing` ; un joueur de la partie la reçoit telle quelle | 404 ; 409 « Cette partie a déjà commencé. » |
+| `rematch` | `id` (partie en ligne terminée) | un des deux joueurs | `{ game }` : défi `open` aux couleurs inversées, même cadence, réservé à l'adversaire (`join` refusé aux autres : 403) | 404 ; 403 « Tu ne joues pas cette partie. » ; 409 « La revanche se propose à la fin d’une partie en ligne. », « Une revanche est déjà proposée. » ; 429 comme `create` |
 | `cancel` | `id` | auteur du défi | `{}` ; le défi et ses commentaires sont supprimés, rien n'est compté | 404 ; 403 « Seul l’auteur du défi peut l’annuler. » ; 409 « Seul un défi qui attend encore un adversaire peut être annulé. » |
 | `get` | `id`, `known?` (la `version` affichée) | tous (local, ordinateur : propriétaire seulement) | `{ game }` ; `{ unchanged: true }` si `known` est la version courante | 404 « Partie introuvable. » |
 | `move` | `id`, `uci`, `ply` (nombre de coups connus du client) | joueur au trait | `{ game }`, réponse de l'ordinateur comprise | 404 ; 403 ; 409 pas en cours, pas ton tour, « La partie a avancé : recharge-la. » ; 422 « Coup illégal. » |
@@ -194,12 +195,17 @@ Champs de `game` :
 | `result`, `reason` | `1-0`, `0-1`, `1/2-1/2` ; `mat`, `pat`, `50coups`, `repetition`, `materiel`, `abandon`, `accord`, `temps`. |
 | `yourColor` | Ce que le visiteur peut jouer : `w`, `b`, `both` (local) ou `null`. |
 | `createdAt`, `updatedAt` | Instants en millisecondes. |
+| `rematch` | `{ id, mine }` : revanche proposée à partir de cette partie terminée (`mine` : le visiteur en est l'auteur), sinon `null`. |
 | `version` | Jeton d'état, opaque pour le navigateur : il change à chaque écriture de la partie. À renvoyer dans `known` à la relecture suivante. |
 
 Les listes renvoient des résumés `{ id, mode, status, white, black, level, tc,
 result, reason, updatedAt }`.
 
 ## Stockage
+
+Migration `705-revanche.sql` : `games.rematch_of` (partie d'origine) et `games.invited_id`
+(seul membre qui peut rejoindre ce défi). Un défi de revanche encore ouvert n'apparaît pas dans `list`.
+La version d'une partie terminée inclut l'identifiant de sa revanche : la proposer ne réécrit pas la partie.
 
 Migration `100-parties.sql` : `games` (une ligne par partie, pendule comprise)
 et `game_moves` (un coup par ligne, avec ses temps restants ; clé étrangère

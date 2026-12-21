@@ -72,7 +72,7 @@ final class InMemoryGameRepository implements GameRepository
     {
         ++$this->pulseReads;
 
-        return GamePulse::of($this->restore($id));
+        return GamePulse::of($this->restore($id), $this->findRematch($id)?->id);
     }
 
     public function save(Game $game): void
@@ -105,9 +105,18 @@ final class InMemoryGameRepository implements GameRepository
     {
         return $this->summaries(
             static fn(GameSnapshot $s): bool => $s->mode === GameMode::Online
-                && ($s->status !== GameStatus::Finished || $s->updatedAt >= $finishedSince),
+                && ($s->status !== GameStatus::Finished || $s->updatedAt >= $finishedSince)
+                && !($s->status === GameStatus::Open && $s->invitedId !== null),
             $limit,
         );
+    }
+
+    public function findRematch(string $gameId): ?GameSummary
+    {
+        $found = array_values(array_filter($this->snapshots, static fn(GameSnapshot $s): bool => $s->rematchOf === $gameId));
+        usort($found, static fn(GameSnapshot $a, GameSnapshot $b): int => [$a->createdAt, $a->id] <=> [$b->createdAt, $b->id]);
+
+        return $found === [] ? null : GameSummary::of(Game::restore($found[0], $this->rules));
     }
 
     public function finishedOf(string $userId, int $limit, int $offset): array

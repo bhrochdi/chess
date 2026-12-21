@@ -58,13 +58,30 @@ final class GameViewsTest extends TestCase
         return $game;
     }
 
+    public function testRematchIsReportedWithItsAuthor(): void
+    {
+        $summary = GameSummary::of(Game::online('g000000000009', self::ALICE, Color::Black, null, $this->t0, 'g000000000001', self::BOB));
+
+        $forAuthor = $this->views()->game($this->onlineAfterE4(), $this->alice, $this->t0, $summary);
+        $forOpponent = $this->views()->game($this->onlineAfterE4(), $this->bob, $this->t0, $summary);
+
+        self::assertSame(['id' => 'g000000000009', 'mine' => true], $forAuthor['rematch']);
+        self::assertSame(['id' => 'g000000000009', 'mine' => false], $forOpponent['rematch']);
+        self::assertNull($this->views()->game($this->onlineAfterE4(), $this->bob, $this->t0)['rematch']);
+        self::assertNotSame(
+            $this->views()->game($this->onlineAfterE4(), $this->bob, $this->t0)['version'],
+            $forOpponent['version'],
+            'la version change quand une revanche apparaît',
+        );
+    }
+
     public function testOnlineGameForAPlayer(): void
     {
         $view = $this->views()->game($this->onlineAfterE4(), $this->bob, $this->at(2500));
 
         self::assertSame(
             ['id', 'mode', 'status', 'level', 'white', 'black', 'tc', 'fen', 'turn', 'moves', 'lastMove', 'legalMoves',
-                'inCheck', 'captured', 'clock', 'drawOffer', 'result', 'reason', 'yourColor', 'createdAt', 'updatedAt', 'version'],
+                'inCheck', 'captured', 'clock', 'drawOffer', 'result', 'reason', 'yourColor', 'createdAt', 'updatedAt', 'rematch', 'version'],
             array_keys($view),
         );
         self::assertSame('g000000000001', $view['id']);
