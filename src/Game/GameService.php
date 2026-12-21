@@ -94,8 +94,8 @@ final class GameService
             $now = $this->clock->now();
             $game = match ($gameMode) {
                 GameMode::Local => Game::local($id, $actor->id, $tc, $now),
-                GameMode::Computer => Game::againstComputer($id, $actor->id, $aiLevel ?? throw new \LogicException('Niveau absent.'), $tc, $now, $creatorColor ?? Color::White),
-                GameMode::Online => Game::online($id, $actor->id, $creatorColor ?? throw new \LogicException('Couleur absente.'), $tc, $now),
+                GameMode::Computer => Game::againstComputer($id, $actor->id, $aiLevel ?? throw new \LogicException('Niveau absent.'), $tc, $now, $creatorColor),
+                GameMode::Online => Game::online($id, $actor->id, $creatorColor, $tc, $now),
             };
             // Le propriétaire a les noirs : l'ordinateur ouvre la partie.
             if ($game->computerToMove()) {
