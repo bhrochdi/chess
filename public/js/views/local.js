@@ -45,7 +45,7 @@ function adopt(game) {
   localBoard.clearSel();
   renderLocal();
   playSounds(gameSoundCues(before, game));
-  if (before && before.status === 'playing' && game.status === 'finished') showServerEnd(game);
+  if (before && before.status === 'playing' && game.status === 'finished') showServerEnd(game, undefined, { onNew: localNew });
 }
 
 /* Action sur la partie courante ; une partie qui a avancé ailleurs est relue. */
@@ -79,6 +79,7 @@ function renderLocal() {
     $('localStatus').textContent = localLoading || localCreating ? 'Préparation de la partie…'
       : 'Connecte-toi ou joue en invité, puis clique sur « Nouvelle partie ».';
     $('btnLocalUndo').disabled = true;
+    $('btnLocalAgain').hidden = true;
     return;
   }
   localBoard.render();
@@ -98,6 +99,8 @@ function renderLocal() {
     st.innerHTML = '<span class="turn-dot" style="background:' + colDot + '"></span>' + name + chk + think;
   }
   $('btnLocalUndo').disabled = localBusy || LG.moves.length === 0;
+  // Partie terminée : le panneau des options est replié depuis le premier coup ; on relance d'ici.
+  $('btnLocalAgain').hidden = LG.status !== 'finished';
 }
 
 async function localNew() {
@@ -167,6 +170,7 @@ async function enterLocal() {
 }
 
 $('btnLocalNew').addEventListener('click', localNew);
+$('btnLocalAgain').addEventListener('click', localNew);
 /* Changer d'adversaire ou de cadence lance une nouvelle partie (connecté), même si la précédente est encore
    en préparation. Changer d'adversaire peut changer la sorte de partie : la page suit
    (#/jouer/a-deux ↔ #/jouer/ordinateur), sans nouvelle entrée d'historique. */

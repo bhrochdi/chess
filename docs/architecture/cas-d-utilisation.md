@@ -34,7 +34,9 @@ Le joueur choisit un adversaire (deux joueurs sur le même écran, ou l'ordinate
 en niveau débutant, club ou maître) et une cadence (sans pendule, 3 min + 2 s,
 5, 10 ou 15 min + 10 s), puis joue. Il peut annuler son dernier coup, retourner
 l'échiquier et exporter la partie en PGN. En rouvrant la vue, même après un
-rechargement, il retrouve la partie en cours.
+rechargement, il retrouve la partie en cours. À la fin de la partie, la fenêtre
+de résultat et la carte du statut proposent chacune « Nouvelle partie », qui
+relance avec l'adversaire et la cadence choisis.
 
 **Pourquoi :** c'est l'entraînement sans adversaire disponible, et la porte
 d'entrée du site. Le faire passer par le même `GameService` que les parties en
