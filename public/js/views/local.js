@@ -171,8 +171,11 @@ async function enterLocal() {
     if (!mine.length) { await localNew(); return; }
     const game = (await api('games', 'get', { id: mine[0].id })).game;
     if (localKind !== kind) return;
-<<<<<<< HEAD
-    if (game.mode === 'ai') setLocalMode(game.level);
+    if (game.mode === 'ai') {
+      setLocalMode(game.level);
+      $('localColor').value = game.yourColor === 'b' ? 'b' : 'w';
+      syncChoiceTiles($('localColor'));
+    }
     /* Une cadence retirée de la liste (une ancienne partie à 5 min) laisse le choix tel quel : la partie
        reprise garde sa pendule, et la prochaine nouvelle partie prendra la cadence affichée. */
     const tcValue = game.tc ? game.tc.base + '|' + game.tc.inc : 'inf';
@@ -180,15 +183,6 @@ async function enterLocal() {
       $('localTc').value = tcValue;
       syncChoiceTiles($('localTc'));
     }
-=======
-    if (game.mode === 'ai') {
-      setLocalMode(game.level);
-      $('localColor').value = game.yourColor === 'b' ? 'b' : 'w';
-      syncChoiceTiles($('localColor'));
-    }
-    $('localTc').value = game.tc ? game.tc.base + '|' + game.tc.inc : 'inf';
-    syncChoiceTiles($('localTc'));
->>>>>>> origin/main
     adopt(game);
   } catch (e) {
     /* rien de plus : l'échiquier vide reste affiché */
