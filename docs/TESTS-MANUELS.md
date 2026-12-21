@@ -75,7 +75,7 @@ tel quel. Aucune réponse 500.
 1. Déconnecté : **Jouer** → **Contre l'ordinateur**.
    - Attendu : position de départ ; le statut invite à se connecter ou à jouer
      en invité.
-2. Connecté : **Jouer** → **À deux, sur cet écran**, cadence **5** (blitz), puis
+2. Connecté : **Jouer** → **À deux, sur cet écran**, cadence **3+2** (blitz), puis
    **Nouvelle partie**.
    - Attendu : seuls les coups légaux sont proposés (pastilles) ; le roque, la
      prise en passant et la promotion (choix de la pièce) fonctionnent.
