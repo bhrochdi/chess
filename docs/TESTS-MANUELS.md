@@ -108,6 +108,16 @@ tel quel. Aucune réponse 500.
      la tuile active suit et une nouvelle partie commence, comme avec la souris.
    - Attendu : après un rechargement (étape 6), les tuiles actives sont celles
      de la partie reprise.
+10. Contre l'ordinateur, finir une partie (abandon impossible : laisser tomber
+    la pendule en **5**, ou se faire mater).
+    - Attendu : la fenêtre de résultat propose **Nouvelle partie** (bouton
+      principal, qui a le focus : Entrée relance) et **Fermer** ; Échap la ferme.
+    - Attendu : **Nouvelle partie** ferme la fenêtre et lance une partie, avec
+      l'adversaire et la cadence choisis.
+    - Attendu : après **Fermer**, un bouton **Nouvelle partie** reste sous le
+      résultat, dans la carte du statut, sans rouvrir les options ; il disparaît
+      dès la nouvelle partie lancée.
+    - Attendu : en ligne (section 3), la fenêtre de fin n'a que **Fermer**.
 
 ## 3. Partie en ligne
 

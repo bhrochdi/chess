@@ -280,6 +280,7 @@
       <div class="card">
         <h2 id="localTitle">Contre l'ordinateur</h2>
         <div class="status-line" id="localStatus"></div>
+        <button class="primary" id="btnLocalAgain" hidden>Nouvelle partie</button>
         <div class="captures" style="margin-top:10px">
           <div class="cap-row"><span class="lbl">Blancs</span><span data-cap="w"></span><span class="score" data-score="w"></span></div>
           <div class="cap-row"><span class="lbl">Noirs</span><span data-cap="b"></span><span class="score" data-score="b"></span></div>
@@ -1056,7 +1057,10 @@
     <p id="endText"></p>
     <p class="end-invite" id="endInvite" hidden>Tu joues en invité. Un compte gratuit garde le bilan de tes parties en ligne et ouvre les tournois et l’Académie.
       <button type="button" class="link-btn" id="endRegister">Créer mon compte</button></p>
-    <button class="primary" id="endClose">Fermer</button>
+    <div class="toolbar end-actions">
+      <button class="primary" id="endNew" hidden>Nouvelle partie</button>
+      <button class="primary" id="endClose">Fermer</button>
+    </div>
   </div>
 </div>
 
