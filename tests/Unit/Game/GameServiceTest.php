@@ -127,6 +127,47 @@ final class GameServiceTest extends TestCase
         self::assertNull($view['level']);
     }
 
+    public function testComputerOpensWhenTheOwnerChoosesBlack(): void
+    {
+        $computer = new ScriptedComputerPlayers($this->rules, ['e2e4', 'g1f3']);
+        $service = $this->service($computer);
+        $this->as(self::ALICE);
+
+        $view = $service->create('ai', 'ai-2', null, 'b');
+
+        self::assertSame('b', $view['yourColor']);
+        self::assertSame(['e4'], $view['moves']);
+        self::assertSame('b', $view['turn']);
+        self::assertNull($view['white'], 'le siège de l’ordinateur reste vide');
+        self::assertSame('alice', $view['black']['pseudo']);
+        self::assertNotSame([], $view['legalMoves']);
+
+        $view = $service->move($view['id'], 'e7e5', 1);
+        self::assertSame(['e4', 'e5', 'Nf3'], $view['moves']);
+    }
+
+    public function testComputerGameKeepsTheWhitesWhenNoColorIsGiven(): void
+    {
+        $computer = new ScriptedComputerPlayers($this->rules);
+        $this->as(self::ALICE);
+
+        $view = $this->service($computer)->create('ai', 'ai-2', null, null);
+
+        self::assertSame('w', $view['yourColor']);
+        self::assertSame([], $view['moves']);
+        self::assertSame([], $computer->levelsAsked, 'l’ordinateur n’a pas joué');
+    }
+
+    public function testRandomColorAgainstTheComputerFollowsTheDraw(): void
+    {
+        $this->as(self::ALICE);
+
+        $view = $this->service(new ScriptedComputerPlayers($this->rules))->create('ai', 'ai-2', null, 'random');
+
+        self::assertContains($view['yourColor'], ['w', 'b']);
+        self::assertCount($view['yourColor'] === 'b' ? 1 : 0, $view['moves']);
+    }
+
     public function testCreateComputerGameKeepsItsLevel(): void
     {
         $this->as(self::ALICE);
@@ -156,6 +197,7 @@ final class GameServiceTest extends TestCase
         yield 'niveau inconnu' => ['ai', 'ai-9', null, null, 'Niveau inconnu.'];
         yield 'niveau absent' => ['ai', null, null, null, 'Niveau inconnu.'];
         yield 'couleur inconnue' => ['online', null, null, 'x', 'Couleur inconnue.'];
+        yield 'couleur inconnue contre l’ordinateur' => ['ai', 'ai-2', null, 'x', 'Couleur inconnue.'];
         yield 'cadence invalide' => ['local', null, ['base' => 0, 'inc' => 0], null, 'Cadence invalide.'];
     }
 

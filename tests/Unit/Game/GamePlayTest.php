@@ -113,6 +113,30 @@ final class GamePlayTest extends TestCase
         self::assertSame(['e4', 'e5'], $this->sans($game));
     }
 
+    public function testComputerGameOwnerCanPlayBlackAndTheComputerOpens(): void
+    {
+        $game = Game::againstComputer('g000000000001', self::ALICE, AiLevel::Beginner, null, $this->t0, Color::Black);
+
+        self::assertSame([Color::Black], $game->colorsOf(self::ALICE));
+        self::assertSame(Color::Black, $game->ownerColor());
+        self::assertNull($game->whiteId());
+        self::assertSame(self::ALICE, $game->blackId());
+        self::assertTrue($game->computerToMove(), 'l’ordinateur a les blancs : il ouvre');
+
+        $game->playComputer($this->rules->moveFromUci($game->position(), 'e2e4'), $this->rules, $this->t0);
+        self::assertFalse($game->computerToMove());
+
+        $game->play(self::ALICE, 'e7e5', $this->rules, $this->at(500));
+        self::assertTrue($game->computerToMove());
+        self::assertSame(['e4', 'e5'], $this->sans($game));
+    }
+
+    public function testOwnerColorIsWhiteInLocalAndDefaultComputerGames(): void
+    {
+        self::assertSame(Color::White, $this->local()->ownerColor());
+        self::assertSame(Color::White, Game::againstComputer('g000000000001', self::ALICE, AiLevel::Club, null, $this->t0)->ownerColor());
+    }
+
     public function testScholarsMateFinishesTheGame(): void
     {
         $game = $this->local();
