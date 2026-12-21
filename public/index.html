@@ -249,6 +249,15 @@
             </select>
             <div class="tiles tiles-seg" data-tiles-for="localMode"></div>
           </div>
+          <div class="choice" id="localColorChoice">
+            <label class="opt" for="localColor">Ta couleur · changer lance une nouvelle partie</label>
+            <select id="localColor" class="visually-hidden">
+              <option value="w" data-tile="Blancs" selected>Blancs</option>
+              <option value="b" data-tile="Noirs">Noirs</option>
+              <option value="random" data-tile="Hasard">Au hasard</option>
+            </select>
+            <div class="tiles tiles-seg" data-tiles-for="localColor"></div>
+          </div>
           <div class="choice">
             <label class="opt" for="localTc">Cadence · changer lance une nouvelle partie</label>
             <select id="localTc" class="visually-hidden">
@@ -272,6 +281,7 @@
       <div class="card">
         <h2 id="localTitle">Contre l'ordinateur</h2>
         <div class="status-line" id="localStatus"></div>
+        <button class="primary" id="btnLocalAgain" hidden>Nouvelle partie</button>
         <div class="captures" style="margin-top:10px">
           <div class="cap-row"><span class="lbl">Blancs</span><span data-cap="w"></span><span class="score" data-score="w"></span></div>
           <div class="cap-row"><span class="lbl">Noirs</span><span data-cap="b"></span><span class="score" data-score="b"></span></div>
@@ -506,8 +516,9 @@
         <h3>Contre l'ordinateur ou à deux</h3>
         <p>Dans <strong>Jouer</strong>, choisis <strong>Contre l'ordinateur</strong> ou <strong>À deux, sur cet
           écran</strong>. À côté de l'échiquier se règlent l'adversaire (deux joueurs, ou l'ordinateur en niveau
-          <em>Débutant</em>, <em>Club</em> ou <em>Maître</em>) et la cadence ; changer l'un ou l'autre lance une
-          nouvelle partie.</p>
+          <em>Débutant</em>, <em>Club</em> ou <em>Maître</em>), ta couleur contre l'ordinateur (<em>Blancs</em>,
+          <em>Noirs</em> ou <em>Au hasard</em> ; avec les Noirs, l'ordinateur joue le premier coup) et la cadence ;
+          changer l'un ou l'autre lance une nouvelle partie.</p>
         <ul>
           <li><strong>↶ Annuler</strong> reprend le dernier coup ; contre l'ordinateur, sa réponse est retirée avec.</li>
           <li><strong>⇅ Retourner</strong> tourne l'échiquier.</li>
@@ -1049,7 +1060,10 @@
     <p id="endText"></p>
     <p class="end-invite" id="endInvite" hidden>Tu joues en invité. Un compte gratuit garde le bilan de tes parties en ligne et ouvre les tournois et l’Académie.
       <button type="button" class="link-btn" id="endRegister">Créer mon compte</button></p>
-    <button class="primary" id="endClose">Fermer</button>
+    <div class="toolbar end-actions">
+      <button class="primary" id="endNew" hidden>Nouvelle partie</button>
+      <button class="primary" id="endClose">Fermer</button>
+    </div>
   </div>
 </div>
 

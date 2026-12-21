@@ -73,7 +73,13 @@ final class GameService
         $aiLevel = $gameMode === GameMode::Computer
             ? AiLevel::tryFrom($level ?? '') ?? throw new ValidationException('Niveau inconnu.')
             : null;
-        $creatorColor = $gameMode === GameMode::Online ? $this->creatorColor($color) : null;
+        // En ligne comme contre l'ordinateur, la couleur absente se tire au sort… sauf contre l'ordinateur, où
+        // l'absence de choix garde les blancs (les clients qui ne connaissent pas ce choix).
+        $creatorColor = match ($gameMode) {
+            GameMode::Online => $this->creatorColor($color),
+            GameMode::Computer => $color === null ? Color::White : $this->creatorColor($color),
+            GameMode::Local => null,
+        };
         $tc = TimeControl::fromArray($timeControl);
         // Après les contrôles de saisie, avant la transaction : une demande invalide ne compte pas.
         [$key, $max, $message] = $gameMode === GameMode::Online
@@ -88,9 +94,13 @@ final class GameService
             $now = $this->clock->now();
             $game = match ($gameMode) {
                 GameMode::Local => Game::local($id, $actor->id, $tc, $now),
-                GameMode::Computer => Game::againstComputer($id, $actor->id, $aiLevel ?? throw new \LogicException('Niveau absent.'), $tc, $now),
-                GameMode::Online => Game::online($id, $actor->id, $creatorColor ?? throw new \LogicException('Couleur absente.'), $tc, $now),
+                GameMode::Computer => Game::againstComputer($id, $actor->id, $aiLevel ?? throw new \LogicException('Niveau absent.'), $tc, $now, $creatorColor),
+                GameMode::Online => Game::online($id, $actor->id, $creatorColor, $tc, $now),
             };
+            // Le propriétaire a les noirs : l'ordinateur ouvre la partie.
+            if ($game->computerToMove()) {
+                $this->computerReplies($game);
+            }
             $this->games->add($game);
 
             return $game;

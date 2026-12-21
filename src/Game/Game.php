@@ -53,13 +53,31 @@ final class Game
     /** Partie locale : le propriétaire tient les deux camps. */
     public static function local(string $id, string $ownerId, ?TimeControl $tc, \DateTimeImmutable $now): self
     {
-        return self::started($id, GameMode::Local, $ownerId, $ownerId, null, $tc, $now);
+        return self::started($id, GameMode::Local, $ownerId, $ownerId, $ownerId, null, $tc, $now);
     }
 
-    /** Partie contre l'ordinateur : le propriétaire a les blancs. */
-    public static function againstComputer(string $id, string $ownerId, AiLevel $level, ?TimeControl $tc, \DateTimeImmutable $now): self
-    {
-        return self::started($id, GameMode::Computer, $ownerId, null, $level, $tc, $now);
+    /**
+     * Partie contre l'ordinateur : le propriétaire prend la couleur choisie (les blancs par défaut) ;
+     * le siège de l'ordinateur reste vide.
+     */
+    public static function againstComputer(
+        string $id,
+        string $ownerId,
+        AiLevel $level,
+        ?TimeControl $tc,
+        \DateTimeImmutable $now,
+        Color $ownerColor = Color::White,
+    ): self {
+        return self::started(
+            $id,
+            GameMode::Computer,
+            $ownerId,
+            $ownerColor === Color::White ? $ownerId : null,
+            $ownerColor === Color::Black ? $ownerId : null,
+            $level,
+            $tc,
+            $now,
+        );
     }
 
     /** Partie en ligne : le créateur prend la couleur choisie et attend un adversaire. */
@@ -279,12 +297,14 @@ final class Game
         if ($userId !== $this->ownerId) {
             throw new ForbiddenException('Tu ne joues pas cette partie.');
         }
-        if ($this->moves === []) {
+        // Contre l'ordinateur avec les noirs, son coup d'ouverture n'est pas un coup du joueur : il reste.
+        $computerOpens = $this->mode === GameMode::Computer && $this->ownerColor() === Color::Black;
+        if (\count($this->moves) <= ($computerOpens ? 1 : 0)) {
             throw new ConflictException('Aucun coup à annuler.');
         }
         $remaining = \array_slice($this->moves, 0, -1);
-        // Nombre de coups impair : les noirs, donc l'ordinateur, auraient le trait.
-        if ($this->mode === GameMode::Computer && \count($remaining) % 2 === 1) {
+        // Si l'ordinateur aurait alors le trait, sa réponse est retirée avec le coup du joueur.
+        if ($this->mode === GameMode::Computer && $this->sideAfter(\count($remaining)) !== $this->ownerColor()) {
             $remaining = \array_slice($remaining, 0, -1);
         }
         $this->replay($remaining, $rules);
@@ -300,7 +320,13 @@ final class Game
     {
         return $this->mode === GameMode::Computer
             && $this->status === GameStatus::Playing
-            && $this->position->sideToMove() === Color::Black;
+            && $this->position->sideToMove() === $this->ownerColor()->opponent();
+    }
+
+    /** Couleur du propriétaire contre l'ordinateur (les blancs si le siège noir est vide) ; les blancs pour une partie locale. */
+    public function ownerColor(): Color
+    {
+        return $this->blackId === $this->ownerId && $this->whiteId !== $this->ownerId ? Color::Black : Color::White;
     }
 
     public function plyCount(): int
@@ -432,6 +458,7 @@ final class Game
         string $id,
         GameMode $mode,
         string $ownerId,
+        ?string $whiteId,
         ?string $blackId,
         ?AiLevel $level,
         ?TimeControl $tc,
@@ -441,7 +468,7 @@ final class Game
             $id,
             $mode,
             $ownerId,
-            $ownerId,
+            $whiteId,
             $blackId,
             $level,
             $tc,
@@ -500,6 +527,12 @@ final class Game
      * Sans coup : temps complets (ou chrono ascendant remis à 0 sans cadence), pendule arrêtée ; sinon les
      * temps du dernier coup restant, le camp au trait partant de $now.
      */
+    /** Camp au trait après $plies demi-coups depuis la position de départ. */
+    private function sideAfter(int $plies): Color
+    {
+        return $plies % 2 === 0 ? Color::White : Color::Black;
+    }
+
     private function clockAfterUndo(\DateTimeImmutable $now): GameClock
     {
         $full = $this->timeControl === null ? GameClock::startCountUp() : GameClock::start($this->timeControl);
