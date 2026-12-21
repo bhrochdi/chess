@@ -176,8 +176,13 @@ async function enterLocal() {
       $('localColor').value = game.yourColor === 'b' ? 'b' : 'w';
       syncChoiceTiles($('localColor'));
     }
-    $('localTc').value = game.tc ? game.tc.base + '|' + game.tc.inc : 'inf';
-    syncChoiceTiles($('localTc'));
+    /* Une cadence retirée de la liste (une ancienne partie à 5 min) laisse le choix tel quel : la partie
+       reprise garde sa pendule, et la prochaine nouvelle partie prendra la cadence affichée. */
+    const tcValue = game.tc ? game.tc.base + '|' + game.tc.inc : 'inf';
+    if (Array.from($('localTc').options).some(o => o.value === tcValue)) {
+      $('localTc').value = tcValue;
+      syncChoiceTiles($('localTc'));
+    }
     adopt(game);
   } catch (e) {
     /* rien de plus : l'échiquier vide reste affiché */
