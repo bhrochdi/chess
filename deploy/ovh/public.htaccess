@@ -9,7 +9,10 @@
     Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
     # HSTS : un an, sur les seules réponses HTTPS (le navigateur l ignore en HTTP). Ni includeSubDomains ni preload.
     Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
-    <FilesMatch "\.(html|js|css)$">
+    <FilesMatch "\.(html|js|css|webmanifest)$">
         Header set Cache-Control "no-cache"
     </FilesMatch>
+</IfModule>
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
 </IfModule>
