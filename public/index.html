@@ -144,6 +144,11 @@
       <!-- Classement Elo et lien vers le classement public (comptes inscrits), rempli par auth.js -->
       <p class="small" id="profileRating" hidden>Classement : <strong id="profileRatingN"></strong> ·
         <a href="#/classement">Voir le classement</a></p>
+      <!-- Courbe du classement Elo (comptes inscrits), dessinée par profile.js à l'ouverture de la page -->
+      <div id="profileElo" hidden>
+        <p class="small" id="profileEloNote"></p>
+        <div id="profileEloChart"></div>
+      </div>
       <!-- Bilan des parties en ligne terminées (comptes inscrits), rempli par auth.js -->
       <div class="profile-stats" id="profileStats" hidden>
         <div class="pstats">
@@ -1123,6 +1128,7 @@
 <script src="js/core/navigation.js"></script>
 <script src="js/core/choice-tiles.js"></script>
 <script src="js/core/sound.js"></script>
+<script src="js/core/rating-chart.js"></script>
 
 <!-- Vue Jouer : contre l'ordinateur, à deux -->
 <script src="js/views/local.js"></script>

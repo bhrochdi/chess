@@ -47,6 +47,8 @@ user_id=$(grep -o '"id":"u[0-9a-f]\{12\}"' <<<"$body" | head -n1 | cut -d'"' -f4
 expect_api 200 /api/auth.php '{"action":"leaderboard"}' "\"pseudo\":\"$user_pseudo\""
 expect_api 200 /api/auth.php "{\"action\":\"profile\",\"id\":\"$user_id\"}" '"rating":1200'
 expect_api 404 /api/auth.php '{"action":"profile","id":"u000000000000"}' 'Utilisateur introuvable.'
+expect_api 200 /api/auth.php "{\"action\":\"ratingHistory\",\"id\":\"$user_id\"}" '"history":{"start":1200,"points":[]}'
+expect_api 404 /api/auth.php '{"action":"ratingHistory","id":"u000000000000"}' 'Utilisateur introuvable.'
 expect_api 200 /api/auth.php '{"action":"updateProfile","bio":"Joueuse du dimanche","avatarUrl":"https://example.org/a.png"}' '"bio":"Joueuse du dimanche"'
 new_session
 expect_api 403 /api/auth.php '{"action":"updateProfile","bio":"x"}' 'Connexion requise.'

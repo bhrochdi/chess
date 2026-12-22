@@ -41,6 +41,16 @@ interface UserRepository
     /** Classements des deux comptes mis à jour ensemble, hors transaction d'écriture d'une partie. */
     public function updateRatings(string $whiteId, int $whiteRating, string $blackId, int $blackRating): void;
 
+    /** Ajoute un point à la courbe Elo du compte : son classement après la partie et la variation. */
+    public function recordRating(string $userId, string $gameId, int $rating, int $delta, \DateTimeImmutable $at): void;
+
+    /**
+     * Les $limit derniers points de la courbe Elo, du plus ancien au plus récent.
+     *
+     * @return list<RatingPoint>
+     */
+    public function ratingHistory(string $userId, int $limit): array;
+
     public function delete(string $id): void;
 
     /** @return list<User> du plus ancien au plus récent */

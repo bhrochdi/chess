@@ -336,6 +336,31 @@ final class AuthService
         return $this->views->users($this->users->topByRating($limit), $viewer);
     }
 
+    /** Nombre de points renvoyés pour la courbe : les parties les plus récentes. */
+    public const RATING_HISTORY_POINTS = 100;
+
+    /**
+     * Courbe Elo d'un compte : `start` est son classement avant le premier point renvoyé, `points` les parties
+     * comptées, de la plus ancienne à la plus récente. Sans partie, `start` est le classement actuel.
+     *
+     * @return array{start: int, points: list<array{game: string, rating: int, delta: int, at: int}>}
+     *
+     * @throws NotFoundException « Utilisateur introuvable. »
+     */
+    public function ratingHistory(string $id): array
+    {
+        $user = $this->users->find($id) ?? throw new NotFoundException('Utilisateur introuvable.');
+        $points = $this->users->ratingHistory($id, self::RATING_HISTORY_POINTS);
+
+        return [
+            'start' => $points === [] ? $user->rating : $points[0]->rating - $points[0]->delta,
+            'points' => array_map(
+                static fn(RatingPoint $p): array => ['game' => $p->gameId, 'rating' => $p->rating, 'delta' => $p->delta, 'at' => Millis::of($p->at)],
+                $points,
+            ),
+        ];
+    }
+
     private function sendConfirmation(User $user): bool
     {
         if ($user->email === null) {

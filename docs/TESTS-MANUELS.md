@@ -189,6 +189,15 @@ tel quel. Aucune réponse 500.
 3. **Bob**, sur la partie terminée (3 s au plus) : le bouton devient **↻ Accepter la revanche**.
    - Attendu : un clic lance la partie ; un troisième compte ne peut pas la rejoindre.
 
+### 3 ter. Courbe Elo
+
+1. Deux comptes **inscrits** (pas invités), sans partie classée : **Mon profil**.
+   - Attendu : « Ta courbe Elo apparaîtra après ta première partie en ligne classée. », pas de dessin.
+2. Jouer trois parties en ligne entre eux (abandon suffit), en alternant le gagnant ; rouvrir **Mon profil**.
+   - Attendu : une courbe de 4 points (départ + 3 parties), points verts après un gain, rouges après une défaite ;
+     survoler un point : « 1216 (+16) · date ».
+3. Une partie contre l'ordinateur ou avec un invité ne change pas la courbe.
+
 ## 4. Salons
 
 1. **Alice** et **Bob** : **Club** → **Salons**, salon « Général ».

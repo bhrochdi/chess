@@ -79,13 +79,13 @@ final class GameTournamentServices implements GameEndListener, PairingGames
         $this->tournaments()->recordGameResult($gameId, $result);
         $snapshot = $this->games()->snapshot($gameId);
         if ($snapshot->mode === GameMode::Online) {
-            $this->ratings()->applyGameResult($snapshot->whiteId, $snapshot->blackId, $result);
+            $this->ratings()->applyGameResult($snapshot->whiteId, $snapshot->blackId, $result, $gameId);
         }
     }
 
     private function ratings(): RatingService
     {
-        return $this->ratings ??= new RatingService(new PdoUserRepository($this->infra->pdo()), $this->infra->transactions());
+        return $this->ratings ??= new RatingService(new PdoUserRepository($this->infra->pdo()), $this->infra->transactions(), $this->infra->clock());
     }
 
     public function create(string $whiteId, string $blackId, ?TimeControl $tc): string
