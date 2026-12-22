@@ -166,11 +166,13 @@ function renderServerSide(rootEl, game) {
 }
 
 /* En relecture (game.replayPly défini), le coup affiché est surligné et onPick(n) reçoit le demi-coup cliqué
-   (n = 1 pour le premier coup). Sinon, le dernier coup est surligné et la liste défile jusqu'en bas. */
+   (n = 1 pour le premier coup). Sinon, le dernier coup est surligné et la liste défile jusqu'en bas.
+   game.marks (facultatif) : annotation de chaque demi-coup (?!, ?, ??) issue de l'analyse. */
 function renderServerMoves(el, game, onPick) {
   const replaying = game.replayPly !== undefined;
   const current = replaying ? game.replayPly - 1 : game.moves.length - 1;
-  const position = [game.id, current, Boolean(onPick), game.moves.join(' ')].join('|');
+  const marks = game.marks || [];
+  const position = [game.id, current, Boolean(onPick), game.moves.join(' '), marks.join(',')].join('|');
   if (el.dataset.position === position) return;
   const follow = !el.children.length || el.scrollHeight - el.scrollTop - el.clientHeight < 28
     || el.dataset.game !== String(game.id);
@@ -189,6 +191,12 @@ function renderServerMoves(el, game, onPick) {
       ply.className = 'ply';
       const san = game.moves[i + j];
       ply.textContent = san ? sanFr(san) : '';
+      if (san && marks[i + j]) {
+        const mark = document.createElement('span');
+        mark.className = 'mk ' + ANALYSIS_MARK_CLASS[marks[i + j]];
+        mark.textContent = marks[i + j];
+        ply.appendChild(mark);
+      }
       if (i + j === current) { ply.classList.add('latest'); currentEl = ply; }
       if (san && onPick) {
         ply.classList.add('pick');

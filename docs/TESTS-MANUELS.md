@@ -212,6 +212,17 @@ tel quel. Aucune réponse 500.
 5. Le lendemain (ou en avançant l'horloge), un autre problème s'affiche ; le résoudre donne 2 jours. Sauter un jour
    remet la série en cours à 0 mais garde la meilleure.
 
+### 3 quinquies. Analyse de partie
+
+1. Terminer une partie (en ligne, ou contre l'ordinateur puis **Analyser la partie**) : la page de la partie montre une
+   carte « Analyse ».
+   - Visiteur sans compte : « Crée un compte ou connecte-toi… », pas de bouton. Plus de 80 demi-coups : « Partie trop longue… ».
+2. **Analyser la partie** : le bouton passe à « Analyse en cours… » puis la courbe, le bilan par camp et les annotations
+   (`?!`, `?`, `??`) de la feuille de partie apparaissent.
+3. Cliquer un point de la courbe : la relecture saute à ce coup, la note dit « perte de n pions ; meilleur coup : … ».
+4. Recharger la page, ou l'ouvrir avec un autre compte : l'analyse est là sans nouveau calcul.
+5. Demander sept analyses de parties différentes en dix minutes : la septième est refusée (« trop d'analyses »).
+
 ## 4. Salons
 
 1. **Alice** et **Bob** : **Club** → **Salons**, salon « Général ».

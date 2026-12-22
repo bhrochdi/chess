@@ -14,6 +14,8 @@
 | `Arbiter`, `Outcome`, `Result`, `EndReason` | Fin de partie : mat, pat, règle des 50 coups, triple répétition, matériel insuffisant. |
 | `SanFormatter` | Notation algébrique abrégée (SAN). |
 | `Ai\MoveChooser`, `Ai\MinimaxChooser` | Choix d'un coup : minimax avec élagage alpha-bêta. |
+| `Ai\PositionSearch` | Recherche alpha-bêta sans bruit : note exacte d'une position (vue des Blancs) et meilleur coup ; sert à l'analyse de partie. |
+| `Ai\GameAnalyzer`, `Ai\MoveVerdict`, `Ai\MoveMark` | Analyse d'une partie : perte de chaque coup par rapport au meilleur coup de même profondeur, et son annotation (`?!` ≥ 100, `?` ≥ 250, `??` ≥ 500 centipions). |
 | `Ai\Evaluator`, `Ai\PieceSquareEvaluator` | Note d'une position : matériel plus tables de cases, repris du moteur JavaScript d'origine. |
 | `Ai\PieceValues` | Interne : valeur des pièces, partagée par l'évaluation et l'ordre des captures. |
 | `Ai\RandomSource`, `Ai\SystemRandom` | Source d'aléa injectée et son implémentation système. |

@@ -138,7 +138,7 @@ Toutes les ressources suivent les mêmes règles.
 
 1. Un point d'entrée par ressource : `api/games.php`, `rooms.php`,
    `direct-messages.php`, `game-comments.php`, `tournaments.php`, `auth.php`,
-   `admin.php`, `academy.php`, `contact.php`. Le
+   `admin.php`, `academy.php`, `contact.php`, `analysis.php`. Le
    fichier construit le graphe d'objets et passe `(new <Ressource>Controller(...))->routes()`
    à `HttpKernel::serve`. Le contrôleur est dans
    `src/Infra/Http/Api/<Ressource>Controller.php` : il associe chaque action à

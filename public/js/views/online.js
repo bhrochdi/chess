@@ -14,7 +14,11 @@ const viewerId = () => (currentUser ? currentUser.id : null);
 
 const stillOpen = page => !!page && page === onlinePage && page.viewer === viewerId();
 const isMyTurn = () => !!OR && OR.status === 'playing' && OR.legalMoves.length > 0;
-const playerNames = () => ({ w: OR.white ? OR.white.pseudo : '— attente —', b: OR.black ? OR.black.pseudo : '— attente —' });
+/* Contre l'ordinateur, le siège sans compte est l'ordinateur ; en ligne, c'est un siège encore libre. */
+const playerNames = () => {
+  const empty = OR.mode === 'ai' ? 'Ordinateur' : '— attente —';
+  return { w: OR.white ? OR.white.pseudo : empty, b: OR.black ? OR.black.pseudo : empty };
+};
 
 /* Relecture d'une partie terminée : positions reçues du serveur (api games/replay) et demi-coup affiché. */
 let replayFrames = null;    // { id, frames } de la partie affichée, null tant qu'elles ne sont pas chargées
@@ -90,6 +94,7 @@ function openOnlineGame(id) {
   replayLoading = null;
   OR = null;
   replayFrames = null;
+  resetAnalysis();
   lastChatId = null;
   $('gameChatLog').innerHTML = '';
   $('onlineLoading').hidden = false;
@@ -196,11 +201,14 @@ function renderOnline() {
   if (!OR) return;
   if (OR.status === 'finished' && !replaying()) loadReplay(OR.id);
   const shown = shownGame();
+  const marks = analysisMarks(analysisOf(OR.id));
+  if (marks.length) shown.marks = marks;
   onlineBoard.render();
   renderServerSide($('view-online'), shown);
   renderServerMoves($('onlineMoves'), shown, replaying() ? n => goReplay(n) : null);
   renderServerClocks($('onlineClocks'), shown, playerNames(), orReceivedAt);
   renderReplayBar();
+  renderAnalysis();
   const names = playerNames();
   $('onlineTitle').textContent = names.w + ' vs ' + names.b + ' — ' + tcText(OR.tc);
   const st = $('onlineStatus');
@@ -282,6 +290,92 @@ function renderReplayBar() {
   $('replayFirst').disabled = $('replayPrev').disabled = replayPly === 0;
   $('replayNext').disabled = $('replayLast').disabled = replayPly === last;
 }
+
+/* -------- Analyse (api/analysis.php) : lue dès la fin de partie, calculée à la demande -------- */
+const ANALYSIS_LOADING_ERROR = 'Analyse indisponible pour le moment.';
+let analysisState = null;   // { id, data (null tant qu'elle n'est pas faite), loading, error }
+
+const analysisOf = id => (analysisState && analysisState.id === id ? analysisState.data : null);
+function resetAnalysis() { analysisState = null; }
+
+/* shownGame() peut être la partie elle-même : les annotations vont sur une copie. */
+function renderAnalysis() {
+  const box = $('analysisBox');
+  const show = OR.status === 'finished' && OR.moves.length > 0;
+  box.hidden = !show;
+  if (!show) return;
+  if (!analysisState || analysisState.id !== OR.id) {
+    analysisState = { id: OR.id, data: null, loading: false, error: '', fetched: false };
+  }
+  const st = analysisState;
+  if (!st.fetched) { st.fetched = true; loadAnalysis(OR.id); }
+  const tooLong = OR.moves.length > ANALYSIS_MAX_PLIES;
+  const canRun = !st.data && !tooLong && isRegistered();
+  $('btnAnalyse').hidden = !canRun;
+  $('btnAnalyse').disabled = st.loading;
+  $('btnAnalyse').textContent = st.loading ? 'Analyse en cours…' : 'Analyser la partie';
+  $('analysisHint').textContent = st.error || (st.data ? ''
+    : tooLong ? 'Partie trop longue pour l’analyse (' + ANALYSIS_MAX_PLIES + ' demi-coups au plus).'
+    : !isRegistered() ? 'Crée un compte ou connecte-toi pour demander l’analyse de cette partie.'
+    : 'L’ordinateur note chaque coup et signale les imprécisions, erreurs et gaffes.');
+  $('analysisResult').hidden = !st.data;
+  if (!st.data) return;
+  const chart = $('analysisChart');
+  if (chart.dataset.id !== OR.id) {
+    chart.dataset.id = OR.id;
+    chart.innerHTML = analysisChartSvg(st.data, 300, 90);
+  }
+  const names = playerNames();
+  const note = analysisNote(st.data, replaying() ? replayPly : OR.moves.length);
+  $('analysisNote').textContent = !note ? 'Choisis un coup dans la feuille de partie pour lire l’avis de l’ordinateur.'
+    : sanFr(note.san) + (note.mark ? ' ' + note.mark : '') + ' — ' + (note.mark
+      ? 'perte de ' + formatPawns(note.loss) + (note.loss >= 200 ? ' pions' : ' pion') + (note.best ? ' ; meilleur coup : ' + sanFr(note.best) : '')
+      : 'coup correct');
+  const rows = [
+    analysisSummaryRow(names.w, st.data.summary.w),
+    analysisSummaryRow(names.b, st.data.summary.b)
+  ];
+  $('analysisSummary').innerHTML = '<tr><th></th><th>Écart moyen</th><th>?!</th><th>?</th><th>??</th></tr>' +
+    rows.map(r => '<tr><th>' + esc(r.label) + '</th><td>' + esc(r.average) + ' pion</td><td>' + r.inaccuracies +
+      '</td><td>' + r.mistakes + '</td><td>' + r.blunders + '</td></tr>').join('');
+}
+
+async function loadAnalysis(id) {
+  const page = onlinePage;
+  try {
+    const { analysis } = await api('analysis', 'get', { id });
+    if (!stillOpen(page) || !analysisState || analysisState.id !== id) return;
+    analysisState.data = analysis;
+  } catch (e) { /* la feuille de partie reste lisible ; le bouton propose de réessayer */ }
+  if (stillOpen(page) && OR) renderOnline();
+}
+
+async function runAnalysis() {
+  const st = analysisState;
+  if (!OR || !st || st.loading) return;
+  const page = onlinePage, id = OR.id;
+  st.loading = true; st.error = '';
+  renderOnline();
+  try {
+    const { analysis } = await api('analysis', 'run', { id });
+    if (stillOpen(page) && analysisState === st) st.data = analysis;
+  } catch (e) {
+    if (analysisState === st) st.error = e.message || ANALYSIS_LOADING_ERROR;
+  } finally {
+    if (analysisState === st) st.loading = false;
+    if (stillOpen(page) && OR) renderOnline();
+  }
+}
+
+$('btnAnalyse').addEventListener('click', runAnalysis);
+$('analysisChart').addEventListener('click', e => {
+  const dot = e.target.closest && e.target.closest('[data-ply]');
+  if (dot) goReplay(+dot.dataset.ply);
+});
+$('analysisChart').addEventListener('keydown', e => {
+  const dot = e.target.closest && e.target.closest('[data-ply]');
+  if (dot && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); goReplay(+dot.dataset.ply); }
+});
 
 $('replayFirst').addEventListener('click', () => goReplay(0));
 $('replayPrev').addEventListener('click', () => goReplay(replayPly - 1));

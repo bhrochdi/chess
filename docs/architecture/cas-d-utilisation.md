@@ -19,6 +19,7 @@ flowchart LR
     J --> UC7["UC7 Participer à un tournoi"]
     J --> UC11["UC11 Suivre une leçon de l'Académie"]
     I --> UC14["UC14 Résoudre le problème du jour"]
+    I --> UC15["UC15 Analyser une partie terminée"]
     A --> UC8["UC8 Organiser un tournoi"]
     A --> UC10["UC10 Administrer le club"]
 ```
@@ -378,3 +379,22 @@ résolution compte une fois par jour ; un invité, un visiteur ou un compte susp
 **Code :** `src/Puzzle/`, `src/Infra/Puzzle/`, `api/puzzles.php` ; `public/js/views/puzzle.js`.
 
 **Détail :** [Problème du jour](probleme-du-jour.md).
+
+## UC15 — Analyser une partie terminée
+
+**Acteur :** tout visiteur lit une analyse déjà faite ; un compte actif la demande. **Vue :** page de la partie
+(`#/partie/<id>`), carte « Analyse » ; bouton « Analyser la partie » à la fin d'une partie contre l'ordinateur.
+
+Le bouton lance le calcul. La feuille de partie montre alors les coups annotés `?!`, `?` et `??`, une courbe de l'avantage
+dont chaque point annoté ramène à la position, le meilleur coup à la place de chaque erreur, et le bilan de chaque camp.
+
+**Pourquoi :** comprendre où une partie a basculé sans quitter le club ni sortir la partie.
+
+**Garanties du serveur :** parties terminées de 80 demi-coups au plus ; calcul réservé aux comptes actifs, 6 par 10 minutes ;
+un seul calcul par partie, relu ensuite sans coût ; une partie contre l'ordinateur ne s'analyse que par son propriétaire.
+
+**Code :** `src/Chess/Ai/GameAnalyzer.php`, `src/Game/GameAnalysisService.php`, `src/Infra/Analysis/`, `api/analysis.php` ;
+`public/js/core/analysis.js`, `public/js/views/online.js`.
+
+**Détail :** [Parties](parties.md#analyse-de-partie-apianalysisphp).
+

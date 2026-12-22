@@ -328,6 +328,7 @@
         <h2 id="localTitle">Contre l'ordinateur</h2>
         <div class="status-line" id="localStatus"></div>
         <button class="primary" id="btnLocalAgain" hidden>Nouvelle partie</button>
+        <button id="btnLocalAnalyse" hidden>Analyser la partie</button>
         <div class="captures" style="margin-top:10px">
           <div class="cap-row"><span class="lbl">Blancs</span><span data-cap="w"></span><span class="score" data-score="w"></span></div>
           <div class="cap-row"><span class="lbl">Noirs</span><span data-cap="b"></span><span class="score" data-score="b"></span></div>
@@ -392,6 +393,17 @@
           <span class="small" id="replayPos" aria-live="polite"></span>
           <button type="button" id="replayNext" title="Coup suivant (→)" aria-label="Coup suivant">▶</button>
           <button type="button" id="replayLast" title="Position finale" aria-label="Position finale">⏭</button>
+        </div>
+      </div>
+      <div class="card analysis" id="analysisBox" hidden>
+        <h2>Analyse</h2>
+        <p class="small" id="analysisHint"></p>
+        <button class="primary" id="btnAnalyse" hidden>Analyser la partie</button>
+        <div id="analysisResult" hidden>
+          <div class="an-chart" id="analysisChart"></div>
+          <p class="an-note" id="analysisNote" aria-live="polite"></p>
+          <table class="an-summary" id="analysisSummary"></table>
+          <p class="small">Avis rapide de l’ordinateur (réflexion courte, sans prolongement des captures) : à prendre comme une indication.</p>
         </div>
       </div>
       <div class="card chatbox" style="min-height:240px">
@@ -1162,6 +1174,7 @@
 <script src="js/core/api.js"></script>
 <script src="js/core/fen.js"></script>
 <script src="js/core/game-state.js"></script>
+<script src="js/core/analysis.js"></script>
 <script src="js/core/server-board.js"></script>
 <script src="js/core/mini-board.js"></script>
 <script src="js/core/lesson-ring.js"></script>
