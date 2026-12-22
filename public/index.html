@@ -211,6 +211,14 @@
           </select>
           <div class="tiles tiles-pill" data-tiles-for="newColor"></div>
         </div>
+        <div class="choice">
+          <label class="opt" for="newVariant">Variante</label>
+          <select id="newVariant" class="visually-hidden">
+            <option value="standard" data-tile="Classique" selected>Échecs classiques</option>
+            <option value="chess960" data-tile="Échecs960" data-tile-sub="position tirée au sort">Échecs960 (Fischer)</option>
+          </select>
+          <div class="tiles tiles-pill" data-tiles-for="newVariant"></div>
+        </div>
         <button class="primary" id="btnCreateGame">Créer et attendre un adversaire</button>
       </div>
     </div>
@@ -257,6 +265,14 @@
               <option value="random" data-tile="Hasard">Au hasard</option>
             </select>
             <div class="tiles tiles-seg" data-tiles-for="localColor"></div>
+          </div>
+          <div class="choice" id="localVariantChoice">
+            <label class="opt" for="localVariant">Variante · changer lance une nouvelle partie</label>
+            <select id="localVariant" class="visually-hidden">
+              <option value="standard" data-tile="Classique" selected>Échecs classiques</option>
+              <option value="chess960" data-tile="Échecs960" data-tile-sub="position tirée au sort">Échecs960 (Fischer)</option>
+            </select>
+            <div class="tiles tiles-seg" data-tiles-for="localVariant"></div>
           </div>
           <div class="choice">
             <label class="opt" for="localTc">Cadence · changer lance une nouvelle partie</label>

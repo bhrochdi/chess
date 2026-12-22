@@ -5,6 +5,8 @@
 ============================================================ */
 const AI_LEVEL_NAMES = { 'ai-2': 'débutant', 'ai-3': 'club', 'ai-4': 'maître' };
 const tcText = tc => tc ? (tc.base / 60) + ' min' + (tc.inc ? ' + ' + tc.inc + ' s' : '') : 'sans pendule';
+/* « , Échecs960 » après la cadence d'une partie d'échecs960 ; rien aux échecs classiques. */
+const variantTag = g => g.variant === 'chess960' ? ', Échecs960' : '';
 
 defineRoute('jouer', ([mode]) => {
   if (mode === 'ordinateur') showLocal('ai');
@@ -42,18 +44,18 @@ function resumeItem(g) {
   let html, path, label = 'Reprendre';
   if (g.mode === 'ai') {
     html = '<strong>Contre l’ordinateur</strong> <span class="small">— niveau ' + esc(AI_LEVEL_NAMES[g.level] || '?') +
-      ', ' + tcText(g.tc) + '</span>';
+      ', ' + tcText(g.tc) + variantTag(g) + '</span>';
     path = '/jouer/ordinateur';
   } else if (g.mode === 'local') {
-    html = '<strong>À deux, sur cet écran</strong> <span class="small">— ' + tcText(g.tc) + '</span>';
+    html = '<strong>À deux, sur cet écran</strong> <span class="small">— ' + tcText(g.tc) + variantTag(g) + '</span>';
     path = '/jouer/a-deux';
   } else if (g.status === 'open') {
-    html = '<strong>Ton défi</strong> <span class="small">— ' + tcText(g.tc) + ', en attente d’un adversaire</span>';
+    html = '<strong>Ton défi</strong> <span class="small">— ' + tcText(g.tc) + variantTag(g) + ', en attente d’un adversaire</span>';
     path = '/partie/' + encodeURIComponent(g.id);
     label = 'Ouvrir';
   } else {
     const opponent = g.white && g.white.id === meId ? g.black : g.white;
-    html = 'Contre <strong>' + esc(opponent ? opponent.pseudo : '?') + '</strong> <span class="small">— ' + tcText(g.tc) + '</span>';
+    html = 'Contre <strong>' + esc(opponent ? opponent.pseudo : '?') + '</strong> <span class="small">— ' + tcText(g.tc) + variantTag(g) + '</span>';
     path = '/partie/' + encodeURIComponent(g.id);
   }
   const item = document.createElement('div');
@@ -83,7 +85,7 @@ async function refreshGames() {
       const item = document.createElement('div');
       item.className = 'item';
       item.innerHTML = '<span><strong>' + esc(g.white.pseudo) + '</strong> vs <strong>' + esc(g.black.pseudo) +
-        '</strong> <span class="small">— ' + tcText(g.tc) + '</span></span>';
+        '</strong> <span class="small">— ' + tcText(g.tc) + variantTag(g) + '</span></span>';
       const b = document.createElement('button');
       b.textContent = mine ? 'Reprendre' : 'Regarder';
       b.addEventListener('click', () => enterOnlineGame(g.id));
@@ -98,7 +100,7 @@ function openGameItem(g, mine) {
   const item = document.createElement('div');
   item.className = 'item';
   const creator = (g.white || g.black).pseudo;
-  item.innerHTML = '<span><strong>' + esc(creator) + '</strong> <span class="small">— ' + tcText(g.tc) + '</span></span>';
+  item.innerHTML = '<span><strong>' + esc(creator) + '</strong> <span class="small">— ' + tcText(g.tc) + variantTag(g) + '</span></span>';
   const b = document.createElement('button');
   if (!mine) {
     b.className = 'primary';
@@ -127,7 +129,7 @@ $('btnCreateGame').addEventListener('click', async () => {
   const tcv = $('newTc').value;
   const tc = tcv === 'inf' ? null : { base: +tcv.split('|')[0], inc: +tcv.split('|')[1] };
   try {
-    const { game } = await api('games', 'create', { mode: 'online', tc, color: $('newColor').value });
+    const { game } = await api('games', 'create', { mode: 'online', tc, color: $('newColor').value, variant: $('newVariant').value });
     enterOnlineGame(game.id);
   } catch (e) { notifyClub(e.message); }
 });

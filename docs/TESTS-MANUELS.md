@@ -200,6 +200,14 @@ tel quel. Aucune réponse 500.
 4. Recharger la page, ou l'ouvrir avec un autre compte : l'analyse est là sans nouveau calcul.
 5. Demander sept analyses de parties différentes en dix minutes : la septième est refusée (« trop d'analyses »).
 
+### 3 sexies. Échecs960
+
+1. Jouer › Contre l'ordinateur : choisir la variante **Échecs960** (nouvelle partie). La première rangée est mélangée ; les deux camps sont identiques.
+2. Défier en ligne avec la même variante : le défi s'affiche avec « Échecs960 » dans la liste ; la revanche garde la position.
+3. Quand c'est possible, sélectionner le roi : la tour et la case d'arrivée du roque sont marquées ; cliquer l'une ou l'autre roque.
+4. Export PGN : les en-têtes `Variant`, `SetUp` et `FEN` sont présents. Relecture et analyse partent de la bonne position.
+5. À deux sur un écran : pas de choix de variante.
+
 ## 4. Salons
 
 1. **Alice** et **Bob** : **Club** → **Salons**, salon « Général ».
