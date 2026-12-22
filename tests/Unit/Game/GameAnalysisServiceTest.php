@@ -85,6 +85,32 @@ final class GameAnalysisServiceTest extends TestCase
         self::assertSame($analysis, $this->analysis->find($id));
     }
 
+    public function testAnalysesAChess960GameFromItsStartPositionCastlingIncluded(): void
+    {
+        $game = \LeCercle\Game\Game::online(
+            'g960000000001',
+            self::ALICE,
+            \LeCercle\Chess\Color::White,
+            null,
+            $this->t0,
+            null,
+            null,
+            '4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1',
+        );
+        $game->join(self::BOB, $this->t0);
+        $game->play(self::ALICE, 'e1h1', $this->rules, $this->t0);
+        $game->play(self::BOB, 'e8e7', $this->rules, $this->t0);
+        $game->resign(self::BOB, $this->t0);
+        $this->games->add($game);
+        $this->as(self::ALICE);
+
+        $analysis = $this->analysis->analyze('g960000000001');
+
+        self::assertCount(2, $analysis['plies']);
+        self::assertSame('e1h1', $analysis['plies'][0]['uci']);
+        self::assertSame('O-O', $analysis['plies'][0]['san']);
+    }
+
     public function testBlackBlundersAreAnnotatedWithTheBetterMove(): void
     {
         $id = $this->finishedScholarsMate();

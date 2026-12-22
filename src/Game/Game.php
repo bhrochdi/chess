@@ -48,6 +48,7 @@ final class Game
         private \DateTimeImmutable $updatedAt,
         private readonly ?string $rematchOf = null,
         private readonly ?string $invitedId = null,
+        private readonly ?string $startFen = null,
     ) {
         $this->resetBoard();
     }
@@ -69,6 +70,7 @@ final class Game
         ?TimeControl $tc,
         \DateTimeImmutable $now,
         Color $ownerColor = Color::White,
+        ?string $startFen = null,
     ): self {
         return self::started(
             $id,
@@ -79,6 +81,7 @@ final class Game
             $level,
             $tc,
             $now,
+            $startFen,
         );
     }
 
@@ -91,6 +94,7 @@ final class Game
         \DateTimeImmutable $now,
         ?string $rematchOf = null,
         ?string $invitedId = null,
+        ?string $startFen = null,
     ): self {
         return new self(
             $id,
@@ -109,6 +113,7 @@ final class Game
             $now,
             $rematchOf,
             $invitedId,
+            $startFen,
         );
     }
 
@@ -153,6 +158,7 @@ final class Game
             $s->updatedAt,
             $s->rematchOf,
             $s->invitedId,
+            $s->startFen,
         );
         $game->replay($s->moves, $rules);
 
@@ -179,7 +185,19 @@ final class Game
             $this->updatedAt,
             $this->rematchOf,
             $this->invitedId,
+            $this->startFen,
         );
+    }
+
+    /** Position de départ d'une partie d'échecs960 (FEN) ; null aux échecs classiques. */
+    public function startFen(): ?string
+    {
+        return $this->startFen;
+    }
+
+    public function isChess960(): bool
+    {
+        return $this->startFen !== null;
     }
 
     /** @return list<Color> */
@@ -493,6 +511,7 @@ final class Game
         ?AiLevel $level,
         ?TimeControl $tc,
         \DateTimeImmutable $now,
+        ?string $startFen = null,
     ): self {
         return new self(
             $id,
@@ -509,6 +528,9 @@ final class Game
             null,
             $now,
             $now,
+            null,
+            null,
+            $startFen,
         );
     }
 
@@ -611,10 +633,10 @@ final class Game
         }
     }
 
-    /** Position initiale, sans prise, la clé de la position initiale comptant pour la répétition. */
+    /** Position initiale (celle des échecs960 de la partie, le cas échéant), sans prise, sa clé comptant pour la répétition. */
     private function resetBoard(): void
     {
-        $this->position = Position::initial();
+        $this->position = $this->startFen === null ? Position::initial() : Position::fromFen($this->startFen, true);
         $this->repetitionKeys = [$this->position->repetitionKey()];
         $this->captured = [Color::White->value => [], Color::Black->value => []];
     }

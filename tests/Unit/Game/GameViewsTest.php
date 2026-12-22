@@ -80,7 +80,7 @@ final class GameViewsTest extends TestCase
         $view = $this->views()->game($this->onlineAfterE4(), $this->bob, $this->at(2500));
 
         self::assertSame(
-            ['id', 'mode', 'status', 'level', 'white', 'black', 'tc', 'fen', 'turn', 'moves', 'lastMove', 'legalMoves',
+            ['id', 'mode', 'status', 'level', 'variant', 'white', 'black', 'tc', 'fen', 'turn', 'moves', 'lastMove', 'legalMoves',
                 'inCheck', 'captured', 'clock', 'drawOffer', 'result', 'reason', 'yourColor', 'createdAt', 'updatedAt', 'rematch', 'version'],
             array_keys($view),
         );
@@ -267,7 +267,7 @@ final class GameViewsTest extends TestCase
         $list = $views->summaries([GameSummary::of($online), GameSummary::of($local)]);
 
         self::assertSame(
-            ['id', 'mode', 'status', 'white', 'black', 'level', 'tc', 'result', 'reason', 'updatedAt'],
+            ['id', 'mode', 'status', 'white', 'black', 'level', 'tc', 'result', 'reason', 'updatedAt', 'variant'],
             array_keys($list[0]),
         );
         self::assertSame('g000000000001', $list[0]['id']);

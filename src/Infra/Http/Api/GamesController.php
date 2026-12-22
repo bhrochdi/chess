@@ -22,6 +22,7 @@ final class GamesController
                 $r->optionalString('level'),
                 $r->optionalArray('tc'),
                 $r->optionalString('color'),
+                $r->optionalString('variant'),
             )),
             'join' => fn(JsonRequest $r): JsonResponse => $this->game($this->games->join($r->string('id'))),
             'rematch' => fn(JsonRequest $r): JsonResponse => $this->game($this->games->rematch($r->string('id'))),

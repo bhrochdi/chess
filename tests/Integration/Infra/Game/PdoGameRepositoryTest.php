@@ -49,6 +49,29 @@ final class PdoGameRepositoryTest extends DatabaseTestCase
         return Game::online($id, $creator, Color::White, $tc, $now);
     }
 
+    public function testChess960StartPositionIsStoredAndReplayed(): void
+    {
+        $fen = '4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1';
+        $game = Game::online('g960', 'alice', Color::White, null, self::t0(), null, null, $fen);
+        $game->join('bob', self::t0());
+        $game->play('alice', 'e1h1', $this->rules, self::t0()->modify('+1 second'));
+        $this->repo->add($game);
+
+        $loaded = $this->repo->get('g960');
+
+        self::assertSame($fen, $loaded->startFen());
+        self::assertSame('4k3/8/8/8/8/8/8/R4RK1 b - - 1 1', $loaded->position()->toFen());
+        self::assertTrue($this->repo->all(10)[0]->chess960);
+    }
+
+    public function testStandardGameHasNoStartFen(): void
+    {
+        $this->repo->add($this->onlineGame('gstd', 'alice', self::t0()));
+
+        self::assertNull($this->repo->get('gstd')->startFen());
+        self::assertFalse($this->repo->all(10)[0]->chess960);
+    }
+
     /** Partie en ligne jouée : alice (blancs) contre bob, quatre coups, une seconde et demie entre chaque. */
     private function playedOnlineGame(string $id): Game
     {

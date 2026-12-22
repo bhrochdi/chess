@@ -27,7 +27,7 @@ use LeCercle\Shared\TimeControl;
 final class PdoGameRepository implements GameRepository
 {
     private const COLUMNS = 'id, mode, status, owner_id, white_id, black_id, ai_level, tc_base, tc_inc, white_ms, black_ms,'
-        . ' clock_running, clock_since, draw_offer, result, reason, created_at, updated_at, rematch_of, invited_id';
+        . ' clock_running, clock_since, draw_offer, result, reason, created_at, updated_at, rematch_of, invited_id, start_fen';
 
     public function __construct(private readonly \PDO $pdo, private readonly ChessRules $rules) {}
 
@@ -40,7 +40,7 @@ final class PdoGameRepository implements GameRepository
     {
         $s = $game->snapshot();
         $stmt = $this->pdo->prepare(
-            'INSERT INTO games (' . self::COLUMNS . ') VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO games (' . self::COLUMNS . ') VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         );
         $stmt->execute([
             $s->id,
@@ -63,6 +63,7 @@ final class PdoGameRepository implements GameRepository
             SqlTime::format($s->updatedAt),
             $s->rematchOf,
             $s->invitedId,
+            $s->startFen,
         ]);
         $this->insertMoves($s->id, $s->moves, 0);
     }
@@ -264,6 +265,7 @@ final class PdoGameRepository implements GameRepository
             SqlTime::parse((string) $row['updated_at']),
             $row['rematch_of'] === null ? null : (string) $row['rematch_of'],
             $row['invited_id'] === null ? null : (string) $row['invited_id'],
+            $row['start_fen'] === null ? null : (string) $row['start_fen'],
         );
     }
 
@@ -339,6 +341,7 @@ final class PdoGameRepository implements GameRepository
                 $snapshot->result,
                 $snapshot->reason,
                 $snapshot->updatedAt,
+                $snapshot->startFen !== null,
             );
         }
 

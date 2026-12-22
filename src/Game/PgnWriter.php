@@ -17,6 +17,7 @@ final class PgnWriter
         string $black,
         string $result,
         array $sanMoves,
+        ?string $startFen = null,
     ): string {
         $pgn = $this->header('Event', $event)
             . $this->header('Site', 'Le Cercle')
@@ -24,6 +25,7 @@ final class PgnWriter
             . $this->header('White', $white)
             . $this->header('Black', $black)
             . $this->header('Result', $result)
+            . ($startFen === null ? '' : $this->header('Variant', 'Chess960') . $this->header('SetUp', '1') . $this->header('FEN', $startFen))
             . "\n";
 
         $line = '';
