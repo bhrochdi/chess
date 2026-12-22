@@ -110,6 +110,12 @@
       <div class="list" id="resumeList"></div>
     </div>
 
+    <!-- Problème du jour : un mat en 2 pour tous (views/puzzle.js) -->
+    <a class="card puzzle-teaser" href="#/probleme" id="puzzleTeaser">
+      <strong>Problème du jour</strong>
+      <span class="small" id="puzzleTeaserText">Un mat en 2 à trouver. Reviens chaque jour pour garder ta série.</span>
+    </a>
+
     <section aria-labelledby="playNewTitle">
       <h2 class="section-title" id="playNewTitle">Nouvelle partie</h2>
       <div class="play-tiles">
@@ -136,6 +142,37 @@
 </div>
 
 <!-- ================= MON PROFIL (#/profil) : menu du compte ================= -->
+<!-- ============================================================
+     PROBLÈME DU JOUR : #/probleme, rempli par views/puzzle.js
+============================================================ -->
+<div class="view" id="view-probleme" data-title="Problème du jour" data-nav="jouer">
+  <div class="game-layout">
+    <div class="board-col">
+      <div class="board-wrap">
+        <div class="board-frame">
+          <div class="ranks"></div>
+          <div class="board" id="puzzleBoard" role="group" aria-label="Échiquier du problème du jour"></div>
+          <div></div>
+          <div class="files"></div>
+        </div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card puzzle-card">
+        <h2>Problème du jour</h2>
+        <p class="status-line" id="puzzleGoal"></p>
+        <p class="status-line" id="puzzleStatus" role="status"></p>
+        <div class="toolbar">
+          <button class="primary" id="puzzleRetry" hidden>Réessayer</button>
+          <button id="puzzleSolution">Voir la solution</button>
+        </div>
+        <p class="small" id="puzzleStreak"></p>
+        <p class="small" id="puzzleSignup" hidden>Crée un compte pour garder ta série de jours résolus.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="view" id="view-profile" data-title="Mon profil">
   <div class="profile-wrap">
     <div class="card profile-card" id="profileCard">
@@ -1144,6 +1181,7 @@
 <!-- Vues Jouer (accueil, en ligne) et Regarder -->
 <script src="js/views/play.js"></script>
 <script src="js/views/watch.js"></script>
+<script src="js/views/puzzle.js"></script>
 
 <!-- Noyau partagé -->
 <script src="js/core/chat-log.js"></script>

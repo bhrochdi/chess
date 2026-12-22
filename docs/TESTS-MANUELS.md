@@ -198,6 +198,20 @@ tel quel. Aucune réponse 500.
      survoler un point : « 1216 (+16) · date ».
 3. Une partie contre l'ordinateur ou avec un invité ne change pas la courbe.
 
+### 3 quater. Problème du jour
+
+1. Sans compte, ouvrir l'accueil : la carte **Problème du jour** mène à `#/probleme`.
+   - Attendu : une position, « Les Blancs (ou Noirs) jouent et font mat en 2 coups. », échiquier orienté pour le camp
+     qui joue ; « Crée un compte pour garder ta série ».
+2. Jouer un coup qui ne force pas le mat.
+   - Attendu : « Ce n'est pas ça… » et retour à la position de départ.
+3. **Voir la solution**, puis jouer le coup clé.
+   - Attendu : la solution s'affiche en notation française (Cf3, Dxh7#) ; le coup clé est suivi de la réponse de
+     l'adversaire, puis le mat affiche « Mat ! Problème résolu. ».
+4. Avec un compte inscrit, résoudre : « Série en cours : 1 jour » ; recharger : « Déjà résolu aujourd'hui ».
+5. Le lendemain (ou en avançant l'horloge), un autre problème s'affiche ; le résoudre donne 2 jours. Sauter un jour
+   remet la série en cours à 0 mais garde la meilleure.
+
 ## 4. Salons
 
 1. **Alice** et **Bob** : **Club** → **Salons**, salon « Général ».

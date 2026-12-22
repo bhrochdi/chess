@@ -11,6 +11,7 @@ src/
   Chat/        salons, messages privés, commentaires de partie
   Tournament/  appariements, classements, cycle de vie d'un tournoi
   Academy/     leçons de l'Académie et progression des membres
+  Puzzle/      problème du jour : solveur de mat, jour courant, série des comptes inscrits
   User/        comptes, connexion, invités, présence, administration des comptes
   Admin/       journal et tableau de bord (lecture)
   Contact/     formulaire de contact, envoyé par e-mail
@@ -31,6 +32,7 @@ flowchart TB
         CHAT[Chat]
         TOUR[Tournament]
         ACAD[Academy]
+        PUZ[Puzzle]
         USER[User]
         ADMIN[Admin]
     end
@@ -86,7 +88,7 @@ sequenceDiagram
 ## Règles de dépendance
 
 - `Chess` ne dépend de rien.
-- Un module (`Game`, `Chat`, `Tournament`, `Academy`, `User`, `Admin`) ne référence que
+- Un module (`Game`, `Chat`, `Tournament`, `Academy`, `Puzzle`, `User`, `Admin`) ne référence que
   `Chess`, `Shared` et lui-même ; `tests/Unit/ArchitectureTest` le vérifie. Il
   n'appelle jamais directement PDO, `$_SESSION`, `time()` ou `random_int()` :
   il passe par des ports (`Clock`, `RandomSource`, `*Repository`…).
