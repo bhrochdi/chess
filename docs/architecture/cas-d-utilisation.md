@@ -78,8 +78,15 @@ mélangent pas. La pendule est calculée à partir de l'heure du serveur ; la ch
 du drapeau est constatée à la première lecture qui suit, même si le joueur fautif
 a fermé sa page.
 
+**Application installable et alerte « à ton tour » :** le site se propose à
+l'installation (`manifest.webmanifest`, `sw.js`). Une cloche dans la barre
+supérieure active une notification quand l'adversaire a joué et que l'onglet est
+masqué ; elle ne prévient que pour la partie ouverte, tant que l'onglet ou
+l'application reste ouvert (pas de serveur de notifications). Détail :
+[Pages publiques](pages-publiques.md#application-installable).
+
 **Code :** `src/Game/`, `api/games.php` ; `public/js/views/home.js` (salon
-d'attente), `public/js/views/online.js`.
+d'attente), `public/js/views/online.js`, `public/js/core/pwa.js`.
 
 **Détail :** [Parties](parties.md).
 
