@@ -18,6 +18,7 @@ flowchart LR
     I --> UC6["UC6 Commenter une partie"]
     J --> UC7["UC7 Participer à un tournoi"]
     J --> UC11["UC11 Suivre une leçon de l'Académie"]
+    I --> UC14["UC14 Résoudre le problème du jour"]
     I --> UC15["UC15 Analyser une partie terminée"]
     A --> UC8["UC8 Organiser un tournoi"]
     A --> UC10["UC10 Administrer le club"]
@@ -79,8 +80,15 @@ mélangent pas. La pendule est calculée à partir de l'heure du serveur ; la ch
 du drapeau est constatée à la première lecture qui suit, même si le joueur fautif
 a fermé sa page.
 
+**Application installable et alerte « à ton tour » :** le site se propose à
+l'installation (`manifest.webmanifest`, `sw.js`). Une cloche dans la barre
+supérieure active une notification quand l'adversaire a joué et que l'onglet est
+masqué ; elle ne prévient que pour la partie ouverte, tant que l'onglet ou
+l'application reste ouvert (pas de serveur de notifications). Détail :
+[Pages publiques](pages-publiques.md#application-installable).
+
 **Code :** `src/Game/`, `api/games.php` ; `public/js/views/home.js` (salon
-d'attente), `public/js/views/online.js`.
+d'attente), `public/js/views/online.js`, `public/js/core/pwa.js`.
 
 **Détail :** [Parties](parties.md).
 
@@ -351,6 +359,26 @@ n'est gardé en base.
 `api/contact.php` ; `public/js/views/contact.js`.
 
 **Détail :** [Contact](contact.md).
+
+## UC14 — Résoudre le problème du jour
+
+**Acteur :** tout visiteur ; la série est réservée aux comptes inscrits. **Vue :** carte « Problème du jour » de
+l'accueil, puis `#/probleme`.
+
+Chaque jour (UTC) un problème est proposé : une position où le camp au trait mate en 2 coups. Le joueur joue son coup ;
+si le mat est forcé, l'adversaire répond et il cherche le mat, sinon il recommence. « Voir la solution » affiche la
+ligne sans compter comme une résolution. Un compte inscrit voit sa série de jours consécutifs résolus et sa meilleure
+série.
+
+**Pourquoi :** une raison de revenir chaque jour, utile aussi à celui qui n'a personne contre qui jouer.
+
+**Garanties du serveur :** la solution n'est stockée nulle part : le solveur la déduit des règles, et le catalogue
+vérifié ne contient que des positions à coup clé unique. La position du jour ne contient pas la solution. Une
+résolution compte une fois par jour ; un invité, un visiteur ou un compte suspendu peut chercher mais n'enregistre rien.
+
+**Code :** `src/Puzzle/`, `src/Infra/Puzzle/`, `api/puzzles.php` ; `public/js/views/puzzle.js`.
+
+**Détail :** [Problème du jour](probleme-du-jour.md).
 
 ## UC15 — Analyser une partie terminée
 

@@ -6,6 +6,7 @@ namespace LeCercle\Tests\Support;
 
 use LeCercle\Shared\Role;
 use LeCercle\User\Provider;
+use LeCercle\User\RatingPoint;
 use LeCercle\User\User;
 use LeCercle\User\UserRepository;
 
@@ -112,6 +113,19 @@ final class InMemoryUserRepository implements UserRepository
         if (isset($this->byId[$blackId])) {
             $this->byId[$blackId] = $this->byId[$blackId]->withRating($blackRating);
         }
+    }
+
+    /** @var array<string, list<RatingPoint>> */
+    private array $history = [];
+
+    public function recordRating(string $userId, string $gameId, int $rating, int $delta, \DateTimeImmutable $at): void
+    {
+        $this->history[$userId][] = new RatingPoint($gameId, $rating, $delta, $at);
+    }
+
+    public function ratingHistory(string $userId, int $limit): array
+    {
+        return \array_slice($this->history[$userId] ?? [], -max(0, $limit));
     }
 
     public function delete(string $id): void

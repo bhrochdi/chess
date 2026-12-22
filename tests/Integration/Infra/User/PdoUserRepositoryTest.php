@@ -145,6 +145,30 @@ final class PdoUserRepositoryTest extends DatabaseTestCase
         self::assertSame(1184, $repo->find('u000000000002')?->rating);
     }
 
+    public function testRatingHistoryKeepsTheLatestPointsOldestFirstAndFollowsTheAccount(): void
+    {
+        $repo = $this->repo();
+        $repo->add($this->alice());
+        $repo->add($this->bob());
+        $at = new \DateTimeImmutable('2026-05-06 10:00:00.250', new \DateTimeZone('UTC'));
+        $repo->recordRating('u000000000001', 'g000000000001', 1216, 16, $at);
+        $repo->recordRating('u000000000001', 'g000000000002', 1203, -13, $at->modify('+1 minute'));
+        $repo->recordRating('u000000000001', 'g000000000003', 1220, 17, $at->modify('+2 minutes'));
+        $repo->recordRating('u000000000002', 'g000000000001', 1184, -16, $at);
+
+        $last = $repo->ratingHistory('u000000000001', 2);
+
+        self::assertSame(['g000000000002', 'g000000000003'], array_map(static fn($p) => $p->gameId, $last));
+        self::assertSame([1203, 1220], array_map(static fn($p) => $p->rating, $last));
+        self::assertSame([-13, 17], array_map(static fn($p) => $p->delta, $last));
+        self::assertSame('2026-05-06 10:01:00.250', $last[0]->at->format('Y-m-d H:i:s.v'));
+        self::assertSame([], $repo->ratingHistory('u000000000001', 0));
+        self::assertCount(1, $repo->ratingHistory('u000000000002', 10));
+
+        $repo->delete('u000000000001');
+        self::assertSame([], $repo->ratingHistory('u000000000001', 10), 'la courbe disparaît avec le compte');
+    }
+
     public function testTopByRatingOrdersByRatingThenPseudoAndExcludesGuests(): void
     {
         $repo = $this->repo();

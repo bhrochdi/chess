@@ -64,6 +64,7 @@ final class AuthController
             'updateProfile' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok([
                 'user' => $this->auth->updateProfile($r->optionalString('bio'), $r->optionalString('avatarUrl')),
             ]),
+            'ratingHistory' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok(['history' => $this->auth->ratingHistory($r->string('id'))]),
             'leaderboard' => fn(): JsonResponse => JsonResponse::ok(['users' => $this->auth->leaderboard()]),
             'heartbeat' => function (): JsonResponse {
                 $this->presence->heartbeat();

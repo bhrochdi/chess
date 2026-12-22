@@ -58,6 +58,7 @@ copyTree($root . '/src', $out . '/src');
 copyTree($root . '/sql', $out . '/sql');
 copyTree($root . '/bin', $out . '/bin');
 copyTree($root . '/content/blog', $out . '/content/blog');
+copyTree($root . '/content/puzzles', $out . '/content/puzzles');
 copyTree($root . '/content/share', $out . '/content/share');
 copy($root . '/LICENSE', $out . '/LICENSE');
 
