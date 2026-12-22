@@ -26,7 +26,11 @@ final class MateSolverTest extends TestCase
         $this->solver = new MateSolver($this->moves);
     }
 
-    /** @param list<Move> $moves @return list<string> */
+    /**
+     * @param list<Move> $moves
+     *
+     * @return list<string>
+     */
     private static function uci(array $moves): array
     {
         $uci = array_map(static fn(Move $m): string => $m->toUci(), $moves);
@@ -56,13 +60,14 @@ final class MateSolverTest extends TestCase
 
     public function testAStalemateReplyIsNotAForcedMate(): void
     {
-        // Après Tb1+... position classique de pat : le roi noir a8 n'a plus de case si les deux tours le privent de coups.
-        $p = Position::fromFen('k7/8/1K6/8/8/8/8/2R5 w - - 0 1');
+        // Dc7 laisse le roi a8 sans coup et sans échec : pat.
+        $p = Position::fromFen('k7/8/8/8/8/8/2Q5/4K3 w - - 0 1');
         $stalemating = array_filter(
             $this->moves->legalMoves($p),
             fn(Move $m): bool => $this->moves->legalMoves($p->apply($m)) === [] && !$this->moves->isInCheck($p->apply($m)),
         );
 
+        self::assertContains('c2c7', self::uci(array_values($stalemating)));
         foreach ($stalemating as $move) {
             self::assertFalse($this->solver->forcesMate($p, $move, 2), $move->toUci() . ' fait pat');
         }

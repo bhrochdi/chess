@@ -188,7 +188,11 @@ final class PuzzleService
         ];
     }
 
-    /** @param list<string> $days @return array{current: int, best: int} */
+    /**
+     * @param list<string> $days
+     *
+     * @return array{current: int, best: int}
+     */
     private function streakOf(array $days, string $today): array
     {
         $streak = Streak::of($days, $today);
