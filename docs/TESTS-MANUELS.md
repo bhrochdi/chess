@@ -189,6 +189,29 @@ tel quel. Aucune réponse 500.
 3. **Bob**, sur la partie terminée (3 s au plus) : le bouton devient **↻ Accepter la revanche**.
    - Attendu : un clic lance la partie ; un troisième compte ne peut pas la rejoindre.
 
+### 3 ter. Courbe Elo
+
+1. Deux comptes **inscrits** (pas invités), sans partie classée : **Mon profil**.
+   - Attendu : « Ta courbe Elo apparaîtra après ta première partie en ligne classée. », pas de dessin.
+2. Jouer trois parties en ligne entre eux (abandon suffit), en alternant le gagnant ; rouvrir **Mon profil**.
+   - Attendu : une courbe de 4 points (départ + 3 parties), points verts après un gain, rouges après une défaite ;
+     survoler un point : « 1216 (+16) · date ».
+3. Une partie contre l'ordinateur ou avec un invité ne change pas la courbe.
+
+### 3 quater. Problème du jour
+
+1. Sans compte, ouvrir l'accueil : la carte **Problème du jour** mène à `#/probleme`.
+   - Attendu : une position, « Les Blancs (ou Noirs) jouent et font mat en 2 coups. », échiquier orienté pour le camp
+     qui joue ; « Crée un compte pour garder ta série ».
+2. Jouer un coup qui ne force pas le mat.
+   - Attendu : « Ce n'est pas ça… » et retour à la position de départ.
+3. **Voir la solution**, puis jouer le coup clé.
+   - Attendu : la solution s'affiche en notation française (Cf3, Dxh7#) ; le coup clé est suivi de la réponse de
+     l'adversaire, puis le mat affiche « Mat ! Problème résolu. ».
+4. Avec un compte inscrit, résoudre : « Série en cours : 1 jour » ; recharger : « Déjà résolu aujourd'hui ».
+5. Le lendemain (ou en avançant l'horloge), un autre problème s'affiche ; le résoudre donne 2 jours. Sauter un jour
+   remet la série en cours à 0 mais garde la meilleure.
+
 ### 3 quinquies. Analyse de partie
 
 1. Terminer une partie (en ligne, ou contre l'ordinateur puis **Analyser la partie**) : la page de la partie montre une
@@ -391,6 +414,20 @@ Haut-parleurs ou casque branchés, volume audible.
 9. Bouton haut-parleur de la barre supérieure : couper, puis recharger la page.
    - Attendu : icône barrée, plus aucun son, et le choix survit au rechargement.
    - Attendu : le réactiver joue un claquement de confirmation.
+
+### 8 bis. Installation et alerte « à ton tour »
+
+Chrome ou Edge, site en HTTPS (ou `localhost`).
+
+1. Ouvrir le site : la cloche apparaît dans la barre supérieure ; le menu du navigateur propose
+   **Installer Le Cercle**.
+   - Attendu : l'application s'ouvre dans sa fenêtre, icône du Cercle.
+2. Cliquer la cloche, accepter la permission.
+   - Attendu : la cloche est pleine ; un message confirme l'alerte. Refuser la permission : la cloche disparaît.
+3. **Alice** (noirs) ouvre sa partie en ligne puis passe sur un autre onglet ; **Bob** joue.
+   - Attendu : une notification « À toi de jouer » avec le pseudo de Bob ; cliquer ramène sur la partie.
+   - Attendu : aucune notification pour le coup d'Alice, ni quand l'onglet est visible.
+4. Recliquer la cloche : plus de notification.
 
 ## 9. Aide
 

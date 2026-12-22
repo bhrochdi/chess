@@ -84,6 +84,14 @@ function gameSoundCues(before, after) {
   return cues;
 }
 
+/* « À toi de jouer » : l'adversaire vient de jouer, la partie continue et ce joueur a un coup à faire. before est
+   l'état déjà affiché de la même partie (null à l'ouverture : rien à signaler, le joueur la regarde). */
+function shouldNotifyTurn(before, after) {
+  if (!before || before.id !== after.id || after.status !== 'playing' || after.mode !== 'online') return false;
+  if (after.yourColor !== 'w' && after.yourColor !== 'b') return false;
+  return after.moves.length > before.moves.length && after.legalMoves.length > 0;
+}
+
 function uciOf(from, to, promo) {
   const sq = p => FILES[p.c] + (8 - p.r);
   return sq(from) + sq(to) + (promo ? promo.toLowerCase() : '');
