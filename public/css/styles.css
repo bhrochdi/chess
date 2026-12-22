@@ -1419,3 +1419,8 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 /* Champ piège : hors de l'écran plutôt que display:none, que certains robots savent repérer. */
 .contact-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .privacy-footer a.link-btn { font-weight: 600; }
+
+/* Problème du jour (views/puzzle.js) */
+.puzzle-teaser { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; }
+.puzzle-teaser:hover { box-shadow: 0 2px 12px rgba(0, 0, 0, .12); }
+.puzzle-card .toolbar { margin-top: 10px; }

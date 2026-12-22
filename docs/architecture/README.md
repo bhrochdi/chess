@@ -57,6 +57,7 @@ Modules serveur (classes, états, API, tables et règles) :
 7. [Utilisateurs](utilisateurs.md) : comptes, invités, présence, limitation des connexions.
 8. [Tournois](tournois.md) : appariements, classement, états, `api/tournaments.php`.
 9. [Académie](academie.md) : leçons en base, éditeur d'administration, progression, `api/academy.php`.
+10. [Problème du jour](probleme-du-jour.md) : mat en 2 quotidien jugé par le serveur, série des comptes inscrits, `api/puzzles.php`.
 10. [Administration](administration.md) : journal et tableau de bord.
 11. [Contact](contact.md) : formulaire de contact, envoi par e-mail, `api/contact.php`.
 
