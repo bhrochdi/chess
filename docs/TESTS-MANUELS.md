@@ -382,6 +382,20 @@ Haut-parleurs ou casque branchés, volume audible.
    - Attendu : icône barrée, plus aucun son, et le choix survit au rechargement.
    - Attendu : le réactiver joue un claquement de confirmation.
 
+### 8 bis. Installation et alerte « à ton tour »
+
+Chrome ou Edge, site en HTTPS (ou `localhost`).
+
+1. Ouvrir le site : la cloche apparaît dans la barre supérieure ; le menu du navigateur propose
+   **Installer Le Cercle**.
+   - Attendu : l'application s'ouvre dans sa fenêtre, icône du Cercle.
+2. Cliquer la cloche, accepter la permission.
+   - Attendu : la cloche est pleine ; un message confirme l'alerte. Refuser la permission : la cloche disparaît.
+3. **Alice** (noirs) ouvre sa partie en ligne puis passe sur un autre onglet ; **Bob** joue.
+   - Attendu : une notification « À toi de jouer » avec le pseudo de Bob ; cliquer ramène sur la partie.
+   - Attendu : aucune notification pour le coup d'Alice, ni quand l'onglet est visible.
+4. Recliquer la cloche : plus de notification.
+
 ## 9. Aide
 
 1. Onglet **Aide**, ou lien « Le guide et les questions fréquentes » en bas de

@@ -101,6 +101,8 @@ header {
 }
 .top-icon:hover:not(:disabled) { background: rgba(255, 255, 255, .12); color: #fff; }
 .top-icon .ic { width: 18px; height: 18px; }
+.top-icon[hidden] { display: none; }
+#btnTurnAlert[aria-pressed="true"] .ic { fill: currentColor; }
 #btnSound[aria-pressed="false"] .ic-on,
 #btnSound[aria-pressed="true"] .ic-off,
 #btnTheme[aria-pressed="false"] .ic-on,

@@ -43,6 +43,7 @@ function adoptOnline(page, game) {
   onlineBoard.clearSel();
   renderOnline();
   playSounds(gameSoundCues(before, game));
+  notifyTurn(before, game);
   if (before && before.status !== 'finished' && game.status === 'finished') showServerEnd(game, () => stillOpen(page) && currentView === 'online');
 }
 
@@ -97,7 +98,7 @@ function openOnlineGame(id) {
   $('gameChatInput').value = '';
   syncOnline();
   if (onlinePoll) clearInterval(onlinePoll);
-  onlinePoll = setInterval(() => { if (!document.hidden) syncOnline(); }, 2500);
+  onlinePoll = setInterval(() => { if (!document.hidden || turnAlertsOn()) syncOnline(); }, 2500);
 }
 
 /* Ferme la partie affichée et arrête sa relecture. missing : le serveur ne la connaît pas (supprimée, défi

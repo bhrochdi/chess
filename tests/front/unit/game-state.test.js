@@ -14,6 +14,19 @@ test('chrono ascendant (sans cadence) : le temps de réflexion monte au lieu de 
   assertEqual(remainingMs(countUpClock, 'b', 5000, 500000), 499000, 'jamais plafonné');
 });
 
+test('notification « à ton tour » : seulement quand l’adversaire vient de jouer', () => {
+  const before = { id: 'g1', status: 'playing', mode: 'online', yourColor: 'w', moves: ['e4'], legalMoves: [] };
+  const mine = { ...before, moves: ['e4', 'e5'], legalMoves: ['d2d4'] };
+  assertEqual(shouldNotifyTurn(before, mine), true);
+  assertEqual(shouldNotifyTurn(null, mine), false, 'ouverture de la partie');
+  assertEqual(shouldNotifyTurn(before, { ...mine, id: 'g2' }), false, 'autre partie');
+  assertEqual(shouldNotifyTurn(mine, mine), false, 'rien de nouveau');
+  assertEqual(shouldNotifyTurn(before, { ...mine, legalMoves: [] }), false, 'c’est encore à l’adversaire (mon propre coup)');
+  assertEqual(shouldNotifyTurn(before, { ...mine, status: 'finished' }), false, 'partie terminée');
+  assertEqual(shouldNotifyTurn(before, { ...mine, yourColor: null }), false, 'spectateur');
+  assertEqual(shouldNotifyTurn(before, { ...mine, mode: 'ai' }), false, 'hors ligne');
+});
+
 test('état plus récent', () => {
   const a = { moves: ['e4'], status: 'playing' };
   assertEqual(newer({ moves: ['e4', 'e5'], status: 'playing' }, a), true);
