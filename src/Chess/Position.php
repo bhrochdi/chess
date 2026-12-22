@@ -35,25 +35,35 @@ final readonly class Position
         if ($id < 0 || $id > 959) {
             throw new InvalidArgumentException("Numéro de position échecs960 invalide (0 à 959) : {$id}");
         }
-        $back = array_fill(0, 8, null);
+        $back = array_fill(0, 8, '');
         $n = intdiv($id, 4);
-        $back[[1, 3, 5, 7][$id % 4]] = 'B';
-        $back[[0, 2, 4, 6][$n % 4]] = 'B';
+        $back[2 * ($id % 4) + 1] = 'B';
+        $back[2 * ($n % 4)] = 'B';
         $n = intdiv($n, 4);
-        $free = array_keys(array_filter($back, static fn(?string $x): bool => $x === null));
-        $back[$free[$n % 6]] = 'Q';
+        $back[self::emptyFiles($back)[$n % 6]] = 'Q';
         $n = intdiv($n, 6);
-        $free = array_keys(array_filter($back, static fn(?string $x): bool => $x === null));
+        $free = self::emptyFiles($back);
         foreach ([[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]][$n] as $i) {
             $back[$free[$i]] = 'N';
         }
-        $free = array_keys(array_filter($back, static fn(?string $x): bool => $x === null));
-        foreach ([$free[0] => 'R', $free[1] => 'K', $free[2] => 'R'] as $file => $piece) {
-            $back[$file] = $piece;
+        foreach (self::emptyFiles($back) as $rank => $file) {
+            $back[$file] = $rank === 1 ? 'K' : 'R';
         }
         $white = implode('', $back);
 
         return self::fromFen(strtolower($white) . '/pppppppp/8/8/8/8/PPPPPPPP/' . $white . ' w KQkq - 0 1', true);
+    }
+
+    /**
+     * Colonnes encore libres de la première rangée, de gauche à droite.
+     *
+     * @param array<int, string> $back
+     *
+     * @return list<int>
+     */
+    private static function emptyFiles(array $back): array
+    {
+        return array_keys($back, '', true);
     }
 
     /** Vrai si la partie suit les règles des échecs960 : le roque se joue « roi sur sa tour » (e1h1). */
@@ -202,27 +212,35 @@ final readonly class Position
         if ($this->castling->hasStandardFiles()) {
             return $this->castling->toFen();
         }
-        $out = '';
-        foreach ([[Color::White, MoveFlag::CastleKingside, 'K'], [Color::White, MoveFlag::CastleQueenside, 'Q'],
-            [Color::Black, MoveFlag::CastleKingside, 'k'], [Color::Black, MoveFlag::CastleQueenside, 'q']] as [$color, $side, $letter]) {
-            if (!$this->castling->allows($color, $side)) {
-                continue;
-            }
-            $rank = $color === Color::White ? 0 : 7;
-            $kingFile = ($this->kings[$color->value] ?? 4) % 8;
-            $file = $this->castling->rookFile($color, $side);
-            $outer = $file;
-            for ($f = 0; $f < 8; ++$f) {
-                $piece = $this->board[$f + 8 * $rank];
-                if ($piece?->type === PieceType::Rook && $piece->color === $color
-                    && ($side === MoveFlag::CastleKingside ? $f > $kingFile && $f > $outer : $f < $kingFile && $f < $outer)) {
-                    $outer = $f;
-                }
-            }
-            $out .= $outer === $file ? $letter : ($color === Color::White ? strtoupper(Square::at($file, 0)->toAlgebraic()[0]) : Square::at($file, 0)->toAlgebraic()[0]);
-        }
+        $out = $this->castlingLetter(Color::White, MoveFlag::CastleKingside, 'K')
+            . $this->castlingLetter(Color::White, MoveFlag::CastleQueenside, 'Q')
+            . $this->castlingLetter(Color::Black, MoveFlag::CastleKingside, 'k')
+            . $this->castlingLetter(Color::Black, MoveFlag::CastleQueenside, 'q');
 
         return $out === '' ? '-' : $out;
+    }
+
+    /** Lettre FEN d'un droit de roque, vide s'il est perdu. */
+    private function castlingLetter(Color $color, MoveFlag $side, string $letter): string
+    {
+        if (!$this->castling->allows($color, $side)) {
+            return '';
+        }
+        $rank = $color === Color::White ? 0 : 7;
+        $kingFile = ($this->kings[$color->value] ?? 4) % 8;
+        $file = $this->castling->rookFile($color, $side);
+        // Une autre tour du même camp plus loin du roi rendrait « K » ou « Q » ambigu.
+        $step = $side === MoveFlag::CastleKingside ? 1 : -1;
+        for ($f = $file + $step; $f >= 0 && $f < 8 && $f !== $kingFile; $f += $step) {
+            $piece = $this->board[$f + 8 * $rank];
+            if ($piece !== null && $piece->type === PieceType::Rook && $piece->color === $color) {
+                $name = Square::at($file, 0)->toAlgebraic()[0];
+
+                return $color === Color::White ? strtoupper($name) : $name;
+            }
+        }
+
+        return $letter;
     }
 
     public function toFen(): string
