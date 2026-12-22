@@ -29,6 +29,7 @@ La migration `400-presence.sql` ajoute `users.last_seen_at`.
 `legacy_salt` et `legacy_hash`. `702-confirmation-email.sql` ajoute
 `users.email_confirmed_at` et la table `email_confirmations`.
 `703-classement-elo.sql` ajoute `users.rating` (1200 par défaut, indexé).
+`706-historique-elo.sql` ajoute la table `rating_history` (voir [Courbe Elo](#courbe-elo)).
 `704-profil-public.sql` ajoute `users.bio` (160 caractères maximum) et
 `users.avatar_url` (255 caractères maximum), tous deux facultatifs.
 
@@ -56,6 +57,7 @@ suivent le [tableau des contrats communs](infrastructure.md#contrats-communs-des
 | `profile` | `id` | tous | `{ user }` : profil public d'un compte ; 404 si inconnu |
 | `updateProfile` | `bio?`, `avatarUrl?` | tous (invité compris) | `{ user }` : met à jour son propre profil |
 | `leaderboard` | | tous | `{ users }` : les 50 meilleurs comptes par `rating` décroissant |
+| `ratingHistory` | `id` | tous | `{ history: { start, points: [{ game, rating, delta, at }] } }` : courbe Elo, 100 dernières parties classées, de la plus ancienne à la plus récente ; 404 si inconnu |
 
 Règles :
 
@@ -203,6 +205,20 @@ change ni la signature de `GameEndListener`, ni les tests qui l'utilisent.
 
 `leaderboard` (action publique) renvoie les comptes inscrits non invités triés
 par `rating` décroissant puis par pseudo, via `UserRepository::topByRating`.
+
+## Courbe Elo
+
+`RatingService::applyGameResult()` écrit, dans la même transaction que les classements, un point par compte
+(`UserRepository::recordRating` : partie, classement après la partie, variation, instant) dans `rating_history`
+(migration `706-historique-elo.sql` et sa jumelle SQLite ; supprimée avec le compte). Une nulle sans variation y
+figure aussi : la courbe compte les parties. Les parties jouées avant la migration n'y sont pas : leur classement
+d'alors n'a jamais été conservé, la courbe démarre à la première partie suivante.
+
+`ratingHistory` (publique, comme `leaderboard` : le classement l'est déjà) renvoie les 100 derniers points
+(`AuthService::RATING_HISTORY_POINTS`) ; `start` est le classement avant le premier point renvoyé
+(`rating - delta`), ou le classement actuel s'il n'y en a aucun. Le dessin (`public/js/core/rating-chart.js`,
+SVG sans style ni script en ligne) est sur « Mon profil » : un pas par partie, bornes min et max, infobulle
+« 1216 (+16) · date » sur chaque point.
 
 ## Profil public
 

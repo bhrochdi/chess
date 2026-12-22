@@ -101,6 +101,8 @@ header {
 }
 .top-icon:hover:not(:disabled) { background: rgba(255, 255, 255, .12); color: #fff; }
 .top-icon .ic { width: 18px; height: 18px; }
+.top-icon[hidden] { display: none; }
+#btnTurnAlert[aria-pressed="true"] .ic { fill: currentColor; }
 #btnSound[aria-pressed="false"] .ic-on,
 #btnSound[aria-pressed="true"] .ic-off,
 #btnTheme[aria-pressed="false"] .ic-on,
@@ -1424,3 +1426,11 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 .puzzle-teaser { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; }
 .puzzle-teaser:hover { box-shadow: 0 2px 12px rgba(0, 0, 0, .12); }
 .puzzle-card .toolbar { margin-top: 10px; }
+
+/* Courbe Elo du profil (rating-chart.js) */
+.elo-chart { display: block; width: 100%; max-width: 420px; height: auto; margin: 6px 0 12px; }
+.elo-line { stroke: var(--lc-text-muted, #6b6480); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.elo-dot { fill: var(--lc-text-muted, #6b6480); }
+.elo-dot.up { fill: #2f8f5b; }
+.elo-dot.down { fill: #c0453a; }
+.elo-axis { fill: var(--lc-text-muted, #6b6480); font-size: 10px; }

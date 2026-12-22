@@ -415,6 +415,21 @@ final class AuthControllerTest extends TestCase
         self::assertSame(['alice', 'bob'], array_column($body['users'], 'pseudo'));
     }
 
+    public function testRatingHistoryIsPublicAndReportsMissingAccounts(): void
+    {
+        $alice = $this->register('alice');
+        $this->users->recordRating($alice, 'g000000000001', 1216, 16, new \DateTimeImmutable('2026-05-06 10:00:00', new \DateTimeZone('UTC')));
+
+        [$status, $body] = $this->callAnonymous('{"action":"ratingHistory","id":"' . $alice . '"}');
+        self::assertSame(200, $status);
+        self::assertSame(1200, $body['history']['start']);
+        self::assertSame([1216], array_column($body['history']['points'], 'rating'));
+
+        [$status, $body] = $this->callAnonymous('{"action":"ratingHistory","id":"u0000000000ff"}');
+        self::assertSame(404, $status);
+        self::assertSame('Utilisateur introuvable.', $body['error']);
+    }
+
     public function testPurgeGuests(): void
     {
         $alice = $this->register('alice');

@@ -55,6 +55,21 @@ environ 90 Ko (WhatsApp ignore les aperçus trop lourds) et se met en cache une 
 l'extension GD avec FreeType : sans elle, `ShareCard::available()` est faux, les pages gardent l'image fixe et
 `/og/…` répond 404.
 
+## Application installable
+
+`public/manifest.webmanifest` (nom, couleurs, icônes `img/pwa-192.png` et `img/pwa-512.png`, affichage
+`standalone`) et `public/sw.js` rendent le site installable (« Ajouter à l'écran d'accueil »). Le service
+worker **ne met rien en cache** : l'état d'une partie vient toujours du serveur, une page périmée serait fausse.
+Il sert aux notifications et à leur clic, qui ramène l'onglet du Cercle sur la partie.
+
+**Alerte « à ton tour »** (`js/core/pwa.js`) : le bouton cloche demande la permission du navigateur, puis garde
+le choix dans `localStorage` (`lecercle.alerte-tour`). Avec l'alerte active, la partie en ligne ouverte continue
+d'être relue toutes les 2,5 s même onglet masqué ; dès que l'adversaire a joué et qu'un coup est possible
+(`shouldNotifyTurn`, dans `game-state.js`), une notification s'affiche. Pas de Web Push : aucune clé ni abonnement
+côté serveur, donc aucune alerte une fois l'onglet fermé, ni pour une partie qui n'est pas affichée. Les
+navigateurs ralentissent les onglets masqués : le délai peut atteindre une minute. La CSP n'a pas à changer
+(`worker-src` et `manifest-src` retombent sur `'self'`).
+
 ## Icône du site
 
 Google n'affiche une icône dans ses résultats que si elle est carrée, d'un côté multiple de 48 px, et
