@@ -184,6 +184,9 @@ final class MoveGenerator
     /** @return list<Move> */
     private function castlingMoves(Position $p, Square $from, Color $color): array
     {
+        if ($p->isChess960()) {
+            return $this->castlingMoves960($p, $from, $color);
+        }
         $rank = $color === Color::White ? 0 : 7;
         $enemy = $color->opponent();
         if ($from->index() !== Square::at(4, $rank)->index() || $this->attacks->isAttacked($p, $from, $enemy)) {
@@ -215,6 +218,53 @@ final class MoveGenerator
                 }
             }
             $moves[] = new Move($from, Square::at($flag === MoveFlag::CastleKingside ? 6 : 2, $rank), $flag);
+        }
+
+        return $moves;
+    }
+
+    /**
+     * Roque des échecs960 : le roi finit en g (petit roque) ou c (grand roque), la tour en f ou d, de n'importe quelles
+     * colonnes de départ. Toutes les cases que parcourent le roi et la tour, arrivées comprises, sont libres (hors eux),
+     * le roi n'est pas en échec et aucune case qu'il parcourt n'est attaquée. L'échec qu'une tour clouée sur la rangée
+     * découvrirait est écarté par le filtre de légalité, qui regarde la position finale. Le coup désigne la tour.
+     *
+     * @return list<Move>
+     */
+    private function castlingMoves960(Position $p, Square $from, Color $color): array
+    {
+        $rank = $color === Color::White ? 0 : 7;
+        $enemy = $color->opponent();
+        if ($from->rank() !== $rank || $this->attacks->isAttacked($p, $from, $enemy)) {
+            return [];
+        }
+
+        $moves = [];
+        foreach ([[MoveFlag::CastleKingside, 6, 5], [MoveFlag::CastleQueenside, 2, 3]] as [$flag, $kingTo, $rookTo]) {
+            if (!$p->castling()->allows($color, $flag)) {
+                continue;
+            }
+            $rookFile = $p->castling()->rookFile($color, $flag);
+            $rookFrom = Square::at($rookFile, $rank);
+            $rook = $p->pieceAt($rookFrom);
+            if ($rook === null || $rook->type !== PieceType::Rook || $rook->color !== $color) {
+                continue;
+            }
+            $kingFile = $from->file();
+            $lo = min($kingFile, $kingTo, $rookFile, $rookTo);
+            $hi = max($kingFile, $kingTo, $rookFile, $rookTo);
+            for ($file = $lo; $file <= $hi; ++$file) {
+                if ($file !== $kingFile && $file !== $rookFile && $p->pieceAt(Square::at($file, $rank)) !== null) {
+                    continue 2;
+                }
+            }
+            $step = $kingTo <=> $kingFile;
+            for ($file = $kingFile + $step; $step !== 0 && $file !== $kingTo + $step; $file += $step) {
+                if ($this->attacks->isAttacked($p, Square::at($file, $rank), $enemy)) {
+                    continue 2;
+                }
+            }
+            $moves[] = new Move($from, $rookFrom, $flag);
         }
 
         return $moves;
