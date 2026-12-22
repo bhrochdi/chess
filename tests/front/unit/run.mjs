@@ -6,7 +6,7 @@ import vm from 'node:vm';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..', '..');
-const sources = ['public/js/core/fen.js', 'public/js/core/game-state.js'];
+const sources = ['public/js/core/fen.js', 'public/js/core/game-state.js', 'public/js/core/rating-chart.js'];
 
 let failed = 0;
 let passed = 0;

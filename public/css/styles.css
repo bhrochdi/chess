@@ -1421,3 +1421,11 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 /* Champ piège : hors de l'écran plutôt que display:none, que certains robots savent repérer. */
 .contact-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .privacy-footer a.link-btn { font-weight: 600; }
+
+/* Courbe Elo du profil (rating-chart.js) */
+.elo-chart { display: block; width: 100%; max-width: 420px; height: auto; margin: 6px 0 12px; }
+.elo-line { stroke: var(--lc-text-muted, #6b6480); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.elo-dot { fill: var(--lc-text-muted, #6b6480); }
+.elo-dot.up { fill: #2f8f5b; }
+.elo-dot.down { fill: #c0453a; }
+.elo-axis { fill: var(--lc-text-muted, #6b6480); font-size: 10px; }

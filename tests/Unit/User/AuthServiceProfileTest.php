@@ -6,6 +6,7 @@ namespace LeCercle\Tests\Unit\User;
 
 use LeCercle\Shared\Access;
 use LeCercle\Shared\ForbiddenException;
+use LeCercle\Shared\Millis;
 use LeCercle\Shared\NotFoundException;
 use LeCercle\Shared\Role;
 use LeCercle\Shared\ValidationException;
@@ -95,5 +96,35 @@ final class AuthServiceProfileTest extends AuthServiceTestCase
 
         self::assertCount(2, $leaderboard);
         self::assertNotContains('Invite_abcdef12', array_column($leaderboard, 'pseudo'));
+    }
+
+    public function testRatingHistoryStartsFromTheRatingBeforeTheFirstPoint(): void
+    {
+        $this->users->updateRatings(self::ALICE, 1216, self::BOB, 1184);
+        $this->users->recordRating(self::ALICE, 'g000000000001', 1216, 16, $this->clock->now());
+        $this->users->recordRating(self::ALICE, 'g000000000002', 1203, -13, $this->clock->now());
+
+        $history = $this->auth->ratingHistory(self::ALICE);
+
+        self::assertSame(1200, $history['start']);
+        self::assertSame(['g000000000001', 'g000000000002'], array_column($history['points'], 'game'));
+        self::assertSame([1216, 1203], array_column($history['points'], 'rating'));
+        self::assertSame([16, -13], array_column($history['points'], 'delta'));
+        self::assertSame(Millis::of($this->clock->now()), $history['points'][0]['at']);
+    }
+
+    public function testRatingHistoryWithoutGameStartsFromTheCurrentRating(): void
+    {
+        $this->users->updateRatings(self::ALICE, 1300, self::BOB, 1100);
+
+        self::assertSame(['start' => 1300, 'points' => []], $this->auth->ratingHistory(self::ALICE));
+    }
+
+    public function testRatingHistoryOfAnUnknownAccountIsNotFound(): void
+    {
+        $this->expectException(NotFoundException::class);
+        $this->expectExceptionMessage('Utilisateur introuvable.');
+
+        $this->auth->ratingHistory('u0000000000ff');
     }
 }

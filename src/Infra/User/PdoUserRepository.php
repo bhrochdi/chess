@@ -11,6 +11,7 @@ use LeCercle\Shared\ConflictException;
 use LeCercle\Shared\Millis;
 use LeCercle\Shared\Role;
 use LeCercle\User\Provider;
+use LeCercle\User\RatingPoint;
 use LeCercle\User\User;
 use LeCercle\User\UserRepository;
 
@@ -94,6 +95,25 @@ final class PdoUserRepository implements UserRepository
         $stmt = $this->pdo->prepare('UPDATE users SET rating = ? WHERE id = ?');
         $stmt->execute([$whiteRating, $whiteId]);
         $stmt->execute([$blackRating, $blackId]);
+    }
+
+    public function recordRating(string $userId, string $gameId, int $rating, int $delta, \DateTimeImmutable $at): void
+    {
+        $this->pdo->prepare('INSERT INTO rating_history (user_id, game_id, rating, delta, created_at) VALUES (?, ?, ?, ?, ?)')
+            ->execute([$userId, $gameId, $rating, $delta, Millis::of($at)]);
+    }
+
+    public function ratingHistory(string $userId, int $limit): array
+    {
+        $stmt = $this->pdo->prepare('SELECT game_id, rating, delta, created_at FROM rating_history WHERE user_id = ? ORDER BY id DESC LIMIT ' . max(0, $limit));
+        $stmt->execute([$userId]);
+
+        $points = [];
+        foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+            $points[] = new RatingPoint((string) $row['game_id'], (int) $row['rating'], (int) $row['delta'], Millis::toDateTime((int) $row['created_at']));
+        }
+
+        return array_reverse($points);
     }
 
     public function find(string $id): ?User
