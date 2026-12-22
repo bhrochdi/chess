@@ -90,7 +90,8 @@ final class GameAnalysisService
     private function compute(Game $game): array
     {
         $frames = $game->frames($this->rules);
-        $start = Position::fromFen($frames[0]->fen);
+        $chess960 = $game->isChess960();
+        $start = Position::fromFen($frames[0]->fen, $chess960);
         $moves = [];
         $position = $start;
         foreach (\array_slice($frames, 1) as $frame) {
@@ -110,7 +111,7 @@ final class GameAnalysisService
         foreach ($verdicts as $i => $v) {
             $ply = ['uci' => $v->played->toUci(), 'san' => $played[$i]->san, 'eval' => $v->scoreAfter, 'loss' => $v->loss];
             if ($v->mark !== MoveMark::None) {
-                $before = Position::fromFen($frames[$i]->fen);
+                $before = Position::fromFen($frames[$i]->fen, $chess960);
                 $ply['mark'] = $v->mark->value;
                 $ply['best'] = $v->best === null ? null : ['uci' => $v->best->toUci(), 'san' => $this->rules->san($before, $v->best)];
                 $marks[$v->mover->value][match ($v->mark) {

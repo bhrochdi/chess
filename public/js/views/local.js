@@ -34,6 +34,7 @@ function localSettings() {
     mode: mode === 'human' ? 'local' : 'ai',
     level: mode === 'human' ? null : mode,
     color: mode === 'human' ? null : $('localColor').value,
+    variant: mode === 'human' ? 'standard' : $('localVariant').value,
     tc: tcv === 'inf' ? null : { base: +tcv.split('|')[0], inc: +tcv.split('|')[1] }
   };
 }
@@ -128,7 +129,7 @@ async function localNew() {
   renderLocal();
   let game = null;
   try {
-    game = (await api('games', 'create', { mode: s.mode, level: s.level, color: s.color, tc: s.tc })).game;
+    game = (await api('games', 'create', { mode: s.mode, level: s.level, color: s.color, variant: s.variant, tc: s.tc })).game;
   } catch (e) {
     notifyClub(e.message);
   } finally {
@@ -155,7 +156,8 @@ function setLocalMode(value) {
   if (value !== 'human') lastAiLevel = value;
   $('localMode').value = value;
   syncChoiceTiles($('localMode'));
-  $('localColorChoice').hidden = value === 'human';   // deux joueurs sur un écran : pas de couleur à choisir
+  $('localColorChoice').hidden = value === 'human';
+  $('localVariantChoice').hidden = value === 'human';   // deux joueurs sur un écran : pas de couleur à choisir
 }
 
 /* Reprend la dernière partie de la sorte de la page, sinon en crée une. Le sélecteur d'adversaire suit :
@@ -178,6 +180,8 @@ async function enterLocal() {
       setLocalMode(game.level);
       $('localColor').value = game.yourColor === 'b' ? 'b' : 'w';
       syncChoiceTiles($('localColor'));
+      $('localVariant').value = game.variant === 'chess960' ? 'chess960' : 'standard';
+      syncChoiceTiles($('localVariant'));
     }
     /* Une cadence retirée de la liste (une ancienne partie à 5 min) laisse le choix tel quel : la partie
        reprise garde sa pendule, et la prochaine nouvelle partie prendra la cadence affichée. */
@@ -206,6 +210,7 @@ $('localMode').addEventListener('change', () => {
   if (value !== 'human') lastAiLevel = value;
   const kind = value === 'human' ? 'local' : 'ai';
   $('localColorChoice').hidden = kind === 'local';
+  $('localVariantChoice').hidden = kind === 'local';
   if (kind !== localKind) {
     setLocalKind(kind);
     setRoute(LOCAL_PAGES[kind].path);
@@ -215,6 +220,7 @@ $('localMode').addEventListener('change', () => {
 });
 $('localTc').addEventListener('change', () => { if (currentUser) localNew(); });
 $('localColor').addEventListener('change', () => { if (currentUser) localNew(); });
+$('localVariant').addEventListener('change', () => { if (currentUser) localNew(); });
 $('btnLocalFlip').addEventListener('click', () => { localFlipped = !localFlipped; renderLocal(); });
 $('btnLocalUndo').addEventListener('click', () => {
   $('endOverlay').classList.remove('show');

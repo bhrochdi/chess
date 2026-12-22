@@ -6,8 +6,8 @@
 |--------|----------------|
 | `Square`, `Color`, `PieceType`, `Piece` | Valeurs de base : case (0 à 63), camp, type et pièce. |
 | `Move`, `MoveFlag` | Un coup (origine, destination, drapeau, promotion) et son format UCI. |
-| `CastlingRights` | Droits de roque. |
-| `Position` | Position immuable : lecture et écriture FEN, application d'un coup, clé de répétition. |
+| `CastlingRights` | Droits de roque, avec la colonne de chaque tour (aux échecs960 la tour n'est pas toujours en `a` ou `h`). |
+| `Position` | Position immuable : lecture et écriture FEN, application d'un coup, clé de répétition ; `chess960(id)` donne l'une des 960 positions de départ (518 = la position classique). |
 | `AttackDetector` | Dit si une case est attaquée et si un roi est en échec. |
 | `MoveGenerator` | Coups légaux d'une position (vérifié par perft). |
 | `BoardGeometry` | Interne : directions des pièces, rayons et sauts précalculés pour chaque case. |
@@ -20,6 +20,21 @@
 | `Ai\PieceValues` | Interne : valeur des pièces, partagée par l'évaluation et l'ordre des captures. |
 | `Ai\RandomSource`, `Ai\SystemRandom` | Source d'aléa injectée et son implémentation système. |
 | `Ai\AiLevel` | Les trois niveaux proposés (`ai-2`, `ai-3`, `ai-4` : débutant, club, maître) : profondeur et bruit. |
+
+## Échecs960 (Fischer)
+
+Une `Position` porte un drapeau `chess960` (`isChess960()`, `Position::fromFen($fen, true)`) ; il n'est pas écrit dans la
+FEN et se propage à chaque position qui en découle. Seul le roque change, le reste du moteur est commun.
+
+- **Position de départ** : numérotation de Scharnagl, `Position::chess960(0..959)` ; 518 est la position classique.
+- **FEN** : le champ des droits de roque garde `KQkq` quand la tour est la plus extérieure du camp, sinon la lettre de sa
+  colonne (X-FEN : `HFhf`, `GE`…). La lecture accepte aussi les lettres Shredder.
+- **Roque** : permis si le roi n'est pas en échec, si les cases entre les deux pièces et leurs cases d'arrivée sont libres (hors le roi et la
+  tour qui roque) et si le roi ne traverse ni n'atteint une case attaquée. Le roi finit en `g` (petit) ou `c` (grand), la tour en `f` ou `d`.
+- **Notation UCI** : un roque s'écrit « roi sur sa tour » (`e1h1`), comme le veut l'usage échecs960. `ChessRules` accepte aussi
+  « roi sur sa case d'arrivée » (`e1g1`) quand le roi s'éloigne d'au moins deux cases, et `legalUcis` donne les deux : sous deux cases,
+  `e1g1` est un pas de roi ordinaire et reste tel.
+- **Tests** : `Chess960Test` (positions, FEN, cas limites du roque, perft de référence) ; la suite classique, perft compris, est inchangée.
 
 Règle de dépendance : `src/Chess` ne fait aucune entrée-sortie (ni base, ni
 session, ni horloge) et ne dépend que de lui-même. L'aléa de l'IA entre par

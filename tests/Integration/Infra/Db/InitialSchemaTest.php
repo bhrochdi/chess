@@ -60,7 +60,7 @@ final class InitialSchemaTest extends DatabaseTestCase
             'game_analysis' => 'game_id,data,created_at',
             'game_comments' => 'id,game_id,author_id,body,created_at',
             'game_moves' => 'game_id,ply,uci,san,white_ms,black_ms,played_at',
-            'games' => 'id,mode,status,owner_id,white_id,black_id,ai_level,tc_base,tc_inc,white_ms,black_ms,clock_running,clock_since,draw_offer,result,reason,created_at,updated_at,rematch_of,invited_id',
+            'games' => 'id,mode,status,owner_id,white_id,black_id,ai_level,tc_base,tc_inc,white_ms,black_ms,clock_running,clock_since,draw_offer,result,reason,created_at,updated_at,rematch_of,invited_id,start_fen',
             'login_attempts' => 'attempt_key,attempted_at',
             'puzzle_solves' => 'user_id,day,solved_at',
             'rating_history' => 'id,user_id,game_id,rating,delta,created_at',

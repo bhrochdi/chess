@@ -100,7 +100,7 @@ répond 400 « Action inconnue. » ; un paramètre absent ou mal typé, 422
 
 | Action | Paramètres | Accès | Réponse | Erreurs |
 |--------|------------|-------|---------|---------|
-| `create` | `mode`, `level` (ordinateur), `tc` (`{ base, inc }` en secondes ou `null`), `color` (en ligne ou contre l'ordinateur : `w`, `b`, `random` ; contre l'ordinateur, absente = les blancs) | compte | `{ game }` : `playing` (local, ordinateur) ou `open` (en ligne) | 403 ; 422 mode, niveau, couleur ou cadence ; 429 au-delà du débit de création |
+| `create` | `mode`, `level` (ordinateur), `tc` (`{ base, inc }` en secondes ou `null`), `color` (en ligne ou contre l'ordinateur : `w`, `b`, `random` ; contre l'ordinateur, absente = les blancs), `variant?` (`standard` par défaut, ou `chess960`, refusé en partie à deux sur un écran) | compte | `{ game }` : `playing` (local, ordinateur) ou `open` (en ligne) | 403 ; 422 mode, niveau, couleur, variante ou cadence ; 429 au-delà du débit de création |
 | `join` | `id` | compte | `{ game }` `playing` ; un joueur de la partie la reçoit telle quelle | 404 ; 409 « Cette partie a déjà commencé. » |
 | `rematch` | `id` (partie en ligne terminée) | un des deux joueurs | `{ game }` : défi `open` aux couleurs inversées, même cadence, réservé à l'adversaire (`join` refusé aux autres : 403) | 404 ; 403 « Tu ne joues pas cette partie. » ; 409 « La revanche se propose à la fin d’une partie en ligne. », « Une revanche est déjà proposée. » ; 429 comme `create` |
 | `cancel` | `id` | auteur du défi | `{}` ; le défi et ses commentaires sont supprimés, rien n'est compté | 404 ; 403 « Seul l’auteur du défi peut l’annuler. » ; 409 « Seul un défi qui attend encore un adversaire peut être annulé. » |
@@ -228,6 +228,20 @@ vus des Blancs, entre −1000 et 1000, après le coup), `loss` (perte par rappor
 Méthode : `GameAnalyzer` cherche, pour chaque position, le meilleur coup à 3 demi-coups (`PositionSearch`, sans bruit) et
 note le coup joué à 2 demi-coups sous lui ; l'écart est la perte. Pas de prolongement des captures : c'est un avis rapide,
 que le front présente comme une indication. Compter 3 à 5 secondes de calcul pour 80 demi-coups (davantage sur un hébergement mutualisé lent) : c’est la raison de la limite de débit.
+
+## Échecs960
+
+`create` avec `variant: "chess960"` tire une position de départ parmi les 960 (`RandomSource`, jamais l'horloge ni `random_int()`) et la
+garde dans `games.start_fen` (migration `709-echecs960.sql` et sa jumelle SQLite ; `NULL` aux échecs classiques). La partie
+se rejoue depuis cette position. Tout le reste est commun : pendule, abandon, nulle, ordinateur (qui joue les échecs960
+avec ses trois niveaux), tournoi exclu (les appariements restent classiques).
+
+- La vue d'une partie porte `variant` (`standard` ou `chess960`) ; les listes de parties aussi.
+- Les coups sont enregistrés en UCI « roi sur sa tour » ; la SAN reste `O-O` / `O-O-O`. `lastMove` (et la relecture) montre le roi
+  qui va en `g` ou `c`, pour le surlignage et l'animation.
+- Revanche : mêmes pièces, mêmes cases, couleurs inversées.
+- PGN : en-têtes `[Variant "Chess960"]`, `[SetUp "1"]` et `[FEN "…"]` de la position de départ.
+- Analyse : la recherche part de la position de départ de la partie.
 
 ## Stockage
 

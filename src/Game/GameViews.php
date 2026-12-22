@@ -29,7 +29,7 @@ final class GameViews
         $position = $game->position();
         $colors = $game->colorsOf($viewer?->id);
         $moves = $game->moves();
-        $last = $moves === [] ? null : $moves[\count($moves) - 1]->uci;
+        $lastPlayed = $moves === [] ? null : $moves[\count($moves) - 1];
         $mayMove = $game->status() === GameStatus::Playing && \in_array($position->sideToMove(), $colors, true);
 
         return [
@@ -37,13 +37,14 @@ final class GameViews
             'mode' => $game->mode()->value,
             'status' => $game->status()->value,
             'level' => $game->level()?->value,
+            'variant' => $game->isChess960() ? 'chess960' : 'standard',
             'white' => $white,
             'black' => $black,
             'tc' => $game->timeControl()?->toArray(),
             'fen' => $position->toFen(),
             'turn' => $position->sideToMove()->value,
             'moves' => array_map(static fn(PlayedMove $m): string => $m->san, $moves),
-            'lastMove' => $last === null ? null : ['from' => substr($last, 0, 2), 'to' => substr($last, 2, 2)],
+            'lastMove' => $lastPlayed === null ? null : self::shownMove($lastPlayed, $game->isChess960()),
             'legalMoves' => $mayMove ? $this->rules->legalUcis($position) : [],
             'inCheck' => $this->rules->inCheck($position),
             'captured' => $game->captured(),
@@ -72,16 +73,36 @@ final class GameViews
      */
     public function replay(Game $game): array
     {
+        $played = $game->moves();
+        $chess960 = $game->isChess960();
+        $frames = $game->frames($this->rules);
+
         return [
             'id' => $game->id(),
-            'frames' => array_map(static fn(GameFrame $f): array => [
+            'frames' => array_map(static fn(GameFrame $f, int $i): array => [
                 'fen' => $f->fen,
                 'inCheck' => $f->inCheck,
-                'lastMove' => $f->lastUci === null ? null : ['from' => substr($f->lastUci, 0, 2), 'to' => substr($f->lastUci, 2, 2)],
+                'lastMove' => $f->lastUci === null ? null : self::shownMove($played[$i - 1], $chess960),
                 'captured' => $f->captured,
                 'clock' => $f->whiteMs === null || $f->blackMs === null ? null : ['whiteMs' => $f->whiteMs, 'blackMs' => $f->blackMs],
-            ], $game->frames($this->rules)),
+            ], $frames, array_keys($frames)),
         ];
+    }
+
+    /**
+     * Coup à surligner et animer. Aux échecs960 un roque est enregistré « roi sur sa tour » ; on montre le roi
+     * qui va à sa case d'arrivée (g ou c).
+     *
+     * @return array{from: string, to: string}
+     */
+    private static function shownMove(PlayedMove $m, bool $chess960): array
+    {
+        $from = substr($m->uci, 0, 2);
+        if ($chess960 && str_starts_with($m->san, 'O-O')) {
+            return ['from' => $from, 'to' => (str_starts_with($m->san, 'O-O-O') ? 'c' : 'g') . $from[1]];
+        }
+
+        return ['from' => $from, 'to' => substr($m->uci, 2, 2)];
     }
 
     /**
@@ -112,6 +133,7 @@ final class GameViews
                 'result' => $g->result?->value,
                 'reason' => $g->reason?->value,
                 'updatedAt' => Millis::of($g->updatedAt),
+                'variant' => $g->chess960 ? 'chess960' : 'standard',
             ];
         }
 

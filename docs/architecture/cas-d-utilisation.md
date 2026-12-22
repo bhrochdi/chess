@@ -20,6 +20,7 @@ flowchart LR
     J --> UC11["UC11 Suivre une leçon de l'Académie"]
     I --> UC14["UC14 Résoudre le problème du jour"]
     I --> UC15["UC15 Analyser une partie terminée"]
+    I --> UC16["UC16 Jouer aux échecs960"]
     A --> UC8["UC8 Organiser un tournoi"]
     A --> UC10["UC10 Administrer le club"]
 ```
@@ -398,3 +399,19 @@ un seul calcul par partie, relu ensuite sans coût ; une partie contre l'ordinat
 
 **Détail :** [Parties](parties.md#analyse-de-partie-apianalysisphp).
 
+## UC16 — Jouer aux échecs960
+
+**Acteur :** un compte actif. **Vue :** « Jouer » : sélecteur « Variante » du défi en ligne et des options contre l'ordinateur.
+
+Les pièces de la première rangée sont placées au hasard (960 positions possibles), les deux camps pareils ; on roque avec
+le roi vers sa tour (ou vers sa case d'arrivée). Les défis et les listes indiquent « Échecs960 ».
+
+**Pourquoi :** renouveler le jeu sans théorie d'ouverture à connaître.
+
+**Garanties du serveur :** position tirée et gardée par le serveur ; roque jugé par le moteur (perft de référence) ;
+l'ordinateur joue la variante ; PGN avec position de départ ; refusée en partie à deux sur un écran.
+
+**Code :** `src/Chess/Position.php`, `src/Chess/MoveGenerator.php`, `src/Game/GameService.php`, `sql/migrations/709-echecs960.sql` ;
+`public/js/views/play.js`, `public/js/views/local.js`.
+
+**Détail :** [Échecs](echecs.md#échecs960-fischer), [Parties](parties.md#échecs960).

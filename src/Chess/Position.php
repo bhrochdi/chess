@@ -21,6 +21,7 @@ final readonly class Position
         private int $halfmoveClock,
         private int $fullmoveNumber,
         private array $kings,
+        private bool $chess960 = false,
     ) {}
 
     public static function initial(): self
@@ -28,7 +29,51 @@ final readonly class Position
         return self::fromFen('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
     }
 
-    public static function fromFen(string $fen): self
+    /** Départ des échecs960 de numéro $id (0 à 959, numérotation de Scharnagl ; 518 est la position classique). */
+    public static function chess960(int $id): self
+    {
+        if ($id < 0 || $id > 959) {
+            throw new InvalidArgumentException("Numéro de position échecs960 invalide (0 à 959) : {$id}");
+        }
+        $back = array_fill(0, 8, '');
+        $n = intdiv($id, 4);
+        $back[2 * ($id % 4) + 1] = 'B';
+        $back[2 * ($n % 4)] = 'B';
+        $n = intdiv($n, 4);
+        $back[self::emptyFiles($back)[$n % 6]] = 'Q';
+        $n = intdiv($n, 6);
+        $free = self::emptyFiles($back);
+        foreach ([[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]][$n] as $i) {
+            $back[$free[$i]] = 'N';
+        }
+        foreach (self::emptyFiles($back) as $rank => $file) {
+            $back[$file] = $rank === 1 ? 'K' : 'R';
+        }
+        $white = implode('', $back);
+
+        return self::fromFen(strtolower($white) . '/pppppppp/8/8/8/8/PPPPPPPP/' . $white . ' w KQkq - 0 1', true);
+    }
+
+    /**
+     * Colonnes encore libres de la première rangée, de gauche à droite.
+     *
+     * @param array<int, string> $back
+     *
+     * @return list<int>
+     */
+    private static function emptyFiles(array $back): array
+    {
+        return array_keys($back, '', true);
+    }
+
+    /** Vrai si la partie suit les règles des échecs960 : le roque se joue « roi sur sa tour » (e1h1). */
+    public function isChess960(): bool
+    {
+        return $this->chess960;
+    }
+
+    /** @param bool $chess960 règles des échecs960 : roque depuis des colonnes quelconques, coup noté « roi sur sa tour » */
+    public static function fromFen(string $fen, bool $chess960 = false): self
     {
         $fields = explode(' ', $fen);
         if (count($fields) !== 6) {
@@ -101,12 +146,101 @@ final readonly class Position
         return new self(
             $board,
             $color,
-            CastlingRights::fromFen($castling),
+            $chess960 ? self::chess960Castling($castling, $board, $kings) : CastlingRights::fromFen($castling),
             $enPassant,
             (int) $halfmove,
             (int) $fullmove,
             $kings,
+            $chess960,
         );
+    }
+
+    /**
+     * Droits de roque d'une position échecs960 : « KQkq » désigne la tour la plus éloignée du roi de son côté
+     * (X-FEN), une lettre de colonne (« HAha », Shredder-FEN) désigne la tour de cette colonne.
+     *
+     * @param array<int, ?Piece> $board
+     * @param array<string, int> $kings
+     */
+    private static function chess960Castling(string $field, array $board, array $kings): CastlingRights
+    {
+        if ($field === '-') {
+            return new CastlingRights(false, false, false, false);
+        }
+        if (preg_match('/^[A-Ha-hKQkq]{1,4}\z/', $field) !== 1 || strlen(count_chars($field, 3)) !== strlen($field)) {
+            throw new InvalidArgumentException("Droits de roque FEN invalides : '{$field}'");
+        }
+        $held = ['K' => false, 'Q' => false, 'k' => false, 'q' => false];
+        $files = [];
+        foreach (str_split($field) as $letter) {
+            $color = ctype_upper($letter) ? Color::White : Color::Black;
+            $rank = $color === Color::White ? 0 : 7;
+            $kingFile = $kings[$color->value] % 8;
+            if ($kings[$color->value] >> 3 !== $rank) {
+                throw new InvalidArgumentException("Roque FEN impossible : le roi n'est pas sur sa rangée de départ : '{$field}'");
+            }
+            $rooks = [];
+            for ($file = 0; $file < 8; ++$file) {
+                $piece = $board[$file + 8 * $rank];
+                if ($piece?->type === PieceType::Rook && $piece->color === $color) {
+                    $rooks[] = $file;
+                }
+            }
+            $upper = strtoupper($letter);
+            if ($upper === 'K' || $upper === 'Q') {
+                $side = $upper;
+                $candidates = array_values(array_filter($rooks, static fn(int $f): bool => $side === 'K' ? $f > $kingFile : $f < $kingFile));
+                $rookFile = $candidates === [] ? ($side === 'K' ? 7 : 0) : ($side === 'K' ? max($candidates) : min($candidates));
+            } else {
+                $rookFile = ord($upper) - ord('A');
+                if (!in_array($rookFile, $rooks, true) || $rookFile === $kingFile) {
+                    throw new InvalidArgumentException("Roque FEN impossible : pas de tour sur cette colonne : '{$field}'");
+                }
+                $side = $rookFile > $kingFile ? 'K' : 'Q';
+            }
+            $key = $color === Color::White ? $side : strtolower($side);
+            $held[$key] = true;
+            $files[$key] = $rookFile;
+        }
+
+        return (new CastlingRights($held['K'], $held['Q'], $held['k'], $held['q']))->withRookFiles($files);
+    }
+
+    /** Champ FEN des droits de roque : « KQkq » classique, lettre de colonne si la tour n'est pas la plus éloignée du roi. */
+    private function castlingField(): string
+    {
+        if ($this->castling->hasStandardFiles()) {
+            return $this->castling->toFen();
+        }
+        $out = $this->castlingLetter(Color::White, MoveFlag::CastleKingside, 'K')
+            . $this->castlingLetter(Color::White, MoveFlag::CastleQueenside, 'Q')
+            . $this->castlingLetter(Color::Black, MoveFlag::CastleKingside, 'k')
+            . $this->castlingLetter(Color::Black, MoveFlag::CastleQueenside, 'q');
+
+        return $out === '' ? '-' : $out;
+    }
+
+    /** Lettre FEN d'un droit de roque, vide s'il est perdu. */
+    private function castlingLetter(Color $color, MoveFlag $side, string $letter): string
+    {
+        if (!$this->castling->allows($color, $side)) {
+            return '';
+        }
+        $rank = $color === Color::White ? 0 : 7;
+        $kingFile = ($this->kings[$color->value] ?? 4) % 8;
+        $file = $this->castling->rookFile($color, $side);
+        // Une autre tour du même camp plus loin du roi rendrait « K » ou « Q » ambigu.
+        $step = $side === MoveFlag::CastleKingside ? 1 : -1;
+        for ($f = $file + $step; $f >= 0 && $f < 8 && $f !== $kingFile; $f += $step) {
+            $piece = $this->board[$f + 8 * $rank];
+            if ($piece !== null && $piece->type === PieceType::Rook && $piece->color === $color) {
+                $name = Square::at($file, 0)->toAlgebraic()[0];
+
+                return $color === Color::White ? strtoupper($name) : $name;
+            }
+        }
+
+        return $letter;
     }
 
     public function toFen(): string
@@ -157,7 +291,7 @@ final readonly class Position
 
         return implode('/', $rows)
             . ' ' . $this->sideToMove->value
-            . ' ' . $this->castling->toFen()
+            . ' ' . $this->castlingField()
             . ' ' . ($target?->toAlgebraic() ?? '-');
     }
 
@@ -204,6 +338,10 @@ final readonly class Position
         $piece = $this->board[$m->from->index()];
         if ($piece === null) {
             throw new InvalidArgumentException('Aucune pièce sur la case de départ : ' . $m->toUci());
+        }
+
+        if ($this->chess960 && ($m->flag === MoveFlag::CastleKingside || $m->flag === MoveFlag::CastleQueenside)) {
+            return $this->applyCastling960($m, $piece);
         }
 
         $board = $this->board;
@@ -253,6 +391,38 @@ final readonly class Position
             $resetClock ? 0 : $this->halfmoveClock + 1,
             $this->fullmoveNumber + ($this->sideToMove === Color::Black ? 1 : 0),
             $kings,
+            $this->chess960,
+        );
+    }
+
+    /**
+     * Roque des échecs960 : le coup désigne la case de la tour ($m->to). Le roi finit en g (petit roque) ou c
+     * (grand roque), la tour en f ou d ; l'un ou l'autre peut déjà y être, ou la tour être sur la case du roi d'arrivée.
+     */
+    private function applyCastling960(Move $m, Piece $king): self
+    {
+        $rank = $m->from->rank();
+        $kingside = $m->flag === MoveFlag::CastleKingside;
+        $kingTo = Square::at($kingside ? 6 : 2, $rank)->index();
+        $rookTo = Square::at($kingside ? 5 : 3, $rank)->index();
+        $board = $this->board;
+        $rook = $board[$m->to->index()];
+        $board[$m->from->index()] = null;
+        $board[$m->to->index()] = null;
+        $board[$kingTo] = $king;
+        $board[$rookTo] = $rook;
+        $kings = $this->kings;
+        $kings[$king->color->value] = $kingTo;
+
+        return new self(
+            $board,
+            $this->sideToMove->opponent(),
+            $this->castling->withoutColor($king->color),
+            null,
+            $this->halfmoveClock + 1,
+            $this->fullmoveNumber + ($this->sideToMove === Color::Black ? 1 : 0),
+            $kings,
+            true,
         );
     }
 }

@@ -31,5 +31,6 @@ final readonly class GameSnapshot
         public \DateTimeImmutable $updatedAt,
         public ?string $rematchOf = null,
         public ?string $invitedId = null,
+        public ?string $startFen = null,
     ) {}
 }

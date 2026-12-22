@@ -134,7 +134,7 @@ function ServerBoard(boardEl, opts) {
     if (advanced && last.length) {
       const [from, to] = last;
       slide(from, to, flipped);
-      if (pos.board[to.r][to.c]?.t === 'K' && Math.abs(from.c - to.c) === 2) {
+      if (game.variant !== 'chess960' && pos.board[to.r][to.c]?.t === 'K' && Math.abs(from.c - to.c) === 2) {
         slide({ r: to.r, c: to.c > from.c ? 7 : 0 }, { r: to.r, c: (from.c + to.c) / 2 }, flipped);
       }
     }

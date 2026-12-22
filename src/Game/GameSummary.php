@@ -23,6 +23,7 @@ final readonly class GameSummary
         public ?Result $result,
         public ?FinishReason $reason,
         public \DateTimeImmutable $updatedAt,
+        public bool $chess960 = false,
     ) {}
 
     public static function of(Game $game): self
@@ -39,6 +40,7 @@ final readonly class GameSummary
             $game->result(),
             $game->reason(),
             $game->updatedAt(),
+            $game->isChess960(),
         );
     }
 }

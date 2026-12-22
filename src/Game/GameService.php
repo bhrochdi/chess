@@ -7,6 +7,7 @@ namespace LeCercle\Game;
 use LeCercle\Chess\Ai\AiLevel;
 use LeCercle\Chess\Ai\RandomSource;
 use LeCercle\Chess\Color;
+use LeCercle\Chess\Position;
 use LeCercle\Chess\Result;
 use LeCercle\Shared\Access;
 use LeCercle\Shared\AdminJournal;
@@ -66,7 +67,7 @@ final class GameService
      *
      * @return array<string, mixed>
      */
-    public function create(string $mode, ?string $level, ?array $timeControl, ?string $color): array
+    public function create(string $mode, ?string $level, ?array $timeControl, ?string $color, ?string $variant = null): array
     {
         $actor = $this->access->member();
         $gameMode = GameMode::tryFrom($mode) ?? throw new ValidationException('Mode de partie inconnu.');
@@ -80,6 +81,11 @@ final class GameService
             GameMode::Computer => $color === null ? Color::White : $this->creatorColor($color),
             GameMode::Local => null,
         };
+        $chess960 = match ($variant) {
+            null, 'standard' => false,
+            'chess960' => $gameMode !== GameMode::Local ? true : throw new ValidationException('Les échecs960 se jouent contre l’ordinateur ou en ligne.'),
+            default => throw new ValidationException('Variante inconnue.'),
+        };
         $tc = TimeControl::fromArray($timeControl);
         // Après les contrôles de saisie, avant la transaction : une demande invalide ne compte pas.
         [$key, $max, $message] = $gameMode === GameMode::Online
@@ -89,13 +95,15 @@ final class GameService
             throw new TooManyRequestsException($message);
         }
 
-        $game = $this->transactions->run(function () use ($actor, $gameMode, $aiLevel, $creatorColor, $tc): Game {
+        $game = $this->transactions->run(function () use ($actor, $gameMode, $aiLevel, $creatorColor, $tc, $chess960): Game {
             $id = $this->games->nextId();
             $now = $this->clock->now();
+            // Position de départ tirée au sort parmi les 960 (518 = la position classique).
+            $startFen = $chess960 ? Position::chess960(min(959, (int) floor($this->random->float() * 960)))->toFen() : null;
             $game = match ($gameMode) {
                 GameMode::Local => Game::local($id, $actor->id, $tc, $now),
-                GameMode::Computer => Game::againstComputer($id, $actor->id, $aiLevel ?? throw new \LogicException('Niveau absent.'), $tc, $now, $creatorColor),
-                GameMode::Online => Game::online($id, $actor->id, $creatorColor, $tc, $now),
+                GameMode::Computer => Game::againstComputer($id, $actor->id, $aiLevel ?? throw new \LogicException('Niveau absent.'), $tc, $now, $creatorColor, $startFen),
+                GameMode::Online => Game::online($id, $actor->id, $creatorColor, $tc, $now, null, null, $startFen),
             };
             // Le propriétaire a les noirs : l'ordinateur ouvre la partie.
             if ($game->computerToMove()) {
@@ -147,7 +155,7 @@ final class GameService
             if ($this->games->findRematch($id) !== null) {
                 throw new ConflictException('Une revanche est déjà proposée.');
             }
-            $game = Game::online($this->games->nextId(), $actor->id, $colors[0]->opponent(), $source->timeControl(), $this->clock->now(), $id, $opponentId);
+            $game = Game::online($this->games->nextId(), $actor->id, $colors[0]->opponent(), $source->timeControl(), $this->clock->now(), $id, $opponentId, $source->startFen());
             $this->games->add($game);
 
             return $game;
@@ -382,6 +390,7 @@ final class GameService
                 $black,
                 $game->result()->value ?? '*',
                 array_map(static fn(PlayedMove $m): string => $m->san, $game->moves()),
+                $game->startFen(),
             ),
         ];
     }
