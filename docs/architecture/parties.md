@@ -23,6 +23,7 @@ branchés par `api/games.php`.
 | `ResultArchive` | Port : garde le résultat d'une partie en ligne purgée (`Infra\Game\PdoResultArchive`, table `archived_stats`). |
 | `GameViews`, `GameSummary` | JSON d'une partie et des listes ; un seul `Members::findMany()` par réponse. |
 | `PgnWriter` | Export PGN. |
+| `GameAnalysisService`, `AnalysisRepository` | Analyse à la demande d'une partie terminée (voir « Analyse de partie ») ; stockage par `Infra\Analysis\PdoAnalysisRepository`, table `game_analysis`. |
 | `Infra\Http\Api\GamesController` | Contrat HTTP : une action, une méthode du service. |
 
 ## États
@@ -200,6 +201,33 @@ Champs de `game` :
 
 Les listes renvoient des résumés `{ id, mode, status, white, black, level, tc,
 result, reason, updatedAt }`.
+
+## Analyse de partie (`api/analysis.php`)
+
+Une partie terminée peut être analysée : l'ordinateur juge chaque coup. Le calcul est lourd (PHP, hébergement mutualisé),
+donc **à la demande**, **une seule fois par partie** et **limité** :
+
+- seule une partie terminée de 1 à 80 demi-coups s'analyse (409 sinon) ;
+- lancer le calcul demande un compte actif ; **6 calculs par compte en 10 minutes** (429 au-delà). Relire une analyse déjà
+  faite ne compte pas ;
+- la visibilité est celle de la partie : une partie en ligne se lit par tous, une partie contre l'ordinateur par son seul
+  propriétaire (404 pour les autres) ;
+- le résultat est gardé (`game_analysis`, migration `708-analyse-partie.sql` et sa jumelle SQLite, supprimé avec la partie) :
+  deux demandes simultanées donnent la même analyse, la première écrite l'emporte.
+
+| Action | Paramètres | Accès | Réponse | Erreurs |
+|--------|-----------|-------|---------|---------|
+| `get` | `id` | comme la partie | `{ analysis }`, `null` tant qu'elle n'a pas été demandée | 404 |
+| `run` | `id` | compte actif | `{ analysis }` : celle qui est gardée, sinon calculée | 403 ; 404 ; 409 « L’analyse est possible une fois la partie terminée. », « Aucun coup à analyser. », « Partie trop longue pour l’analyse (80 demi-coups au plus). » ; 429 « Tu as demandé trop d’analyses. Patiente quelques minutes. » |
+
+`analysis` : `{ depth, startEval, plies, summary }`. `plies` a une entrée par demi-coup : `uci`, `san`, `eval` (centipions
+vus des Blancs, entre −1000 et 1000, après le coup), `loss` (perte par rapport au meilleur coup) et, si le coup est annoté,
+`mark` (`?!`, `?`, `??`) et `best` (`{ uci, san }` : le meilleur coup trouvé). `summary.w` et `summary.b` : `acpl` (perte moyenne, `null` sans coup), `inaccuracies`, `mistakes`,
+`blunders`.
+
+Méthode : `GameAnalyzer` cherche, pour chaque position, le meilleur coup à 3 demi-coups (`PositionSearch`, sans bruit) et
+note le coup joué à 2 demi-coups sous lui ; l'écart est la perte. Pas de prolongement des captures : c'est un avis rapide,
+que le front présente comme une indication. Compter 3 à 5 secondes de calcul pour 80 demi-coups (davantage sur un hébergement mutualisé lent) : c’est la raison de la limite de débit.
 
 ## Stockage
 

@@ -1419,3 +1419,20 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 /* Champ piège : hors de l'écran plutôt que display:none, que certains robots savent repérer. */
 .contact-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .privacy-footer a.link-btn { font-weight: 600; }
+
+/* Analyse de partie : courbe de l'avantage, annotations de la feuille de partie, bilan par camp. */
+.analysis .an-chart { height: 90px; margin-bottom: 8px; }
+.analysis .an-chart svg { display: block; height: 100%; }
+.an-area { fill: var(--lc-gris-100); }
+.an-mid { stroke: var(--lc-border); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.an-line { fill: none; stroke: var(--lc-violet-700); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.an-dot { cursor: pointer; stroke: var(--lc-surface, #fff); stroke-width: 1; }
+.an-dot.inacc, .movelist .mk.inacc { fill: #d9a21b; color: #9a6f00; }
+.an-dot.mist, .movelist .mk.mist { fill: #e07b1a; color: #b45a00; }
+.an-dot.blun, .movelist .mk.blun { fill: #c0392b; color: #b3261e; }
+.movelist .mk { margin-left: 2px; font-weight: 700; }
+.an-note { margin: 6px 0 10px; font-size: 14px; min-height: 1.4em; }
+.an-summary { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.an-summary th, .an-summary td { padding: 4px 6px; text-align: right; border-top: 1px solid var(--lc-border); }
+.an-summary th:first-child { text-align: left; font-weight: 600; }
+.an-summary tr:first-child th, .an-summary tr:first-child td { border-top: 0; font-weight: 600; color: var(--lc-text-muted); }

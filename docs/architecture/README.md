@@ -45,7 +45,7 @@ navigateur. Un compte invité donne cette identité sans imposer d'inscription.
 
 ## Sommaire
 
-1. [Cas d'utilisation](cas-d-utilisation.md) : UC1 à UC13, pourquoi chaque fonction existe et ce que le serveur garantit.
+1. [Cas d'utilisation](cas-d-utilisation.md) : UC1 à UC15, pourquoi chaque fonction existe et ce que le serveur garantit.
 2. [Organisation du code](organisation-du-code.md) : dossiers, règles de dépendance, navigateur, polling.
 
 Modules serveur (classes, états, API, tables et règles) :

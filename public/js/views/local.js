@@ -90,6 +90,7 @@ function renderLocal() {
     $('btnLocalUndo').disabled = true;
     $('btnLocalResign').hidden = true;
     $('btnLocalAgain').hidden = true;
+    $('btnLocalAnalyse').hidden = true;
     return;
   }
   localBoard.render();
@@ -114,6 +115,8 @@ function renderLocal() {
   $('btnLocalResign').disabled = localBusy || LG.status !== 'playing';
   // Partie terminée : le panneau des options est replié depuis le premier coup ; on relance d'ici.
   $('btnLocalAgain').hidden = LG.status !== 'finished';
+  // L'analyse se lit sur la page de la partie (relecture coup par coup) : seulement contre l'ordinateur, où la partie est enregistrée.
+  $('btnLocalAnalyse').hidden = !(LG.status === 'finished' && LG.mode === 'ai' && LG.moves.length > 0);
 }
 
 async function localNew() {
@@ -194,6 +197,7 @@ async function enterLocal() {
 
 $('btnLocalNew').addEventListener('click', localNew);
 $('btnLocalAgain').addEventListener('click', localNew);
+$('btnLocalAnalyse').addEventListener('click', () => { if (LG) go('/partie/' + encodeURIComponent(LG.id)); });
 /* Changer d'adversaire ou de cadence lance une nouvelle partie (connecté), même si la précédente est encore
    en préparation. Changer d'adversaire peut changer la sorte de partie : la page suit
    (#/jouer/a-deux ↔ #/jouer/ordinateur), sans nouvelle entrée d'historique. */
