@@ -118,7 +118,6 @@ final class GameAnalysisService
                     MoveMark::Inaccuracy => 'inaccuracies',
                     MoveMark::Mistake => 'mistakes',
                     MoveMark::Blunder => 'blunders',
-                    MoveMark::None => throw new \LogicException('Coup sans annotation.'),
                 }]++;
             }
             $plies[] = $ply;
