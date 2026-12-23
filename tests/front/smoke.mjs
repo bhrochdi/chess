@@ -730,6 +730,7 @@ async function duel() {
   await pageA.locator('#dmThreads button', { hasText: 'DuelNoir' }).click();
   await pageA.locator('#dmLog a', { hasText: '/partie/' }).click();
   await pageA.waitForSelector('#btnOnlineJoin', { timeout: T });
+  await A.click('#btnOnlineLeave');               // la page ne relit plus un défi qui va disparaître
   await B.click('#btnCancelChallenge');
   await B.click('#confirmYes');
 

@@ -75,8 +75,7 @@ function renderPlayer(user) {
   profileHead(esc(user.pseudo) + roleBadge(user),
     (guest ? 'Invité' : memberSince(user.createdAt, Date.now())) + (user.bio ? ' · « ' + user.bio + ' »' : ''),
     initialsOf(user.pseudo), user.avatarUrl);
-  /* Un invité ne reçoit pas de message privé : il n'y a pas où lui envoyer un défi. */
-  $('profileActions').hidden = own || guest;
+  $('profileActions').hidden = own;
   $('profileChallenge').href = '#/jouer/en-ligne/' + encodeURIComponent(user.pseudo);
   $('profileMessage').href = '#' + dmPath(user.pseudo);
   $('profileGrid').hidden = false;
