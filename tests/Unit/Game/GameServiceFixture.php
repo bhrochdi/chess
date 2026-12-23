@@ -75,6 +75,7 @@ trait GameServiceFixture
         return new GameService(
             $this->games,
             new Access($this->session, $members),
+            $members,
             $journal ?? $this->journal,
             $this->clock,
             $transactions ?? new ImmediateTransactionRunner(),

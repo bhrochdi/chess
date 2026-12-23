@@ -123,8 +123,9 @@ ligne terminées dans « Mes parties terminées », sur l'accueil.
 
 **Garanties du serveur :** le spectateur reçoit le même état que les joueurs,
 sans coups légaux à jouer (`yourColor` vide) : il ne peut pas jouer. Les
-positions de la relecture sont calculées par le serveur ; l'historique ne
-montre à chacun que ses propres parties.
+positions de la relecture sont calculées par le serveur. L'historique complet
+n'est servi qu'à son joueur ; le profil d'un joueur montre à tous ses dix
+dernières parties en ligne terminées, chacune déjà publique.
 
 **Détail :** [Parties](parties.md).
 

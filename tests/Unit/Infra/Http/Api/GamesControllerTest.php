@@ -216,6 +216,16 @@ final class GamesControllerTest extends TestCase
         self::assertSame(403, $this->call('{"action":"history"}', null)[0]);
     }
 
+    public function testPlayerHistoryAnswersWithGamesToAnyone(): void
+    {
+        [$status, $body] = $this->call('{"action":"playerHistory","id":"' . self::ALICE . '"}', null);
+
+        self::assertSame(200, $status);
+        self::assertSame(['ok' => true, 'games' => []], $body);
+        self::assertSame(422, $this->call('{"action":"playerHistory"}', null)[0]);
+        self::assertSame(404, $this->call('{"action":"playerHistory","id":"u000000000000"}', null)[0]);
+    }
+
     public function testReplayAnswersWithTheFrames(): void
     {
         $id = $this->call('{"action":"create","mode":"local"}', self::ALICE)[1]['game']['id'];

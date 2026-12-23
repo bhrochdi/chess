@@ -44,6 +44,7 @@ final class GameTournamentServices implements GameEndListener, PairingGames
             $this->games = new GameService(
                 new PdoGameRepository($this->infra->pdo(), $rules),
                 $this->infra->access(),
+                $this->infra->members(),
                 $this->infra->adminJournal(),
                 $this->infra->clock(),
                 $this->infra->transactions(),

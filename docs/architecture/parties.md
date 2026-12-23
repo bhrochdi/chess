@@ -134,6 +134,7 @@ répond 400 « Action inconnue. » ; un paramètre absent ou mal typé, 422
 | `offerDraw` | `id` | joueur en ligne | `{ game }` avec `drawOffer` | 404 ; 403 ; 409 |
 | `acceptDraw` | `id` | joueur en ligne face à une offre | `{ game }` terminée `1/2-1/2`, `accord` | 404 ; 403 ; 409 |
 | `history` | `offset?` (0 par défaut, 0 à 10 000) | compte | `{ games, more }` : parties en ligne terminées du visiteur (tournois compris), 20 par page, les plus récentes d'abord ; `more` dit s'il en reste | 403 ; 422 « Page d’historique invalide. » |
+| `playerHistory` | `id` (joueur) | tous | `{ games }` : ses dernières parties en ligne terminées (tournois compris), 10 au plus, les plus récentes d'abord | 404 « Utilisateur introuvable. » |
 | `replay` | `id` | comme `get` | `{ replay: { id, frames } }` : une entrée par demi-coup, la position de départ en tête | 404 |
 | `undo` | `id` | propriétaire (local, ordinateur) | `{ game }` un demi-coup en arrière (ordinateur : jusqu'au trait du propriétaire), même après la fin | 404 ; 409 |
 | `list` | | tous | `{ games }` : parties en ligne ouvertes ou en cours, et terminées depuis 2 h ; 30 au plus, les plus récentes d'abord | |
@@ -155,7 +156,9 @@ créations.
 Historique et relecture : `history` liste les parties en ligne terminées du
 compte connecté, les parties de tournoi comprises (les parties locales et
 contre l'ordinateur n'y figurent pas). Le service en demande une de plus que
-la page pour savoir s'il en reste, sans requête de comptage. `replay` renvoie
+la page pour savoir s'il en reste, sans requête de comptage. `playerHistory`
+sert le profil d'un autre joueur : la même liste, limitée aux dix dernières et
+ouverte à tous, puisque chaque partie en ligne se lit déjà sans compte. `replay` renvoie
 une entrée par demi-coup, `frames[0]` étant la position de départ :
 `{ fen, inCheck, lastMove, captured, clock }`, avec `clock` à
 `{ whiteMs, blackMs }` (temps restants après le coup, ou chrono ascendant écoulé

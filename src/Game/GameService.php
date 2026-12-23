@@ -15,6 +15,7 @@ use LeCercle\Shared\Clock;
 use LeCercle\Shared\ConflictException;
 use LeCercle\Shared\ForbiddenException;
 use LeCercle\Shared\Member;
+use LeCercle\Shared\Members;
 use LeCercle\Shared\Millis;
 use LeCercle\Shared\NotFoundException;
 use LeCercle\Shared\Throttle;
@@ -35,6 +36,7 @@ final class GameService
     public const ADMIN_LIST_LIMIT = 200;
     public const HISTORY_LIMIT = 20;
     public const HISTORY_MAX_OFFSET = 10_000;
+    public const PLAYER_HISTORY_LIMIT = 10;
 
     /** Créations par compte en dix minutes : défis en ligne d'une part, parties locales ou contre l'ordinateur de l'autre. */
     public const MAX_CHALLENGES = 5;
@@ -48,6 +50,7 @@ final class GameService
     public function __construct(
         private readonly GameRepository $games,
         private readonly Access $access,
+        private readonly Members $members,
         private readonly AdminJournal $journal,
         private readonly Clock $clock,
         private readonly TransactionRunner $transactions,
@@ -362,6 +365,21 @@ final class GameService
             'games' => $this->views->summaries(\array_slice($games, 0, self::HISTORY_LIMIT)),
             'more' => \count($games) > self::HISTORY_LIMIT,
         ];
+    }
+
+    /**
+     * Dernières parties en ligne terminées d'un joueur, pour son profil : lecture publique, comme chacune de ces
+     * parties par get() et comme son classement.
+     *
+     * @return list<array<string, mixed>> PLAYER_HISTORY_LIMIT au plus, les plus récentes d'abord
+     *
+     * @throws NotFoundException « Utilisateur introuvable. »
+     */
+    public function playerHistory(string $id): array
+    {
+        $player = $this->members->find($id) ?? throw new NotFoundException('Utilisateur introuvable.');
+
+        return $this->views->summaries($this->games->finishedOf($player->id, self::PLAYER_HISTORY_LIMIT, 0));
     }
 
     /**

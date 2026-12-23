@@ -47,6 +47,7 @@ final class GamesController
             'list' => fn(): JsonResponse => JsonResponse::ok(['games' => $this->games->lobby()]),
             'mine' => fn(): JsonResponse => JsonResponse::ok(['games' => $this->games->mine()]),
             'history' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok($this->games->history($r->optionalInt('offset') ?? 0)),
+            'playerHistory' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok(['games' => $this->games->playerHistory($r->string('id'))]),
             'replay' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok(['replay' => $this->games->replay($r->string('id'))]),
             'pgn' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok($this->games->pgn($r->string('id'))),
             'adminList' => fn(): JsonResponse => JsonResponse::ok(['games' => $this->games->adminList()]),
