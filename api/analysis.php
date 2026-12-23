@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use LeCercle\Chess\Ai\GameAnalyzer;
+use LeCercle\Chess\Ai\MateByChecks;
 use LeCercle\Chess\Ai\PieceSquareEvaluator;
 use LeCercle\Chess\Ai\PositionSearch;
 use LeCercle\Game\ChessRules;
@@ -28,6 +29,6 @@ HttpKernel::serve(static function (): ActionRouter {
         $infra->clock(),
         $infra->throttle(),
         $rules,
-        new GameAnalyzer(new PositionSearch($rules->generator(), new PieceSquareEvaluator()), 3),
+        new GameAnalyzer(new PositionSearch($rules->generator(), new PieceSquareEvaluator()), new MateByChecks($rules->generator()), 3),
     )))->routes();
 });

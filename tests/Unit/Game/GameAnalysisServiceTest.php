@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LeCercle\Tests\Unit\Game;
 
 use LeCercle\Chess\Ai\GameAnalyzer;
+use LeCercle\Chess\Ai\MateByChecks;
 use LeCercle\Chess\Ai\PieceSquareEvaluator;
 use LeCercle\Chess\Ai\PositionSearch;
 use LeCercle\Game\GameAnalysisService;
@@ -42,7 +43,7 @@ final class GameAnalysisServiceTest extends TestCase
             $this->clock,
             $this->throttle,
             $this->rules,
-            new GameAnalyzer(new PositionSearch($this->rules->generator(), new PieceSquareEvaluator()), 3),
+            new GameAnalyzer(new PositionSearch($this->rules->generator(), new PieceSquareEvaluator()), new MateByChecks($this->rules->generator()), 3),
         );
     }
 

@@ -6,6 +6,7 @@ namespace LeCercle\Tests\Unit\Chess\Ai;
 
 use InvalidArgumentException;
 use LeCercle\Chess\Ai\GameAnalyzer;
+use LeCercle\Chess\Ai\MateByChecks;
 use LeCercle\Chess\Ai\MoveMark;
 use LeCercle\Chess\Ai\PieceSquareEvaluator;
 use LeCercle\Chess\Ai\PositionSearch;
@@ -27,7 +28,7 @@ final class GameAnalyzerTest extends TestCase
 
     private function analyzer(int $depth = 3): GameAnalyzer
     {
-        return new GameAnalyzer(new PositionSearch($this->moves, new PieceSquareEvaluator()), $depth);
+        return new GameAnalyzer(new PositionSearch($this->moves, new PieceSquareEvaluator()), new MateByChecks($this->moves), $depth);
     }
 
     /**
@@ -90,6 +91,35 @@ final class GameAnalyzerTest extends TestCase
         self::assertSame(MoveMark::Blunder, $v->mark);
         self::assertGreaterThan($v->scoreBefore, $v->scoreAfter);
         self::assertSame($v->scoreAfter - $v->scoreBefore, $v->loss);
+    }
+
+    /** Piège de Légal : 5. Cxe5 donne la dame et mate ; c'est la prise de la dame qui perd. */
+    public function testLegalsTrapBlamesTheMoveThatTakesTheQueen(): void
+    {
+        $line = ['e2e4', 'e7e5', 'g1f3', 'd7d6', 'f1c4', 'c8g4', 'b1c3', 'g7g6', 'f3e5', 'g4d1', 'c4f7', 'e8e7', 'c3d5'];
+        $start = Position::initial();
+        foreach ($this->line($start, \array_slice($line, 0, 8)) as $move) {
+            $start = $start->apply($move);
+        }
+
+        [$sacrifice, $capture, $check, , $mate] = $this->analyzer()->analyze($start, $this->line($start, \array_slice($line, 8)));
+
+        self::assertSame(MoveMark::None, $sacrifice->mark);
+        self::assertSame(MoveMark::Blunder, $capture->mark);
+        self::assertSame('d6e5', $capture->best?->toUci());
+        self::assertSame(GameAnalyzer::CAP, $capture->scoreAfter);
+        self::assertSame(0, $check->loss);
+        self::assertSame(0, $mate->loss);
+    }
+
+    public function testAnUnsoundSacrificeIsStillABlunder(): void
+    {
+        // Même prise en e5, mais sans le cavalier c3 : après Fxd1, il n'y a pas de mat et la dame est perdue.
+        $start = Position::fromFen('rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5');
+
+        [$v] = $this->analyzer()->analyze($start, $this->line($start, ['f3e5']));
+
+        self::assertSame(MoveMark::Blunder, $v->mark);
     }
 
     public function testEveryMoveGetsAVerdictInOrder(): void

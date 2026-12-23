@@ -239,7 +239,9 @@ vus des Blancs, entre −1000 et 1000, après le coup), `loss` (perte par rappor
 `blunders`.
 
 Méthode : `GameAnalyzer` cherche, pour chaque position, le meilleur coup à 3 demi-coups (`PositionSearch`, sans bruit) et
-note le coup joué à 2 demi-coups sous lui ; l'écart est la perte. Pas de prolongement des captures : c'est un avis rapide,
+note le coup joué à 2 demi-coups sous lui ; l'écart est la perte. Un seul prolongement, `MateByChecks` : les mats forcés en
+deux échecs, que ces 3 demi-coups ne voient pas. Un sacrifice qui mate n'est donc plus une gaffe, et c'est la prise du
+sacrifice qui en devient une (piège de Légal). Pas de prolongement des captures : c'est un avis rapide,
 que le front présente comme une indication. Compter 3 à 5 secondes de calcul pour 80 demi-coups (davantage sur un hébergement mutualisé lent) : c’est la raison de la limite de débit.
 
 ## Échecs960
