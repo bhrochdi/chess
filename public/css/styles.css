@@ -748,54 +748,8 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
   .view:has(> .game-layout) { padding-top: 16px; }
 }
 
-/* ---------- Accueil (#/jouer) : invitation, trois façons de jouer ---------- */
-#view-play { max-width: 1200px; }
-/* Grand écran : la page tient dans la fenêtre ; l'invitation rétrécit pour laisser la place à « Reprendre »
-   et aux tuiles, et perd son résumé quand la fenêtre est basse. */
-@media (min-width: 821px) {
-  #view-play { padding-block: 24px; }
-  #view-play > .stack { height: calc(var(--vh) - var(--lc-nav-h) - 48px); gap: 18px; }
-  #view-play > .stack > * { flex-shrink: 0; }
-  #view-play .club-hero {
-    flex: 1 1 380px; min-height: 180px; max-height: 380px; padding-block: clamp(16px, 3dvh, 72px);
-  }
-  #view-play .club-hero h2 { font-size: clamp(44px, min(6.2vw, 8dvh), 84px); }
-}
-@media (min-width: 821px) and (max-height: 800px) {
-  #view-play .hero-summary { display: none; }
-  #view-play .club-hero { min-height: 110px; }
-}
-@media (min-width: 821px) and (max-height: 720px) {
-  #view-play .hero-kicker { display: none; }
-  #view-play .play-tile { padding-block: 14px; gap: 2px; }
-  #view-play .play-tile-ic { display: none; }
-}
-.club-hero {
-  position: relative; isolation: isolate; overflow: hidden;
-  display: flex; align-items: center; min-height: clamp(300px, 29vw, 380px);
-  border-radius: var(--lc-r-l); padding: clamp(28px, 5vw, 72px);
-  background: var(--lc-page-hero); color: var(--lc-text-strong);
-}
-.club-hero::before {
-  content: ""; position: absolute; inset: 0; z-index: -2;
-  background: url("../img/salon-cavalier.webp") center right / cover no-repeat;
-}
-.hero-copy { max-width: 53%; }
-.hero-kicker {
-  display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
-  color: var(--lc-link); font: 600 11px/1.4 var(--lc-font-mono);
-  letter-spacing: .14em; text-transform: uppercase;
-}
-.hero-kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
-.club-hero h2 {
-  font: 700 clamp(52px, 6.2vw, 84px)/1 var(--lc-font-titre);
-  letter-spacing: -.06em; color: inherit;
-}
-.club-hero em { font-weight: 400; color: var(--lc-link); }
-.hero-summary { max-width: 38ch; margin-top: 15px; font-size: 16px; line-height: 1.5; color: var(--lc-text-body); }
-.welcome-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 24px; }
-.welcome-actions .primary span { margin-left: 5px; }
-#welcomeAuth { background: transparent; border-color: transparent; color: var(--lc-link); text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- Profil, titres de section, tuiles (Académie, administration) ---------- */
 .profile-wrap { max-width: 760px; margin: 0 auto; }
 .section-title { margin: 8px 0 16px; font-size: clamp(26px, 3.2vw, 34px); font-weight: 700; letter-spacing: -.03em; }
 .play-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -833,7 +787,6 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
   color: var(--lc-text-strong);
 }
 .play-tile-sub { font-size: 13.5px; line-height: 1.5; color: var(--lc-text-muted); }
-.play-help { text-align: center; }
 
 /* ============================================================
    MOUVEMENT
@@ -890,13 +843,13 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
 
   /* ---- Entrée d'une vue : les blocs montent en cascade ---- */
   .view.active { animation: view-fade 260ms ease-out; }
-  .view.entering :is(.card, .scoresheet, .club-hero, .section-title, .play-tile, .subnav, .board-col, .back-link) {
+  .view.entering :is(.card, .scoresheet, .section-title, .play-tile, .subnav, .board-col, .back-link) {
     animation: rise 520ms var(--lc-ease-out) backwards;
   }
-  .view.entering :is(.card, .scoresheet, .club-hero, .section-title, .play-tile, .subnav, .board-col, .back-link):nth-child(2) { animation-delay: 70ms; }
-  .view.entering :is(.card, .scoresheet, .club-hero, .section-title, .play-tile, .subnav, .board-col, .back-link):nth-child(3) { animation-delay: 140ms; }
-  .view.entering :is(.card, .scoresheet, .club-hero, .section-title, .play-tile, .subnav, .board-col, .back-link):nth-child(4) { animation-delay: 210ms; }
-  .view.entering :is(.card, .scoresheet, .club-hero, .section-title, .play-tile, .subnav, .board-col, .back-link):nth-child(n+5) { animation-delay: 280ms; }
+  .view.entering :is(.card, .scoresheet, .section-title, .play-tile, .subnav, .board-col, .back-link):nth-child(2) { animation-delay: 70ms; }
+  .view.entering :is(.card, .scoresheet, .section-title, .play-tile, .subnav, .board-col, .back-link):nth-child(3) { animation-delay: 140ms; }
+  .view.entering :is(.card, .scoresheet, .section-title, .play-tile, .subnav, .board-col, .back-link):nth-child(4) { animation-delay: 210ms; }
+  .view.entering :is(.card, .scoresheet, .section-title, .play-tile, .subnav, .board-col, .back-link):nth-child(n+5) { animation-delay: 280ms; }
   /* Lignes des listes, à l'arrivée seulement (les relèves suivantes les redessinent sans rien rejouer). */
   .view.entering :is(.item, .threads .th, .admin-table tbody tr) { animation: slide-in 420ms var(--lc-ease-out) backwards; animation-delay: 120ms; }
   .view.entering :is(.item, .threads .th, .admin-table tbody tr):nth-child(2) { animation-delay: 160ms; }
@@ -910,19 +863,8 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
   .view.entering .pstat-bar span { transform-origin: left; animation: grow-x 900ms 300ms var(--lc-ease-out) backwards; }
 
   /* ---- Accueil ---- */
-  .club-hero::before { animation: hero-reveal 1.2s ease-out both, hero-drift 24s 1.2s ease-in-out infinite alternate; }
-  .hero-kicker, .club-hero h2, .hero-summary, .welcome-actions { animation: rise 700ms var(--lc-ease-out) backwards; }
-  .hero-kicker { animation-delay: 150ms; }
-  .club-hero h2 { animation-delay: 250ms; }
-  .hero-summary { animation-delay: 380ms; }
-  .welcome-actions { animation-delay: 500ms; }
-  .hero-kicker::before { transform-origin: left; animation: grow-x 700ms 300ms var(--lc-ease-out) backwards; }
-  .club-hero em {
-    background: linear-gradient(currentColor, currentColor) 0 94% / 0 3px no-repeat;
-    animation: underline-in 800ms 900ms var(--lc-ease-out) forwards;
-  }
-  .welcome-actions .primary span { display: inline-block; transition: transform 260ms var(--lc-ease-spring); }
-  .welcome-actions .primary:hover span { transform: translateX(4px); }
+  .view.entering .hero-copy:not([hidden]) > * { animation: rise 520ms var(--lc-ease-out) backwards; }
+
   .play-tile { transition: transform 280ms var(--lc-ease-spring), border-color 180ms, box-shadow 280ms; }
   .play-tile-ic { transition: transform 380ms var(--lc-ease-spring); }
   .play-tile::after { transition: transform 280ms var(--lc-ease-spring); }
@@ -995,9 +937,6 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
 }
 @keyframes menu-in { from { opacity: 0; transform: translateY(-6px) scale(.96); } }
 @keyframes modal-in { from { opacity: 0; transform: translateY(14px) scale(.94); } }
-@keyframes hero-reveal { from { transform: scale(1.06); filter: brightness(.6); } to { transform: scale(1); filter: none; } }
-@keyframes hero-drift { from { transform: scale(1); } to { transform: scale(1.07) translate(-1.2%, .8%); } }
-@keyframes underline-in { to { background-size: 100% 3px; } }
 @keyframes hint-in { from { opacity: 0; transform: scale(.3); } }
 @keyframes lift { from { transform: none; filter: none; } }
 @keyframes piece-arrives {
@@ -1143,21 +1082,6 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
   .play-tile { padding-right: 40px; }
   .play-tile::after { top: calc(50% - 4px); }
   .play-tile::before { font-size: 84px; top: 0; right: 6%; }
-}
-@media (max-width: 680px) {
-  #view-play { padding: 16px 14px 32px; }
-  .club-hero { align-items: flex-end; min-height: 0; padding: 142px 20px 24px; }
-  .club-hero::before { background-size: auto 230px; background-position: right top; }
-  .club-hero::after {
-    content: ""; position: absolute; inset: 0; z-index: -1;
-    background: linear-gradient(to bottom, transparent 72px, var(--lc-page-hero) 230px);
-  }
-  .hero-copy { max-width: 100%; }
-  .hero-kicker { margin-bottom: 8px; }
-  .club-hero h2 { font-size: clamp(46px, 9vw, 60px); }
-  .hero-summary { font-size: 14px; margin-top: 10px; }
-  .welcome-actions { margin-top: 15px; }
-  #welcomeAuth { padding-inline: 2px; font-size: 13px; }
 }
 @media (max-width: 480px) {
   .sub-long { display: none; }
@@ -1326,13 +1250,6 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 /* Préférences accessibles en bas de chaque vue. */
 .privacy-footer { text-align: center; padding: 8px 16px 24px; }
 .privacy-footer nav { display: inline; }
-#cookiePanel {
-  position: fixed; z-index: 8; left: 16px; bottom: 16px;
-  width: min(430px, calc(100% - 32px)); max-height: 72dvh; overflow-y: auto;
-  padding: 18px 20px; font-size: 13.5px; line-height: 1.5;
-  box-shadow: var(--lc-ombre-pop); border-color: var(--lc-border-strong);
-}
-#cookiePanel p { margin: 8px 0; }
 .cookie-actions { display: flex; gap: 10px; padding-top: 6px; }
 .cookie-actions button { flex: 1; }
 .security-panel { min-width: 0; }
@@ -1356,7 +1273,6 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 #audienceBars > div { display: flex; align-items: center; gap: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
 #audienceBars progress { flex: 1; min-width: 0; width: 50px; height: 10px; accent-color: var(--lc-accent); }
 @media (max-width: 820px) {
-  #cookiePanel { bottom: calc(var(--lc-tab-h) + env(safe-area-inset-bottom, 0px) + 8px); }
   #securityStats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #securityStats .stat-card { padding: 12px; }
   .security-panel select { margin: 4px 0; }

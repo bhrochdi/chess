@@ -99,18 +99,39 @@
 <!-- ================= JOUER (#/jouer) : accueil du site ================= -->
 <div class="view active" id="view-play" data-nav="jouer">
   <div class="stack">
-    <section class="club-hero" aria-labelledby="welcomeTitle">
-      <div class="hero-copy">
-        <h2 id="welcomeTitle">À toi de jouer.</h2>
-        <div class="welcome-actions" id="welcomeCard" hidden>
-          <button class="primary" id="welcomeGuest">Jouer en invité</button>
+    <!-- Sans partie en cours : la promesse et « Jouer maintenant » (playNow, local.js). Sinon : la partie à
+         reprendre et sa position, remplies par play.js. -->
+    <section class="home-hero" aria-label="Commencer">
+      <div class="hero-copy" id="welcomeCard">
+        <p class="kicker" id="welcomeKicker">Club d’échecs en ligne, gratuit</p>
+        <h2 id="welcomeTitle">Joue aux échecs, tout de suite.</h2>
+        <p class="hero-text" id="welcomeText">Une partie contre l’ordinateur en un clic, sans compte. Puis un problème
+          chaque jour, des amis à défier et des leçons pour progresser.</p>
+        <div class="hero-actions">
+          <button class="primary" id="btnPlayNow">Jouer maintenant</button>
+          <a href="#/jouer/en-ligne">ou défier un ami</a>
         </div>
+        <p class="hero-note"><span id="welcomeGuestNote">Sans compte : </span>tu joues les Blancs contre l’ordinateur, niveau
+          Débutant, sans pendule. Tout se change ensuite.</p>
+      </div>
+      <div class="hero-copy" id="resumeHero" hidden>
+        <p class="kicker named" id="resumeKicker"></p>
+        <h2 id="resumeTitle"></h2>
+        <p class="hero-text" id="resumeText"></p>
+        <div class="hero-actions">
+          <button class="primary" id="btnResume">Reprendre la partie</button>
+          <button class="link-btn" id="btnOtherGame">ou commencer une autre partie</button>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img id="heroArt" src="img/accueil-cavalier.webp" alt="" width="1672" height="546">
+        <div id="resumeBoard" hidden></div>
       </div>
     </section>
 
-    <!-- Parties non terminées du joueur (api games/mine), remplies par play.js -->
+    <!-- Les autres parties non terminées du joueur (api games/mine), remplies par play.js -->
     <div class="card" id="resumeCard" hidden>
-      <h2>Reprendre</h2>
+      <h2>Tes autres parties en cours</h2>
       <div class="list" id="resumeList"></div>
     </div>
 
@@ -120,28 +141,48 @@
       <span class="small" id="puzzleTeaserText">Un mat en 2 à trouver. Reviens chaque jour pour garder ta série.</span>
     </a>
 
-    <section aria-labelledby="playNewTitle">
-      <h2 class="section-title" id="playNewTitle">Nouvelle partie</h2>
-      <div class="play-tiles">
-        <a class="play-tile" href="#/jouer/ordinateur">
-          <img class="mode-art" src="img/mode-ordinateur.webp" alt="" width="516" height="274">
-          <span class="play-tile-name">Contre l'ordinateur</span>
-          <span class="visually-hidden">Trois niveaux : débutant, club et maître.</span>
-        </a>
-        <a class="play-tile" href="#/jouer/a-deux">
-          <img class="mode-art" src="img/mode-duo.webp" alt="" width="514" height="274">
-          <span class="play-tile-name">À deux</span>
-          <span class="visually-hidden">Chacun son tour, sur le même appareil.</span>
-        </a>
-        <a class="play-tile" href="#/jouer/en-ligne">
-          <img class="mode-art" src="img/mode-en-ligne.webp" alt="" width="516" height="274">
-          <span class="play-tile-name">En ligne</span>
-          <span class="visually-hidden">Crée un défi, ou relève celui d'un membre du club.</span>
-        </a>
+    <section class="home-modes" aria-labelledby="playNewTitle">
+      <div>
+        <h2 id="playNewTitle" tabindex="-1">Choisis ta partie</h2>
+        <p>Contre l’ordinateur pour t’échauffer, avec un ami pour le plaisir, à deux autour de la même table.</p>
       </div>
+      <ul class="mode-rows">
+        <li><a class="mode-row" href="#/jouer/ordinateur">
+          <img src="img/mode-ordinateur.webp" alt="" width="516" height="274">
+          <span><strong>Contre l’ordinateur</strong><span class="mode-sub">Trois niveaux, quatre cadences. À la fin, l’analyse de ta partie, avec un compte gratuit.</span></span>
+          <svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a></li>
+        <li><a class="mode-row" href="#/jouer/en-ligne">
+          <img src="img/mode-en-ligne.webp" alt="" width="516" height="274">
+          <span><strong>Avec un ami, à distance</strong><span class="mode-sub">Crée un défi, envoie le lien par WhatsApp : ton ami joue même sans compte.</span></span>
+          <svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a></li>
+        <li><a class="mode-row" href="#/jouer/a-deux">
+          <img src="img/mode-duo.webp" alt="" width="514" height="274">
+          <span><strong>À deux, sur cet écran</strong><span class="mode-sub">Chacun son tour, sur le même appareil.</span></span>
+          <svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a></li>
+      </ul>
     </section>
 
-    <p class="small play-help">Première visite ? <button type="button" class="link-btn" id="homeHelp">Le guide et les questions fréquentes</button> expliquent tout.</p>
+    <!-- Leçons et articles : des pages publiques, lisibles sans compte (docs/architecture/pages-publiques.md) -->
+    <section class="learn-band" aria-labelledby="learnTitle">
+      <div>
+        <p class="kicker">Apprendre</p>
+        <h2 id="learnTitle">Progresse à ton rythme.</h2>
+        <p>Des cours, des parties de maîtres commentées et des pièges d’ouverture. Les leçons se suivent avec un
+          compte gratuit.</p>
+        <a class="learn-cta" href="/lecon">Voir les leçons</a>
+      </div>
+      <div>
+        <p class="kicker">Sur le blog</p>
+        <ul>
+          <li><a href="/blog/regles-des-echecs">Les règles des échecs expliquées simplement <svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></li>
+          <li><a href="/blog/ouvertures-pour-debutants">Les meilleures ouvertures d’échecs pour débutants <svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></li>
+          <li><a href="/blog/mat-du-berger-et-comment-se-defendre">Le mat du berger et comment s’en défendre <svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></li>
+        </ul>
+      </div>
+    </section>
   </div>
 </div>
 
@@ -300,8 +341,8 @@
             <label class="opt" for="localMode">Adversaire</label>
             <select id="localMode" class="visually-hidden">
               <option value="human" data-tile="Deux joueurs">Deux joueurs (même écran)</option>
-              <option value="ai-2" data-tile="Débutant">Ordinateur — débutant</option>
-              <option value="ai-3" data-tile="Club" selected>Ordinateur — club</option>
+              <option value="ai-2" data-tile="Débutant" selected>Ordinateur — débutant</option>
+              <option value="ai-3" data-tile="Club">Ordinateur — club</option>
               <option value="ai-4" data-tile="Maître">Ordinateur — maître (réflexion longue)</option>
             </select>
             <div class="tiles tiles-seg" data-tiles-for="localMode"></div>
@@ -556,8 +597,8 @@
           en ligne, on y discute et on y dispute des tournois. Tout se passe dans le navigateur, sans rien installer.</p>
         <h3>Deux façons d'entrer</h3>
         <ul>
-          <li><strong>Invité</strong> : « Jouer en invité », sur l'accueil. Un clic suffit pour jouer, discuter et
-            écrire en privé, sous un nom du type <code>Invite_3fa9c2d1</code>. Pour choisir ce nom : bouton
+          <li><strong>Invité</strong> : « Jouer maintenant », sur l'accueil. Un clic lance une partie contre
+            l'ordinateur ; tu peux aussi discuter et écrire en privé, sous un nom du type <code>Invite_3fa9c2d1</code>. Pour choisir ce nom : bouton
             <strong>Connexion</strong>, en haut à droite, puis « Continuer en invité ».</li>
           <li><strong>Compte inscrit</strong> : un pseudo (2 à 16 caractères : lettres, chiffres, - et _), une
             adresse e-mail et un mot de passe de 6 caractères au moins. Il ouvre les tournois et garde le bilan de
@@ -1108,16 +1149,21 @@
 </div>
 
 <aside id="cookiePanel" class="card" aria-labelledby="cookieHeading" hidden>
-  <h2 id="cookieHeading">Tes cookies, ton choix</h2>
-  <p>Le cookie de session te permet de rester connecté. Tu peux jouer sans accepter la mesure d’audience.</p>
-  <p>Avec ton accord, Le Cercle compte les visites par taille d’écran. Un témoin de 30 minutes limite les doubles comptages.
-    Ton choix est mémorisé 180 jours. Tu peux le modifier en bas de page.</p>
+  <h2 id="cookieHeading" class="visually-hidden">Tes cookies, ton choix</h2>
+  <div>
+    <p>Un cookie de session te garde connecté. La mesure d’audience attend ton accord.</p>
+    <details id="cookieDetails">
+      <summary>Détails</summary>
+      <p>Avec ton accord, Le Cercle compte les visites par taille d’écran. Un témoin de 30 minutes limite les doubles
+        comptages. Ton choix est mémorisé 180 jours. Tu peux le modifier en bas de page, et jouer sans rien accepter.</p>
+      <button type="button" class="link-btn" id="cookieLater">Continuer sans choisir</button>
+    </details>
+    <p class="small" id="cookieStatus" role="status"></p>
+  </div>
   <div class="cookie-actions">
     <button id="cookieNo" type="button">Refuser</button>
     <button id="cookieYes" type="button">Accepter</button>
   </div>
-  <p class="small" id="cookieStatus" role="status"></p>
-  <button type="button" class="link-btn" id="cookieLater">Continuer sans choisir</button>
 </aside>
 <footer class="privacy-footer"><nav aria-label="Pages publiques"><a class="link-btn" href="/blog">Blog</a> · <a class="link-btn" href="/lecon">Leçons</a> · <a class="link-btn" href="/tournoi">Tournois</a> · <a class="link-btn" href="/aide">Aide</a></nav> · <a class="link-btn" href="#/contact">Contact</a> · <button type="button" class="link-btn" id="cookieEdit">Gérer les cookies</button></footer>
 <aside class="club-notice" id="clubNotice" aria-label="Notification" hidden>

@@ -79,10 +79,10 @@ const nav = async (section, v) => {
   await openSection(page, section);
   await wait(`#view-${v}.active`);
 };
-/* Tuile de l'accueil : ordinateur, a-deux, en-ligne. */
+/* Ligne « Choisis ta partie » de l'accueil : ordinateur, a-deux, en-ligne. */
 const tile = async (mode, v) => {
   await nav('jouer', 'play');
-  await page.click(`.play-tile[href="#/jouer/${mode}"]`);
+  await page.click(`.mode-row[href="#/jouer/${mode}"]`);
   await wait(`#view-${v}.active`);
 };
 /* Entrée du menu du compte, sous l'avatar : #menuProfile, #menuAdmin, #btnLogout… */
@@ -124,10 +124,10 @@ async function http() {
       const layout = await page.evaluate(() => ({
         theme: document.documentElement.dataset.theme,
         width: document.documentElement.scrollWidth,
-        tilesEnd: document.querySelector('#view-play .play-tiles').getBoundingClientRect().bottom,
+        playEnd: document.querySelector('#btnPlayNow').getBoundingClientRect().bottom,
         consentStart: document.querySelector('#cookiePanel').getBoundingClientRect().top
       }));
-      if (layout.theme !== theme || layout.width > width || layout.tilesEnd > layout.consentStart) {
+      if (layout.theme !== theme || layout.width > width || layout.playEnd > layout.consentStart) {
         throw new Error('Disposition de l’accueil à ' + width + ' px : ' + JSON.stringify(layout));
       }
     }
@@ -180,7 +180,7 @@ async function http() {
   await page.fill('#authPass', 'fumee-123');
   await page.click('#authSubmit');
   await wait('#topUser', { state: 'visible' });
-  await wait('#welcomeCard', { state: 'hidden' });
+  await waitText('#welcomeKicker', 'Bon retour, Fumee');
   await wait('#topOnline', { state: 'visible' });
 
   for (const [section, v] of [['jouer', 'play'], ['probleme', 'probleme'], ['regarder', 'watch'], ['tournois', 'tournois'], ['club', 'club'],
@@ -269,7 +269,7 @@ async function http() {
 
   S('reprendre depuis l\'accueil');
   await nav('jouer', 'play');
-  await waitText('#resumeList', 'Ton défi');
+  await waitText('#resumeTitle', 'Ton défi');
   await waitText('#resumeList', 'ordinateur');
   await tile('en-ligne', 'lobby');
 
@@ -430,6 +430,40 @@ async function http() {
 }
 
 
+/* Première visite : un clic ouvre la partie, sans compte ni fenêtre ; le premier coup reçoit sa réponse. */
+async function firstClick() {
+  scenario = 'premier clic';
+  const origin = new URL(BASE_URL).origin;
+  const visitor = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await refuseAudience(visitor);
+  page = await visitor.newPage();
+  collect(page, origin);
+
+  S('un clic');
+  await page.goto(BASE_URL);
+  await wait('#btnAuth', { state: 'visible' });
+  await page.click('#btnPlayNow');
+  await wait('#view-local.active');
+  await waitText('#localStatus', 'Trait aux Blancs');
+  await waitText('#profileLine', 'Invite_');
+  if (await page.isVisible('#authOverlay')) throw new Error('aucune fenêtre ne doit s’ouvrir');
+
+  S('un coup joué');
+  await page.locator('#localBoard .sq').nth(52).click();
+  await page.locator('#localBoard .sq').nth(36).click();
+  await until(page,
+    () => [...document.querySelectorAll('#localMoves .ply')].filter((s) => s.textContent.trim()).length === 2,
+    null, { timeout: T });
+
+  S('la partie attend sur l’accueil');
+  await nav('jouer', 'play');
+  await waitText('#resumeTitle', 'contre l’ordinateur');
+  await until(page, () => document.querySelectorAll('#resumeBoard .sq').length === 64, null, { timeout: T });
+  await page.click('#btnResume');
+  await wait('#view-local.active');
+  await visitor.close();
+}
+
 /* Deux joueurs, deux sessions : défi, coups dans les deux sens, nulle proposée puis acceptée. */
 async function duel() {
   scenario = 'duel';
@@ -467,7 +501,7 @@ async function duel() {
 
   S('défi');
   for (const p of [pageA, pageB]) {
-    await p.click('.play-tile[href="#/jouer/en-ligne"]');
+    await p.click('.mode-row[href="#/jouer/en-ligne"]');
     await p.waitForSelector('#view-lobby.active', { timeout: T });
   }
   await pageA.selectOption('#newColor', 'w');
@@ -578,7 +612,7 @@ async function duel() {
   await other.close();
 }
 
-for (const run of [http, duel]) {
+for (const run of [firstClick, http, duel]) {
   const before = errors.length;
   try { await run(); }
   catch (e) { record('exception', String(e.message || e)); }

@@ -62,8 +62,8 @@ Le Cercle est un logiciel libre, sous [licence AGPL-3.0](#licence).
   cours, parties de maîtres commentées et pièges d'ouverture. Aux questions, le
   joueur cherche le coup sur l'échiquier, avec indice et solution ; sa
   progression est enregistrée sur son compte.
-- **Comptes** : inscription, connexion par pseudo ou e-mail, accès invité en un
-  clic depuis l'accueil, menu du compte sous l'avatar (profil et statistiques
+- **Comptes** : inscription, connexion par pseudo ou e-mail, une partie en un
+  clic depuis l'accueil, sans compte, menu du compte sous l'avatar (profil et statistiques
   calculées à partir des parties, administration), nombre de joueurs en ligne
   dans la barre.
 - **Administration** : comptes (suspension, rôles, suppression), salons,

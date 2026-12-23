@@ -199,15 +199,14 @@ en était (`animation-delay` négatif) ; la pendule sous 10 s (`.clock.low`) cal
 de même son battement sur l'heure. La pastille de l'onglet actif (`.nav-ink`)
 est placée d'après la position de l'onglet, mesurée par `navigation.js`.
 
-Les pages à échiquier (partie locale, partie en ligne, leçon), l'accueil et
-l'Académie tiennent dans la fenêtre sans défiler, de 900×700 à 1920×1080.
+Les pages à échiquier (partie locale, partie en ligne, leçon) et l'Académie
+tiennent dans la fenêtre sans défiler, de 900×700 à 1920×1080.
 `--vh` est la hauteur utile de la fenêtre (moins la barre d'onglets du bas sous
 1000 px de large). Sur grand écran (plus de 820 px), la case de l'échiquier
 (`--cell`) se règle sur `--vh` moins ce qui l'entoure (`--board-chrome`, propre à
 chaque page) et sur la largeur laissée par le panneau (`--board-side`), entre
-36 et 80 px ; le panneau latéral défile en lui-même s'il dépasse ; l'invitation
-de l'accueil rétrécit, perd son résumé sous 800 px de haut, son surtitre et les
-icônes des tuiles sous 720 px. La carte de leçon et l'anneau suivent leurs
+36 et 80 px ; le panneau latéral défile en lui-même s'il dépasse. L'accueil
+défile : sa promesse et « Jouer maintenant » tiennent dans le premier écran. La carte de leçon et l'anneau suivent leurs
 propres règles (voir `academie.md`). Sur téléphone, l'Académie et la leçon
 tiennent dans l'écran ; une partie empile l'échiquier et ses réglages, et la
 page défile.
@@ -236,12 +235,20 @@ La règle `:focus-visible` pose le même anneau partout : ne pas en écrire une 
 par composant, et ne pas retirer le contour. Seule la case de l'échiquier a le sien,
 un double cadre intérieur, distinct de la case choisie.
 
-L'accueil de `css/club.css` est ivoire et cobalt : bandeau pleine largeur
-(`img/accueil-cavalier.webp`), un seul bouton « Jouer en invité » (la connexion
-reste dans la barre du haut, `#btnAuth`) et trois tuiles-images
-(`img/mode-ordinateur.webp`, `mode-duo.webp`, `mode-en-ligne.webp`) dont le
-sous-titre reste lisible par les lecteurs d'écran (`visually-hidden`). Pure
-mise en forme : aucun gestionnaire ni appel d'API.
+L'accueil (`css/club.css`, `js/views/play.js`) commence par une promesse et un seul
+bouton principal, « Jouer maintenant » ; la connexion reste dans la barre du haut
+(`#btnAuth`). Si le joueur a une partie en cours, « Reprendre la partie » et la
+position prennent cette place : une partie en ligne commencée passe avant les
+autres, listées dessous. Sa relecture envoie `known`, comme sur la page de la
+partie. Viennent ensuite « Choisis ta partie » (une ligne par façon de jouer) et la
+bande « Apprendre », qui mène aux pages publiques. Le cavalier
+(`img/accueil-cavalier.webp`) est découpé le long de sa diagonale par `clip-path` :
+le fond du thème passe derrière, de jour comme de nuit.
+
+Le choix des cookies est une carte compacte posée au bas de l'écran sur l'accueil,
+sous « Jouer maintenant ». Sur les autres pages, et sur un écran de moins de 640 px
+de haut, elle prend place dans la page : elle ne couvre jamais l'échiquier. Sans
+choix, la mesure d'audience reste désactivée.
 
 L'interrupteur « Thème nuit » du menu « Plus » (`btnTheme`) passe du thème clair, par
 défaut, au thème nuit. `js/theme.js`, chargé dans `<head>`, lit le choix gardé

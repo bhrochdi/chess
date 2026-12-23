@@ -16,28 +16,87 @@ defineRoute('jouer', ([mode]) => {
   else { showView('play'); refreshResume(); }
 });
 
-/* -------- Accueil : parties à reprendre -------- */
+/* -------- Accueil : promesse, ou partie à reprendre -------- */
+let resumeGame = null;      // partie mise en avant, telle que le serveur la décrit
+let resumePath = null;      // sa page
 
 /* Parties non terminées du joueur (le serveur les trie, la plus récente d'abord). Une partie contre
-   l'ordinateur ou à deux se reprend par sa page, qui rouvre la plus récente de sa sorte : une ligne suffit. */
+   l'ordinateur ou à deux se reprend par sa page, qui rouvre la plus récente de sa sorte : une ligne suffit.
+   Une partie en ligne commencée passe devant : quelqu'un attend. */
 async function refreshResume() {
-  const card = $('resumeCard');
-  if (!currentUser) { card.hidden = true; return; }
+  const user = currentUser;
+  if (!user) { resumeGame = null; renderHome(null, []); return; }
   let games;
   try { games = (await api('games', 'mine')).games; } catch (e) { return; }
-  const box = $('resumeList');
-  box.innerHTML = '';
   const seen = new Set();
-  for (const g of games) {
-    if (g.mode !== 'online') {
-      if (seen.has(g.mode)) continue;
-      seen.add(g.mode);
-    }
-    box.appendChild(resumeItem(g));
+  games = games.filter(g => g.mode === 'online' || (!seen.has(g.mode) && seen.add(g.mode)));
+  const main = games.find(g => g.mode === 'online' && g.status === 'playing') || games[0];
+  if (main) {
+    /* « known » : la relecture reste légère tant que la partie n'a pas bougé. */
+    const known = resumeGame && resumeGame.id === main.id ? { known: resumeGame.version } : {};
+    try {
+      const r = await api('games', 'get', Object.assign({ id: main.id }, known));
+      if (!r.unchanged) resumeGame = r.game;
+    } catch (e) { return; }
   }
-  card.hidden = !box.children.length;
+  if (user !== currentUser) return;
+  renderHome(main && resumeGame.status !== 'finished' ? resumeGame : null, games.filter(g => g !== main));
 }
 setInterval(() => { if (currentView === 'play' && !document.hidden) refreshResume(); }, 5000);
+
+function renderHome(game, others) {
+  $('welcomeCard').hidden = !!game;
+  $('resumeHero').hidden = !game;
+  $('welcomeKicker').textContent = currentUser ? 'Bon retour, ' + pseudo : 'Club d’échecs en ligne, gratuit';
+  $('welcomeKicker').classList.toggle('named', !!currentUser);
+  $('welcomeGuestNote').hidden = !!currentUser;
+  const box = $('resumeList');
+  box.replaceChildren(...others.map(resumeItem));
+  $('resumeCard').hidden = !others.length;
+
+  const position = !!game && game.status === 'playing';
+  $('heroArt').hidden = position;
+  $('resumeBoard').hidden = !position;
+  if (!game) return;
+  $('resumeKicker').textContent = 'Bon retour, ' + pseudo;
+  const words = resumeWords(game);
+  $('resumeTitle').textContent = words.title;
+  $('resumeText').textContent = words.text;
+  $('btnResume').textContent = words.button;
+  resumePath = words.path;
+  const board = $('resumeBoard');
+  if (!position || board.dataset.position === game.id + game.version) return;
+  board.dataset.position = game.id + game.version;
+  renderMiniBoard(board, game.fen, game.yourColor === 'b', game.lastMove ? game.lastMove.from + game.lastMove.to : null);
+  board.setAttribute('aria-label', 'Position de la partie à reprendre');
+}
+
+/* Ce que l'accueil dit de la partie à reprendre, et où elle se reprend. */
+function resumeWords(game) {
+  const rhythm = (game.tc ? 'Cadence : ' + tcText(game.tc) : 'Sans pendule') + variantTag(game) + '.';
+  if (game.mode === 'ai') {
+    return { title: 'Ta partie contre l’ordinateur t’attend.', text: 'Niveau ' + (AI_LEVEL_NAMES[game.level] || '?') + '. ' + rhythm,
+      button: 'Reprendre la partie', path: '/jouer/ordinateur' };
+  }
+  if (game.mode === 'local') {
+    return { title: 'Ta partie à deux t’attend.', text: 'Sur cet écran. ' + rhythm, button: 'Reprendre la partie', path: '/jouer/a-deux' };
+  }
+  const path = '/partie/' + encodeURIComponent(game.id);
+  if (game.status === 'open') {
+    return { title: 'Ton défi attend un adversaire.', text: rhythm + ' Partage son lien : ton ami joue même sans compte.', button: 'Ouvrir le défi', path };
+  }
+  const opponent = (game.yourColor === 'b' ? game.white : game.black);
+  const name = opponent ? opponent.pseudo : '?';
+  return game.turn === game.yourColor
+    ? { title: 'C’est à toi de jouer contre ' + name + '.', text: 'Partie en ligne. ' + rhythm + (game.tc && game.clock && game.clock.running ? ' Ta pendule tourne.' : ''), button: 'Reprendre la partie', path }
+    : { title: name + ' réfléchit à son coup.', text: 'Partie en ligne. ' + rhythm, button: 'Ouvrir la partie', path };
+}
+
+$('btnResume').addEventListener('click', () => { if (resumePath) go(resumePath); });
+$('btnOtherGame').addEventListener('click', () => {
+  $('playNewTitle').scrollIntoView({ block: 'start' });
+  $('playNewTitle').focus({ preventScroll: true });
+});
 
 function resumeItem(g) {
   const meId = currentUser ? currentUser.id : null;
@@ -62,7 +121,6 @@ function resumeItem(g) {
   item.className = 'item';
   item.innerHTML = '<span>' + html + '</span>';
   const b = document.createElement('button');
-  b.className = 'primary';
   b.textContent = label;
   b.addEventListener('click', () => go(path));
   item.appendChild(b);

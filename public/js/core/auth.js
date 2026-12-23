@@ -29,8 +29,8 @@ function initialsOf(name) {
 /* Compte inscrit : ni visiteur sans session, ni invité. */
 const isRegistered = () => !!currentUser && currentUser.provider !== 'guest';
 
-/* Tout ce qui dépend du compte connecté : la barre (avatar et menu, ou bouton de connexion), l'invitation de
-   l'accueil et la page « Mon profil ». */
+/* Tout ce qui dépend du compte connecté : la barre (avatar et menu, ou bouton de connexion) et la page
+   « Mon profil ». */
 function refreshProfileUI() {
   const registered = isRegistered();
   const admin = !!currentUser && !currentUser.banned && currentUser.role === 'admin';
@@ -51,7 +51,6 @@ function refreshProfileUI() {
   $('btnAuth').hidden = !!currentUser;
   if (!currentUser) $('topOnline').hidden = true;
   renderTurnAlertButton();
-  $('welcomeCard').hidden = !!currentUser;
   if (currentUser) {
     $('topAvatar').textContent = initialsOf(pseudo);
     $('topPseudo').textContent = pseudo;
@@ -172,10 +171,18 @@ $('authGuest').addEventListener('click', async () => {
     $('authMsg').textContent = e.message;
   }
 });
-/* Depuis l'accueil, en un clic : le serveur choisit le pseudo (Invite_…). */
-$('welcomeGuest').addEventListener('click', async () => {
-  try { finishLogin((await api('auth', 'guest', {})).user); } catch (e) { notifyClub(e.message); }
-});
+/* Jouer sans rien demander : un visiteur devient invité, le serveur choisit le pseudo (Invite_…). Vrai si un
+   compte peut jouer ; sinon le motif est affiché. */
+async function ensurePlayer() {
+  if (currentUser) return requirePseudo();
+  try {
+    finishLogin((await api('auth', 'guest', {})).user);
+    return true;
+  } catch (e) {
+    notifyClub(e.message);
+    return false;
+  }
+}
 
 /* -------- Confirmation de l'adresse e-mail -------- */
 $('emailResend').addEventListener('click', async () => {

@@ -27,5 +27,3 @@ function filterFaq() {
   $('faqEmpty').hidden = hits.length > 0;
 }
 $('faqSearch').addEventListener('input', filterFaq);
-
-$('homeHelp').addEventListener('click', () => go('/aide'));
