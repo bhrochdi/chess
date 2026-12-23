@@ -481,6 +481,42 @@ async function firstClick() {
   await visitor.close();
 }
 
+/* Une action qui demande un compte reprend une fois le compte ouvert : une leçon, puis un défi reçu par un lien. */
+async function resume() {
+  scenario = 'reprise';
+  const origin = new URL(BASE_URL).origin;
+  const visitor = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await refuseAudience(visitor);
+  page = await visitor.newPage();
+  collect(page, origin);
+
+  S('leçon');
+  await page.goto(BASE_URL + '#/lecon/mat-du-couloir');
+  await page.click('#acadLogin');
+  await waitText('#authTitle', 'Continue la leçon.');
+  await waitText('#authReasonText', 'Ton compte créé, la leçon s’ouvre');
+  if (await page.isVisible('#authGuest')) throw new Error('un invité ne peut pas suivre une leçon : pas de bouton');
+  await page.fill('#authPseudo', 'Reprise');
+  await page.fill('#authEmail', 'reprise@example.test');
+  await page.fill('#authPass', 'reprise-123');
+  await page.press('#authPass', 'Enter');
+  await waitText('#acadStep', 'Étape 1 /');
+
+  S('défi par un lien');
+  const game = await page.evaluate(async () => (await api('games', 'create', { mode: 'online', tc: null, color: 'w' })).game.id);
+  const friendContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await refuseAudience(friendContext);
+  const friend = await friendContext.newPage();
+  collect(friend, origin);
+  await friend.goto(origin + '/partie/' + game);
+  await friend.click('a.btn');
+  await until(friend, () => document.querySelector('#onlineStatus')?.textContent.includes('Reprise t’attend'), null, { timeout: T });
+  await friend.click('#btnOnlineJoin');
+  await until(friend, () => document.querySelector('#onlineStatus')?.textContent.includes('Au trait'), null, { timeout: T });
+  await friendContext.close();
+  await visitor.close();
+}
+
 /* Deux joueurs, deux sessions : défi, coups dans les deux sens, nulle proposée puis acceptée. */
 async function duel() {
   scenario = 'duel';
@@ -502,7 +538,7 @@ async function duel() {
     /* Déconnecté : bouton Connexion. Invité (fin du scénario http) : menu du compte → Créer un compte. */
     if (await p.isVisible('#btnAuth')) await p.click('#btnAuth');
     else { await p.click('#accountBtn'); await p.click('#menuRegister'); }
-    await p.click('#tabRegister');
+    if (await p.isVisible('#tabRegister')) await p.click('#tabRegister');
     await p.fill('#authEmail', name.toLowerCase() + '@example.test');
     await p.fill('#authPseudo', name);
     await p.fill('#authPass', 'duel-1234');
@@ -629,7 +665,7 @@ async function duel() {
   await other.close();
 }
 
-for (const run of [firstClick, http, duel]) {
+for (const run of [firstClick, http, resume, duel]) {
   const before = errors.length;
   try { await run(); }
   catch (e) { record('exception', String(e.message || e)); }

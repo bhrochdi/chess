@@ -55,7 +55,7 @@ function askPromotion(color) {
   });
 }
 $('endClose').addEventListener('click', () => $('endOverlay').classList.remove('show'));
-$('endRegister').addEventListener('click', () => { $('endOverlay').classList.remove('show'); openAuth('register'); });
+$('endRegister').addEventListener('click', () => { $('endOverlay').classList.remove('show'); openAuth('register', { kind: 'guestGame' }); });
 
 let confirmResolve = null;
 function askConfirm(title, text) {

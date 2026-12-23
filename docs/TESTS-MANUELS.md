@@ -57,13 +57,20 @@ tel quel. Aucune réponse 500.
      minutes. » (HTTP 429), même avec le bon mot de passe.
    - Attendu : 15 minutes plus tard, la connexion réussit.
 9. Fenêtre privée : **Jouer maintenant**, sur l'accueil ; puis, dans une autre
-   fenêtre privée, **Connexion** → **Continuer en invité** sans pseudo.
+   fenêtre privée, **Connexion** → **Continuer sans compte** sans pseudo.
    - Attendu : la première ouvre aussitôt une partie contre l'ordinateur (débutant,
      Blancs, sans pendule), sans aucune fenêtre ; de retour sur l'accueil, la
      position et **Reprendre la partie** remplacent **Jouer maintenant**.
    - Attendu : connecté sous `Invite_` suivi de 8 caractères hexadécimaux.
    - Attendu : F5 garde la session.
    - Attendu : le menu du compte dit « Invité » et propose **Créer un compte**.
+   - Attendu : dans une fenêtre privée, **Rejoindre** un défi de la liste ouvre
+     la connexion, qui nomme son auteur ; **Continuer sans compte** lance la
+     partie. Résoudre le problème du jour puis **Garder ma série** : le compte
+     créé, la série vaut 1 jour. Fermer la fenêtre avant de se connecter
+     n'enchaîne rien ensuite.
+   - Attendu : le lien d'un défi (**Inviter un ami**) ouvert sans compte montre
+     « … t'attend » et **Relever le défi**, qui lance la partie en un clic.
 10. Dans l'onglet réseau, la réponse de `me` ou de `login` ne contient aucune
     empreinte de mot de passe (`$2y$…`).
 11. Menu du compte : l'ouvrir à la souris, puis au clavier (Tab, Entrée).

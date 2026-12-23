@@ -116,7 +116,8 @@ déclarent les fichiers chargés avant lui.
   affiché (`game-state.js` : pendule, état le plus récent, textes de fin),
   navigation, tuiles de choix (`choice-tiles.js` : habillage d'un `<select>`
   masqué, qui reste la source de vérité), sons (`sound.js`), compte (`auth.js` :
-  session, et tout ce qui en dépend à l'écran), présence et nombre de joueurs en
+  session, et tout ce qui en dépend à l'écran ; `intent.js` : l'action commencée
+  avant la connexion, ce que la fenêtre en dit et ce qui reprend), présence et nombre de joueurs en
   ligne (`presence.js`),
   affichage des tournois, anneau de cartes des leçons (`lesson-ring.js` :
   placement et rotation, sans règle de leçon), petit échiquier en lecture seule

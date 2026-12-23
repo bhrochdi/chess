@@ -241,6 +241,26 @@ partie précise par un administrateur la retire du compte. Les parties locales
 et contre l'ordinateur ne comptent pas. La ligne de `archived_stats` part avec
 le compte (clé étrangère `ON DELETE CASCADE`).
 
+## Reprise après la connexion
+
+Une action qui demande un compte n'est pas perdue. `requirePseudo(intention)` (un invité suffit) et
+`requireAccount(intention)` (compte inscrit) ouvrent la fenêtre avec l'action commencée ; `finishLogin` relit la page
+affichée, puis rejoue l'action. Fermer la fenêtre l'oublie.
+
+| Action | Compte demandé | Ce qui reprend |
+|--------|----------------|----------------|
+| Relever ou créer un défi, écrire dans un salon ou sous une partie | invité | l'action elle-même, réglages et texte compris |
+| Problème résolu, « Garder ma série » | inscrit | les coups repartent au serveur, qui les juge et compte le jour |
+| Leçon, Académie | inscrit | l'adresse, relue, ouvre la leçon |
+| Analyse d'une partie en ligne | inscrit | l'analyse démarre |
+| Analyse d'une partie d'invité contre l'ordinateur | inscrit | rien : cette partie reste au compte invité, la fenêtre le dit ; l'accueil s'ouvre |
+| Tournoi, message privé | inscrit, adresse confirmée | l'inscription ou la conversation à la connexion ; après une création de compte, la fenêtre annonce qu'il faut d'abord ouvrir le lien reçu par e-mail |
+
+`js/core/intent.js` tient les textes de la fenêtre (pourquoi un compte, ce qui se passe ensuite) et la règle de reprise,
+testés par `tests/front/unit/intent.test.js`. Ce n'est qu'un confort d'affichage : le serveur vérifie les droits de
+chaque action rejouée, comme de toute autre. « Continuer sans compte » n'apparaît que si un invité peut faire l'action,
+et jamais pour quelqu'un qui est déjà invité.
+
 ## Côté navigateur
 
 « Promouvoir » n'apparaît pas pour un invité. Comme `list` est réservé aux

@@ -6,6 +6,7 @@
 let pseudo = null;
 let currentUser = null;     // compte connecté tel que le serveur le décrit (invité compris)
 let authMode = 'login';     // 'login' | 'register'
+let pendingIntent = null;   // action à reprendre une fois le compte ouvert (intent.js) ; oubliée si la fenêtre se ferme
 
 /* Bilan des parties en ligne terminées : trois compteurs et une barre empilée proportionnelle
    (victoires, nulles, défaites). Sans partie, la barre reste vide. */
@@ -91,15 +92,23 @@ function refreshProfileUI() {
   refreshAcademySummary();
 }
 
-/* Vrai si un compte (inscrit ou invité) est connecté ; sinon ouvre la fenêtre de connexion. */
-function requirePseudo() {
-  if (!currentUser) { openAuth(); return false; }
+/* Vrai si un compte (inscrit ou invité) est connecté ; sinon ouvre la fenêtre de connexion, qui dit pourquoi et
+   reprend l'action ensuite. */
+function requirePseudo(intent) {
+  if (!currentUser) { openAuth('login', intent); return false; }
   if (currentUser.banned) { notifyClub('Ton compte est suspendu par l’administration.'); return false; }
   return true;
 }
 
-/* Fenêtre de connexion, sur l'onglet mode : 'login' ou 'register'. */
-function openAuth(mode = 'login') {
+/* Même chose pour une action réservée aux comptes inscrits : la fenêtre s'ouvre sur la création de compte. */
+function requireAccount(intent) {
+  if (!isRegistered()) { openAuth('register', intent); return false; }
+  return requirePseudo(intent);
+}
+
+/* Fenêtre de connexion ou de création de compte : mode vaut 'login' ou 'register'. */
+function openAuth(mode = 'login', intent = null) {
+  pendingIntent = intent;
   setAuthMode(mode);
   $('authOverlay').classList.add('show');
   /* Focus sur le premier champ, sauf si un champ de la fenêtre l'a déjà : la saisie en cours partirait sinon
@@ -107,32 +116,45 @@ function openAuth(mode = 'login') {
   setTimeout(() => {
     const active = document.activeElement;
     if ($('authOverlay').classList.contains('show') && !(active && active.tagName === 'INPUT' && $('authOverlay').contains(active))) {
-      $(authMode === 'register' ? 'authEmail' : 'authPseudo').focus();
+      $('authPseudo').focus();
     }
   }, 60);
 }
 
 function setAuthMode(m) {
   authMode = m;
-  $('authPass').autocomplete = m === 'register' ? 'new-password' : 'current-password';
-  $('tabLogin').classList.toggle('active', m === 'login');
-  $('tabRegister').classList.toggle('active', m === 'register');
-  $('fEmail').style.display = m === 'register' ? '' : 'none';
-  $('authPseudoLabel').textContent = m === 'register' ? 'Pseudo (2–16 car. : lettres, chiffres, - _)' : 'Pseudo ou e-mail';
-  $('authSubmit').textContent = m === 'register' ? 'Créer mon compte' : 'Se connecter';
+  const register = m === 'register';
+  const words = authWords(m, pendingIntent);
+  $('authTitle').textContent = words.title;
+  $('authReason').hidden = !words.reason;
+  $('authReasonText').textContent = words.reason;
+  $('authPass').autocomplete = register ? 'new-password' : 'current-password';
+  $('fEmail').hidden = $('authPseudoHint').hidden = $('authPassHint').hidden = !register;
+  $('authPseudoLabel').textContent = register ? 'Pseudo' : 'Pseudo ou e-mail';
+  $('authSubmit').textContent = register ? 'Créer mon compte' : 'Se connecter';
+  $('tabLogin').hidden = !register;
+  $('tabRegister').hidden = register;
+  /* Déjà invité, ou action réservée aux inscrits : entrer en invité ne mènerait à rien. */
+  $('authGuest').hidden = !!currentUser || !guestIsEnough(pendingIntent);
   $('authMsg').textContent = '';
 }
-$('tabLogin').addEventListener('click', () => setAuthMode('login'));
-$('tabRegister').addEventListener('click', () => setAuthMode('register'));
+/* D'un formulaire à l'autre, le bouton cliqué disparaît : le focus va au premier champ. */
+$('tabLogin').addEventListener('click', () => { setAuthMode('login'); $('authPseudo').focus(); });
+$('tabRegister').addEventListener('click', () => { setAuthMode('register'); $('authPseudo').focus(); });
 $('btnAuth').addEventListener('click', () => openAuth());
 /* Invité connecté : son bouton ouvre la création de compte ; sinon, la connexion. */
 $('profileAuth').addEventListener('click', () => openAuth(currentUser ? 'register' : 'login'));
-$('authClose').addEventListener('click', () => $('authOverlay').classList.remove('show'));
+$('authClose').addEventListener('click', closeAuth);
+function closeAuth() {
+  $('authOverlay').classList.remove('show');
+  pendingIntent = null;
+}
 
 function finishLogin(user) {
+  const intent = pendingIntent;
   currentUser = user;
   pseudo = user.pseudo;
-  $('authOverlay').classList.remove('show');
+  closeAuth();
   $('authPass').value = '';
   refreshProfileUI();
   heartbeat();
@@ -141,6 +163,7 @@ function finishLogin(user) {
   resetMessages();          // conversations d'un autre compte
   refreshThreads();
   route(true);              // la vue affichée se relit pour ce compte
+  if (intentResumes(intent, user)) intent.run();
 }
 
 async function authSubmitAction() {
@@ -159,8 +182,7 @@ async function authSubmitAction() {
     msg.textContent = e.message;
   }
 }
-$('authSubmit').addEventListener('click', authSubmitAction);
-$('authPass').addEventListener('keydown', e => { if (e.key === 'Enter') authSubmitAction(); });
+$('authForm').addEventListener('submit', e => { e.preventDefault(); authSubmitAction(); });
 
 /* -------- Invité : un vrai compte serveur, sans e-mail ni mot de passe -------- */
 $('authGuest').addEventListener('click', async () => {

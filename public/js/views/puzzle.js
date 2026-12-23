@@ -53,6 +53,7 @@ function renderPuzzle() {
 
 function renderPuzzleStreak(streak, registered) {
   $('puzzleSignup').hidden = registered;
+  $('puzzleKeep').hidden = registered || !pzDone || !pzMoves.length;
   $('puzzleStreak').textContent = registered && streak
     ? 'Série en cours : ' + streak.current + ' jour' + (streak.current > 1 ? 's' : '') + ' · meilleure série : ' + streak.best
     : '';
@@ -105,6 +106,16 @@ $('puzzleRetry').addEventListener('click', () => {
   pzStatus = '';
   renderPuzzle();
 });
+
+/* Résolu sans compte : les coups repartent au serveur une fois le compte ouvert, et c'est lui qui juge. */
+$('puzzleKeep').addEventListener('click', () => {
+  const solved = { day: PZ.day, moves: pzMoves };
+  requireAccount({ kind: 'puzzle', run: () => keepPuzzle(solved) });
+});
+async function keepPuzzle(solved) {
+  try { await api('puzzles', 'attempt', solved); } catch (e) { notifyClub(e.message); }
+  if (currentView === 'probleme') loadPuzzle();
+}
 
 $('puzzleSolution').addEventListener('click', async () => {
   if (!PZ) return;
