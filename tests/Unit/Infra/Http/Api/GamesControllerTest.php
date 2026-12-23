@@ -29,7 +29,7 @@ final class GamesControllerTest extends TestCase
         self::assertSame('local', $body['game']['mode']);
         self::assertSame(
             ['id', 'mode', 'status', 'level', 'variant', 'white', 'black', 'tc', 'fen', 'turn', 'moves', 'lastMove', 'legalMoves',
-                'inCheck', 'captured', 'clock', 'drawOffer', 'result', 'reason', 'yourColor', 'createdAt', 'updatedAt', 'rematch', 'version'],
+                'inCheck', 'captured', 'clock', 'drawOffer', 'result', 'reason', 'yourColor', 'createdAt', 'updatedAt', 'rematch', 'rematchOf', 'version'],
             array_keys($body['game']),
         );
     }
