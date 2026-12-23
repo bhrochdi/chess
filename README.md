@@ -76,7 +76,7 @@ Le Cercle est un logiciel libre, sous [licence AGPL-3.0](#licence).
   recherche.
 - **Une adresse par page** : le bouton Retour du navigateur fonctionne, et une
   partie ou un tournoi se partage par son lien.
-- Interface en français, adaptée au téléphone (les six sections dans une
+- Interface en français, adaptée au téléphone (les quatre entrées dans une
   barre en bas de l'écran), deux thèmes : clair, par défaut, et nuit
   (variables dans `public/css/tokens.css`).
 

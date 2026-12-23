@@ -82,8 +82,8 @@ du drapeau est constatée à la première lecture qui suit, même si le joueur f
 a fermé sa page.
 
 **Application installable et alerte « à ton tour » :** le site se propose à
-l'installation (`manifest.webmanifest`, `sw.js`). Une cloche dans la barre
-supérieure active une notification quand l'adversaire a joué et que l'onglet est
+l'installation (`manifest.webmanifest`, `sw.js`). L'alerte du menu
+« Plus » (compte ou invité) active une notification quand l'adversaire a joué et que l'onglet est
 masqué ; elle ne prévient que pour la partie ouverte, tant que l'onglet ou
 l'application reste ouvert (pas de serveur de notifications). Détail :
 [Pages publiques](pages-publiques.md#application-installable).
@@ -95,7 +95,7 @@ d'attente), `public/js/views/online.js`, `public/js/core/pwa.js`.
 
 ## UC3 — Regarder une partie
 
-**Acteur :** tout le monde, même sans compte. **Vue :** « Regarder »
+**Acteur :** tout le monde, même sans compte. **Vue :** « Parties en cours »
 (`#/regarder`), puis la page de la partie.
 
 **Pourquoi :** suivre les parties des autres fait vivre le club et sert

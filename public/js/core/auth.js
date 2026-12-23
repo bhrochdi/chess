@@ -49,6 +49,8 @@ function refreshProfileUI() {
   $('btnLogoutAll').hidden = !registered;
   $('topUser').hidden = !currentUser;
   $('btnAuth').hidden = !!currentUser;
+  if (!currentUser) $('topOnline').hidden = true;
+  renderTurnAlertButton();
   $('welcomeCard').hidden = !!currentUser;
   if (currentUser) {
     $('topAvatar').textContent = initialsOf(pseudo);
@@ -135,6 +137,7 @@ function finishLogin(user) {
   $('authPass').value = '';
   refreshProfileUI();
   heartbeat();
+  onlinePlayers();
   LG = null;                // partie d'un autre compte (invité qui se connecte)
   resetMessages();          // conversations d'un autre compte
   refreshThreads();

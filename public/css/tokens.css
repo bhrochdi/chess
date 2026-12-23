@@ -178,10 +178,11 @@
   --lc-r-m: 14px;
   --lc-r-l: 20px;
   --lc-r-pill: 999px;
-  --lc-nav-h: 60px;
-  --lc-tab-h: 60px;    /* barre d'onglets du bas, sur téléphone */
+  --lc-nav-h: 72px;    /* 56px sous 1000 px de large, où la navigation passe en bas */
+  --lc-tab-h: 64px;    /* barre d'onglets du bas, sur téléphone */
   --lc-max: 1320px;
 }
+@media (max-width: 999px) { :root { --lc-nav-h: 56px; } }
 @media (prefers-reduced-motion: reduce) { :root { --lc-duree: 0ms; } }
 
 /* Correspondance provisoire : les anciens noms pointent sur les nouveaux. Ne plus les employer dans une règle

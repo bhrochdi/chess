@@ -60,9 +60,23 @@ const wait = (sel, opts = {}) => page.waitForSelector(sel, { timeout: T, ...opts
 const waitText = (sel, text) =>
   until(page, ([s, t]) => (document.querySelector(s)?.textContent || '').includes(t),
     [sel, text], { timeout: T });
-/* Onglet d'une section de la barre (jouer, regarder, tournois, club, aide, admin), puis attente de sa vue. */
+/* Interrupteur du menu « Plus » (thème, sons) : le menu reste ouvert, on le referme. */
+const setting = async (id) => {
+  await page.click('#moreBtn');
+  await page.click(id);
+  await page.keyboard.press('Escape');
+  await wait('#moreMenu', { state: 'hidden' });
+};
+/* Section de la barre (jouer, probleme, academie, club) ou entrée du menu « Plus » (regarder, tournois, aide),
+   puis attente de sa vue. */
+const IN_MORE = ['regarder', 'tournois', 'aide'];
+const openSection = async (p, section) => {
+  if (!IN_MORE.includes(section)) { await p.click(`.mainnav a[data-nav=${section}]`); return; }
+  await p.click('#moreBtn');
+  await p.click(`#moreMenu [data-more=${section}]`);
+};
 const nav = async (section, v) => {
-  await page.click(`.mainnav a[data-nav=${section}]`);
+  await openSection(page, section);
   await wait(`#view-${v}.active`);
 };
 /* Tuile de l'accueil : ordinateur, a-deux, en-ligne. */
@@ -106,7 +120,7 @@ async function http() {
   for (const width of [360, 390, 768, 1024, 1366, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     for (const theme of ['nuit', 'clair']) {
-      await page.click('#btnTheme');
+      await setting('#btnTheme');
       const layout = await page.evaluate(() => ({
         theme: document.documentElement.dataset.theme,
         width: document.documentElement.scrollWidth,
@@ -126,7 +140,7 @@ async function http() {
   S('thème : clair par défaut');
   const theme = () => page.evaluate(() => ({
     root: document.documentElement.dataset.theme,
-    pressed: document.getElementById('btnTheme').getAttribute('aria-pressed'),
+    pressed: document.getElementById('btnTheme').getAttribute('aria-checked'),
     bg: getComputedStyle(document.body).backgroundColor,
   }));
   const expectTheme = (got, root, pressed) => {
@@ -137,12 +151,12 @@ async function http() {
   };
   const initial = await theme();
   expectTheme(initial, 'clair', 'false');
-  await page.click('#btnTheme');
+  await setting('#btnTheme');
   const dark = await theme();
   expectTheme(dark, 'nuit', 'true');
 
   S('thème : clair, puis rechargement');
-  await page.click('#btnTheme');
+  await setting('#btnTheme');
   const light = await theme();
   expectTheme(light, 'clair', 'false');
   if (light.bg === dark.bg) throw new Error('le fond doit changer avec le thème : ' + dark.bg);
@@ -151,7 +165,7 @@ async function http() {
   expectTheme(await theme(), 'clair', 'false');
 
   S('thème : retour au sombre, puis rechargement');
-  await page.click('#btnTheme');
+  await setting('#btnTheme');
   expectTheme(await theme(), 'nuit', 'true');
   await page.reload();
   await until(page, () => document.querySelectorAll('#localBoard .sq').length === 64, null, { timeout: T });
@@ -169,7 +183,7 @@ async function http() {
   await wait('#welcomeCard', { state: 'hidden' });
   await wait('#topOnline', { state: 'visible' });
 
-  for (const [section, v] of [['jouer', 'play'], ['regarder', 'watch'], ['tournois', 'tournois'], ['club', 'club'],
+  for (const [section, v] of [['jouer', 'play'], ['probleme', 'probleme'], ['regarder', 'watch'], ['tournois', 'tournois'], ['club', 'club'],
     ['academie', 'academie'], ['aide', 'aide']]) {
     S('section ' + section);
     await nav(section, v);
@@ -497,7 +511,7 @@ async function duel() {
   await A.text('#replayPos', '1/2');
 
   S('historique');
-  await pageB.click('.mainnav a[data-nav=regarder]');
+  await openSection(pageB, 'regarder');
   await B.text('#historyList', 'DuelBlanc');
   await B.text('#historyList', 'Nulle');
   await pageB.locator('#historyList button', { hasText: 'Revoir' }).first().click();
@@ -539,7 +553,7 @@ async function duel() {
   await pageR.click('#admTournCreate');
   await R.text('#admTournDetail', 'Coupe duel');
   for (const [p, X] of [[pageA, A], [pageB, B]]) {
-    await p.click('.mainnav a[data-nav=tournois]');
+    await openSection(p, 'tournois');
     await X.text('#tournList', 'Coupe duel');
     await p.locator('#tournList .item', { hasText: 'Coupe duel' }).locator('button').click();
     await p.locator('button', { hasText: "M'inscrire" }).click();

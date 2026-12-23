@@ -111,11 +111,9 @@ function warnLowTime(gameId, col, ms) {
   playSound('lowtime');
 }
 
-/* -------- Bouton de la barre supérieure : sons activés ou coupés -------- */
+/* -------- Interrupteur du menu « Plus » : sons activés ou coupés -------- */
 function renderSoundButton() {
-  const b = $('btnSound');
-  b.setAttribute('aria-pressed', String(soundOn));
-  b.title = soundOn ? 'Sons activés (cliquer pour les couper)' : 'Sons coupés (cliquer pour les activer)';
+  $('btnSound').setAttribute('aria-checked', String(soundOn));
 }
 $('btnSound').addEventListener('click', () => {
   soundOn = !soundOn;

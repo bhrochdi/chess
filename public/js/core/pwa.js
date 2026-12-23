@@ -22,10 +22,9 @@ function turnAlertsOn() {
 
 function renderTurnAlertButton() {
   const b = $('btnTurnAlert');
-  b.hidden = !turnAlertSupported() || Notification.permission === 'denied';
-  const on = turnAlertsOn();
-  b.setAttribute('aria-pressed', String(on));
-  b.title = on ? 'Alerte « à ton tour » activée (cliquer pour la couper)' : 'Être prévenu quand c’est à ton tour de jouer';
+  /* Rien à attendre sans partie à soi : un visiteur ne la voit pas. */
+  b.hidden = !currentUser || !turnAlertSupported() || Notification.permission === 'denied';
+  b.setAttribute('aria-checked', String(turnAlertsOn()));
 }
 
 $('btnTurnAlert').addEventListener('click', async () => {
@@ -53,5 +52,3 @@ function notifyTurn(before, after) {
   (swRegistration ? Promise.resolve(swRegistration) : navigator.serviceWorker.ready)
     .then(reg => reg.showNotification('À toi de jouer', options)).catch(() => { /* alerte perdue */ });
 }
-
-renderTurnAlertButton();

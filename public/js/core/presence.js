@@ -24,7 +24,7 @@ async function onlinePlayers() {
 }
 
 function renderOnlineCount(n) {
-  $('topOnline').hidden = false;
+  $('topOnline').hidden = !currentUser;      // un visiteur n'a que faire d'un compteur
   $('topOnlineCount').textContent = n;
   $('topOnline').title = n + (n > 1 ? ' joueurs en ligne' : ' joueur en ligne');
 }

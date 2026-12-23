@@ -213,9 +213,9 @@ function renderOnline() {
   $('onlineTitle').textContent = names.w + ' vs ' + names.b + ' — ' + tcText(OR.tc);
   const st = $('onlineStatus');
   const isPlayer = OR.yourColor === 'w' || OR.yourColor === 'b';
-  /* Une partie qu'on joue est rangée sous Jouer ; regardée ou terminée, sous Regarder. */
+  /* Une partie qu'on joue est rangée sous Jouer ; regardée ou terminée, sous Club. */
   if (currentView === 'online') {
-    setNavSection(isPlayer && OR.status !== 'finished' ? 'jouer' : 'regarder');
+    setNavSection(isPlayer && OR.status !== 'finished' ? 'jouer' : 'club');
     setTitle(OR.status === 'open' ? 'Défi en attente' : names.w + ' contre ' + names.b);
   }
   if (OR.status === 'open') {

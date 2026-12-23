@@ -28,6 +28,21 @@ final class PublicSiteTest extends TestCase
         self::assertFalse($site->notFound()->indexable);
     }
 
+    public function testPagesCarryTheSameFourEntriesAsTheApplication(): void
+    {
+        $page = $this->site(new ArrayPublicData(details: ['t1' => ArrayPublicData::tournament1()]))->page('tournoi/t1');
+        self::assertNotNull($page);
+        $html = (new PageLayout(new SiteUrl('https://le-cercle.space')))->render($page);
+
+        self::assertSame(1, preg_match('#<nav aria-label="Navigation principale">(.*?)</nav>#s', $html, $nav));
+        preg_match_all('#<a href="([^"]+)">#', $nav[1] ?? '', $links);
+        self::assertSame(['/', '/#/probleme', '/lecon', '/#/club'], $links[1]);
+        self::assertSame(1, preg_match('#<details class="more">(.*?)</details>#s', $html, $more));
+        foreach (['/tournoi', '/blog', '/aide'] as $path) {
+            self::assertStringContainsString('href="' . $path . '"', $more[1] ?? '');
+        }
+    }
+
     public function testTournamentPageIsIndexableAndDescribedAsEvent(): void
     {
         $site = $this->site(new ArrayPublicData(details: ['t1' => ArrayPublicData::tournament1()]));

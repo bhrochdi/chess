@@ -411,23 +411,23 @@ Haut-parleurs ou casque branchés, volume audible.
 8. **Bob** écrit un message privé à Alice.
    - Attendu : une notification chez Alice, qu'elle ait la conversation ouverte
      ou non ; rien chez Bob pour son propre message.
-9. Bouton haut-parleur de la barre supérieure : couper, puis recharger la page.
-   - Attendu : icône barrée, plus aucun son, et le choix survit au rechargement.
+9. Menu **Plus**, **Sons** : couper, puis recharger la page.
+   - Attendu : interrupteur éteint, plus aucun son, et le choix survit au rechargement.
    - Attendu : le réactiver joue un claquement de confirmation.
 
 ### 8 bis. Installation et alerte « à ton tour »
 
 Chrome ou Edge, site en HTTPS (ou `localhost`).
 
-1. Ouvrir le site : la cloche apparaît dans la barre supérieure ; le menu du navigateur propose
+1. Ouvrir le site, connecté : l'alerte apparaît dans le menu **Plus** ; le menu du navigateur propose
    **Installer Le Cercle**.
    - Attendu : l'application s'ouvre dans sa fenêtre, icône du Cercle.
-2. Cliquer la cloche, accepter la permission.
-   - Attendu : la cloche est pleine ; un message confirme l'alerte. Refuser la permission : la cloche disparaît.
+2. Menu **Plus**, **Alerte « à ton tour »** : l'allumer, accepter la permission.
+   - Attendu : l'interrupteur est allumé ; un message confirme l'alerte. Refuser la permission : l'alerte disparaît du menu.
 3. **Alice** (noirs) ouvre sa partie en ligne puis passe sur un autre onglet ; **Bob** joue.
    - Attendu : une notification « À toi de jouer » avec le pseudo de Bob ; cliquer ramène sur la partie.
    - Attendu : aucune notification pour le coup d'Alice, ni quand l'onglet est visible.
-4. Recliquer la cloche : plus de notification.
+4. Éteindre l'alerte : plus de notification.
 
 ## 9. Aide
 
@@ -456,7 +456,7 @@ Chrome ou Edge, site en HTTPS (ou `localhost`).
      mêmes vues, sans quitter le site ; l'onglet du navigateur porte le titre de
      la page.
    - Attendu : l'onglet de la section est marqué, sous-pages comprises (une
-     partie qu'on joue sous **Jouer**, une partie regardée sous **Regarder**).
+     partie qu'on joue sous **Jouer**, une partie regardée sous **Club**).
 2. Recharger la page sur **Tournois**, puis sur une partie en ligne.
    - Attendu : la même vue revient, la partie aussi (`#/partie/g…`).
 3. **Alice** ouvre un tournoi (**Voir**) et copie l'adresse ; **Bob** la colle
@@ -485,16 +485,16 @@ Outils du navigateur en mode appareil (390 × 844, puis 360 × 740), ou un vrai
 téléphone.
 
 1. Ouvrir le site, déconnecté puis connecté.
-   - Attendu : en haut, la marque, les sons, le nombre de joueurs en ligne (sauf
-     sous 380 px) et **Connexion** ou l'avatar ; en bas, une barre fixe avec
-     les six sections, icône et libellé.
+   - Attendu : en haut, la marque, **Connexion** ou le nombre de joueurs en ligne et
+     l'avatar, puis les trois points du menu **Plus** ; en bas, une barre fixe à quatre
+     entrées (Jouer, Problème, Apprendre, Club), icône et libellé.
+   - Attendu : déconnecté, ni nombre de joueurs ni alerte dans le menu **Plus**.
    - Attendu : aucun défilement horizontal.
 2. Passer d'une section à l'autre par la barre du bas.
-   - Attendu : l'onglet actif porte un trait doré (thème sombre) ou vert (thème
-     clair) ; la pastille du Club reste lisible.
+   - Attendu : l'onglet actif porte un trait cobalt ; la pastille du Club reste lisible.
 3. Faire défiler jusqu'en bas de l'**Aide**, puis d'une partie.
    - Attendu : rien n'est caché derrière la barre du bas.
-4. Ouvrir le menu du compte.
+4. Ouvrir le menu du compte, puis le menu **Plus**.
    - Attendu : il tient dans l'écran.
 5. Élargir la fenêtre au-delà de 1000 px.
    - Attendu : les onglets remontent dans la barre du haut.
@@ -622,9 +622,9 @@ Navigateur neuf (fenêtre privée), connecté avec un compte qui a des tournois 
 des parties.
 
 1. Ouvrir le site.
-   - Attendu : thème clair, fond ivoire, actions cobalt, bouton du thème dans la
-     barre du haut.
-2. Cliquer le bouton du thème.
+   - Attendu : thème clair, fond ivoire, actions cobalt, **Thème nuit** éteint dans le
+     menu **Plus**.
+2. Allumer **Thème nuit**.
    - Attendu : thème nuit, sans reste du clair : fond presque noir, boutons cobalt
      à texte blanc, liens bleu clair ; ni doré, ni prune, ni violet.
 3. **Jouer** → **À deux, sur cet écran**, jouer quelques coups en 3+2.
@@ -638,7 +638,7 @@ des parties.
 6. Téléphone (390 × 844).
    - Attendu : texte du bandeau d'accueil lisible ; barre du navigateur de la
      couleur du fond (Chrome Android).
-7. Recliquer le bouton du thème, puis refaire les étapes 3 et 4.
+7. Éteindre **Thème nuit**, puis refaire les étapes 3 et 4.
    - Attendu : retour au thème clair, comme à l'étape 1 ; aucun texte clair sur
      fond clair.
 8. Dans les deux thèmes, parcourir au clavier (Tab, Maj+Tab) l'accueil, la fenêtre de

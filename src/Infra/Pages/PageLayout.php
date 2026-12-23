@@ -76,12 +76,19 @@ final readonly class PageLayout
               <a class="brand" href="/" title="Retour à l’accueil"><img class="club-logo" src="/img/logo.svg" alt="Le Cercle" width="162" height="44">
                 <img class="club-logo club-logo-night" src="/img/logo-blanc.svg" alt="Le Cercle" width="162" height="44"></a>
               <nav aria-label="Navigation principale">
-                <a href="/blog">Blog</a>
-                <a href="/tournoi">Tournois</a>
-                <a href="/lecon">Académie</a>
-                <a href="/aide">Aide</a>
-                <a class="play" href="/">Jouer</a>
+                <a href="/">Jouer</a>
+                <a href="/#/probleme">Problème<span class="nav-long"> du jour</span></a>
+                <a href="/lecon">Apprendre</a>
+                <a href="/#/club">Club</a>
               </nav>
+              <details class="more">
+                <summary aria-label="Plus : tournois, blog et aide"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></summary>
+                <ul>
+                  <li><a href="/tournoi">Tournois</a></li>
+                  <li><a href="/blog">Blog</a></li>
+                  <li><a href="/aide">Aide</a></li>
+                </ul>
+              </details>
             </header>
             <main>
             {$page->bodyHtml}

@@ -1,6 +1,7 @@
 'use strict';
 /* ============================================================
-   COMPTE — menu sous l'avatar de la barre (Mon profil, Créer un compte, Administration, Déconnexion) et
+   COMPTE — menu sous l'avatar de la barre (Mon profil, Créer un compte, Administration, Déconnexion ; son
+   ouverture est dans core/menu.js) et
    page « Mon profil » (#/profil). Leur contenu vient de refreshProfileUI() (auth.js) ; le bilan des
    parties est relu à l'ouverture de la page.
 ============================================================ */
@@ -34,39 +35,6 @@ async function showRatingCurve(id) {
     $('profileElo').hidden = false;
   } catch (e) { /* pas de courbe : le reste du profil s'affiche */ }
 }
-
-function openAccountMenu() {
-  $('accountMenu').hidden = false;
-  $('accountBtn').setAttribute('aria-expanded', 'true');
-}
-
-/* focusButton : le focus revient au bouton du compte (fermeture au clavier). */
-function closeAccountMenu(focusButton) {
-  if ($('accountMenu').hidden) return;
-  $('accountMenu').hidden = true;
-  $('accountBtn').setAttribute('aria-expanded', 'false');
-  if (focusButton) $('accountBtn').focus();
-}
-
-$('accountBtn').addEventListener('click', () => {
-  if ($('accountMenu').hidden) openAccountMenu();
-  else closeAccountMenu();
-});
-/* Le menu se referme sur un choix, un clic ailleurs, Échap, le focus qui en sort au clavier, et à chaque
-   changement de page. */
-document.addEventListener('click', e => {
-  if (!$('accountMenu').hidden && (!$('topUser').contains(e.target) || e.target.closest('.menu-item'))) closeAccountMenu();
-});
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && !$('accountMenu').hidden) closeAccountMenu(true);
-});
-/* Sans élément d'arrivée (clic de Safari sur un bouton, focus parti hors de la page), focusout ne dit rien :
-   la perte de focus de la fenêtre couvre le second cas. */
-$('topUser').addEventListener('focusout', e => {
-  if (e.relatedTarget && !$('topUser').contains(e.relatedTarget)) closeAccountMenu();
-});
-window.addEventListener('blur', () => closeAccountMenu());
-window.addEventListener('hashchange', () => closeAccountMenu());
 
 $('menuRegister').addEventListener('click', () => openAuth('register'));
 

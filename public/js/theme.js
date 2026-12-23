@@ -12,11 +12,7 @@ function applyTheme(theme) {
   if (bar) bar.content = theme === 'nuit' ? '#121419' : '#f8f3ed';
   document.documentElement.dataset.theme = theme;
   const button = document.getElementById('btnTheme');
-  if (button) {
-    const dark = theme === 'nuit';
-    button.setAttribute('aria-pressed', String(dark));
-    button.title = dark ? 'Thème sombre (cliquer pour passer en clair)' : 'Thème clair (cliquer pour passer en sombre)';
-  }
+  if (button) button.setAttribute('aria-checked', String(theme === 'nuit'));
 }
 
 applyTheme(readThemePref());
