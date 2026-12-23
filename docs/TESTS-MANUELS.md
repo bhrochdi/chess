@@ -220,15 +220,17 @@ tel quel. Aucune réponse 500.
 
 ### 3 quater. Problème du jour
 
-1. Sans compte, ouvrir l'accueil : la carte **Problème du jour** mène à `#/probleme`.
-   - Attendu : une position, « Les Blancs (ou Noirs) jouent et font mat en 2 coups. », échiquier orienté pour le camp
-     qui joue ; « Crée un compte pour garder ta série ».
-2. Jouer un coup qui ne force pas le mat.
-   - Attendu : « Ce n'est pas ça… » et retour à la position de départ.
+1. Sans compte, ouvrir l'accueil et descendre au **Problème du jour**.
+   - Attendu : « Les Blancs (ou Noirs) jouent et font mat en 2. », échiquier orienté pour le camp qui joue, semaine vide
+     avec aujourd'hui encadré ; « Avec un compte gratuit, chaque jour résolu s'ajoute à ta série. »
+2. Jouer un coup qui ne force pas le mat, sur l'accueil même.
+   - Attendu : « Pas tout à fait… », une croix sur la case d'arrivée et retour à la position de départ.
+   - Jouer le coup clé puis **Ouvrir le problème en grand** : la page reprend là où l'accueil en était.
 3. **Voir la solution**, puis jouer le coup clé.
    - Attendu : la solution s'affiche en notation française (Cf3, Dxh7#) ; le coup clé est suivi de la réponse de
-     l'adversaire, puis le mat affiche « Mat ! Problème résolu. ».
-4. Avec un compte inscrit, résoudre : « Série en cours : 1 jour » ; recharger : « Déjà résolu aujourd'hui ».
+     l'adversaire, puis le mat affiche « Résolu ! Mat en 2. » et **Garder ma série**.
+4. **Garder ma série**, créer un compte : « Ta série commence. », « 1 jour de série », aujourd'hui coché. Recharger :
+   « Tu l'as déjà résolu aujourd'hui. » L'accueil dit la même chose.
 5. Le lendemain (ou en avançant l'horloge), un autre problème s'affiche ; le résoudre donne 2 jours. Sauter un jour
    remet la série en cours à 0 mais garde la meilleure.
 

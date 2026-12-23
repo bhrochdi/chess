@@ -9,7 +9,7 @@ defineRoute('jouer', ([mode]) => {
   else if (mode === 'a-deux') showLocal('local');
   else if (mode === 'en-ligne') { showView('lobby'); refreshGames(); }
   else if (mode) go(DEFAULT_PATH, true);
-  else { showView('play'); refreshResume(); }
+  else { showView('play'); refreshResume(); loadPuzzle(); }
 });
 
 /* -------- Accueil : promesse, ou partie à reprendre -------- */

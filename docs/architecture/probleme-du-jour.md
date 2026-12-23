@@ -44,3 +44,14 @@ compte) garde un jour par compte inscrit. `Streak::of` calcule la série courant
 ou jusqu'à hier tant qu'aujourd'hui n'est pas joué) et la meilleure sur les 400 derniers jours. Un invité, un visiteur
 ou un compte suspendu peut résoudre mais n'enregistre rien. Problème résolu sans compte, « Garder ma série » ouvre la
 création de compte, puis renvoie les mêmes coups à `attempt` : le serveur les juge de nouveau et compte le jour.
+
+## À l'écran
+
+`public/js/views/puzzle.js` tient un seul état pour deux emplacements : la section de l'accueil et la page `#/probleme`.
+Leurs éléments portent les mêmes repères `data-pz`, et seul l'échiquier de la vue affichée est dessiné. Le problème est relu
+à chaque arrivée (le jour ou le compte a pu changer) sans perdre les coups déjà joués aujourd'hui.
+
+- Coup faux : la position de départ revient, une croix marque la case d'arrivée et le texte le dit.
+- Résolu : la page propose « Garder ma série » sans compte ; puis « Jouer une partie » ou « Suivre une leçon ».
+- La semaine (`public/js/core/streak.js`) se déduit de `streak.current` et de `solved` : elle montre la série en cours, pas
+  les jours isolés résolus avant une interruption.
