@@ -103,6 +103,38 @@ final class GameHistoryTest extends TestCase
         }
     }
 
+    public function testAPlayersLastGamesAreReadByAnyone(): void
+    {
+        $first = $this->finishedGame();
+        $second = $this->finishedGame('0-1');
+        $this->onlineGame($this->service);
+
+        foreach ([null, self::CAROL, self::ALICE] as $reader) {
+            $this->as($reader);
+            self::assertSame([$second, $first], array_column($this->service->playerHistory(self::BOB), 'id'), 'lu par ' . ($reader ?? 'un visiteur'));
+        }
+        self::assertSame([], $this->service->playerHistory(self::CAROL));
+    }
+
+    public function testAPlayersLastGamesStopAtTheLimit(): void
+    {
+        $ids = [];
+        for ($i = 0; $i < GameService::PLAYER_HISTORY_LIMIT + 1; ++$i) {
+            $ids[] = $this->finishedGame();
+            $this->clock->advanceMs(GameService::CREATE_WINDOW_MS);
+        }
+
+        $this->as(null);
+        self::assertSame(\array_slice(array_reverse($ids), 0, GameService::PLAYER_HISTORY_LIMIT), array_column($this->service->playerHistory(self::ALICE), 'id'));
+    }
+
+    public function testAnUnknownPlayerHasNoHistory(): void
+    {
+        $this->expectException(NotFoundException::class);
+        $this->expectExceptionMessage('Utilisateur introuvable.');
+        $this->service->playerHistory('u000000000000');
+    }
+
     public function testReplayGivesOneFramePerPlyFromTheStartingPosition(): void
     {
         $id = $this->onlineGame($this->service, ['base' => 300, 'inc' => 2]);

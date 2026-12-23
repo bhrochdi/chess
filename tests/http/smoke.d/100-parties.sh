@@ -34,4 +34,18 @@ for _ in 1 2 3 4 5; do
     expect_api 200 /api/games.php '{"action":"create","mode":"online","tc":null}' '"status":"open"'
 done
 expect_api 429 /api/games.php '{"action":"create","mode":"online","tc":null}' 'Tu as créé trop de défis.'
+# Dernières parties d'un joueur : lecture publique, une partie abandonnée y figure.
+new_session
+register_user
+api /api/auth.php '{"action":"me"}'
+player_id=$(grep -o '"id":"u[0-9a-f]\{12\}"' <<<"$body" | head -n1 | cut -d'"' -f4)
+expect_api 200 /api/games.php '{"action":"create","mode":"online","tc":null}' '"status":"open"'
+ended_id=$(grep -o '"id":"g[0-9a-f]\{12\}"' <<<"$body" | head -n1 | cut -d'"' -f4)
+new_session
+register_user
+expect_api 200 /api/games.php "{\"action\":\"join\",\"id\":\"$ended_id\"}" '"status":"playing"'
+expect_api 200 /api/games.php "{\"action\":\"resign\",\"id\":\"$ended_id\"}" '"status":"finished"'
+new_session
+expect_api 200 /api/games.php "{\"action\":\"playerHistory\",\"id\":\"$player_id\"}" "\"games\":[{\"id\":\"$ended_id\""
+expect_api 404 /api/games.php '{"action":"playerHistory","id":"u000000000000"}' 'Utilisateur introuvable.'
 new_session
