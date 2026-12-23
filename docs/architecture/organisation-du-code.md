@@ -225,13 +225,12 @@ Les couleurs des deux thèmes sont dans `css/tokens.css`, une seule liste de
 variables `--lc-*` : fonds ivoire, encre et cobalt le jour ; fonds presque noirs
 et cobalt éclairci la nuit. Le thème ne change que des valeurs, jamais des noms.
 Une règle nouvelle prend une variable de cette liste, pas une couleur en dur ; un
-texte posé sur le cobalt prend `--lc-on-primary`. Les anciens noms (`--lc-gris-*`,
-`--lc-violet-*`, `--lc-ink-*`…) restent lus par les écrans pas encore refaits : un
-bloc de correspondance, en fin de feuille, les fait pointer sur les nouveaux.
-`css/nocturne.css` ne garde que quelques réglages de disposition propres à la nuit.
+texte posé sur le cobalt prend `--lc-on-primary`. Aucune feuille n'est propre à un
+thème : une disposition vaut pour le jour et pour la nuit.
 `tests/front/unit/tokens.test.js` contrôle que les deux thèmes ont les mêmes noms,
-que les contrastes atteignent WCAG AA, qu'aucune variable lue ne manque et qu'aucune
-couleur en dur ne revient dans `club.css` ni `pages.css` (dessin des pièces mis à part).
+que les contrastes atteignent WCAG AA, qu'aucune variable lue ne manque, qu'aucun nom
+des anciennes palettes ne revient et qu'aucune couleur en dur n'entre dans `club.css`
+ni `pages.css` (dessin des pièces mis à part).
 
 Les commandes ont une seule forme, définie en tête de `css/styles.css` : rayon
 `--lc-r-xs`, hauteur `--lc-h-bouton` (48 px), ou `--lc-zone-tactile` (44 px) dans une

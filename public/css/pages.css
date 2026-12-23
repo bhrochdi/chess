@@ -1,25 +1,18 @@
 /* Pages publiques rendues par le serveur (tournois, leçons, aide) : gabarit léger, sans le JavaScript de l'application. */
 *, *::before, *::after { box-sizing: border-box; }
-:root {
-  color-scheme: light;
-  /* Valeurs de tokens.css, claires ou sombres selon le thème. */
-  --pg-bg: var(--lc-page); --pg-ink: var(--lc-text-strong); --pg-card: var(--lc-card); --pg-line: var(--lc-border);
-  --pg-muted: var(--lc-text-muted); --pg-link: var(--lc-link); --pg-cta-bg: var(--lc-select-pale);
-}
-:root[data-theme="nuit"] { color-scheme: dark; }
 body {
   margin: 0;
   font: 16px/1.6 Geist, system-ui, sans-serif;
-  color: var(--pg-ink);
-  background: var(--pg-bg);
+  color: var(--lc-text-strong);
+  background: var(--lc-page);
 }
-a { color: var(--pg-link); }
+a { color: var(--lc-link); }
 :focus-visible { outline: 2px solid var(--lc-focus-anneau); outline-offset: 2px; }
 .site-head {
   display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
-  padding: 12px 16px; background: var(--pg-bg); border-bottom: 1px solid var(--pg-line); padding-inline: clamp(16px,3vw,52px);
+  padding: 12px 16px; background: var(--lc-page); border-bottom: 1px solid var(--lc-border); padding-inline: clamp(16px,3vw,52px);
 }
-.site-head a { color: var(--pg-ink); text-decoration: none; font-weight: 500; }
+.site-head a { color: var(--lc-text-strong); text-decoration: none; font-weight: 500; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font: 700 20px 'Bricolage Grotesque', Geist, sans-serif; }
 .site-head nav { display: flex; gap: 4px; margin-right: auto; }
 .site-head nav a { display: inline-flex; align-items: center; min-height: var(--lc-zone-tactile); padding: 0 12px; font-weight: 650; }
@@ -35,7 +28,7 @@ a { color: var(--pg-link); }
 .more summary:hover { background: var(--lc-creux); }
 .more ul {
   position: absolute; right: 0; top: calc(100% + 8px); z-index: 5; min-width: 200px; margin: 0; padding: 6px; list-style: none;
-  border: 1px solid var(--pg-line); border-radius: var(--lc-r-xs); background: var(--pg-card); box-shadow: var(--lc-ombre-pop);
+  border: 1px solid var(--lc-border); border-radius: var(--lc-r-xs); background: var(--lc-card); box-shadow: var(--lc-ombre-pop);
 }
 .more li a { display: flex; align-items: center; min-height: var(--lc-zone-tactile); padding: 0 12px; }
 .more li a:hover { background: var(--lc-creux); }
@@ -47,21 +40,21 @@ a { color: var(--pg-link); }
 .btn:hover { border-color: var(--lc-primary-hover); background: var(--lc-primary-hover); }
 main { max-width: 760px; margin: 0 auto; padding: 24px 16px; }
 main:has(> .lesson, > .post) { max-width: 1184px; }
-.card { background: var(--pg-card); border: 1px solid var(--pg-line); border-radius: 3px; border-top: 3px solid var(--pg-link); overflow-wrap: anywhere; padding: clamp(18px,4vw,36px); }
-h1, h2 { font-family: var(--club-display); line-height: 1.12; font-weight: 700; letter-spacing: -.035em; }
+.card { background: var(--lc-card); border: 1px solid var(--lc-border); border-radius: 3px; border-top: 3px solid var(--lc-link); overflow-wrap: anywhere; padding: clamp(18px,4vw,36px); }
+h1, h2 { font-family: var(--lc-font-titre); line-height: 1.12; font-weight: 700; letter-spacing: -.035em; }
 h1 { margin: 0 0 16px; font-size: clamp(2rem,5vw,3.25rem); }
 h3 { margin: 24px 0 4px; }
 .crumbs { margin: 0 0 8px; font-size: .9rem; }
-.kind { margin: 0; font-weight: 600; color: var(--pg-link); }
+.kind { margin: 0; font-weight: 600; color: var(--lc-link); }
 .rows, .standing { list-style: none; margin: 16px 0 0; padding: 0; }
-.rows li, .standing li { display: flex; flex-direction: column; padding: 10px 0; border-bottom: 1px solid var(--pg-line); }
+.rows li, .standing li { display: flex; flex-direction: column; padding: 10px 0; border-bottom: 1px solid var(--lc-border); }
 .standing li { flex-direction: row; justify-content: space-between; }
-.meta, .hint { font-size: .9rem; color: var(--pg-muted); }
+.meta, .hint { font-size: .9rem; color: var(--lc-text-muted); }
 .hint { display: block; margin-top: 8px; }
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 16px 0; }
 .facts dt { font-weight: 600; }
 .facts dd { margin: 0; }
-.site-foot { max-width: 760px; margin: 0 auto; padding: 8px 16px 32px; font-size: .9rem; color: var(--pg-muted); }
+.site-foot { max-width: 760px; margin: 0 auto; padding: 8px 16px 32px; font-size: .9rem; color: var(--lc-text-muted); }
 
 /* Articles du blog */
 .post { display: grid; grid-template-columns: minmax(0,720px) minmax(0,320px); justify-content: space-between; align-items: start; gap: 40px 64px; padding-block: 8px 48px; }
@@ -80,7 +73,7 @@ h3 { margin: 24px 0 4px; }
 .quiet { display: inline-flex; align-items: center; min-height: var(--lc-zone-tactile); font-weight: 600; }
 .cta { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 40px; padding: clamp(20px,3vw,28px); border-radius: 6px; background: var(--lc-page-hero); }
 .cta :is(h2,p) { margin: 0; }
-.linked { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 12px; padding: 24px; border: 1px solid var(--pg-line); border-radius: 6px; background: var(--pg-card); }
+.linked { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 12px; padding: 24px; border: 1px solid var(--lc-border); border-radius: 6px; background: var(--lc-card); }
 .linked :is(h2,p) { margin: 0; }
 .linked h2 { font-size: 1.6rem; }
 
@@ -98,7 +91,7 @@ h3 { margin: 24px 0 4px; }
 .bd-names { fill: var(--lc-text-muted); font: 600 11px 'Geist Mono', ui-monospace, monospace; text-anchor: middle; }
 .diagram { margin: 24px 0; }
 .diagram .board { max-width: 464px; }
-.diagram figcaption { max-width: 464px; margin-top: 10px; font-size: .95rem; line-height: 1.5; color: var(--pg-muted); }
+.diagram figcaption { max-width: 464px; margin-top: 10px; font-size: .95rem; line-height: 1.5; color: var(--lc-text-muted); }
 
 /* Leçon : l'échiquier, puis la première étape à côté (dessous sur téléphone) */
 .lesson {

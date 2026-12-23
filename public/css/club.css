@@ -1,9 +1,8 @@
 /* Composition commune aux deux thèmes. Les teintes de surface et d'encre viennent du thème actif. */
-:root { --panel-pad: clamp(16px, 2vw, 28px); }
 body { background: var(--lc-page); }
 .top-online { min-height: var(--lc-zone-tactile); }
 .top-online { color: var(--lc-text-on-nav); font-variant-numeric: tabular-nums; font-weight: 700; }
-.top-online .top-dot { background: var(--lc-succes-500); box-shadow: 0 0 0 3px color-mix(in srgb,var(--lc-succes-500) 18%,transparent); }
+.top-online .top-dot { background: var(--lc-succes); box-shadow: 0 0 0 3px color-mix(in srgb,var(--lc-succes) 18%,transparent); }
 
 /* Navigation commune aux vues de l’application. */
 header {
@@ -14,7 +13,7 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
 @media (max-width: 999px) {
   header .mainnav { background: var(--lc-nav); border-top: 1px solid var(--lc-border-strong); }
   header .mainnav a { color: var(--lc-text-on-nav); font-weight: 600; }
-  header .mainnav a.active { color: var(--lc-link); background: var(--lc-violet-50); }
+  header .mainnav a.active { color: var(--lc-link); background: var(--lc-select-pale); }
   header .mainnav a:focus-visible { outline-offset: -3px; }     /* la barre touche le bord de l'écran */
 }
 .nav-ink { background: var(--lc-accent); height: 2px; top: auto; bottom: 2px; }
@@ -553,9 +552,6 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
 .clock { background: var(--lc-card); }
 .clock.running:not(.flag) { background: var(--lc-primary); border-color: var(--lc-primary); color: var(--lc-on-primary); box-shadow: none; }
 .clock.running:not(.flag) .who { color: inherit; }
-.admin-topics > .play-tile:nth-child(n) {
-  --tile-ink: var(--lc-link); --tile-tint: var(--lc-violet-100); background: var(--lc-violet-50); border-color: var(--lc-border); border-radius: 4px;
-}
 .view, .card, .scoresheet, .chatinput input, :is(.rooms, .dm-layout) > * { min-width: 0; }
 input, select, textarea { max-width: 100%; }
 @media (max-width: 600px) {
@@ -570,14 +566,14 @@ input, select, textarea { max-width: 100%; }
 .game-layout .scoresheet { border-top: 2px solid var(--lc-border-strong); }
 .game-layout .scoresheet h2 { margin-bottom: 12px; }
 .card h2, .scoresheet h2, .modal h3 {
-  font-family: var(--club-display); font-weight: 700; letter-spacing: -.035em;
+  font-family: var(--lc-font-titre); font-weight: 700; letter-spacing: -.035em;
 }
 :is(#view-watch,#view-lobby,#view-profile,#view-club,#view-aide) .card > h2:first-child {
   padding-bottom: 12px; border-bottom: 1px solid var(--lc-border); font-size: clamp(24px,2.5vw,34px);
 }
 .list[data-empty]:empty {
   padding: 16px 18px 16px 54px; min-height: 56px;
-  background: url('../img/logo-marque.svg') 14px center / 28px no-repeat, var(--lc-gris-25);
+  background: url('../img/logo-marque.svg') 14px center / 28px no-repeat, var(--lc-card);
   border: 1px dashed var(--lc-border-strong); border-radius: 8px;
 }
 .list[data-empty]:empty::after { padding: 0; align-self: center; }
@@ -595,7 +591,7 @@ input, select, textarea { max-width: 100%; }
 #authTitle { margin-right: 26px; }
 #authMsg:not(:empty), .acad-error:not(:empty) {
   margin: 8px 0; padding: 10px 12px; border-inline-start: 3px solid var(--lc-accent);
-  background: var(--lc-gris-50); color: var(--lc-text-strong); border-radius: 4px;
+  background: var(--lc-creux); color: var(--lc-text-strong); border-radius: 4px;
 }
 #onlineLoading:not([hidden])::before, .preparing #localStatus::before {
   content: ''; display: inline-block; vertical-align: middle; width: 28px; height: 28px;

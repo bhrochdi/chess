@@ -1,6 +1,6 @@
 // Variables de l'identité (css/tokens.css) : mêmes noms dans les deux thèmes, contrastes WCAG AA, aucune variable orpheline.
 const tokens = readText('public/css/tokens.css').replace(/\/\*[\s\S]*?\*\//g, '');
-const sheets = ['tokens', 'styles', 'nocturne', 'club', 'pages']
+const sheets = ['tokens', 'styles', 'club', 'pages']
   .map((name) => readText('public/css/' + name + '.css').replace(/\/\*[\s\S]*?\*\//g, ''));
 
 /* Déclarations de tous les blocs de ce sélecteur exact, hors @media. */
@@ -48,7 +48,6 @@ test('Contrastes AA dans les deux thèmes', () => {
     ['succes', 'succes-pale', 4.5], ['succes', 'card', 4.5], ['danger', 'danger-pale', 4.5], ['danger', 'card', 4.5],
     ['imprecision', 'imprecision-pale', 4.5], ['imprecision', 'card', 4.5], ['erreur', 'erreur-pale', 4.5], ['erreur', 'card', 4.5],
     ['bandeau-titre', 'bandeau', 4.5], ['bandeau-texte', 'bandeau', 4.5], ['bandeau-surtitre', 'bandeau', 4.5],
-    ['coord-clair', 'plateau-clair', 4.5], ['coord-fonce', 'plateau-fonce', 4.5],
     // Éléments d'interface : 3:1
     ['champ', 'card', 3], ['champ', 'page', 3], ['primary', 'page', 3], ['accent', 'creux', 3],
     ['focus-anneau', 'page', 3], ['focus-anneau', 'card', 3],
@@ -65,15 +64,19 @@ test('Contrastes AA dans les deux thèmes', () => {
   assertEqual(failures, []);
 });
 
-test('Toute variable --lc- ou --club- lue par une feuille est définie', () => {
-  const css = sheets.join('\n');
-  const defined = new Set([...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
-  const missing = new Set([...css.matchAll(/var\((--(?:lc|club|day|night|pg)-[a-z0-9-]+)/g)].map((m) => m[1]).filter((n) => !defined.has(n)));
+test('Toute variable --lc- lue par une feuille est définie dans tokens.css', () => {
+  const defined = new Set([...tokens.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
+  const missing = new Set([...sheets.join('\n').matchAll(/var\((--lc-[a-z0-9-]+)/g)].map((m) => m[1]).filter((n) => !defined.has(n)));
   assertEqual([...missing], []);
 });
 
+test('Aucun nom des anciennes palettes ne revient', () => {
+  const old = /--(?:(?:club|day|night|pg)-[a-z]|gold|muted|green|check|panel-edge|lc-(?:ink|violet|gris)-|lc-(?:succes|alerte|danger)-\d)[a-z0-9-]*/g;
+  assertEqual([...new Set((sheets.join('\n') + readText('public/index.html')).match(old) ?? [])], []);
+});
+
 test('Aucune couleur en dur dans club.css et pages.css, hors dessin des pièces', () => {
-  const found = [sheets[3], sheets[4]].join('\n').split('\n')
+  const found = [sheets[2], sheets[3]].join('\n').split('\n')
     .filter((line) => /#[0-9a-f]{3,8}\b(?![^{}]*\{)/i.test(line) && !line.includes('piece'));
   assertEqual(found, []);
 });

@@ -148,12 +148,13 @@ final class PublicSiteTest extends TestCase
 
     public function testPublicStylesheetIsLightByDefault(): void
     {
-        $css = (string) file_get_contents(__DIR__ . '/../../../../public/css/pages.css');
+        $css = __DIR__ . '/../../../../public/css/';
+        $tokens = (string) file_get_contents($css . 'tokens.css');
 
-        self::assertStringContainsString(':root {' . "\n" . '  color-scheme: light;', $css);
-        self::assertStringContainsString(':root[data-theme="nuit"]', $css);
+        self::assertStringContainsString(':root, :root[data-theme="clair"] {' . "\n" . '  color-scheme: light;', $tokens);
+        self::assertStringContainsString(':root[data-theme="nuit"] {' . "\n" . '  color-scheme: dark;', $tokens);
         // Le thème ne dépend plus du réglage du système : clair tant que rien n'est choisi.
-        self::assertStringNotContainsString('prefers-color-scheme', $css);
+        self::assertStringNotContainsString('prefers-color-scheme', $tokens . file_get_contents($css . 'pages.css'));
     }
 
     public function testLayoutCarriesTheShareTags(): void

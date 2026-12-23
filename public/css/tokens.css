@@ -54,15 +54,10 @@
   /* Échiquier */
   --lc-plateau-clair: #f2ece3;
   --lc-plateau-fonce: #7991c7;
-  --lc-plateau-cadre: #eddbc6;
-  --lc-plateau-bord: #d7c3b0;
-  --lc-coord-clair: #4d63a0;      /* coordonnées posées sur une case claire, puis foncée */
-  --lc-coord-fonce: #14204a;
   --lc-coup-clair: #f1db93;       /* dernier coup, selon la case */
   --lc-coup-fonce: #cdb064;
   --lc-case-choisie: #0c248f;
   --lc-case-cible: #18171547;
-  --lc-fleche: #0f7a4a;
 
   /* Focus et ombres */
   --lc-focus-anneau: #1031c9;
@@ -113,15 +108,10 @@
 
   --lc-plateau-clair: #c9cfe0;
   --lc-plateau-fonce: #4f66a6;
-  --lc-plateau-cadre: #2a2f3b;
-  --lc-plateau-bord: #3b4252;
-  --lc-coord-clair: #3b4f8a;
-  --lc-coord-fonce: #ffffff;
   --lc-coup-clair: #e8d28c;
   --lc-coup-fonce: #a88f4c;
   --lc-case-choisie: #0d0f14;
   --lc-case-cible: #0d0f1499;
-  --lc-fleche: #7ee0a8;
 
   --lc-focus-anneau: #8ea2ff;
   --lc-ombre-pop: 0 2px 6px #00000040, 0 14px 30px -12px #00000080;
@@ -133,7 +123,6 @@
   --lc-surface: var(--lc-card);
   --lc-nav: var(--lc-page);
   --lc-text-on-nav: var(--lc-text-strong);
-  --lc-text-subtle: var(--lc-text-muted);
   --lc-gaffe: var(--lc-danger);
   --lc-gaffe-pale: var(--lc-danger-pale);
   --lc-echec: #d1293d;
@@ -141,7 +130,6 @@
   --lc-ombre: none;
   --lc-coup-trait: #725122;       /* filet du dernier coup : le repère ne tient pas qu'à la couleur de la case */
   --lc-image-fond: #f4eee8;       /* derrière une image d'ambiance, claire dans les deux thèmes */
-  --lc-image-encre: #181715;      /* texte posé sur cette image */
 
   --lc-font-titre: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif;
   --lc-font: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -150,7 +138,7 @@
      Windows, dessine ♚ et ♛ évidés, peu distincts des pièces blanches. */
   --lc-font-pieces: 'Noto Sans Symbols 2', 'DejaVu Sans', 'Segoe UI Symbol', 'Apple Symbols', serif;
 
-  /* Échelles de la refonte : tailles de texte, espacements, zones de clic. */
+  /* Échelles : tailles de texte, espacements, zones de clic. */
   --lc-t-affiche: clamp(40px, 5vw, 72px);
   --lc-t-titre-1: clamp(30px, 3.9vw, 56px);
   --lc-t-titre-2: clamp(22px, 2vw, 28px);
@@ -171,9 +159,10 @@
   --lc-h-bouton: 48px;
   --lc-h-bouton-l: 56px;
   --lc-duree: 160ms;
+  --lc-ease-out: cubic-bezier(.22, .8, .3, 1);
+  --lc-ease-spring: cubic-bezier(.34, 1.45, .55, 1);
 
   --lc-r-xs: 4px;                 /* boutons, champs, choix */
-  /* Formes et hauteurs suivantes : valeurs d'avant la refonte, changées écran par écran. */
   --lc-r-s: 10px;
   --lc-r-m: 14px;
   --lc-r-l: 20px;
@@ -184,41 +173,6 @@
 }
 @media (max-width: 999px) { :root { --lc-nav-h: 56px; } }
 @media (prefers-reduced-motion: reduce) { :root { --lc-duree: 0ms; } }
-
-/* Correspondance provisoire : les anciens noms pointent sur les nouveaux. Ne plus les employer dans une règle
-   nouvelle ; chaque écran refait en retire, et le bloc part avec le dernier. */
-:root {
-  --club-display: var(--lc-font-titre);
-
-  --lc-ink-400: var(--lc-text-muted);
-  --lc-ink-700: var(--lc-text-body);
-  --lc-ink-800: var(--lc-text-strong);
-
-  --lc-violet-50: var(--lc-select-pale);
-  --lc-violet-100: var(--lc-select);
-  --lc-violet-300: var(--lc-accent);
-  --lc-violet-400: var(--lc-accent);
-  --lc-violet-500: var(--lc-accent);
-  --lc-violet-600: var(--lc-link);
-  --lc-violet-700: var(--lc-link-hover);
-
-  --lc-gris-25: var(--lc-card);
-  --lc-gris-50: var(--lc-creux);
-  --lc-gris-100: var(--lc-creux);
-  --lc-gris-200: var(--lc-border);
-  --lc-gris-500: var(--lc-text-muted);
-  --lc-gris-600: var(--lc-text-muted);
-  --lc-gris-700: var(--lc-text-body);
-  --lc-gris-900: var(--lc-text-strong);
-
-  --lc-succes-500: var(--lc-succes);
-  --lc-succes-600: var(--lc-succes);
-  --lc-alerte-50: var(--lc-imprecision-pale);
-  --lc-danger-50: var(--lc-danger-pale);
-  --lc-danger-100: var(--lc-danger);
-  --lc-danger-500: var(--lc-danger);
-  --lc-danger-600: var(--lc-danger);
-}
 
 ::selection { background: var(--lc-select); color: var(--lc-text-strong); }
 
