@@ -72,7 +72,7 @@ final class InMemoryGameRepository implements GameRepository
     {
         ++$this->pulseReads;
 
-        return GamePulse::of($this->restore($id), $this->findRematch($id)?->id);
+        return GamePulse::of($this->restore($id), $this->findRematch($id));
     }
 
     public function save(Game $game): void

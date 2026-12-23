@@ -46,8 +46,25 @@ function newer(a, b) {
   if (a.updatedAt !== b.updatedAt) return a.updatedAt > b.updatedAt;
   // Une contre-proposition peut être enregistrée à la même milliseconde.
   if (a.drawOffer && a.drawOffer !== b.drawOffer) return true;
-  // Une revanche proposée (ou retirée) n'écrit pas la partie terminée : seul son identifiant change.
-  return (a.rematch ? a.rematch.id : null) !== (b.rematch ? b.rematch.id : null);
+  // Une revanche proposée, retirée ou acceptée n'écrit pas la partie terminée : seule la mention de la revanche change.
+  const rematch = g => (g.rematch ? g.rematch.id + g.rematch.status : null);
+  return rematch(a) !== rematch(b);
+}
+
+/* Ce que la fin d'une partie en ligne dit de la revanche, vue par un de ses joueurs. news : un encadré ; button : le
+   bouton principal ; action : ce qu'il fait ; cancel : la proposition peut être retirée. */
+function rematchWords(game) {
+  const opponent = (game.yourColor === 'w' ? game.black : game.white).pseudo;
+  const color = game.yourColor === 'w' ? 'les Noirs' : 'les Blancs';
+  const pace = game.tc ? 'Même cadence, ' + tcText(game.tc) : 'Toujours sans pendule';
+  const { rematch } = game;
+  if (!rematch) return { button: 'Proposer une revanche', action: 'propose', note: pace + ', couleurs inversées : tu prendras ' + color + '.' };
+  if (rematch.status !== 'open') return { button: 'Ouvrir la revanche', action: 'open', note: '' };
+  if (rematch.mine) {
+    return { news: 'Revanche proposée à ' + opponent + '.', cancel: true,
+      note: 'Elle commence dès que ' + opponent + ' accepte' + (game.tc ? ' ; la pendule part à ce moment-là' : '') + '. Garde cette page ouverte.' };
+  }
+  return { news: opponent + ' te propose une revanche.', button: 'Accepter la revanche', action: 'accept', note: pace + '. Tu prends ' + color + '.' };
 }
 
 /* Relecture : la partie telle qu'elle était après le demi-coup ply (0 = position de départ), à partir des

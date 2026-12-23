@@ -532,6 +532,24 @@ final class PdoGameRepositoryTest extends DatabaseTestCase
         );
     }
 
+    /** L'auteur d'une revanche attend sur la partie finie : le pouls de celle-ci change quand l'adversaire accepte. */
+    public function testPulseFollowsTheRematch(): void
+    {
+        $this->repo->add($this->playedOnlineGame('g0000000000e3'));
+        $rematch = Game::online('g0000000000e4', 'alice', Color::Black, null, self::t0()->modify('+1 minute'), 'g0000000000e3', 'bob');
+        $this->repo->add($rematch);
+
+        $proposed = $this->repo->pulse('g0000000000e3');
+        self::assertSame(['g0000000000e4', GameStatus::Open], [$proposed->rematchId, $proposed->rematchStatus]);
+
+        $rematch->join('bob', self::t0()->modify('+2 minutes'));
+        $this->repo->save($rematch);
+
+        $accepted = $this->repo->pulse('g0000000000e3');
+        self::assertSame(GameStatus::Playing, $accepted->rematchStatus);
+        self::assertNotSame($proposed->version(), $accepted->version());
+    }
+
     /** Sans cadence et sans coup joué, la pendule du pouls est un chrono ascendant arrêté (pas d'absence de pendule). */
     public function testPulseOfAnUntimedGameWithoutMoves(): void
     {

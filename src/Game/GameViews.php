@@ -59,10 +59,17 @@ final class GameViews
             },
             'createdAt' => Millis::of($game->createdAt()),
             'updatedAt' => Millis::of($game->updatedAt()),
-            // Revanche proposée à partir de cette partie terminée : `mine` vaut vrai pour son auteur.
-            'rematch' => $rematch === null ? null : ['id' => $rematch->id, 'mine' => $rematch->ownerId === $viewer?->id],
+            // Revanche proposée à partir de cette partie terminée : `mine` vaut vrai pour son auteur, `status` dit si elle
+            // attend l'adversaire (`open`) ou si elle a commencé.
+            'rematch' => $rematch === null ? null : [
+                'id' => $rematch->id,
+                'mine' => $rematch->ownerId === $viewer?->id,
+                'status' => $rematch->status->value,
+            ],
+            // Partie dont celle-ci est la revanche.
+            'rematchOf' => $game->rematchOf(),
             // Jeton à renvoyer dans « known » à la relecture suivante : le serveur répond alors « unchanged » si rien n'a bougé.
-            'version' => GamePulse::of($game, $rematch?->id)->version(),
+            'version' => GamePulse::of($game, $rematch)->version(),
         ];
     }
 

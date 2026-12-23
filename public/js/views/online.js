@@ -45,6 +45,11 @@ const onlineBoard = ServerBoard($('onlineBoard'), {
 function adoptOnline(page, game) {
   if (!stillOpen(page) || game.id !== page.id || !newer(game, OR)) return;
   const before = OR && OR.id === game.id ? OR : null;
+  /* Une revanche en attente se suit sur la partie finie, celle que les deux joueurs ont sous les yeux. */
+  if (game.status === 'open' && game.rematchOf && game.yourColor && currentView === 'online') {
+    go('/partie/' + encodeURIComponent(game.rematchOf), true);
+    return;
+  }
   OR = game;
   $('onlineLoading').hidden = true;
   $('onlineGameUI').style.display = '';
@@ -54,6 +59,10 @@ function adoptOnline(page, game) {
   renderOnline();
   playSounds(gameSoundCues(before, game));
   notifyTurn(before, game);
+  if (before?.rematch?.mine && before.rematch.status === 'open' && game.rematch?.status === 'playing') {
+    notifyRematch(game);
+    if (currentView === 'online') { enterOnlineGame(game.rematch.id); return; }
+  }
   if (before && before.status !== 'finished' && game.status === 'finished' && currentView === 'online') revealEnd($('onlinePanel'), $('btnRematch'));
 }
 
@@ -274,13 +283,19 @@ $('btnOnlineJoinAuth').addEventListener('click', () => {
   requirePseudo({ kind: 'join', name: peer, run: () => joinGame(id, peer) });
 });
 
-/* Revanche : proposée par un joueur d'une partie terminée, acceptée par l'autre depuis la même page. */
+/* Revanche : trois états sur la même page. Son auteur attend ici l'accord de l'autre, sans quitter la partie finie. */
 function renderRematch(isPlayer) {
-  const button = $('btnRematch');
-  button.hidden = !(isPlayer && OR.status === 'finished');
-  if (button.hidden) return;
-  const rematch = OR.rematch;
-  button.textContent = !rematch ? '↻ Revanche' : rematch.mine ? '↻ Revanche proposée : ouvrir' : '↻ Accepter la revanche';
+  const show = isPlayer && OR.mode === 'online' && OR.status === 'finished';
+  $('rematchBox').hidden = !show;
+  $('btnAnalyse').classList.toggle('primary', !show);   // un seul bouton principal par écran
+  if (!show) return;
+  const words = rematchWords(OR);
+  $('rematchNews').hidden = !words.news;
+  setStatusLine('rematchNews', esc(words.news || ''));
+  $('btnRematch').hidden = !words.button;
+  $('btnRematch').textContent = words.button || '';
+  $('rematchNote').textContent = words.note;
+  $('btnRematchCancel').hidden = !words.cancel;
 }
 
 /* -------- Relecture coup par coup -------- */
@@ -522,18 +537,19 @@ $('btnDraw').addEventListener('click', () => onlineRequest('offerDraw'));
 $('btnRematch').addEventListener('click', async () => {
   if (!OR || OR.status !== 'finished') return;
   const page = onlinePage;
+  const { action } = rematchWords(OR);
   try {
-    const rematch = OR.rematch;
-    if (!rematch) {
-      const { game } = await api('games', 'rematch', { id: OR.id });
-      if (stillOpen(page)) enterOnlineGame(game.id);   // l'auteur attend son adversaire sur la page du défi
-    } else if (rematch.mine) {
-      enterOnlineGame(rematch.id);
-    } else {
-      await api('games', 'join', { id: rematch.id });
-      if (stillOpen(page)) enterOnlineGame(rematch.id);
-    }
-  } catch (e) { notifyClub(e.message); }
+    if (action === 'propose') { await api('games', 'rematch', { id: OR.id }); syncOnline(); return; }
+    const { id } = OR.rematch;
+    if (action === 'accept') await api('games', 'join', { id });
+    if (stillOpen(page)) enterOnlineGame(id);
+  } catch (e) { notifyClub(e.message); syncOnline(); }
+});
+/* Retirée sans confirmation : la proposer de nouveau ne coûte qu'un clic. Acceptée entre-temps, le serveur refuse. */
+$('btnRematchCancel').addEventListener('click', async () => {
+  if (!OR || !OR.rematch) return;
+  try { await api('games', 'cancel', { id: OR.rematch.id }); } catch (e) { notifyClub(e.message); }
+  syncOnline();
 });
 $('btnOnlinePgn').addEventListener('click', async () => {
   if (!OR || !OR.moves.length) return;

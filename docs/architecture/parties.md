@@ -67,8 +67,13 @@ Fin de partie : aucune fenêtre ne recouvre l'échiquier. La ligne d'état du
 panneau devient le résultat (`endHeadline` : « Échec et mat. Tu gagnes ! », ou
 le texte neutre pour un spectateur et à deux sur un écran), et les actions
 suivent : « Nouvelle partie » et « Analyser la partie » contre l'ordinateur,
-« Revanche » en ligne. `revealEnd` amène le panneau à l'écran sur un téléphone
+la revanche en ligne, l'analyse venant ensuite. `revealEnd` amène le panneau à l'écran sur un téléphone
 et donne le focus au bouton principal, sans interrompre une saisie.
+
+Revanche (`rematchWords`, `renderRematch`) : à proposer, proposée ou à accepter, sur la page de la partie finie que les
+deux joueurs ont sous les yeux. L'auteur y attend et peut retirer sa proposition ; dès que l'autre accepte, il est mené à
+la nouvelle partie, avec une notification si l'onglet est masqué et l'alerte active. L'adresse d'une revanche en attente
+ramène ses joueurs à la partie finie.
 
 Pendant la partie, la feuille suit les nouveaux coups tant que le joueur
 n’est pas remonté dans l’historique. Les deux pendules indiquent le trait
@@ -215,7 +220,8 @@ Champs de `game` :
 | `result`, `reason` | `1-0`, `0-1`, `1/2-1/2` ; `mat`, `pat`, `50coups`, `repetition`, `materiel`, `abandon`, `accord`, `temps`. |
 | `yourColor` | Ce que le visiteur peut jouer : `w`, `b`, `both` (local) ou `null`. |
 | `createdAt`, `updatedAt` | Instants en millisecondes. |
-| `rematch` | `{ id, mine }` : revanche proposée à partir de cette partie terminée (`mine` : le visiteur en est l'auteur), sinon `null`. |
+| `rematch` | `{ id, mine, status }` : revanche proposée à partir de cette partie terminée (`mine` : le visiteur en est l'auteur ; `status` : `open` tant que l'adversaire n'a pas accepté), sinon `null`. |
+| `rematchOf` | Partie dont celle-ci est la revanche, sinon `null`. |
 | `version` | Jeton d'état, opaque pour le navigateur : il change à chaque écriture de la partie. À renvoyer dans `known` à la relecture suivante. |
 
 Les listes renvoient des résumés `{ id, mode, status, white, black, level, tc,
@@ -279,7 +285,8 @@ avec ses trois niveaux), tournoi exclu (les appariements restent classiques).
 
 Migration `705-revanche.sql` : `games.rematch_of` (partie d'origine) et `games.invited_id`
 (seul membre qui peut rejoindre ce défi). Un défi de revanche encore ouvert n'apparaît pas dans `list`.
-La version d'une partie terminée inclut l'identifiant de sa revanche : la proposer ne réécrit pas la partie.
+La version d'une partie terminée inclut l'identifiant et l'état de sa revanche : la proposer, la retirer ou l'accepter ne
+réécrit pas la partie, mais la relecture périodique le voit.
 
 Migration `100-parties.sql` : `games` (une ligne par partie, pendule comprise)
 et `game_moves` (un coup par ligne, avec ses temps restants ; clé étrangère

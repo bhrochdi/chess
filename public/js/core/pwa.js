@@ -45,15 +45,26 @@ turnAlertButtons.forEach(b => b.addEventListener('click', toggleTurnAlert));
 
 /* Appelée à chaque nouvel état de la partie affichée. Sans effet si l'onglet est visible : le son suffit. */
 function notifyTurn(before, after) {
-  if (!document.hidden || !turnAlertsOn() || !shouldNotifyTurn(before, after)) return;
-  const opponent = after.yourColor === 'w' ? after.black : after.white;
+  if (!shouldNotifyTurn(before, after)) return;
+  notifyPlayer(after.id, 'À toi de jouer', opponentName(after) + (before.status === 'open' ? ' a rejoint ta partie.' : ' a joué.') + ' C’est à toi.');
+}
+
+/* La revanche proposée vient d'être acceptée : sa pendule tourne. */
+function notifyRematch(game) {
+  notifyPlayer(game.rematch.id, 'La revanche commence', opponentName(game) + ' a accepté ta revanche.');
+}
+
+const opponentName = game => ((game.yourColor === 'w' ? game.black : game.white) || { pseudo: 'Ton adversaire' }).pseudo;
+
+function notifyPlayer(gameId, title, body) {
+  if (!document.hidden || !turnAlertsOn()) return;
   const options = {
-    body: (opponent ? opponent.pseudo : 'Ton adversaire') + (before.status === 'open' ? ' a rejoint ta partie.' : ' a joué.') + ' C’est à toi.',
-    tag: 'tour-' + after.id,
+    body,
+    tag: 'tour-' + gameId,
     renotify: true,
     icon: '/img/pwa-192.png',
-    data: { url: '/#/partie/' + encodeURIComponent(after.id) }
+    data: { url: '/#/partie/' + encodeURIComponent(gameId) }
   };
   (swRegistration ? Promise.resolve(swRegistration) : navigator.serviceWorker.ready)
-    .then(reg => reg.showNotification('À toi de jouer', options)).catch(() => { /* alerte perdue */ });
+    .then(reg => reg.showNotification(title, options)).catch(() => { /* alerte perdue */ });
 }
