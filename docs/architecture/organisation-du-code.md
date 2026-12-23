@@ -122,12 +122,13 @@ déclarent les fichiers chargés avant lui.
   placement et rotation, sans règle de leçon), petit échiquier en lecture seule
   de l'éditeur de leçons (`mini-board.js`), sujets de l'administration et
   lignes de leurs tuiles (`admin-topics.js`).
-- `js/views/` : une vue par fichier, rangées en six sections : **Jouer**
+- `js/views/` : une vue par fichier, rangées en quatre sections : **Jouer**
   (`play.js` : accueil et parties en ligne à créer ou rejoindre ; `local.js` :
   contre l'ordinateur et à deux ; `online.js` : la page d'une partie),
-  **Regarder** (`watch.js`), **Tournois** (`tournaments.js`), **Club**
+  **Problème du jour** (`puzzle.js`), **Apprendre** (`academy.js`) et **Club**
   (`club.js` : sous-onglets et joueurs en ligne ; `salon.js`, `messages.js`),
-  **Académie** (`academy.js`) et **Aide** (`help.js`), plus le menu du compte et la page « Mon profil »
+  `watch.js` : parties en cours et terminées ; `tournaments.js` ; `leaderboard.js`),
+  plus l'aide (`help.js`), le menu du compte et la page « Mon profil »
   (`profile.js`) et l'administration, ouverte depuis ce menu (`admin.js`,
   `admin-rooms.js`, `admin-tournaments.js`, `admin-lessons.js` pour l'éditeur
   de leçons). L'aide est du contenu statique
@@ -148,11 +149,15 @@ Une vue déclare les siennes avec `defineRoute()` (`navigation.js`) ; `go()` y
 mène en ajoutant une entrée à l'historique, si bien que Retour, Suivant, le
 rechargement et un lien partagé ramènent à la même vue. Au démarrage, la vue de
 l'adresse n'est affichée qu'une fois la session connue. Une partie n'a pas
-d'onglet : elle est rangée sous Jouer quand on y joue, sous Regarder sinon, et
+d'onglet : elle est rangée sous Jouer quand on y joue, sous Club sinon, et
 « ← Retour » revient à la page d'où l'on vient (`goBack()`). Sous 1000 px, les
-six onglets passent dans une barre fixée en bas de l'écran : le même élément
+quatre onglets passent dans une barre fixée en bas de l'écran : le même élément
 `nav`, autrement mis en page par la feuille de style, sans doublon pour les
-lecteurs d'écran. L'adresse ne porte que
+lecteurs d'écran. Le menu « Plus » (`#topMore`) porte le reste : parties en cours,
+tournois, classement, aide, et trois interrupteurs (`role="switch"`), alerte, sons
+et thème nuit. `core/menu.js` ouvre et ferme ce menu et celui du compte. Un
+visiteur ne voit ni l'alerte ni le nombre de joueurs en ligne. Les pages publiques
+ont les quatre mêmes entrées (`PageLayout.php`). L'adresse ne porte que
 des identifiants publics, et le serveur décide toujours de ce qui s'affiche :
 une partie inconnue ou interdite répond 404, que la vue annonce
 (« Partie introuvable »).
@@ -238,14 +243,14 @@ reste dans la barre du haut, `#btnAuth`) et trois tuiles-images
 sous-titre reste lisible par les lecteurs d'écran (`visually-hidden`). Pure
 mise en forme : aucun gestionnaire ni appel d'API.
 
-Le bouton lune/soleil de la barre du haut (`btnTheme`) passe du thème clair, par
+L'interrupteur « Thème nuit » du menu « Plus » (`btnTheme`) passe du thème clair, par
 défaut, au thème nuit. `js/theme.js`, chargé dans `<head>`, lit le choix gardé
 dans le `localStorage` de ce navigateur (`lecercle.theme`) et pose `data-theme`
 sur `<html>` avant le premier affichage, sans éclair de l'autre thème ; la couleur
 de la barre du navigateur (`meta theme-color`) suit. Valeur absente ou inconnue,
 ou `localStorage` refusé (navigation privée) : clair. Le test unitaire
 `tests/front/unit/theme.test.js` couvre ces cas et la bascule ; le scénario
-navigateur (`tests/front/smoke.mjs`) clique le bouton, vérifie le fond de la page
+navigateur (`tests/front/smoke.mjs`) bascule l'interrupteur, vérifie le fond de la page
 et recharge.
 Les pages publiques (`pages-publiques.md`) chargent le même script et suivent
 ce choix.

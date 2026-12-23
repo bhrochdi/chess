@@ -62,7 +62,7 @@ l'extension GD avec FreeType : sans elle, `ShareCard::available()` est faux, les
 worker **ne met rien en cache** : l'état d'une partie vient toujours du serveur, une page périmée serait fausse.
 Il sert aux notifications et à leur clic, qui ramène l'onglet du Cercle sur la partie.
 
-**Alerte « à ton tour »** (`js/core/pwa.js`) : le bouton cloche demande la permission du navigateur, puis garde
+**Alerte « à ton tour »** (`js/core/pwa.js`) : l'interrupteur « Alerte » du menu « Plus », absent pour un visiteur, demande la permission du navigateur, puis garde
 le choix dans `localStorage` (`lecercle.alerte-tour`). Avec l'alerte active, la partie en ligne ouverte continue
 d'être relue toutes les 2,5 s même onglet masqué ; dès que l'adversaire a joué et qu'un coup est possible
 (`shouldNotifyTurn`, dans `game-state.js`), une notification s'affiche. Pas de Web Push : aucune clé ni abonnement

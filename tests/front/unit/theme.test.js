@@ -40,8 +40,7 @@ test('Aucun choix gardé : thème clair', () => {
   const b = openPage();
   assertEqual(root(), 'clair');
   assertEqual(themeColor.content, '#f8f3ed');
-  assertEqual(b.attrs['aria-pressed'], 'false');
-  assertEqual(b.title.startsWith('Thème clair'), true);
+  assertEqual(b.attrs['aria-checked'], 'false');
 });
 
 test('Valeur gardée inconnue ou abîmée : clair', () => {
@@ -52,15 +51,14 @@ test('Valeur gardée inconnue ou abîmée : clair', () => {
   }
 });
 
-test('Un clic passe en clair : bouton relâché, choix gardé', () => {
+test('Un clic passe en clair : interrupteur éteint, choix gardé', () => {
   reset();
   storage['lecercle.theme'] = 'nuit';
   const b = openPage();
   b.listeners.click();
   assertEqual(root(), 'clair');
   assertEqual(themeColor.content, '#f8f3ed');
-  assertEqual(b.attrs['aria-pressed'], 'false');
-  assertEqual(b.title.startsWith('Thème clair'), true);
+  assertEqual(b.attrs['aria-checked'], 'false');
   assertEqual(storage['lecercle.theme'], 'clair');
 });
 
@@ -72,7 +70,7 @@ test('Un second clic revient au sombre', () => {
   b.listeners.click();
   assertEqual(root(), 'nuit');
   assertEqual(themeColor.content, '#121419');
-  assertEqual(b.attrs['aria-pressed'], 'true');
+  assertEqual(b.attrs['aria-checked'], 'true');
   assertEqual(storage['lecercle.theme'], 'nuit');
 });
 
@@ -83,7 +81,7 @@ test('Le choix clair survit à un rechargement ; le sombre aussi', () => {
   assertEqual(readThemePref(), 'clair');
   const reloaded = openPage();   // nouvelle page, même stockage
   assertEqual(root(), 'clair');
-  assertEqual(reloaded.attrs['aria-pressed'], 'false');
+  assertEqual(reloaded.attrs['aria-checked'], 'false');
   reloaded.listeners.click();
   openPage();
   assertEqual(root(), 'nuit');
