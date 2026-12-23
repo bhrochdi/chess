@@ -401,8 +401,10 @@ résolution compte une fois par jour ; un invité, un visiteur ou un compte susp
 lance l'analyse d'un compte inscrit. Un invité ou un visiteur voit d'abord un aperçu sur un exemple, puis la création de
 compte ; sa partie contre l'ordinateur reste au compte invité, et la page le dit.
 
-Le bouton lance le calcul. La feuille de partie montre alors les coups annotés `?!`, `?` et `??`, une courbe de l'avantage
-dont chaque point annoté ramène à la position, le meilleur coup à la place de chaque erreur, et le bilan de chaque camp.
+Le bouton lance le calcul. La feuille de partie montre alors les coups annotés `?!`, `?` et `??`, et la courbe de
+l'avantage mène à n'importe quel coup. Coup, courbe et échiquier se lisent ensemble : le coup choisi porte son signe sur
+l'échiquier, une flèche verte montre le meilleur coup, la note dit ce qu'il a coûté. « Coup annoté précédent » et
+« Suivant » parcourent les fautes ; le bilan de chaque camp ferme la carte.
 
 **Pourquoi :** comprendre où une partie a basculé sans quitter le club ni sortir la partie.
 
@@ -410,7 +412,7 @@ dont chaque point annoté ramène à la position, le meilleur coup à la place d
 un seul calcul par partie, relu ensuite sans coût ; une partie contre l'ordinateur ne s'analyse que par son propriétaire.
 
 **Code :** `src/Chess/Ai/GameAnalyzer.php`, `src/Game/GameAnalysisService.php`, `src/Infra/Analysis/`, `api/analysis.php` ;
-`public/js/core/analysis.js`, `public/js/views/online.js`.
+`public/js/core/analysis.js`, `public/js/core/curve.js`, `public/js/core/server-board.js`, `public/js/views/online.js`.
 
 **Détail :** [Parties](parties.md#analyse-de-partie-apianalysisphp).
 

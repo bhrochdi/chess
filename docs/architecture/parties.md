@@ -251,6 +251,16 @@ deux échecs, que ces 3 demi-coups ne voient pas. Un sacrifice qui mate n'est do
 sacrifice qui en devient une (piège de Légal). Pas de prolongement des captures : c'est un avis rapide,
 que le front présente comme une indication. Compter 3 à 5 secondes de calcul pour 80 demi-coups (davantage sur un hébergement mutualisé lent) : c’est la raison de la limite de débit.
 
+À l'écran, la feuille de partie, la courbe et l'échiquier montrent toujours le même demi-coup, celui de la relecture
+(`public/js/core/analysis.js` pour les calculs, `renderAnalysisResult` d'`online.js` pour la page) :
+
+- la courbe passe par `advantage`, une échelle qui écrase les grands écarts (un pion se voit, dix pions ne l'aplatissent
+  pas) ; un trait marque le coup affiché, et un appui n'importe où dessus mène au coup le plus proche ;
+- l'échiquier porte le signe du coup joué (`?!`, `?`, `??`) sur sa case d'arrivée et une flèche verte pour le meilleur coup ;
+  comme ce coup se jouait avant la faute, la flèche part de la case que la pièce occupait alors ;
+- la note donne la perte en pions et le meilleur coup ; deux boutons passent d'un coup annoté à l'autre ;
+- sur un téléphone, la courbe se place au-dessus de l'échiquier, la note et ces boutons juste dessous.
+
 ## Échecs960
 
 `create` avec `variant: "chess960"` tire une position de départ parmi les 960 (`RandomSource`, jamais l'horloge ni `random_int()`) et la

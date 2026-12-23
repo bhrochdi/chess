@@ -13,6 +13,17 @@ function pieceEl(p) {
   return pc;
 }
 
+/* Flèche d'une case à l'autre, en huitièmes d'échiquier : les sommets d'un polygone SVG. Pur, testé en Node. */
+function arrowPoints(from, to, flipped) {
+  const at = s => (flipped ? { x: 7.5 - s.c, y: 7.5 - s.r } : { x: s.c + 0.5, y: s.r + 0.5 });
+  const a = at(from), b = at(to);
+  const length = Math.hypot(b.x - a.x, b.y - a.y);
+  const u = { x: (b.x - a.x) / length, y: (b.y - a.y) / length };
+  const point = (along, aside) => [a.x + u.x * along - u.y * aside, a.y + u.y * along + u.x * aside].map(n => Math.round(n * 100) / 100).join(',');
+  const neck = length - 0.3;
+  return [point(0, 0.1), point(neck, 0.1), point(neck, 0.27), point(length + 0.12, 0), point(neck, -0.27), point(neck, -0.1), point(0, -0.1)].join(' ');
+}
+
 /* opts : { getGame, canMove() → bool, onMove(uci), flipped() } */
 function ServerBoard(boardEl, opts) {
   const frame = boardEl.closest('.board-frame');
@@ -123,12 +134,26 @@ function ServerBoard(boardEl, opts) {
       if (last.some(s => s.r === r && s.c === c)) sq.classList.add('lastmove');
       if (selected && selected.r === r && selected.c === c) sq.classList.add('selected');
       if (king && king.r === r && king.c === c) sq.classList.add('in-check');
+      if (game.hint && game.hint.square === nameOf(r, c)) {
+        const sign = document.createElement('span');
+        sign.className = 'sq-mark ' + ANALYSIS_MARK_CLASS[game.hint.mark];
+        sign.textContent = game.hint.mark;
+        sq.append(sign);
+      }
       if (captured && last[1].r === r && last[1].c === c) sq.classList.add('capture-burst');
       if (targets.some(u => u.slice(2, 4) === nameOf(r, c))) sq.classList.add(p ? 'capture-hint' : 'move-hint');
       const act = () => onSquare(r, c);
       sq.addEventListener('click', act);
       sq.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
       boardEl.appendChild(sq);
+    }
+    if (game.hint && game.hint.best) {
+      const arrow = document.createElement('div');
+      arrow.className = 'board-arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.innerHTML = '<svg viewBox="0 0 8 8"><polygon points="' +
+        arrowPoints(squareOf(game.hint.best.slice(0, 2)), squareOf(game.hint.best.slice(2, 4)), flipped) + '"/></svg>';
+      boardEl.appendChild(arrow);
     }
     if (focused >= 0) boardEl.children[focused].focus({ preventScroll: true });
     if (advanced && last.length) {

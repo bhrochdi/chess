@@ -6,6 +6,7 @@ Object.assign(globalThis, {
   currentUser: { id: 'alice' }, currentView: 'online',
   $: id => ({ style: {}, addEventListener: (event, fn) => clicks.set(id + ':' + event, fn) }),
   document: { addEventListener() {} },
+  addEventListener() {},
   defineRoute() {}, ServerBoard: () => ({ clearSel() {} }),
   setInterval: () => 1, clearInterval() {}, playSounds() {},
   askConfirm: () => new Promise(resolve => { confirmResign = resolve; }),

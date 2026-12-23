@@ -26,7 +26,12 @@ let replayPly = 0;
 let replayLoading = null;   // identifiant de la partie dont les positions sont en cours de chargement
 
 const replaying = () => !!OR && OR.status === 'finished' && !!replayFrames && replayFrames.id === OR.id;
-const shownGame = () => (replaying() ? replayGame(OR, replayFrames.frames, replayPly) : OR);
+/* La relecture porte aussi l'avis de l'ordinateur : signes de la feuille, signe et flèche de l'échiquier. */
+const shownGame = () => {
+  if (!replaying()) return OR;
+  const analysis = analysisOf(OR.id);
+  return Object.assign(replayGame(OR, replayFrames.frames, replayPly), { marks: analysisMarks(analysis), hint: boardHint(analysis, replayPly) });
+};
 
 const onlineIsFlipped = () => !!OR && OR.yourColor === 'b';
 const onlineBoard = ServerBoard($('onlineBoard'), {
@@ -202,8 +207,6 @@ function renderOnline() {
   if (!OR) return;
   if (OR.status === 'finished' && !replaying()) loadReplay(OR.id);
   const shown = shownGame();
-  const marks = analysisMarks(analysisOf(OR.id));
-  if (marks.length) shown.marks = marks;
   onlineBoard.render();
   renderServerSide($('view-online'), shown);
   renderServerMoves($('onlineMoves'), shown, replaying() ? n => goReplay(n) : null);
@@ -245,10 +248,9 @@ function renderOnline() {
   $('onlineJoin').hidden = OR.status !== 'open' || isPlayer;
   $('btnOnlineJoinAuth').hidden = !!currentUser;
   $('btnCancelChallenge').hidden = !waiting;
-  $('btnResign').hidden = $('btnDraw').hidden = OR.status === 'open';
+  $('btnResign').hidden = $('btnDraw').hidden = !isPlayer || OR.status !== 'playing';
   renderRematch(isPlayer);
-  $('btnResign').disabled = !isPlayer || OR.status !== 'playing';
-  $('btnDraw').disabled = !isPlayer || OR.status !== 'playing' || OR.drawOffer === OR.yourColor;
+  $('btnDraw').disabled = OR.drawOffer === OR.yourColor;
 }
 
 /* Défi ouvert par un lien : un visiteur le relève en un clic, en invité, ou se connecte d'abord. */
@@ -316,11 +318,11 @@ let analysisAsked = null;   // partie dont l'analyse, demandée ailleurs (fin de
 const analysisOf = id => (analysisState && analysisState.id === id ? analysisState.data : null);
 function resetAnalysis() { analysisState = null; }
 
-/* shownGame() peut être la partie elle-même : les annotations vont sur une copie. */
 function renderAnalysis() {
   const box = $('analysisBox');
   const show = OR.status === 'finished' && OR.moves.length > 0;
   box.hidden = !show;
+  $('onlineGameUI').classList.toggle('analysed', show && !!analysisOf(OR.id));
   if (!show) return;
   if (!analysisState || analysisState.id !== OR.id) {
     analysisState = { id: OR.id, data: null, loading: false, error: '', fetched: false };
@@ -338,32 +340,50 @@ function renderAnalysis() {
   const canRun = !st.data && !tooLong;
   $('btnAnalyse').hidden = !canRun || !isRegistered();
   renderAnalysisInvite(canRun && !isRegistered());
-  $('btnAnalyse').disabled = st.loading;
-  $('btnAnalyse').textContent = st.loading ? 'Analyse en cours…' : 'Analyser la partie';
-  $('analysisHint').hidden = !$('analysisInvite').hidden;
-  $('analysisHint').textContent = st.error || (st.data ? ''
-    : tooLong ? 'Partie trop longue pour l’analyse (' + ANALYSIS_MAX_PLIES + ' demi-coups au plus).'
-    : 'L’ordinateur note chaque coup et signale les imprécisions, erreurs et gaffes.');
-  $('analysisResult').hidden = !st.data;
-  if (!st.data) return;
+  $('btnAnalyse').hidden ||= st.loading;
+  $('analysisProgress').hidden = !st.loading;
+  $('analysisHint').hidden = !!st.data || !$('analysisInvite').hidden;
+  const hint = st.error || (st.loading ? 'Analyse en cours : l’ordinateur relit les ' + OR.moves.length + ' demi-coups. Quelques secondes.'
+    : tooLong ? 'Analyse indisponible : cette partie compte ' + OR.moves.length + ' demi-coups, l’analyse en lit ' + ANALYSIS_MAX_PLIES + ' au plus. Revois-la coup par coup, ou exporte-la en PGN.'
+    : 'L’ordinateur note chaque coup, montre le meilleur à la place de chaque erreur et trace la courbe de l’avantage.');
+  setStatusLine('analysisHint', esc(hint));
+  $('analysisResult').hidden = $('analysisBrief').hidden = !st.data;
+  if (st.data) renderAnalysisResult(st.data);
+}
+
+/* Coup, courbe et échiquier montrent toujours le même demi-coup : celui de la relecture. */
+function renderAnalysisResult(data) {
+  const ply = replaying() ? replayPly : OR.moves.length;
   const chart = $('analysisChart');
-  if (chart.dataset.id !== OR.id) {
-    chart.dataset.id = OR.id;
-    chart.innerHTML = analysisChartSvg(st.data, 300, 90);
+  const width = Math.round(chart.clientWidth) || 340;
+  const key = [OR.id, width, ply].join('|');
+  if (chart.dataset.key !== key) {
+    const focused = chart.contains(document.activeElement);
+    chart.dataset.key = key;
+    chart.innerHTML = analysisChartSvg(data, width, chart.clientHeight || 96, { current: ply });
+    if (focused) (chart.querySelector('[data-ply="' + ply + '"]') || chart.querySelector('[data-ply]'))?.focus({ preventScroll: true });
   }
+  const note = analysisNote(data, ply);
+  const box = $('analysisNote');
+  box.className = 'an-note ' + (note && note.mark ? ANALYSIS_MARK_CLASS[note.mark] : '');
+  setStatusLine('analysisNote', !note || !note.mark
+    ? (note ? '<strong>' + esc(plyLabel(ply, note.san)) + '</strong> : rien à signaler. ' : '') + 'Choisis un coup annoté, dans la courbe ou la feuille, pour lire l’avis de l’ordinateur.'
+    : '<span class="an-move">' + esc(plyLabel(ply, note.san)) + ' <span class="mk">' + note.mark + '</span> <span class="an-pill">' + ANALYSIS_MARK_NAME[note.mark] + '</span></span>' +
+      'Perte de ' + formatPawns(note.loss) + (note.loss >= 200 ? ' pions' : ' pion') + ' selon l’ordinateur.' +
+      (note.best ? ' Meilleur coup : <strong>' + esc(plyLabel(ply, note.best)) + '</strong>, la flèche verte sur l’échiquier.' : ''));
+  $('analysisPrev').disabled = !markedPly(data, ply, -1);
+  $('analysisNext').disabled = !markedPly(data, ply, 1);
+
   const names = playerNames();
-  const note = analysisNote(st.data, replaying() ? replayPly : OR.moves.length);
-  $('analysisNote').textContent = !note ? 'Choisis un coup dans la feuille de partie pour lire l’avis de l’ordinateur.'
-    : sanFr(note.san) + (note.mark ? ' ' + note.mark : '') + ' — ' + (note.mark
-      ? 'perte de ' + formatPawns(note.loss) + (note.loss >= 200 ? ' pions' : ' pion') + (note.best ? ' ; meilleur coup : ' + sanFr(note.best) : '')
-      : 'coup correct');
-  const rows = [
-    analysisSummaryRow(names.w, st.data.summary.w),
-    analysisSummaryRow(names.b, st.data.summary.b)
-  ];
-  $('analysisSummary').innerHTML = '<tr><th></th><th>Écart moyen</th><th>?!</th><th>?</th><th>??</th></tr>' +
-    rows.map(r => '<tr><th>' + esc(r.label) + '</th><td>' + esc(r.average) + ' pion</td><td>' + r.inaccuracies +
-      '</td><td>' + r.mistakes + '</td><td>' + r.blunders + '</td></tr>').join('');
+  const who = color => (OR.yourColor === color ? 'Toi' : names[color]);
+  const rows = [['w', 'Blancs'], ['b', 'Noirs']].map(([color, side]) => ({ name: who(color), side, ...analysisSummaryRow(who(color), data.summary[color]) }));
+  const count = (n, mark) => (n ? ' <span class="mk ' + ANALYSIS_MARK_CLASS[mark] + '">' + mark + '</span>×' + n : '');
+  $('analysisBrief').innerHTML = rows.map(r => esc(r.name) +
+    (count(r.inaccuracies, '?!') + count(r.mistakes, '?') + count(r.blunders, '??') || ' : aucune faute')).join(' · ');
+  $('analysisSummary').innerHTML = '<caption>Bilan par camp</caption><thead><tr><td></td><th scope="col">Écart moyen</th>' +
+    Object.entries(ANALYSIS_MARK_NAME).map(([mark, name]) => '<th scope="col" class="mk ' + ANALYSIS_MARK_CLASS[mark] + '" title="' + name + '">' + mark + '</th>').join('') + '</tr></thead><tbody>' +
+    rows.map(r => '<tr><th scope="row">' + esc(r.name) + ' <span class="an-side">(' + r.side + ')</span></th><td>' + esc(r.average) + ' pion</td><td>' + r.inaccuracies +
+      '</td><td>' + r.mistakes + '</td><td>' + r.blunders + '</td></tr>').join('') + '</tbody>';
 }
 
 async function loadAnalysis(id) {
@@ -385,7 +405,7 @@ const ANALYSIS_EXAMPLE = {
 function renderAnalysisInvite(show) {
   $('analysisInvite').hidden = !show;
   if (!show) return;
-  if (!$('analysisExample').firstChild) $('analysisExample').innerHTML = analysisChartSvg(ANALYSIS_EXAMPLE, 300, 64, true);
+  if (!$('analysisExample').firstChild) $('analysisExample').innerHTML = analysisChartSvg(ANALYSIS_EXAMPLE, 320, 72, { example: true });
   $('analysisInviteText').textContent = OR.mode === 'online'
     ? 'Ton compte créé, l’analyse de cette partie démarre.'
     : 'Cette partie reste au compte invité : ton compte analysera tes prochaines parties.';
@@ -403,6 +423,11 @@ $('btnAnalysisLogin').addEventListener('click', () => { if (OR) openAuth('login'
 /* La page reprend une partie en cours, sinon en crée une. */
 $('btnAnalysisReplay').addEventListener('click', () => { LG = null; go(LOCAL_PAGES.ai.path); });
 
+/* Sur un téléphone, la courbe et l'échiquier sont en haut de la page. */
+function showChartAndBoard() {
+  if (matchMedia('(max-width: 820px)').matches) scrollTo({ top: 0 });
+}
+
 async function runAnalysis() {
   const st = analysisState;
   if (!OR || !st || st.loading) return;
@@ -410,6 +435,7 @@ async function runAnalysis() {
   if (!requireAccount(analysisIntent())) return;
   st.loading = true; st.error = '';
   renderOnline();
+  $('analysisBox').scrollIntoView({ block: 'nearest' });
   try {
     const { analysis } = await api('analysis', 'run', { id });
     if (stillOpen(page) && analysisState === st) st.data = analysis;
@@ -418,14 +444,29 @@ async function runAnalysis() {
   } finally {
     if (analysisState === st) st.loading = false;
     if (stillOpen(page) && OR) renderOnline();
+    if (stillOpen(page) && st.data) showChartAndBoard();
   }
 }
 
 $('btnAnalyse').addEventListener('click', runAnalysis);
+/* D'un coup annoté à l'autre ; sur un téléphone, l'échiquier revient sous les yeux. */
+function goMarked(step) {
+  const ply = markedPly(analysisState.data, replayPly, step);
+  if (ply === null) return;
+  goReplay(ply);
+  showChartAndBoard();
+}
+$('analysisPrev').addEventListener('click', () => goMarked(-1));
+$('analysisNext').addEventListener('click', () => goMarked(1));
+/* Un appui n'importe où sur la courbe mène au coup : un point est trop petit pour un doigt. */
 $('analysisChart').addEventListener('click', e => {
-  const dot = e.target.closest && e.target.closest('[data-ply]');
-  if (dot) goReplay(+dot.dataset.ply);
+  const svg = $('analysisChart').querySelector('svg');
+  const data = OR && analysisOf(OR.id);
+  if (!svg || !data || !e.clientX) return;
+  const r = svg.getBoundingClientRect(), box = svg.viewBox.baseVal;
+  goReplay(plyAtX(analysisChartModel(data, box.width, box.height), (e.clientX - r.left) * box.width / r.width));
 });
+addEventListener('resize', () => { if (currentView === 'online' && OR && analysisOf(OR.id)) renderAnalysisResult(analysisOf(OR.id)); });
 $('analysisChart').addEventListener('keydown', e => {
   const dot = e.target.closest && e.target.closest('[data-ply]');
   if (dot && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); goReplay(+dot.dataset.ply); }
