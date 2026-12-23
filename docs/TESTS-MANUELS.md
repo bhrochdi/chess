@@ -36,12 +36,12 @@ tel quel. Aucune réponse 500.
    compte (Alice).
    - Attendu : connectée ; en haut à droite, son avatar (initiales) et son
      pseudo ; le menu du compte montre « ADMIN » et **Administration**.
-   - Attendu : l'invitation « Bienvenue au Cercle » de l'accueil disparaît.
+   - Attendu : l'accueil dit « Bon retour, Alice ».
 2. Recharger la page (F5).
    - Attendu : toujours connectée.
 3. Menu du compte → **Déconnexion**, puis F5.
    - Attendu : déconnectée, retour à l'accueil ; le bouton **Connexion** et
-     l'invitation reviennent.
+     « Club d'échecs en ligne, gratuit » reviennent.
 4. Créer Bob dans le second navigateur.
    - Attendu : utilisateur normal, pas d'**Administration** dans le menu du
      compte.
@@ -56,8 +56,11 @@ tel quel. Aucune réponse 500.
    - Attendu : « Trop de tentatives de connexion. Réessaie dans quelques
      minutes. » (HTTP 429), même avec le bon mot de passe.
    - Attendu : 15 minutes plus tard, la connexion réussit.
-9. Fenêtre privée : **Jouer en invité**, sur l'accueil ; puis, dans une autre
+9. Fenêtre privée : **Jouer maintenant**, sur l'accueil ; puis, dans une autre
    fenêtre privée, **Connexion** → **Continuer en invité** sans pseudo.
+   - Attendu : la première ouvre aussitôt une partie contre l'ordinateur (débutant,
+     Blancs, sans pendule), sans aucune fenêtre ; de retour sur l'accueil, la
+     position et **Reprendre la partie** remplacent **Jouer maintenant**.
    - Attendu : connecté sous `Invite_` suivi de 8 caractères hexadécimaux.
    - Attendu : F5 garde la session.
    - Attendu : le menu du compte dit « Invité » et propose **Créer un compte**.
@@ -73,8 +76,8 @@ tel quel. Aucune réponse 500.
 ## 2. Jeu local et contre l'ordinateur
 
 1. Déconnecté : **Jouer** → **Contre l'ordinateur**.
-   - Attendu : position de départ ; le statut invite à se connecter ou à jouer
-     en invité.
+   - Attendu : position de départ ; le statut dit « Aucun compte à créer. » ;
+     **Nouvelle partie** crée un invité et lance la partie avec les réglages choisis.
 2. Connecté : **Jouer** → **À deux, sur cet écran**, cadence **3+2** (blitz), puis
    **Nouvelle partie**.
    - Attendu : seuls les coups légaux sont proposés (pastilles) ; le roque, la
@@ -124,7 +127,7 @@ tel quel. Aucune réponse 500.
 
 ## 3. Partie en ligne
 
-1. **Alice** : **Jouer** → **En ligne** → cadence **5** (blitz) → **Créer et
+1. **Alice** : **Jouer** → **Avec un ami, à distance** → cadence **5** (blitz) → **Créer et
    attendre un adversaire**.
    - Attendu : « En attente d'un adversaire… » ; à la place d'**Abandonner**
      et **Proposer nulle**, un bouton **✕ Annuler le défi**.
@@ -133,7 +136,7 @@ tel quel. Aucune réponse 500.
    - Dans « Défis à relever », son propre défi porte aussi **✕ Annuler** ; celui
      des autres porte seulement **Rejoindre**.
    - Sur **Jouer**, « Reprendre » liste « Ton défi », avec **Ouvrir**.
-2. **Bob** : **Jouer** → **En ligne** : la partie apparaît dans « Défis à
+2. **Bob** : **Jouer** → **Avec un ami, à distance** : la partie apparaît dans « Défis à
    relever » → **Rejoindre**.
    - Attendu : les deux écrans passent en partie en cours en quelques secondes
      (rafraîchissement toutes les 2,5 s).

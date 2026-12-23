@@ -33,6 +33,12 @@ le code qui la porte.
 **Acteur :** invité ou joueur inscrit. **Vues :** « Jouer » → « Contre l'ordinateur »
 (`#/jouer/ordinateur`) ou « À deux, sur cet écran » (`#/jouer/a-deux`).
 
+Depuis l'accueil, « Jouer maintenant » ouvre en un clic une partie contre
+l'ordinateur : niveau débutant, Blancs, sans pendule. Un visiteur devient invité
+au passage, sans fenêtre ni pseudo à choisir. Une partie contre l'ordinateur déjà
+en cours est reprise ; l'accueil la met d'ailleurs en avant, avec sa position, à
+la place de « Jouer maintenant ».
+
 Le joueur choisit un adversaire (deux joueurs sur le même écran, ou l'ordinateur
 en niveau débutant, club ou maître), sa couleur contre l'ordinateur (blancs, noirs
 ou au hasard ; avec les noirs, l'ordinateur joue le premier coup) et une cadence
@@ -55,13 +61,14 @@ retire aussi sa réponse. L'ordinateur joue dans la même requête que le coup d
 joueur ; le niveau maître reste sous 10 s par coup.
 
 **Code :** `src/Game/` (`GameService`, `Game`, `ComputerPlayers`), `src/Chess/`
-(règles, IA), `api/games.php` ; `public/js/views/local.js`.
+(règles, IA), `api/games.php` ; `public/js/views/local.js` (`playNow` pour « Jouer
+maintenant »), `public/js/views/play.js` (accueil).
 
 **Détail :** [Parties](parties.md).
 
 ## UC2 — Jouer en ligne
 
-**Acteur :** invité ou joueur inscrit. **Vues :** « Jouer » → « En ligne »
+**Acteur :** invité ou joueur inscrit. **Vues :** « Jouer » → « Avec un ami, à distance »
 (`#/jouer/en-ligne`), puis la page de la partie (`#/partie/<id>`).
 
 Un joueur crée un défi (cadence, couleur ou tirage au sort) ; il apparaît dans
@@ -88,7 +95,7 @@ masqué ; elle ne prévient que pour la partie ouverte, tant que l'onglet ou
 l'application reste ouvert (pas de serveur de notifications). Détail :
 [Pages publiques](pages-publiques.md#application-installable).
 
-**Code :** `src/Game/`, `api/games.php` ; `public/js/views/home.js` (salon
+**Code :** `src/Game/`, `api/games.php` ; `public/js/views/play.js` (salon
 d'attente), `public/js/views/online.js`, `public/js/core/pwa.js`.
 
 **Détail :** [Parties](parties.md).
@@ -219,7 +226,8 @@ rencontrent qu'une fois ; seuls les résultats de la ronde en cours se corrigent
 ## UC9 — Entrer sur le site
 
 **Acteur :** visiteur. **Fenêtre :** connexion et inscription (bouton
-« Connexion » de la barre), ou « Jouer en invité » sur l'accueil. Connecté, son
+« Connexion » de la barre), ou « Jouer maintenant » sur l'accueil, qui crée un
+compte d'invité et lance une partie. Connecté, son
 avatar ouvre le menu du compte : « Mon profil » (`#/profil`), « Créer un
 compte » pour un invité, « Déconnexion ».
 

@@ -12,7 +12,7 @@ let localFlipped = false;
 let localBusy = false;      // requête en cours : l'échiquier attend la réponse
 let flagAsked = false;      // une seule relecture quand la pendule affiche 0
 let localKind = 'ai';       // sorte de partie de la page : 'ai' (ordinateur) ou 'local' (à deux)
-let lastAiLevel = 'ai-3';   // dernier niveau de l'ordinateur choisi, repris en revenant contre lui
+let lastAiLevel = 'ai-2';   // dernier niveau de l'ordinateur choisi, repris en revenant contre lui
 let localLoading = null;    // sorte de partie en cours de reprise : une seule demande à la fois
 let localCreating = 0;      // créations de partie en cours
 const LOCAL_PAGES = {
@@ -87,7 +87,7 @@ function renderLocal() {
     renderServerMoves($('localMoves'), LOCAL_EMPTY);
     $('localClocks').innerHTML = '';
     $('localStatus').textContent = localLoading || localCreating ? 'Préparation de la partie…'
-      : 'Connecte-toi ou joue en invité, puis clique sur « Nouvelle partie ».';
+      : 'Choisis tes réglages, puis « Nouvelle partie ». Aucun compte à créer.';
     $('btnLocalUndo').disabled = true;
     $('btnLocalResign').hidden = true;
     $('btnLocalAgain').hidden = true;
@@ -121,6 +121,8 @@ function renderLocal() {
 }
 
 async function localNew() {
+  /* Visiteur : devenir invité réaffiche la page (finishLogin), et enterLocal crée la partie avec ces réglages. */
+  if (!currentUser) { await ensurePlayer(); return; }
   if (!requirePseudo()) return;
   const s = localSettings();
   LG = null;
@@ -199,6 +201,27 @@ async function enterLocal() {
   }
 }
 
+/* « Jouer maintenant » (accueil) : une partie contre l'ordinateur en un clic, avec un compte d'invité si le
+   visiteur n'en a pas. Débutant, Blancs, sans pendule, échecs classiques. Une partie contre l'ordinateur déjà
+   en cours est reprise (enterLocal) plutôt que cachée derrière une nouvelle. */
+async function playNow() {
+  const button = $('btnPlayNow');
+  button.disabled = true;
+  try {
+    if (!await ensurePlayer()) return;
+    if (LG && LG.status !== 'playing') LG = null;
+    lastAiLevel = 'ai-2';
+    for (const [id, value] of [['localColor', 'w'], ['localVariant', 'standard'], ['localTc', 'inf']]) {
+      $(id).value = value;
+      syncChoiceTiles($(id));
+    }
+    go(LOCAL_PAGES.ai.path);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+$('btnPlayNow').addEventListener('click', playNow);
 $('btnLocalNew').addEventListener('click', localNew);
 $('btnLocalAgain').addEventListener('click', localNew);
 $('btnLocalAnalyse').addEventListener('click', () => { if (LG) go('/partie/' + encodeURIComponent(LG.id)); });

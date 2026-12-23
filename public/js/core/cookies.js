@@ -13,7 +13,8 @@
   function show() {
     box.hidden = false;
     $('cookieLater').textContent = allowed === null ? 'Continuer sans choisir' : 'Fermer sans modifier';
-    status.textContent = allowed === null ? 'Mesure désactivée par défaut.' :
+    $('cookieDetails').open = allowed !== null;
+    status.textContent = allowed === null ? '' :
       (allowed ? 'Mesure actuellement activée.' : 'Mesure actuellement désactivée.');
   }
 
