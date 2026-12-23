@@ -9,6 +9,7 @@ use LeCercle\Chess\Move;
 use LeCercle\Chess\MoveGenerator;
 use LeCercle\Chess\Position;
 use LeCercle\Chess\SanFormatter;
+use LeCercle\Chess\Square;
 use LeCercle\Shared\ValidationException;
 
 /** Rejoue une leçon coup par coup : refuse tout coup illégal et donne les positions de chaque étape. */
@@ -33,9 +34,7 @@ final class LessonFrames
         $lastUci = null;
         $frames = [];
         foreach ($lesson->steps as $i => $step) {
-            $fail = static fn(string $uci): ValidationException => new ValidationException(
-                "Leçon « {$lesson->id} » : étape " . ($i + 1) . ", coup illégal « $uci ».",
-            );
+            $fail = static fn(string $uci): ValidationException => self::illegal($lesson, $i, $uci);
             $playedSan = [];
             foreach ($step->play as $uci) {
                 [$position, $san] = $this->play($position, $uci) ?? throw $fail($uci);
@@ -65,6 +64,26 @@ final class LessonFrames
         }
 
         return $frames;
+    }
+
+    /**
+     * Position montrée à une étape, comme of() mais sans écrire les coups ni contrôler
+     * les réponses acceptées : le catalogue la demande pour toutes les leçons à la fois.
+     */
+    public function shownFen(Lesson $lesson, int $index): string
+    {
+        $position = Position::fromFen($lesson->fen);
+        foreach ($lesson->steps as $i => $step) {
+            $position = $this->follow($lesson, $i, $position, $step->play);
+            if ($i === $index) {
+                break;
+            }
+            if ($step->find !== null) {
+                $position = $this->follow($lesson, $i, $position, [$step->find->accept[0], ...$step->find->then]);
+            }
+        }
+
+        return $position->toFen();
     }
 
     /** @return list<string> */
@@ -99,6 +118,28 @@ final class LessonFrames
     public function isLegal(Position $p, string $uci): bool
     {
         return \in_array($uci, $this->legalUcis($p), true);
+    }
+
+    /** @param list<string> $ucis coups joués à la suite ; seule la pièce qui bouge est examinée */
+    private function follow(Lesson $lesson, int $step, Position $position, array $ucis): Position
+    {
+        foreach ($ucis as $uci) {
+            $next = null;
+            foreach ($this->moves->legalMovesFrom($position, Square::fromAlgebraic(substr($uci, 0, 2))) as $move) {
+                if ($move->toUci() === $uci) {
+                    $next = $position->apply($move);
+                    break;
+                }
+            }
+            $position = $next ?? throw self::illegal($lesson, $step, $uci);
+        }
+
+        return $position;
+    }
+
+    private static function illegal(Lesson $lesson, int $step, string $uci): ValidationException
+    {
+        return new ValidationException("Leçon « {$lesson->id} » : étape " . ($step + 1) . ", coup illégal « $uci ».");
     }
 
     /** @return array{Position, string}|null position d'après et notation SAN ; null si le coup est illégal */

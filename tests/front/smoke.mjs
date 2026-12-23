@@ -365,23 +365,26 @@ async function http() {
 
   S('académie');
   await nav('academie', 'academie');
-  await waitText('#acadGroups', 'Parties de maîtres');
-  await page.locator('#acadGroups .acad-kind', { hasText: 'Cours' }).click();
-  // Les leçons sont sur un anneau : la première nouvelle est devant.
-  await waitText('#acadGroups .lesson-ring .ring-card.front', 'Le mat du couloir');
-  // Ouverture refusée par le serveur : le message s'affiche sous la liste, sans erreur de page.
+  await waitText('#acadTotal', '31');
+  await waitText('#acadGroups', 'Le mat du couloir');
+  // Rien de commencé : le coup du berger est mis en avant.
+  await waitText('#acadFeatured', 'Le coup du berger');
+  const row = (title) => page.locator('#acadGroups li a', { hasText: title });
+  // Ouverture refusée par le serveur : le message s'affiche au-dessus du catalogue, sans erreur de page.
   await page.route('**/api/academy.php', (route) => (route.request().postData() || '').includes('"open"')
     ? route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":false,"error":"Ouverture refusée (test)."}' })
     : route.continue());
-  await page.click('#acadGroups .ring-card.front button');
+  await row('Le mat du couloir').click();
   await waitText('#acadError', 'Ouverture refusée (test).');
   await page.unroute('**/api/academy.php');
-  await page.click('#acadGroups .ring-card.front button');
-  await waitText('#acadStep', 'Étape 1 / 5');
+  await waitText('#acadFeatured', 'Le mat du couloir');
+  await page.click('#acadFeaturedLink');
+  await waitText('#acadStep', 'Étape 1 sur 5');
+  await waitText('#acadPlace', 'Cours · leçon 1 sur 10');
   await until(page, () => location.hash.startsWith('#/lecon/'), null, { timeout: T });
   for (const n of [2, 3, 4]) {
     await page.click('#acadNext');
-    await waitText('#acadStep', 'Étape ' + n + ' / 5');
+    await waitText('#acadStep', 'Étape ' + n + ' sur 5');
   }
   // Cases dans l'ordre d'affichage (Blancs en bas) : b1 = 58e, b2 = 50e, b8 = 2e.
   const square = (n) => page.click('#acadBoard .sq:nth-child(' + n + ')');
@@ -392,34 +395,37 @@ async function http() {
   await square(58); await square(2);
   await waitText('#acadFeedback', 'Bravo');
   await page.click('#acadNext');
-  await waitText('#acadStep', 'Étape 5 / 5');
+  await waitText('#acadStep', 'Étape 5 sur 5');
   await waitText('#acadNext', 'Terminer');
   await page.click('#acadNext');
   await waitText('#acadStep', 'leçon terminée');
-  // « Retour aux leçons » revient à la liste d'où la leçon a été ouverte.
+  await waitText('#acadNextLesson', 'Leçon suivante : ');
+  // « Toutes les leçons » ramène au catalogue : la leçon y est terminée, la suivante est proposée.
   await page.click('#acadBack');
-  await waitText('#acadGroups', 'Terminée');
-  await until(page, () => location.hash === '#/academie/cours', null, { timeout: T });
-  // Dans une catégorie, le bandeau laisse la place à l'anneau ; le bouton dessous ramène aux tuiles.
-  await until(page, () => $('acadIntroCard').hidden && $('acadGroups').querySelector('h2').textContent === 'Cours', null, { timeout: T });
-  await page.click('#acadGroups .acad-back');
   await waitText('#acadGroups', '1 / 10 terminée');
-  await until(page, () => !$('acadIntroCard').hidden, null, { timeout: T });
+  await until(page, () => location.hash === '#/academie/cours', null, { timeout: T });
+  await waitText('#acadNote', '1 leçon terminée sur 31');
+  await waitText('#acadFeaturedWhy', 'Ensuite');
+  // Téléphone : une liste à la fois.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.click('#acadTabs [data-kind="piege"]');
+  await until(page, () => [...document.querySelectorAll('#acadGroups section')].filter(s => s.offsetHeight).map(s => s.dataset.kind).join() === 'piege',
+    null, { timeout: T });
+  await page.setViewportSize({ width: 1280, height: 720 });
   await account('#menuProfile', 'profile');
   await waitText('#profileAcademy', '1 leçon terminée sur ');
 
   S('déconnexion');
   await nav('academie', 'academie');
-  await page.locator('#acadGroups .acad-kind', { hasText: 'Pièges' }).click();
-  await page.click('#acadGroups .ring-card.front button');
-  await waitText('#acadStep', 'Étape 1 /');
+  await row('Le piège de Légal').click();
+  await waitText('#acadStep', 'Étape 1 sur');
   await nav('jouer', 'play');
   await page.waitForTimeout(9000);
   await account('#btnLogout', 'play');
   await waitText('#profileLine', 'Connecte-toi');
   await wait('#welcomeCard', { state: 'visible' });
 
-  // Un autre compte dans le même onglet ne retrouve ni la leçon ni la catégorie du précédent.
+  // Un autre compte dans le même onglet ne retrouve ni la leçon ni la progression du précédent.
   S('académie, autre compte');
   await page.click('#btnAuth');
   await page.click('#tabRegister');
@@ -430,7 +436,7 @@ async function http() {
   await waitText('#profileLine', 'Eleve2');
   await nav('academie', 'academie');
   await waitText('#acadGroups', '0 / 10 terminée');
-  await until(page, () => document.querySelector('#acadLesson').style.display === 'none', null, { timeout: T });
+  await until(page, () => $('acadLesson').hidden, null, { timeout: T });
   await account('#btnLogout', 'play');
   await waitText('#profileLine', 'Connecte-toi');
 
@@ -520,6 +526,9 @@ async function resume() {
 
   S('leçon');
   await page.goto(BASE_URL + '#/lecon/mat-du-couloir');
+  // Sans compte, le catalogue se lit et la leçon de l'adresse est mise en avant.
+  await waitText('#acadFeaturedTitle', 'Le mat du couloir');
+  await waitText('#acadGroups', '10 leçons');
   await page.click('#acadLogin');
   await waitText('#authTitle', 'Continue la leçon.');
   await waitText('#authReasonText', 'Ton compte créé, la leçon s’ouvre');
@@ -528,7 +537,7 @@ async function resume() {
   await page.fill('#authEmail', 'reprise@example.test');
   await page.fill('#authPass', 'reprise-123');
   await page.press('#authPass', 'Enter');
-  await waitText('#acadStep', 'Étape 1 /');
+  await waitText('#acadStep', 'Étape 1 sur');
 
   S('défi par un lien');
   const game = await page.evaluate(async () => (await api('games', 'create', { mode: 'online', tc: null, color: 'w' })).game.id);

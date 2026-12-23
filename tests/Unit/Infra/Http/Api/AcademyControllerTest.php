@@ -47,8 +47,10 @@ final class AcademyControllerTest extends TestCase
     public function testGuestIsForbidden(): void
     {
         $this->f->session->logIn(AcademyFixture::GUEST);
-        [$status, $body] = $this->call('{"action":"catalogue"}');
+        [$status] = $this->call('{"action":"catalogue"}');
+        self::assertSame(200, $status);
 
+        [$status, $body] = $this->call('{"action":"open","lessonId":"deux"}');
         self::assertSame(403, $status);
         self::assertSame('Crée un compte pour suivre l\'Académie.', $body['error']);
     }

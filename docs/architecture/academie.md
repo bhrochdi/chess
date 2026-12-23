@@ -2,8 +2,9 @@
 
 [Architecture](README.md) › Académie
 
-L'Académie propose aux comptes inscrits des leçons pas à pas : cours, parties
-de maîtres commentées et pièges expliqués. Une leçon est une suite d'étapes.
+L'Académie propose des leçons pas à pas : cours, parties de maîtres commentées
+et pièges expliqués. Tout le monde lit le catalogue ; suivre une leçon demande
+un compte inscrit, qui garde la progression. Une leçon est une suite d'étapes.
 Chaque étape montre une position et un texte, et peut faire jouer des coups sur
 l'échiquier. Une étape « question » demande au membre de trouver le coup :
 il le joue sur l'échiquier et le serveur le vérifie.
@@ -45,7 +46,10 @@ notation française (`Cxe5`, `Dh4#`, `Txf1`), comme dans le reste du site.
 
 Les membres ne voient que les leçons publiées, par genre puis par place. Un
 administrateur peut aussi ouvrir un brouillon, pour le tester comme un membre.
-Seule la leçon demandée est rejouée coup par coup par `LessonFrames`.
+Seule la leçon demandée est rejouée coup par coup par `LessonFrames`. Le
+catalogue, lu par tous, ne demande que la position qui présente chaque leçon :
+`LessonFrames::shownFen` y va sans écrire les coups ni contrôler les réponses,
+déjà vérifiés à l'enregistrement.
 `tests/Unit/Infra/Academy/SeedLessonsTest` migre une base SQLite neuve et
 rejoue les 31 leçons de la migration 602 : coups légaux, notation française
 dans les textes, tous les mats en un coup acceptés quand la réponse mate. Les
@@ -101,66 +105,54 @@ leçon terminée le reste.
 
 ## Écran
 
-La vue `public/js/views/academy.js` est la section **Académie** de la barre de
-navigation. Elle s'ouvre sur trois tuiles (`#/academie`), une par
-catégorie, dans l'ordre cours, parties de maîtres, pièges. Chaque tuile, comme celles de Jouer, donne
-le nombre de leçons terminées, compté à partir de la réponse de `catalogue`.
-Un clic ouvre les leçons de la catégorie (`#/academie/cours`,
-`#/academie/partie` ou `#/academie/piege`), debout sur un anneau de cartes vu
-de l'intérieur (`public/js/core/lesson-ring.js`), dans l'ordre choisi par
-l'administration. La carte de devant fait face au membre ; les voisines
-s'incurvent vers lui de chaque côté, plus sombres à mesure qu'elles
-s'éloignent ; celles qui passent derrière disparaissent. L'écart entre cartes
-ne dépend pas de leur nombre. Chaque carte montre l'échiquier de la première
-question de la leçon (`fen` du catalogue, jamais la réponse), son titre, son
-état, son résumé et un bouton **Commencer**, **Continuer** ou **Revoir**, qui
-ouvre la leçon à son adresse (`#/lecon/<id>`) : un rechargement ou un lien la
-rouvre à l'étape atteinte.
+La vue `public/js/views/academy.js` est la section **Apprendre** de la barre de
+navigation. `public/js/core/lessons.js` tient ce qui se déduit du catalogue :
+les genres, la leçon à proposer, la place d'une leçon et la suivante.
 
-On tourne l'anneau par les deux chevrons posés sur les cartes de côté, par les
-flèches ← → du clavier, en glissant (souris ou doigt, au-delà de 40 px : le
-geste n'ouvre pas de leçon) ou en cliquant sur une carte de côté. Seul le
-bouton de la carte de devant est accessible au clavier ; après chaque tour, le
-titre et l'état de la leçon de devant sont annoncés aux lecteurs d'écran. Au
-départ, la carte de devant est la dernière leçon ouverte dans l'onglet, sinon
-la première en cours, sinon la première nouvelle. La scène est éclairée (halo,
-ombres au sol, reflet sauf sous Firefox), choix du propriétaire ; la carte de
-devant est à l'échelle 1 pour que son texte reste net pendant les tours. Une
-catégorie sans leçon affiche « Aucune leçon pour l'instant. ».
+**Catalogue** (`#/academie`), ouvert à tous. En tête, une phrase dit ce qu'on y
+fait ; un encadré dit qu'un compte gratuit garde la progression, ou, pour un
+membre, combien de leçons il a terminées. Une leçon est mise en avant avec son
+échiquier (`fen` du catalogue, jamais la réponse) et son résumé : celle en
+cours, sinon « Le coup du berger » pour qui n'a rien commencé, sinon la première
+à découvrir ; rien quand tout est terminé. Suivent trois listes, cours, parties
+de maîtres et pièges, dans l'ordre choisi par l'administration, chacune avec son
+compte (« 1 / 10 terminée », ou « 10 leçons » sans compte inscrit). Une ligne
+porte le titre et, s'il y a lieu, « Terminée » ou « Étape 3 sur 5 ». Un genre
+sans leçon affiche « Aucune leçon pour l'instant. ».
 
-Une catégorie ouverte cache le bandeau Académie (sauf pour un visiteur non
-inscrit, qui y lit l'invitation à se connecter) : le nom de la catégorie sert de
-titre au-dessus de l'anneau, et le bouton **← Retour aux catégories**, posé
-sous la carte de devant, sur son reflet (l'anneau mesure la hauteur de cette
-carte), ramène aux tuiles.
+Sur grand écran, les trois listes sont côte à côte. Sur téléphone, trois liens
+(`#/academie/cours`, `#/academie/partie`, `#/academie/piege`) en montrent une à
+la fois ; un genre inconnu ramène à `#/academie`. Le catalogue déjà reçu
+s'affiche tout de suite, puis le serveur le remet à jour.
 
-La leçon ouverte est une seule carte de proportions fixes : l'échiquier dessus,
-le texte dessous (haut de 0,42 échiquier, il défile s'il est long). Toute la
-carte suit une seule mesure, la case, prise sur la largeur ou la hauteur
-disponible : elle tient toujours dans la fenêtre sans changer de forme. Elle
-porte **← Retour aux leçons** et l'étape avec une barre de progression, puis le
-titre, le texte, les coups, l'indice dans un encadré, le retour sur le coup joué
-(vert s'il est bon, rouge sinon), les liens **Indice**, **Voir la solution** et
-**Recommencer** quand ils servent, et en bas **Précédent** / **Suivant**. La
-scène est éclairée comme l'anneau (halo, ombre au sol). Choisir une carte de
-l'anneau la fait grandir jusqu'à la carte de leçon ; au retour, la carte de
-leçon reste affichée jusqu'à ce que l'anneau soit prêt, puis rétrécit jusqu'à la
-carte de devant (sans animation pour qui demande moins de mouvement). Dans une
-fenêtre basse, tout l'anneau rétrécit pour que la carte de devant et son bouton
-tiennent.
+**Leçon** (`#/lecon/<id>`) : un rechargement ou un lien la rouvre à l'étape
+atteinte. Sans compte inscrit, l'adresse montre le catalogue, cette leçon mise
+en avant, et **Commencer avec un compte gratuit** ouvre la fenêtre de connexion
+(intention `lesson`) ; le compte ouvert, l'adresse est relue et la leçon
+s'ouvre. Avec un compte, l'échiquier est à gauche et l'étape à droite ; sur
+téléphone, le titre et l'étape passent au-dessus de l'échiquier, le texte
+dessous. L'étape porte la place de la leçon (« Cours · leçon 1 sur 10 »), son
+titre, une barre d'autant de segments que d'étapes, le texte (dans un encadré
+quand c'est une question), les coups joués, l'indice et le retour sur le coup
+joué.
 
-**← Retour aux
-leçons** revient à la page précédente (l'anneau de sa catégorie, cette leçon
-devant), ou aux tuiles pour une leçon ouverte par un lien. Une leçon inconnue ramène aux tuiles ; si l'ouverture
-échoue pour une autre raison, le message du serveur s'affiche sous l'anneau.
-Après un changement de compte dans le même onglet, la vue oublie la leçon et la
-catégorie ouvertes et relit son adresse pour le nouveau compte.
+Un seul bouton principal : **Étape suivante**, **Terminer la leçon** à la
+dernière, puis **Leçon suivante** une fois terminée. Il est absent tant qu'une
+question attend sa réponse. **Indice**, **Voir la solution**, **Étape
+précédente** et **Recommencer** ne paraissent que quand ils servent. **Toutes les
+leçons** ramène à la liste du genre, à la hauteur où elle a été quittée.
+
+Une leçon inconnue ramène au catalogue ; si l'ouverture échoue pour une autre
+raison, le message du serveur s'affiche au-dessus du catalogue. Une réponse
+arrivée après un changement d'adresse est ignorée. Après un changement de compte
+dans le même onglet, la vue oublie la leçon et le catalogue, et relit son adresse
+pour le nouveau compte.
 
 ## Progression
 
 | Règle | Détail |
 |-------|--------|
-| Accès | compte inscrit ; un invité reçoit « Crée un compte pour suivre l'Académie. » |
+| Accès | le catalogue est ouvert à tous ; les leçons, aux comptes inscrits : un invité reçoit « Crée un compte pour suivre l'Académie. » |
 | Avancer | une étape d'explication se passe par `advance` ; une question, en jouant un coup de `accept` |
 | Revenir | toute étape déjà débloquée se relit ; aucune étape au-delà ne s'ouvre |
 | Mauvaise réponse | « Ce n'est pas le coup attendu. », essais illimités ; un coup illégal est refusé (422) sans compter comme essai |
@@ -175,12 +167,12 @@ autres.
 ## API (`api/academy.php`)
 
 Toutes les actions sont des `POST` JSON `{ "action": "…", … }`, réservées aux
-comptes inscrits ; les erreurs suivent le
+comptes inscrits, sauf `catalogue`, ouvert à tous ; les erreurs suivent le
 [tableau des contrats communs](infrastructure.md#contrats-communs-des-api).
 
 | Action | Paramètres | Réponse |
 |--------|------------|---------|
-| `catalogue` | | `{ lessons }` : `{ id, kind, title, summary, steps, status, stepReached, fen, orientation }`, `status` = `nouveau`, `en-cours` ou `termine` ; `fen` : la position de la première question (avant la réponse), ou de la dernière étape d'une leçon sans question, montrée sur la carte de la leçon |
+| `catalogue` | | `{ lessons }` : `{ id, kind, title, summary, steps, status, stepReached, fen, orientation }`, `status` = `nouveau`, `en-cours` ou `termine` (toujours `nouveau` pour un visiteur ou un invité) ; `fen` : la position de la première question (avant la réponse), ou de la dernière étape d'une leçon sans question, montrée quand la leçon est mise en avant |
 | `summary` | | `{ summary }` : `{ finished, total }` |
 | `open` | `lessonId` | `{ step }` à l'étape la plus avancée |
 | `step` | `lessonId`, `index` | `{ step }` d'une étape débloquée |

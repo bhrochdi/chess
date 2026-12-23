@@ -3,7 +3,6 @@
    Le serveur rejoue chaque leçon : il convertit les coups saisis, refuse un coup illégal et renvoie
    les positions de chaque étape. Ici, on saisit du texte et on dessine ce qu'il renvoie. */
 
-const LESSON_KINDS = [['cours', 'Cours'], ['partie', 'Parties de maîtres'], ['piege', 'Pièges']];
 const LESSON_START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const PREVIEW_DELAY_MS = 600;
 
@@ -33,7 +32,7 @@ function renderAdminLessons(lessons) {
   renderAdminTiles();
   const root = $('admLessons');
   root.innerHTML = '';
-  for (const [kind, label] of LESSON_KINDS) {
+  for (const { id: kind, label } of LESSON_KINDS) {
     const rows = lessons.filter(l => l.kind === kind);
     const block = document.createElement('div');
     block.innerHTML = '<h3>' + esc(label) + ' <span class="small">' + rows.length + '</span></h3>' +

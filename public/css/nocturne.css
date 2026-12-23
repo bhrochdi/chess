@@ -9,6 +9,5 @@
   @media (max-width: 680px) {
     .play-tile { column-gap: 10px; padding-left: 12px; padding-right: 32px; }
     .play-tile::after { right: 16px; }
-    #acadIntroCard { padding: 12px; }
   }
 }

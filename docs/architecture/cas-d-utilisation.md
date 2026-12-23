@@ -311,11 +311,13 @@ promouvoir un invité.
 
 ## UC11 — Suivre une leçon de l'Académie
 
-**Acteur :** joueur inscrit. **Vue :** « Académie ».
+**Acteur :** joueur inscrit ; un visiteur lit le catalogue. **Vue :** « Apprendre ».
 
-La page s'ouvre sur trois cartes, une par catégorie (cours, parties de
-maîtres, pièges), avec le nombre de leçons terminées. Le joueur ouvre une
-catégorie, choisit une leçon dans sa liste et la suit étape par étape. Aux questions, il joue le coup qu'il pense être le bon ; il peut
+La page présente une leçon à commencer ou à reprendre, puis trois listes (cours,
+parties de maîtres, pièges d'ouverture), avec le nombre de leçons terminées. Le
+joueur choisit une leçon et la suit étape par étape. Un visiteur voit les mêmes
+listes ; commencer une leçon lui demande un compte gratuit, puis la leçon s'ouvre.
+Aux questions, le joueur joue le coup qu'il pense être le bon ; il peut
 demander un indice, puis la solution après trois essais. Il reprend une leçon
 là où il l'a laissée, et son profil indique combien de leçons il a
 terminées.
@@ -328,7 +330,7 @@ enregistrée dit ce qu'il a déjà vu.
 quelles ; la réponse attendue n'est jamais envoyée avant d'être trouvée ou
 demandée ; on ne saute pas une question sans y répondre ou sans avoir épuisé
 trois essais ; la progression est liée au compte et disparaît avec lui. Un
-invité n'a pas accès à l'Académie, faute d'identité durable.
+invité lit le catalogue mais ne suit pas de leçon, faute d'identité durable.
 
 **Code :** `src/Academy/`, `api/academy.php` ; `public/js/views/academy.js`.
 

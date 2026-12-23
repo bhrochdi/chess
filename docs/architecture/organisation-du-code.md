@@ -124,9 +124,9 @@ déclarent les fichiers chargés avant lui.
   session, et tout ce qui en dépend à l'écran ; `intent.js` : l'action commencée
   avant la connexion, ce que la fenêtre en dit et ce qui reprend), présence et nombre de joueurs en
   ligne (`presence.js`),
-  affichage des tournois, anneau de cartes des leçons (`lesson-ring.js` :
-  placement et rotation, sans règle de leçon), petit échiquier en lecture seule
-  de l'éditeur de leçons (`mini-board.js`), sujets de l'administration et
+  affichage des tournois, choix et place des leçons d'après le catalogue
+  (`lessons.js`), petit échiquier de l'éditeur de leçons et de la leçon mise en
+  avant (`mini-board.js`), sujets de l'administration et
   lignes de leurs tuiles (`admin-topics.js`).
 - `js/views/` : une vue par fichier, rangées en quatre sections : **Jouer**
   (`play.js` : accueil et parties en ligne à créer ou rejoindre ; `local.js` :
@@ -208,7 +208,7 @@ en était (`animation-delay` négatif) ; la pendule sous 10 s (`.clock.low`) cal
 de même son battement sur l'heure. La pastille de l'onglet actif (`.nav-ink`)
 est placée d'après la position de l'onglet, mesurée par `navigation.js`.
 
-Les pages à échiquier (partie locale, partie en ligne, leçon) et l'Académie
+Les pages à échiquier (partie locale, partie en ligne, problème, leçon)
 tiennent dans la fenêtre sans défiler, de 900×700 à 1920×1080.
 `--vh` est la hauteur utile de la fenêtre (moins la barre d'onglets du bas sous
 1000 px de large). Sur grand écran (plus de 820 px), la case de l'échiquier
@@ -216,9 +216,9 @@ tiennent dans la fenêtre sans défiler, de 900×700 à 1920×1080.
 chaque page) et sur la largeur laissée par le panneau (`--board-side`), entre
 36 et 80 px ; le panneau latéral défile en lui-même s'il dépasse. L'accueil
 défile : sa promesse et « Jouer maintenant » tiennent dans le premier écran.
-La carte de leçon et l'anneau suivent leurs propres règles (voir `academie.md`).
-Sur téléphone, l'Académie et la leçon tiennent dans l'écran ; une partie montre
-l'échiquier entier, puis son statut et ses commandes, et la page défile.
+Sur téléphone, une partie montre l'échiquier entier, puis son statut et ses
+commandes ; une leçon, son titre, l'échiquier, puis le texte et ses boutons ; la
+page défile.
 
 Les couleurs des deux thèmes sont dans `css/tokens.css`, une seule liste de
 variables `--lc-*` : fonds ivoire, encre et cobalt le jour ; fonds presque noirs

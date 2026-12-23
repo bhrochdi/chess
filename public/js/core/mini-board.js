@@ -1,5 +1,5 @@
 'use strict';
-/* -------- Petit échiquier : la position d'après une étape, dans l'éditeur des leçons et sur les cartes de l'anneau -------- */
+/* -------- Petit échiquier : la position d'après une étape, dans l'éditeur des leçons et sur la leçon mise en avant par l'Académie -------- */
 
 /* Coup joué sur l'échiquier, écrit dans un champ de l'éditeur : ajouté à la suite, ou à la place de la réponse. */
 function appendMove(text, san, mode) {

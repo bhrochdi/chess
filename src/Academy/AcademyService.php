@@ -38,14 +38,16 @@ final class AcademyService
     ) {}
 
     /**
-     * Les leçons publiées, avec la position montrée sur leur carte : celle de la
+     * Les leçons publiées, avec la position qui les présente : celle de la
      * première question (avant d'y répondre), ou de la dernière étape sans question.
+     * Ouvert à tous : sans compte inscrit, aucune leçon n'est commencée.
      *
      * @return list<array{id: string, kind: string, title: string, summary: string, steps: int, status: string, stepReached: int, fen: string, orientation: string}>
      */
     public function catalogue(): array
     {
-        $rows = $this->byLesson($this->member());
+        $viewer = $this->access->viewer();
+        $rows = $viewer === null || $viewer->guest ? [] : $this->byLesson($viewer);
         $list = [];
         foreach ($this->lessons->all() as $lesson) {
             $p = $rows[$lesson->id] ?? null;
@@ -64,7 +66,7 @@ final class AcademyService
                 'steps' => $lesson->count(),
                 'status' => $p === null ? 'nouveau' : ($p->finished() ? 'termine' : 'en-cours'),
                 'stepReached' => $p === null ? 0 : min($p->stepReached, $lesson->count()),
-                'fen' => $this->frames->of($lesson)[$card]->shownFen,
+                'fen' => $this->frames->shownFen($lesson, $card),
                 'orientation' => $lesson->orientation,
             ];
         }
