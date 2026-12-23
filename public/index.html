@@ -465,21 +465,13 @@
           <button id="btnOnlineLeave">← Retour</button>
         </div>
       </div>
-      <div class="card" id="onlineShare" data-key="" hidden></div>
-      <div class="scoresheet">
-        <h2>Feuille de partie</h2>
-        <div class="movelist" id="onlineMoves"></div>
-        <div class="replaybar" id="replayBar" hidden>
-          <button type="button" id="replayFirst" title="Position de départ" aria-label="Position de départ">⏮</button>
-          <button type="button" id="replayPrev" title="Coup précédent (←)" aria-label="Coup précédent">◀</button>
-          <span class="small" id="replayPos" aria-live="polite"></span>
-          <button type="button" id="replayNext" title="Coup suivant (→)" aria-label="Coup suivant">▶</button>
-          <button type="button" id="replayLast" title="Position finale" aria-label="Position finale">⏭</button>
-        </div>
-      </div>
       <div class="card analysis" id="analysisBox" hidden>
-        <h2>Analyse</h2>
-        <p class="small" id="analysisHint"></p>
+        <div class="an-head">
+          <h2>Analyse</h2>
+          <p class="an-brief" id="analysisBrief" hidden></p>
+        </div>
+        <p class="small" id="analysisHint" role="status"></p>
+        <progress id="analysisProgress" aria-label="Analyse en cours" hidden></progress>
         <button class="primary" id="btnAnalyse" hidden>Analyser la partie</button>
         <!-- Sans compte : un aperçu d'abord, le compte ensuite (online.js) -->
         <div class="an-invite" id="analysisInvite" hidden>
@@ -500,11 +492,29 @@
         </div>
         <div id="analysisResult" hidden>
           <div class="an-chart" id="analysisChart"></div>
-          <p class="an-note" id="analysisNote" aria-live="polite"></p>
+          <p class="an-legend"><span><b class="mk inacc">?!</b> imprécision</span> <span><b class="mk mist">?</b> erreur</span>
+            <span><b class="mk blun">??</b> gaffe</span> <span>en haut : avantage aux Blancs</span></p>
+          <p class="an-note" id="analysisNote" role="status"></p>
+          <div class="toolbar an-steps">
+            <button type="button" id="analysisPrev">◀ Coup annoté précédent</button>
+            <button type="button" id="analysisNext">Suivant ▶</button>
+          </div>
           <table class="an-summary" id="analysisSummary"></table>
-          <p class="small">Avis rapide de l’ordinateur (réflexion courte, sans prolongement des captures) : à prendre comme une indication.</p>
+          <p class="small an-nuance">Avis rapide de l’ordinateur, à courte réflexion : une indication, pas un verdict.</p>
         </div>
       </div>
+      <div class="scoresheet">
+        <h2>Feuille de partie</h2>
+        <div class="movelist" id="onlineMoves"></div>
+        <div class="replaybar" id="replayBar" hidden>
+          <button type="button" id="replayFirst" title="Position de départ" aria-label="Position de départ">⏮</button>
+          <button type="button" id="replayPrev" title="Coup précédent (←)" aria-label="Coup précédent">◀</button>
+          <span class="small" id="replayPos" aria-live="polite"></span>
+          <button type="button" id="replayNext" title="Coup suivant (→)" aria-label="Coup suivant">▶</button>
+          <button type="button" id="replayLast" title="Position finale" aria-label="Position finale">⏭</button>
+        </div>
+      </div>
+      <div class="card" id="onlineShare" data-key="" hidden></div>
       <div class="card chatbox" id="gameChat" style="min-height:240px">
         <h2>Commentaires en direct</h2>
         <div class="chatlog" id="gameChatLog" data-empty="Joueurs et spectateurs peuvent commenter ici."></div>
@@ -1277,6 +1287,7 @@
 <script src="js/core/api.js"></script>
 <script src="js/core/fen.js"></script>
 <script src="js/core/game-state.js"></script>
+<script src="js/core/curve.js"></script>
 <script src="js/core/analysis.js"></script>
 <script src="js/core/server-board.js"></script>
 <script src="js/core/mini-board.js"></script>
@@ -1285,7 +1296,6 @@
 <script src="js/core/menu.js"></script>
 <script src="js/core/choice-tiles.js"></script>
 <script src="js/core/sound.js"></script>
-<script src="js/core/rating-chart.js"></script>
 <script src="js/core/pwa.js"></script>
 
 <!-- Vue Jouer : contre l'ordinateur, à deux -->

@@ -296,7 +296,7 @@ input, select, textarea { max-width: 100%; }
   padding-top: 12px; border-top: 1px solid var(--lc-border); font-size: 15px; line-height: 1.35;
 }
 .settings-row button { flex: none; min-height: var(--lc-zone-tactile); }
-#view-local .scoresheet:has(.movelist:empty) { display: none; }
+.game-layout .scoresheet:has(.movelist:empty) { display: none; }
 
 .game-settings { margin: 0; color: var(--lc-text-body); }
 .game-settings[open] { display: flex; flex-direction: column; gap: 16px; }
@@ -341,6 +341,9 @@ html:has(.game-settings:modal) { overflow: hidden; }
 }
 @media (max-width: 820px) {
   .game-layout { gap: 16px; }
+  /* Une partie a besoin de la hauteur : le rappel de confirmation tient en deux lignes, son bouton devient un lien. */
+  .email-banner { flex-wrap: nowrap; justify-content: space-between; gap: 12px; padding: 4px 16px; font-size: 13.5px; line-height: 1.35; text-align: left; }
+  .email-banner button { flex: none; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
   .view:has(.game-layout) { padding: 8px 8px 24px; }
   .game-layout .board-frame { grid-template-columns: 14px auto; gap: 3px; }
   .game-layout .board { --cell: min(calc((100vw - 42px)/8),68px); }
@@ -358,6 +361,23 @@ html:has(.game-settings:modal) { overflow: hidden; }
   .game-layout .movelist .num { margin-left: 8px; }
   .game-layout .movelist .ply { padding: 6px 8px; }
   .game-layout .movelist .ply:empty { display: none; }
+  /* Analyse : la courbe au-dessus de l'échiquier, l'avis et la bande de coups juste dessous, sans défiler. */
+  .game-layout.analysed { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; }
+  .analysed :is(.side,#analysisBox,#analysisResult) { display: contents; }
+  .analysed :is(.an-head,#analysisChart) { order: -1; padding-inline: 8px; }
+  .analysed .an-head h2 { margin: 0; }
+  .analysed #analysisChart { height: 68px; }
+  .analysed :is(.clock,.an-legend) { display: none; }
+  .analysed .board-col { align-self: center; }
+  .analysed .an-note { order: 1; margin: 0 8px; }
+  .analysed .an-note:is(.inacc,.mist,.blun) { padding: 10px 12px; font-size: 14px; }
+  .analysed .scoresheet { order: 2; padding: 0 8px; border: 0; background: transparent; }
+  .analysed .scoresheet h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .analysed .an-steps { order: 3; margin: 0 8px; }
+  .analysed .game-panel { order: 4; }
+  .analysed .an-summary { order: 5; margin: 8px; width: calc(100% - 16px); }
+  .analysed .an-nuance { order: 6; margin: 0 8px; }
+  .analysed #onlineShare, .analysed .chatbox { order: 7; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .board .piece-arrives .pc { animation-duration: 145ms; }

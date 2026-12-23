@@ -114,6 +114,8 @@ déclarent les fichiers chargés avant lui.
   aucune erreur), échiquier
   piloté par le serveur (`server-board.js`), lecture FEN (`fen.js`), état
   affiché (`game-state.js` : pendule, état le plus récent, textes de fin),
+  courbes (`curve.js` : géométrie commune et courbe Elo ; `analysis.js` :
+  avantage au fil d'une partie, signes et meilleur coup),
   navigation, tuiles de choix (`choice-tiles.js` : habillage d'un `<select>`
   masqué, qui reste la source de vérité), sons (`sound.js`), compte (`auth.js` :
   session, et tout ce qui en dépend à l'écran ; `intent.js` : l'action commencée

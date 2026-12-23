@@ -236,10 +236,13 @@ tel quel. Aucune réponse 500.
 
 1. Terminer une partie (en ligne, ou contre l'ordinateur puis **Analyser la partie**) : la page de la partie montre une
    carte « Analyse ».
-   - Visiteur sans compte : « Crée un compte ou connecte-toi… », pas de bouton. Plus de 80 demi-coups : « Partie trop longue… ».
-2. **Analyser la partie** : le bouton passe à « Analyse en cours… » puis la courbe, le bilan par camp et les annotations
-   (`?!`, `?`, `??`) de la feuille de partie apparaissent.
-3. Cliquer un point de la courbe : la relecture saute à ce coup, la note dit « perte de n pions ; meilleur coup : … ».
+   - Sans compte : un aperçu sur un exemple et la création de compte. Plus de 80 demi-coups : « Analyse indisponible… ».
+2. **Analyser la partie** : « Analyse en cours… » et une barre de progression, puis la courbe, le bilan par camp et les
+   annotations (`?!`, `?`, `??`) de la feuille de partie.
+3. Cliquer n'importe où sur la courbe : la relecture saute au coup le plus proche. Sur un coup annoté, l'échiquier porte le
+   signe sur la case d'arrivée et une flèche verte vers le meilleur coup ; la note dit « Perte de n pions ».
+   **Coup annoté précédent** et **Suivant** passent d'une faute à l'autre et se désactivent aux extrémités.
+   - Sur un téléphone : la courbe est au-dessus de l'échiquier, la note et les deux boutons dessous, sans faire défiler.
 4. Recharger la page, ou l'ouvrir avec un autre compte : l'analyse est là sans nouveau calcul.
 5. Demander sept analyses de parties différentes en dix minutes : la septième est refusée (« trop d'analyses »).
 

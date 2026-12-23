@@ -216,7 +216,7 @@ d'alors n'a jamais été conservé, la courbe démarre à la première partie su
 
 `ratingHistory` (publique, comme `leaderboard` : le classement l'est déjà) renvoie les 100 derniers points
 (`AuthService::RATING_HISTORY_POINTS`) ; `start` est le classement avant le premier point renvoyé
-(`rating - delta`), ou le classement actuel s'il n'y en a aucun. Le dessin (`public/js/core/rating-chart.js`,
+(`rating - delta`), ou le classement actuel s'il n'y en a aucun. Le dessin (`public/js/core/curve.js`,
 SVG sans style ni script en ligne) est sur « Mon profil » : un pas par partie, bornes min et max, infobulle
 « 1216 (+16) · date » sur chaque point.
 
