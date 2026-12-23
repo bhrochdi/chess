@@ -141,3 +141,18 @@ test('sons d\'une partie qui avance', () => {
     g({ moves: ['f3', 'e5', 'g4', 'Qh4#'], yourColor: 'b', status: 'finished', result: '0-1' })), ['check', 'win'], 'mat');
   assertEqual(gameSoundCues(g(), g({ status: 'finished', result: '1-0', reason: 'abandon' })), ['win'], 'abandon adverse');
 });
+
+test('Les réglages d’une partie tiennent en une ligne', () => {
+  assertEqual(settingsText({ level: 'ai-2', color: 'w', variant: 'standard', tc: null }), 'Débutant · Blancs · sans pendule');
+  assertEqual(settingsText({ level: 'ai-4', color: 'random', variant: 'chess960', tc: { base: 180, inc: 2 } }),
+    'Maître · couleur au hasard · 3 min + 2 s · Échecs960');
+  assertEqual(settingsText({ level: null, color: null, variant: 'standard', tc: { base: 600, inc: 0 } }), '10 min', 'à deux');
+});
+
+test('Contre l’ordinateur, le statut dit à qui est le tour', () => {
+  const g = (yourColor, turn, moves) => ({ yourColor, turn, moves });
+  assertEqual(aiStatusText(g('w', 'w', []), false), 'À toi : tu as les Blancs. Touche un pion pour commencer.');
+  assertEqual(aiStatusText(g('b', 'b', ['e4']), false), 'À toi : tu as les Noirs.');
+  assertEqual(aiStatusText(g('w', 'w', ['e4', 'e5']), false), 'À toi.');
+  assertEqual(aiStatusText(g('w', 'w', ['e4', 'e5']), true), 'L’ordinateur réfléchit…');
+});

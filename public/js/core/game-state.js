@@ -2,6 +2,30 @@
 /* ===================== État de partie reçu du serveur =====================
    Fonctions pures : pendule affichée, choix de l'état le plus récent, textes de fin. */
 
+const AI_LEVEL_NAMES = { 'ai-2': 'débutant', 'ai-3': 'club', 'ai-4': 'maître' };
+const tcText = tc => tc ? (tc.base / 60) + ' min' + (tc.inc ? ' + ' + tc.inc + ' s' : '') : 'sans pendule';
+/* « , Échecs960 » après la cadence d'une partie d'échecs960 ; rien aux échecs classiques. */
+const variantTag = g => g.variant === 'chess960' ? ', Échecs960' : '';
+
+/* Réglages d'une partie sur cet écran, en une ligne : « Débutant · Blancs · sans pendule ». Sans niveau (à deux),
+   seule la cadence compte. s : { level, color, variant, tc }. */
+function settingsText(s) {
+  const level = s.level && AI_LEVEL_NAMES[s.level];
+  const parts = level ? [level[0].toUpperCase() + level.slice(1), { w: 'Blancs', b: 'Noirs' }[s.color] || 'couleur au hasard'] : [];
+  parts.push(tcText(s.tc));
+  if (s.variant === 'chess960') parts.push('Échecs960');
+  return parts.join(' · ');
+}
+
+/* Où en est une partie contre l'ordinateur, dit au joueur. thinking : son coup est parti, la réponse arrive. */
+function aiStatusText(game, thinking) {
+  if (thinking) return 'L’ordinateur réfléchit…';
+  if (game.turn !== game.yourColor) return 'Au tour de l’ordinateur.';
+  if (game.yourColor === 'w' && !game.moves.length) return 'À toi : tu as les Blancs. Touche un pion pour commencer.';
+  if (game.yourColor === 'b' && game.moves.length === 1) return 'À toi : tu as les Noirs.';
+  return 'À toi.';
+}
+
 /* Temps restant d'un camp à l'instant now, à partir de la pendule reçue à receivedAt (ms). Sans cadence
    (clock.countUp), ms est un chrono ascendant : le temps écoulé depuis receivedAt s'ajoute au lieu de se
    retrancher, et n'est jamais plafonné (rien ne force un chrono ascendant à zéro). */

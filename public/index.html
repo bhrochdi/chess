@@ -334,67 +334,83 @@
       </div>
     </div>
     <div class="side">
-      <details class="card game-settings" id="localOptions" open>
-        <summary>Options de partie</summary>
-        <div class="stack">
-          <div class="choice">
-            <label class="opt" for="localMode">Adversaire</label>
-            <select id="localMode" class="visually-hidden">
-              <option value="human" data-tile="Deux joueurs">Deux joueurs (même écran)</option>
-              <option value="ai-2" data-tile="Débutant" selected>Ordinateur — débutant</option>
-              <option value="ai-3" data-tile="Club">Ordinateur — club</option>
-              <option value="ai-4" data-tile="Maître">Ordinateur — maître (réflexion longue)</option>
-            </select>
-            <div class="tiles tiles-seg" data-tiles-for="localMode"></div>
-          </div>
-          <div class="choice" id="localColorChoice">
-            <label class="opt" for="localColor">Ta couleur · changer lance une nouvelle partie</label>
-            <select id="localColor" class="visually-hidden">
-              <option value="w" data-tile="Blancs" selected>Blancs</option>
-              <option value="b" data-tile="Noirs">Noirs</option>
-              <option value="random" data-tile="Hasard">Au hasard</option>
-            </select>
-            <div class="tiles tiles-seg" data-tiles-for="localColor"></div>
-          </div>
-          <div class="choice" id="localVariantChoice">
-            <label class="opt" for="localVariant">Variante · changer lance une nouvelle partie</label>
-            <select id="localVariant" class="visually-hidden">
-              <option value="standard" data-tile="Classique" selected>Échecs classiques</option>
-              <option value="chess960" data-tile="Échecs960" data-tile-sub="position tirée au sort">Échecs960 (Fischer)</option>
-            </select>
-            <div class="tiles tiles-seg" data-tiles-for="localVariant"></div>
-          </div>
-          <div class="choice">
-            <label class="opt" for="localTc">Cadence · changer lance une nouvelle partie</label>
-            <select id="localTc" class="visually-hidden">
-              <option value="inf" data-tile="∞" data-tile-sub="sans pendule" selected>Sans pendule</option>
-              <option value="180|2" data-tile="3+2" data-tile-sub="blitz">3 min + 2 s</option>
-              <option value="600|0" data-tile="10" data-tile-sub="rapide">10 min</option>
-              <option value="900|10" data-tile="15+10" data-tile-sub="rapide">15 min + 10 s</option>
-            </select>
-            <div class="tiles tiles-tc" data-tiles-for="localTc"></div>
-          </div>
-          <div class="toolbar">
-            <button class="primary" id="btnLocalNew">Nouvelle partie</button>
-            <button id="btnLocalUndo">↶ Annuler</button>
-          </div>
-          <div class="toolbar">
-            <button id="btnLocalFlip">⇅ Retourner</button>
-            <button id="btnLocalPgn">⤓ Export PGN</button>
-            <button id="btnLocalResign" class="danger" hidden>⚐ Abandonner</button>
-          </div>
-        </div>
-      </details>
-      <div class="card">
+      <div class="card game-panel">
         <h2 id="localTitle">Contre l'ordinateur</h2>
-        <div class="status-line" id="localStatus"></div>
-        <button class="primary" id="btnLocalAgain" hidden>Nouvelle partie</button>
-        <button id="btnLocalAnalyse" hidden>Analyser la partie</button>
-        <div class="captures" style="margin-top:10px">
+        <div class="status-line" id="localStatus" role="status"></div>
+        <p class="small" id="localGuestNote" hidden>Tu joues sans compte : rien à remplir.</p>
+        <div class="toolbar">
+          <button class="primary" id="btnLocalAgain" hidden>Nouvelle partie</button>
+          <button id="btnLocalAnalyse" hidden>Analyser la partie</button>
+          <button id="btnLocalUndo" hidden><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg><span id="localUndoLabel">Annuler mon coup</span></button>
+          <button id="btnLocalResign" class="danger" hidden><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></svg>Abandonner</button>
+        </div>
+        <div class="captures">
           <div class="cap-row"><span class="lbl">Blancs</span><span data-cap="w"></span><span class="score" data-score="w"></span></div>
           <div class="cap-row"><span class="lbl">Noirs</span><span data-cap="b"></span><span class="score" data-score="b"></span></div>
         </div>
+        <div class="settings-row">
+          <span id="localSummary"></span>
+          <button type="button" id="btnLocalSettings" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Réglages</button>
+        </div>
       </div>
+      <!-- Réglages repliés (local.js) : à la place du panneau sur grand écran, en feuille du bas sur téléphone. Ils
+           valent pour la prochaine partie ; seul « Lancer une nouvelle partie » remplace celle en cours. -->
+      <dialog class="card game-settings" id="localSettings" aria-labelledby="localSettingsTitle">
+        <div class="settings-head">
+          <h2 id="localSettingsTitle" tabindex="-1" autofocus>Réglages</h2>
+          <button type="button" class="settings-close" id="localSettingsClose" aria-label="Fermer les réglages"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+        <p class="small" id="localSettingsNote"></p>
+        <div class="choice" id="localLevelChoice">
+          <label class="opt" for="localLevel">Niveau</label>
+          <select id="localLevel" class="visually-hidden">
+            <option value="ai-2" data-tile="Débutant" selected>Débutant</option>
+            <option value="ai-3" data-tile="Club">Club</option>
+            <option value="ai-4" data-tile="Maître" data-tile-sub="réfléchit longtemps">Maître (réflexion longue)</option>
+          </select>
+          <div class="tiles tiles-seg" data-tiles-for="localLevel"></div>
+        </div>
+        <div class="choice" id="localColorChoice">
+          <label class="opt" for="localColor">Ta couleur</label>
+          <select id="localColor" class="visually-hidden">
+            <option value="w" data-tile="Blancs" selected>Blancs</option>
+            <option value="b" data-tile="Noirs">Noirs</option>
+            <option value="random" data-tile="Au hasard">Au hasard</option>
+          </select>
+          <div class="tiles tiles-seg" data-tiles-for="localColor"></div>
+        </div>
+        <div class="choice">
+          <label class="opt" for="localTc">Cadence</label>
+          <select id="localTc" class="visually-hidden">
+            <option value="inf" data-tile="∞" data-tile-sub="sans pendule" selected>Sans pendule</option>
+            <option value="180|2" data-tile="3+2" data-tile-sub="blitz">3 min + 2 s</option>
+            <option value="600|0" data-tile="10" data-tile-sub="rapide">10 min</option>
+            <option value="900|10" data-tile="15+10" data-tile-sub="rapide">15 min + 10 s</option>
+          </select>
+          <div class="tiles tiles-tc" data-tiles-for="localTc"></div>
+        </div>
+        <details class="settings-more">
+          <summary>Plus de réglages</summary>
+          <div class="choice" id="localVariantChoice">
+            <label class="opt" for="localVariant">Variante</label>
+            <select id="localVariant" class="visually-hidden">
+              <option value="standard" data-tile="Classique" selected>Échecs classiques</option>
+              <option value="chess960" data-tile="Échecs960">Échecs960 (Fischer)</option>
+            </select>
+            <div class="tiles tiles-seg" data-tiles-for="localVariant"></div>
+            <p class="small">Échecs960 : les pièces de la première rangée sont tirées au sort, de quoi sortir des
+              ouvertures apprises.</p>
+          </div>
+          <div class="toolbar">
+            <button type="button" id="btnLocalFlip"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16"/></svg>Retourner l’échiquier</button>
+            <button type="button" id="btnLocalPgn"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 10l5 5 5-5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>Exporter le PGN</button>
+          </div>
+        </details>
+        <div class="toolbar settings-foot">
+          <button type="button" class="primary" id="btnLocalNew">Lancer une nouvelle partie</button>
+          <button type="button" class="link-btn" id="btnLocalKeep">Continuer celle-ci</button>
+        </div>
+      </dialog>
       <div class="scoresheet">
         <h2>Feuille de partie</h2>
         <div class="movelist" id="localMoves"></div>
@@ -422,17 +438,15 @@
           <div class="files"></div>
         </div>
       </div>
-      <div class="card">
+    </div>
+    <div class="side">
+      <div class="card game-panel">
+        <h2 id="onlineTitle">Partie</h2>
         <div class="status-line" id="onlineStatus"></div>
-        <div class="captures" style="margin-top:8px">
+        <div class="captures">
           <div class="cap-row"><span class="lbl">Blancs</span><span data-cap="w"></span><span class="score" data-score="w"></span></div>
           <div class="cap-row"><span class="lbl">Noirs</span><span data-cap="b"></span><span class="score" data-score="b"></span></div>
         </div>
-      </div>
-    </div>
-    <div class="side">
-      <div class="card">
-        <h2 id="onlineTitle">Partie</h2>
         <div class="toolbar">
           <button id="btnResign" class="danger">⚐ Abandonner</button>
           <button id="btnDraw">½ Proposer nulle</button>
@@ -635,16 +649,17 @@
           <kbd>Espace</kbd> choisit.</p>
         <h3>Contre l'ordinateur ou à deux</h3>
         <p>Dans <strong>Jouer</strong>, choisis <strong>Contre l'ordinateur</strong> ou <strong>À deux, sur cet
-          écran</strong>. À côté de l'échiquier se règlent l'adversaire (deux joueurs, ou l'ordinateur en niveau
-          <em>Débutant</em>, <em>Club</em> ou <em>Maître</em>), ta couleur contre l'ordinateur (<em>Blancs</em>,
-          <em>Noirs</em> ou <em>Au hasard</em> ; avec les Noirs, l'ordinateur joue le premier coup) et la cadence ;
-          changer l'un ou l'autre lance une nouvelle partie.</p>
+          écran</strong> : la partie est prête, joue. La ligne sous le statut dit ce qui est réglé ; le bouton
+          <strong>Réglages</strong> change le niveau de l'ordinateur (<em>Débutant</em>, <em>Club</em> ou
+          <em>Maître</em>), ta couleur (<em>Blancs</em>, <em>Noirs</em> ou <em>Au hasard</em> ; avec les Noirs,
+          l'ordinateur joue le premier coup) et la cadence. Ces choix valent pour la partie suivante : celle en
+          cours continue, jusqu'à ce que tu cliques sur <strong>Lancer une nouvelle partie</strong>.</p>
         <ul>
-          <li><strong>↶ Annuler</strong> reprend le dernier coup ; contre l'ordinateur, sa réponse est retirée avec.</li>
-          <li><strong>⇅ Retourner</strong> tourne l'échiquier.</li>
-          <li><strong>⚐ Abandonner</strong> (contre l'ordinateur seulement, après confirmation) termine la partie perdue,
+          <li><strong>Annuler mon coup</strong> reprend le dernier coup ; contre l'ordinateur, sa réponse est retirée avec.</li>
+          <li><strong>Abandonner</strong> (contre l'ordinateur seulement, après confirmation) termine la partie perdue,
             sans passer par le mat ; elle ne compte pas au classement.</li>
-          <li><strong>⤓ Export PGN</strong> télécharge la partie, lisible par tout logiciel d'échecs.</li>
+          <li>Dans <strong>Réglages</strong>, <strong>Plus de réglages</strong> : la variante Échecs960,
+            <strong>Retourner l'échiquier</strong> et <strong>Exporter le PGN</strong>, lisible par tout logiciel d'échecs.</li>
         </ul>
         <p>La partie est gardée par le serveur : après un rechargement, ou depuis un autre appareil connecté au
           même compte, tu la retrouves là où tu l'avais laissée. Chacune des deux pages reprend sa dernière

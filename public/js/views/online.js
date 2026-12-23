@@ -28,9 +28,10 @@ let replayLoading = null;   // identifiant de la partie dont les positions sont 
 const replaying = () => !!OR && OR.status === 'finished' && !!replayFrames && replayFrames.id === OR.id;
 const shownGame = () => (replaying() ? replayGame(OR, replayFrames.frames, replayPly) : OR);
 
+const onlineIsFlipped = () => !!OR && OR.yourColor === 'b';
 const onlineBoard = ServerBoard($('onlineBoard'), {
   getGame: shownGame,
-  flipped: () => !!OR && OR.yourColor === 'b',
+  flipped: onlineIsFlipped,
   canMove: () => !onlineBusy && isMyTurn(),
   onMove: uci => onlineRequest('move', { uci, ply: OR.moves.length })
 });
@@ -206,7 +207,7 @@ function renderOnline() {
   onlineBoard.render();
   renderServerSide($('view-online'), shown);
   renderServerMoves($('onlineMoves'), shown, replaying() ? n => goReplay(n) : null);
-  renderServerClocks($('onlineClocks'), shown, playerNames(), orReceivedAt);
+  renderServerClocks($('onlineClocks'), shown, playerNames(), orReceivedAt, onlineIsFlipped());
   renderReplayBar();
   renderAnalysis();
   const names = playerNames();
@@ -395,7 +396,7 @@ document.addEventListener('keydown', e => {
    par le serveur. */
 setInterval(async () => {
   if (currentView !== 'online' || !OR || OR.status !== 'playing' || !OR.clock || !OR.clock.running) return;
-  renderServerClocks($('onlineClocks'), OR, playerNames(), orReceivedAt);
+  renderServerClocks($('onlineClocks'), OR, playerNames(), orReceivedAt, onlineIsFlipped());
   // Chrono ascendant (sans cadence) : ni signal de pendule basse, ni chute de drapeau à constater.
   if (OR.clock.countUp) return;
   const left = remainingMs(OR.clock, OR.clock.running, orReceivedAt, Date.now());

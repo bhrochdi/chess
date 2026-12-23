@@ -259,20 +259,68 @@ input, select, textarea { max-width: 100%; }
   border-top: 3px solid var(--result-accent);
   background: radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--result-accent) 14%,transparent),transparent 64%),var(--lc-card);
 }
-.game-settings { border-top: 2px solid var(--lc-accent); }
-.game-settings summary { cursor: pointer; font-weight: 700; padding-block: 12px; }
-.game-settings > .stack { margin-top: 16px; gap: 18px; }
-.before-play .game-settings { order: -1; }
-.before-play .scoresheet:has(.movelist:empty) { display: none; }
-.game-layout .clockbar { align-items: stretch; }
+/* ---------- Partie : l'échiquier entre les deux joueurs, un panneau, des réglages repliés ---------- */
+/* Les deux barres sont dans .clockbar ; chacune se place de son côté de l'échiquier. */
+.game-layout .clockbar { display: contents; }
 .game-layout .clock {
-  display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 8px;
-  min-width: 0; padding: 10px 14px; border-radius: 7px;
-  font: 600 clamp(21px,2.1vw,32px)/1.1 var(--lc-font-mono); font-variant-numeric: tabular-nums;
+  order: -1; display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 4px 12px;
+  border: 1px solid transparent; border-radius: var(--lc-r-xs); background: transparent; text-align: left;
+  font: 600 var(--lc-t-pendule)/1.1 var(--lc-font-mono); font-variant-numeric: tabular-nums;
 }
-.clock .who { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.clock.on-turn { border-inline-start: 4px solid var(--lc-accent); }
-.clock.on-turn .who { font-weight: 700; }
+.game-layout .clockbar:not(.flipped) > [data-clock="w"], .game-layout .clockbar.flipped > [data-clock="b"] { order: 1; }
+.clock::before {
+  content: ""; flex: none; width: 16px; height: 16px; border: 1.5px solid var(--lc-champ); border-radius: 50%;
+  background: var(--lc-plateau-clair);
+}
+.clock[data-clock="b"]::before { background: var(--lc-piece); }
+.clock .who { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.clock.on-turn { border-color: var(--lc-accent); }
+.clock.on-turn .who { font-weight: 700; color: var(--lc-text-strong); }
+.clock.countup { font-size: 15px; font-weight: 500; }
+.clock.countup.running:not(.flag) { background: transparent; border-color: var(--lc-accent); color: var(--lc-text-strong); }
+.game-layout .clock:is(.running,.flag):not(.countup) .who { color: inherit; }
+
+.game-panel { display: flex; flex-direction: column; gap: 12px; }
+.game-panel > * { margin: 0; }
+.game-panel > .toolbar:not(:has(> :not([hidden]))) { display: none; }
+.captures .cap-row:not(:has(svg)), .captures:not(:has(svg)) { display: none; }
+.in-check-text { color: var(--lc-danger); }
+.settings-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding-top: 12px; border-top: 1px solid var(--lc-border); font-size: 15px; line-height: 1.35;
+}
+.settings-row button { flex: none; min-height: var(--lc-zone-tactile); }
+#view-local .scoresheet:has(.movelist:empty) { display: none; }
+
+.game-settings { margin: 0; color: var(--lc-text-body); }
+.game-settings[open] { display: flex; flex-direction: column; gap: 16px; }
+.game-settings > p { margin: 0; }
+.settings-head { display: flex; align-items: center; justify-content: space-between; }
+.settings-head h2 { margin: 0; }
+.settings-close { width: var(--lc-zone-tactile); min-height: var(--lc-zone-tactile); padding: 0; border-color: transparent; color: var(--lc-text-strong); }
+.game-settings .opt { color: var(--lc-text-strong); font-weight: 650; }
+.game-settings .tiles-seg .tile { flex: 1 1 0; }
+.game-settings .tiles-tc { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; }
+.game-settings .tiles-tc .tile { align-items: center; justify-content: center; gap: 4px; padding: 8px 2px; text-align: center; }
+.game-settings .tiles-tc .tile-val { font-size: 19px; }
+.settings-more { border-top: 1px solid var(--lc-border); }
+.settings-more summary { min-height: var(--lc-zone-tactile); align-content: center; color: var(--lc-text-strong); font-weight: 650; cursor: pointer; }
+.settings-more .choice .small { margin: 8px 0 0; }
+.settings-more .toolbar { margin-top: 14px; }
+.settings-foot { align-items: center; justify-content: center; }
+.settings-foot .primary { flex: 1 1 100%; }
+/* Grand écran : les réglages prennent la place du panneau, l'échiquier reste jouable. */
+.game-settings:not(:modal) { position: static; width: auto; max-width: none; }
+.side:has(> .game-settings[open]:not(:modal)) > :not(.game-settings) { display: none; }
+/* Téléphone : une feuille qui monte du bas. Le voile est son ombre portée. */
+.game-settings:modal {
+  width: 100%; max-width: 564px; max-height: calc(100dvh - 56px); margin: auto auto 0; overflow-y: auto;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom,0px));
+  border: 0; border-radius: 14px 14px 0 0; box-shadow: 0 0 0 100vmax var(--lc-voile);
+}
+.game-settings::backdrop { background: none; }
+.game-settings:modal .settings-foot { position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom,0px)); margin: 0 -16px; padding: 12px 16px; background: var(--lc-card); }
+html:has(.game-settings:modal) { overflow: hidden; }
 .movelist { scrollbar-color: var(--lc-border-strong) transparent; overscroll-behavior: contain; }
 .pc .piece-svg { width: 1.14em; height: 1.14em; filter: drop-shadow(0 2px 1px #22132652); }
 .pc { filter: none; }
@@ -281,24 +329,33 @@ input, select, textarea { max-width: 100%; }
 .sq.lastmove { outline: 2px solid var(--lc-coup-trait); outline-offset: -2px; }
 .sq.in-check { outline: 3px solid var(--lc-echec); outline-offset: -3px; }
 
+@media (min-width: 1200px) {
+  .game-layout { --board-side: 540px; }
+  .game-layout .side { width: 400px; }
+}
 @media (max-width: 820px) {
   .game-layout { gap: 16px; }
-  .view:has(.game-layout) { padding-inline: 8px; }
+  .view:has(.game-layout) { padding: 8px 8px 24px; }
   .game-layout .board-frame { grid-template-columns: 14px auto; gap: 3px; }
   .game-layout .board { --cell: min(calc((100vw - 42px)/8),68px); }
   .game-layout .board-col { max-width: 100%; }
   .game-layout .side { width: 100%; max-width: 564px; }
-  .game-layout .clock { padding: 9px 10px; }
-  .before-play .game-layout { flex-direction: column; align-items: center; }
-  .before-play .side { display: contents; }
-  .before-play .side > * { width: min(100%,564px); }
-}
-@media (max-width: 680px) {
-  #cookiePanel:not([hidden]) { display: block; }
-  #cookiePanel p { margin-block: 5px; }
+  .game-layout .board-col { gap: 6px; }
+  .game-layout .clock { padding: 4px 8px; }
+  .game-panel > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* la barre du haut dit déjà « Jouer » */
+  .card.game-panel { gap: 10px; padding: 0 8px; border: 0; background: transparent; }
+  .settings-row { padding-top: 10px; }
+  /* La feuille de partie devient une bande : un coup après l'autre, le dernier en vue. */
+  .game-layout .scoresheet h2 { margin-bottom: 6px; }
+  .game-layout .movelist { display: flex; max-height: none; overflow-x: auto; padding-bottom: 6px; }
+  .game-layout .movelist > * { flex: none; }
+  .game-layout .movelist .num { margin-left: 8px; }
+  .game-layout .movelist .ply { padding: 6px 8px; }
+  .game-layout .movelist .ply:empty { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .board .piece-arrives .pc { animation-duration: 145ms; }
+  .game-settings:modal { animation: sheet-in .22s ease-out; }
   #onlineLoading:not([hidden])::before, .preparing #localStatus::before { animation: club-wait 1.4s ease-in-out infinite alternate; }
   #endOverlay.show .modal::before { animation: club-seal .35s ease-out both; }
   @supports (transition-behavior: allow-discrete) {
@@ -307,6 +364,7 @@ input, select, textarea { max-width: 100%; }
   }
 }
 @keyframes club-wait { to { opacity: .45; transform: rotate(-12deg); } }
+@keyframes sheet-in { from { transform: translateY(40px); opacity: 0; } }
 @keyframes club-seal { from { opacity: 0; transform: translateY(5px) scale(.9); } }
 
 /* Zones de clic d'au moins 44 px sur écran tactile ou étroit : sommaire de l'aide, liens du bas de page. */

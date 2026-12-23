@@ -206,10 +206,10 @@ tiennent dans la fenêtre sans défiler, de 900×700 à 1920×1080.
 (`--cell`) se règle sur `--vh` moins ce qui l'entoure (`--board-chrome`, propre à
 chaque page) et sur la largeur laissée par le panneau (`--board-side`), entre
 36 et 80 px ; le panneau latéral défile en lui-même s'il dépasse. L'accueil
-défile : sa promesse et « Jouer maintenant » tiennent dans le premier écran. La carte de leçon et l'anneau suivent leurs
-propres règles (voir `academie.md`). Sur téléphone, l'Académie et la leçon
-tiennent dans l'écran ; une partie empile l'échiquier et ses réglages, et la
-page défile.
+défile : sa promesse et « Jouer maintenant » tiennent dans le premier écran.
+La carte de leçon et l'anneau suivent leurs propres règles (voir `academie.md`).
+Sur téléphone, l'Académie et la leçon tiennent dans l'écran ; une partie montre
+l'échiquier entier, puis son statut et ses commandes, et la page défile.
 
 Les couleurs des deux thèmes sont dans `css/tokens.css`, une seule liste de
 variables `--lc-*` : fonds ivoire, encre et cobalt le jour ; fonds presque noirs
