@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LeCercle\User;
 
+use LeCercle\Shared\Member;
 use LeCercle\Shared\Role;
 
 /** Compte utilisateur (local, invité ou fournisseur externe). Immuable. */
@@ -189,5 +190,11 @@ final readonly class User
     public function canLogInWithPassword(): bool
     {
         return $this->provider === Provider::Local && $this->passwordHash !== null && $this->passwordHash !== '';
+    }
+
+    /** Ce compte tel que les contrôles d'accès le voient. */
+    public function member(): Member
+    {
+        return new Member($this->id, $this->pseudo, $this->role, $this->suspended, $this->provider === Provider::Guest, $this->needsEmailConfirmation());
     }
 }

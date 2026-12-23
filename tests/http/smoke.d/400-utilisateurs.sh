@@ -39,6 +39,15 @@ api /api/auth.php '{"action":"resendConfirmation"}'
 [[ "$status" == 409 || "$status" == 200 ]] || fail "POST /api/auth.php resendConfirmation : $status au lieu de 409 ou 200 ($body)"
 new_session
 
+# Mot de passe oublié : la réponse ne dit pas si le compte existe. Sans service d'envoi (Docker), 409 pour tous.
+api /api/auth.php "{\"action\":\"requestPasswordReset\",\"identifiant\":\"$user_pseudo\"}"
+known_answer="$status $body"
+[[ "$status" == 200 || "$status" == 409 ]] || fail "POST /api/auth.php requestPasswordReset : $status au lieu de 200 ou 409 ($body)"
+api /api/auth.php '{"action":"requestPasswordReset","identifiant":"personne@example.org"}'
+[[ "$status $body" == "$known_answer" ]] || fail "POST /api/auth.php requestPasswordReset : un compte inconnu se devine ($body)"
+expect_api 422 /api/auth.php '{"action":"resetPassword","token":"000000000000000000000000000000000000000000000000","password":"nouveau-1"}' 'Ce lien ne marche plus'
+expect_api 422 /api/auth.php '{"action":"resetPassword","token":"pas-un-jeton","password":"nouveau-1"}' 'Ce lien ne marche plus'
+
 # Classement Elo, profil public et profil personnel.
 new_session
 register_user

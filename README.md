@@ -62,7 +62,7 @@ Le Cercle est un logiciel libre, sous [licence AGPL-3.0](#licence).
   cours, parties de maîtres commentées et pièges d'ouverture. Aux questions, le
   joueur cherche le coup sur l'échiquier, avec indice et solution ; sa
   progression est enregistrée sur son compte.
-- **Comptes** : inscription, connexion par pseudo ou e-mail, une partie en un
+- **Comptes** : inscription, connexion par pseudo ou e-mail, mot de passe oublié (lien par e-mail), une partie en un
   clic depuis l'accueil, sans compte, menu du compte sous l'avatar (profil et statistiques
   calculées à partir des parties, administration), nombre de joueurs en ligne
   dans la barre.
@@ -135,6 +135,7 @@ docker compose exec db sh /docker-entrypoint-initdb.d/02-test-database.sh
    WampServer n'envoie pas d'e-mail : ajouter `'mail_confirmation' => false` au
    tableau de `config.php` pour que les comptes inscrits soient confirmés d'emblée
    (sinon ils restent « adresse à confirmer », sans messages privés ni tournois).
+   « Mot de passe oublié ? » répond alors que le site n'envoie pas d'e-mail.
    Voir [Utilisateurs](docs/architecture/utilisateurs.md#confirmation-de-ladresse-e-mail).
 3. Dépendances et tables :
    ```

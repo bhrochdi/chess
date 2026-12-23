@@ -8,6 +8,7 @@ use LeCercle\Infra\Http\ActionRouter;
 use LeCercle\Infra\Http\JsonRequest;
 use LeCercle\Infra\Http\JsonResponse;
 use LeCercle\User\AuthService;
+use LeCercle\User\PasswordResetService;
 use LeCercle\User\PresenceService;
 use LeCercle\User\UserAdminService;
 
@@ -18,6 +19,7 @@ final class AuthController
         private readonly AuthService $auth,
         private readonly UserAdminService $admin,
         private readonly PresenceService $presence,
+        private readonly PasswordResetService $passwords,
         private readonly string $clientAddress,
     ) {}
 
@@ -32,6 +34,14 @@ final class AuthController
             ]),
             'confirmEmail' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok($this->auth->confirmEmail($r->string('token'))),
             'resendConfirmation' => fn(): JsonResponse => JsonResponse::ok($this->auth->resendConfirmation()),
+            'requestPasswordReset' => function (JsonRequest $r): JsonResponse {
+                $this->passwords->request($r->string('identifiant'), $this->clientAddress);
+
+                return JsonResponse::ok();
+            },
+            'resetPassword' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok([
+                'user' => $this->passwords->reset($r->string('token'), $r->string('password')),
+            ]),
             'logout' => function (): JsonResponse {
                 $this->auth->logout();
 

@@ -12,9 +12,10 @@
  * sur la même machine que le site : hôte « localhost ».
  *
  * Confirmation des adresses e-mail : active par défaut, les e-mails partent par
- * la fonction mail() de PHP (expéditeur no-reply@<domaine de la requête>). Sur
- * l'adresse de test <domaine>.<compte>.odns.fr, l'expéditeur serait ce nom-là :
- * mettre 'mail_confirmation' => false le temps des essais si besoin.
+ * la fonction mail() de PHP (expéditeur no-reply@le-cercle.space). Leurs liens
+ * mènent à https://le-cercle.space, même depuis l'adresse de test
+ * <domaine>.<compte>.odns.fr : y ajouter 'site_url' => 'https://<adresse de test>'
+ * le temps des essais, ou couper l'envoi avec 'mail_confirmation' => false.
  */
 
 return [

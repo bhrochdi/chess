@@ -5,7 +5,8 @@
 ============================================================ */
 let pseudo = null;
 let currentUser = null;     // compte connecté tel que le serveur le décrit (invité compris)
-let authMode = 'login';     // 'login' | 'register'
+let authMode = 'login';     // 'login' | 'register' | 'forgot' (demander un lien) | 'reset' (lien reçu)
+let resetToken = null;      // jeton du lien « mot de passe oublié » ; oublié si la fenêtre se ferme
 let pendingIntent = null;   // action à reprendre une fois le compte ouvert (intent.js) ; oubliée si la fenêtre se ferme
 
 /* Initiales de l'avatar : la première lettre du pseudo, puis sa première majuscule suivante, ou sa deuxième
@@ -72,7 +73,7 @@ function requireAccount(intent) {
   return requirePseudo(intent);
 }
 
-/* Fenêtre de connexion ou de création de compte : mode vaut 'login' ou 'register'. */
+/* Fenêtre de connexion, de création de compte ou de mot de passe oublié (authMode). */
 function openAuth(mode = 'login', intent = null) {
   pendingIntent = intent;
   setAuthMode(mode);
@@ -82,38 +83,47 @@ function openAuth(mode = 'login', intent = null) {
   setTimeout(() => {
     const active = document.activeElement;
     if ($('authOverlay').classList.contains('show') && !(active && active.tagName === 'INPUT' && $('authOverlay').contains(active))) {
-      $('authPseudo').focus();
+      focusAuth();
     }
   }, 60);
 }
+const focusAuth = () => $(authMode === 'reset' ? 'authPass' : 'authPseudo').focus();
 
 function setAuthMode(m) {
   authMode = m;
-  const register = m === 'register';
+  const register = m === 'register', login = m === 'login', forgot = m === 'forgot', reset = m === 'reset';
   const words = authWords(m, pendingIntent);
   $('authTitle').textContent = words.title;
   $('authReason').hidden = !words.reason;
   $('authReasonText').textContent = words.reason;
-  $('authPass').autocomplete = register ? 'new-password' : 'current-password';
-  $('fEmail').hidden = $('authPseudoHint').hidden = $('authPassHint').hidden = !register;
+  $('authPass').autocomplete = login ? 'current-password' : 'new-password';
+  $('fPseudo').hidden = reset;
+  $('fPass').hidden = forgot;
+  $('fEmail').hidden = $('authPseudoHint').hidden = !register;
+  $('authPassHint').hidden = login;
   $('authPseudoLabel').textContent = register ? 'Pseudo' : 'Pseudo ou e-mail';
-  $('authSubmit').textContent = register ? 'Créer mon compte' : 'Se connecter';
-  $('tabLogin').hidden = !register;
-  $('tabRegister').hidden = register;
+  $('authPassLabel').textContent = reset ? 'Nouveau mot de passe' : 'Mot de passe';
+  $('authSubmit').textContent = register ? 'Créer mon compte' : forgot ? 'Recevoir le lien' : reset ? 'Enregistrer et me connecter' : 'Se connecter';
+  $('tabLogin').hidden = login || reset;
+  $('tabLogin').textContent = forgot ? 'Revenir à la connexion' : 'J’ai déjà un compte';
+  $('tabRegister').hidden = !login;
+  $('authForgot').hidden = register || forgot;
+  $('authForgot').textContent = reset ? 'Demander un autre lien' : 'Mot de passe oublié ?';
   /* Déjà invité, ou action réservée aux inscrits : entrer en invité ne mènerait à rien. */
-  $('authGuest').hidden = !!currentUser || !guestIsEnough(pendingIntent);
+  $('authGuest').hidden = forgot || reset || !!currentUser || !guestIsEnough(pendingIntent);
   $('authMsg').textContent = '';
 }
 /* D'un formulaire à l'autre, le bouton cliqué disparaît : le focus va au premier champ. */
-$('tabLogin').addEventListener('click', () => { setAuthMode('login'); $('authPseudo').focus(); });
-$('tabRegister').addEventListener('click', () => { setAuthMode('register'); $('authPseudo').focus(); });
+for (const [id, mode] of [['tabLogin', 'login'], ['tabRegister', 'register'], ['authForgot', 'forgot']]) {
+  $(id).addEventListener('click', () => { setAuthMode(mode); focusAuth(); });
+}
 $('btnAuth').addEventListener('click', () => openAuth());
 /* Invité connecté : son bouton ouvre la création de compte ; sinon, la connexion. */
 $('profileAuth').addEventListener('click', () => openAuth(currentUser ? 'register' : 'login'));
 $('authClose').addEventListener('click', closeAuth);
 function closeAuth() {
   $('authOverlay').classList.remove('show');
-  pendingIntent = null;
+  pendingIntent = resetToken = null;
 }
 
 function finishLogin(user) {
@@ -137,6 +147,17 @@ async function authSubmitAction() {
   msg.textContent = '';
   const pass = $('authPass').value;
   try {
+    if (authMode === 'forgot') {
+      await api('auth', 'requestPasswordReset', { identifiant: $('authPseudo').value.trim() });
+      /* Le serveur ne dit pas si le compte existe : la phrase non plus. */
+      msg.textContent = 'Si un compte correspond, un lien part à son adresse e-mail. Il sert une fois, pendant une heure. Rien reçu ? Regarde dans les courriers indésirables.';
+      return;
+    }
+    if (authMode === 'reset') {
+      finishLogin((await api('auth', 'resetPassword', { token: resetToken, password: pass })).user);
+      notifyClub('Mot de passe changé. Tes autres appareils sont déconnectés.');
+      return;
+    }
     const r = authMode === 'register'
       ? await api('auth', 'register', { pseudo: $('authPseudo').value.trim(), email: $('authEmail').value.trim(), password: pass })
       : await api('auth', 'login', { identifiant: $('authPseudo').value.trim(), password: pass });
@@ -149,6 +170,14 @@ async function authSubmitAction() {
   }
 }
 $('authForm').addEventListener('submit', e => { e.preventDefault(); authSubmitAction(); });
+
+/* #/mot-de-passe/<jeton>, le lien reçu par e-mail ; sans jeton, la demande de lien. L'adresse est nettoyée aussitôt :
+   ni Retour ni un rechargement ne doivent ramener le jeton. */
+defineRoute('mot-de-passe', ([token]) => {
+  go(DEFAULT_PATH, true);
+  openAuth(token ? 'reset' : 'forgot');
+  resetToken = token || null;
+});
 
 /* -------- Invité : un vrai compte serveur, sans e-mail ni mot de passe -------- */
 $('authGuest').addEventListener('click', async () => {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LeCercle\Tests\Unit\Infra\Mail;
 
 use LeCercle\Infra\Mail\MailConfirmationSender;
+use LeCercle\Infra\Mail\SiteMail;
 use LeCercle\Infra\Pages\SiteUrl;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -18,11 +19,11 @@ final class MailConfirmationSenderTest extends TestCase
 
     private function sender(string $base = 'https://le-cercle.space', bool $ok = true): MailConfirmationSender
     {
-        return new MailConfirmationSender(new SiteUrl($base), function (string $to, string $subject, string $body, string $headers) use ($ok): bool {
+        return new MailConfirmationSender(new SiteMail(new SiteUrl($base), function (string $to, string $subject, string $body, string $headers) use ($ok): bool {
             $this->sent[] = compact('to', 'subject', 'body', 'headers');
 
             return $ok;
-        });
+        }));
     }
 
     public function testTheMessageCarriesTheConfirmationLinkOfTheSite(): void

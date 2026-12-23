@@ -21,6 +21,9 @@ final class InMemoryUserRepository implements UserRepository
     /** @var list<string> */
     private array $forcedIds = [];
 
+    /** @var list<string> comptes dont le mot de passe a changé, donc les sessions fermées */
+    public array $passwordChanges = [];
+
     /** Les prochains appels à nextId() renvoient ces identifiants, dans cet ordre (test de nouvelle tentative). */
     public function forceNextIds(string ...$ids): void
     {
@@ -45,6 +48,14 @@ final class InMemoryUserRepository implements UserRepository
     {
         if (isset($this->byId[$user->id])) {
             $this->byId[$user->id] = $user;
+        }
+    }
+
+    public function changePassword(string $id, string $hash): void
+    {
+        $this->passwordChanges[] = $id;
+        if (isset($this->byId[$id])) {
+            $this->byId[$id] = $this->byId[$id]->withPasswordHash($hash);
         }
     }
 

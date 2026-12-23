@@ -2,7 +2,7 @@
 
 [Architecture](README.md) › Utilisateurs
 
-Trois services, qui n'utilisent que `Shared` et leur propre dossier. Le dépôt
+Des services qui n'utilisent que `Shared` et leur propre dossier. Le dépôt
 PDO est `src/Infra/User/PdoUserRepository.php`, le contrôleur
 `src/Infra/Http/Api/AuthController.php`, branché par `api/auth.php`.
 
@@ -10,6 +10,8 @@ PDO est `src/Infra/User/PdoUserRepository.php`, le contrôleur
   invités, prise du rôle d'administrateur par le premier compte, profil
   public, mise à jour de son propre profil et classement (voir [Classement
   Elo](#classement-elo) et [Profil public](#profil-public)).
+- `PasswordResetService` : lien « mot de passe oublié » et nouveau mot de passe (voir [Mot de passe
+  oublié](#mot-de-passe-oublié)).
 - `UserAdminService` : liste des comptes et opérations d'administration.
 - `PresenceService` : battement de présence et liste des joueurs en ligne.
 - `RatingService` : mise à jour du classement Elo des deux comptes à la fin
@@ -17,9 +19,11 @@ PDO est `src/Infra/User/PdoUserRepository.php`, le contrôleur
 
 Ports : `UserRepository` (implémenté par `PdoUserRepository`),
 `PasswordHasher` (`password_hash` / `password_verify`, dans `Infra`),
-`EmailTokens` (`PdoEmailTokens`) et `ConfirmationMailer`
-(`Infra\Mail\MailConfirmationSender`) : voir [Confirmation de l'adresse
-e-mail](#confirmation-de-ladresse-e-mail).
+`EmailTokens` (`PdoEmailTokens`, une table par usage), `ConfirmationMailer` et
+`PasswordResetMailer` (`Infra\Mail\MailConfirmationSender` et
+`MailPasswordResetSender`, qui envoient par `Infra\Mail\SiteMail`) : voir
+[Confirmation de l'adresse e-mail](#confirmation-de-ladresse-e-mail) et [Mot de
+passe oublié](#mot-de-passe-oublié).
 `UserFields` porte les règles des champs : pseudo de 2 à 16 caractères
 (lettres, chiffres, `-`, `_`), e-mail valide, mot de passe de 6 à 72 octets
 (bcrypt ignore les octets suivants).
@@ -30,6 +34,7 @@ La migration `400-presence.sql` ajoute `users.last_seen_at`.
 `users.email_confirmed_at` et la table `email_confirmations`.
 `703-classement-elo.sql` ajoute `users.rating` (1200 par défaut, indexé).
 `706-historique-elo.sql` ajoute la table `rating_history` (voir [Courbe Elo](#courbe-elo)).
+`710-mot-de-passe-oublie.sql` ajoute la table `password_resets`.
 `704-profil-public.sql` ajoute `users.bio` (160 caractères maximum) et
 `users.avatar_url` (255 caractères maximum), tous deux facultatifs.
 
@@ -44,6 +49,8 @@ suivent le [tableau des contrats communs](infrastructure.md#contrats-communs-des
 | `confirmEmail` | `token` | tous, sans session | `{ confirmed: true }` ; 422 « Lien de confirmation invalide ou expiré. » |
 | `resendConfirmation` | | compte inscrit | `{ sent }` ; 409 si l'adresse est déjà confirmée, 429 après 3 envois dans l'heure |
 | `login` | `identifiant` (pseudo ou e-mail), `password` | visiteur | `{ user }` ; 429 après trop d'échecs (voir plus bas) |
+| `requestPasswordReset` | `identifiant` (pseudo ou e-mail) | tous, sans session | `{}`, que le compte existe ou non ; 409 si le site n'envoie pas d'e-mail, 429 après 10 demandes dans l'heure depuis une adresse |
+| `resetPassword` | `token`, `password` | tous, sans session | `{ user }`, connecté ; 422 si le lien est inconnu, déjà servi ou échu, 403 si le compte est suspendu |
 | `logout` | | tous | `{}` |
 | `me` | | tous | `{ user }`, `null` sans session |
 | `guest` | `pseudo?` | visiteur | `{ user }` : compte invité ; 429 après trop de créations (voir plus bas) |
@@ -122,6 +129,30 @@ Côté navigateur, un bandeau sous la barre du haut l'annonce tant que
 `emailPending` est vrai, avec « Renvoyer l'e-mail ». Au démarrage, `main.js`
 transmet le paramètre `confirmer` de l'adresse à `confirmEmail`, puis l'efface
 de la barre d'adresse (`history.replaceState`).
+
+## Mot de passe oublié
+
+Dans la fenêtre de connexion, « Mot de passe oublié ? » demande un pseudo ou une adresse, et un e-mail part avec un
+lien valable une heure : `https://le-cercle.space/#/mot-de-passe/<jeton>`. Ce lien ouvre la fenêtre « Choisis un nouveau
+mot de passe. » ; le mot de passe enregistré, le navigateur est connecté. `#/mot-de-passe`, sans jeton, ouvre la demande.
+
+- **Même réponse pour tous** : compte inconnu, invité, compte suspendu, limite par compte atteinte ou envoi refusé
+  répondent `{}`, comme un envoi réussi. Un envoi refusé s'inscrit au journal d'erreurs de PHP, sans l'adresse. Le temps
+  de réponse n'est pas masqué : l'inscription dit déjà si une adresse est prise.
+- **Limites** : 10 demandes par heure et par adresse du client (429), 3 e-mails par heure et par compte (sans le dire).
+  Une adresse bloquée par l'administration ne demande rien.
+- **Jeton** : comme celui de la confirmation (192 bits, empreinte SHA-256 seule en base, usage unique), dans sa propre
+  table, `password_resets` : un lien de confirmation ne change pas un mot de passe. Un nouveau lien annule le précédent.
+  Un mot de passe refusé (trop court) ne dépense pas le lien.
+- Le jeton est dans le **fragment** de l'adresse, que le navigateur n'envoie à personne : il ne figure dans aucun journal
+  d'accès. La page l'efface de la barre d'adresse dès qu'elle l'a lu.
+- **Le changement ferme toutes les sessions** du compte (`UserRepository::changePassword` augmente `session_version`),
+  confirme l'adresse si elle attendait encore, et lève le blocage des connexions ratées.
+- **Base des liens** : le `Host` de la requête est choisi par le client ; un lien bâti dessus mènerait, jeton compris, à
+  un autre site. `SiteUrl::forMail()` retient donc `SITE_URL` (environnement) ou `'site_url'` (`api/config.php`), sinon
+  `https://le-cercle.space` ; seul un poste de développement (`localhost`, `*.localhost`, `127.0.0.1`) garde son adresse.
+  La confirmation d'adresse suit la même règle.
+- `MAIL_CONFIRMATION=off` vaut aussi ici : sans service d'envoi, la demande répond 409 et renvoie vers la page Contact.
 
 ## Invités
 

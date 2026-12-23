@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LeCercle\Tests\Integration\Infra\User;
 
 use LeCercle\Infra\Db\PdoFactory;
+use LeCercle\Infra\Session\SessionVersions;
 use LeCercle\Infra\User\PdoMembers;
 use LeCercle\Infra\User\PdoUserRepository;
 use LeCercle\Shared\ConflictException;
@@ -75,6 +76,19 @@ final class PdoUserRepositoryTest extends DatabaseTestCase
         self::assertNotNull($after);
         self::assertSame('2026-12-10 12:34:56.789', $after->emailConfirmedAt?->format('Y-m-d H:i:s.v'));
         self::assertFalse($after->needsEmailConfirmation());
+    }
+
+    public function testChangingThePasswordClosesEverySession(): void
+    {
+        $repo = $this->repo();
+        $repo->add($this->alice());
+        $versions = new SessionVersions(self::pdo());
+        $before = $versions->current('u000000000001');
+
+        $repo->changePassword('u000000000001', 'nouvelle-empreinte');
+
+        self::assertSame('nouvelle-empreinte', $repo->find('u000000000001')?->passwordHash);
+        self::assertSame((int) $before + 1, $versions->current('u000000000001'));
     }
 
     public function testRoundTrip(): void

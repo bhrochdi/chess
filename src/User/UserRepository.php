@@ -15,6 +15,9 @@ interface UserRepository
     /** Enregistre pseudo, e-mail, rôle, empreinte, suspension et confirmation de l'adresse. */
     public function save(User $user): void;
 
+    /** Nouvelle empreinte de mot de passe ; toutes les sessions ouvertes du compte cessent d'être valables. */
+    public function changePassword(string $id, string $hash): void;
+
     public function find(string $id): ?User;
 
     /** @param string $identifier pseudo ou e-mail, en minuscules */

@@ -24,8 +24,15 @@ const INTENTS = {
   guestAnalysis: { needs: 'member', text: 'Ton compte analysera tes prochaines parties. Celle que tu viens de jouer reste au compte invité.' }
 };
 
-/* Textes de la fenêtre. mode : 'login' ou 'register' ; intent peut être nul (bouton « Connexion »). */
+/* Mot de passe oublié : demander le lien, puis choisir le nouveau mot de passe avec celui reçu par e-mail. */
+const PASSWORD_WORDS = {
+  forgot: { title: 'Mot de passe oublié ?', reason: 'Écris ton pseudo ou ton adresse : un lien t’arrive par e-mail pour en choisir un nouveau.' },
+  reset: { title: 'Choisis un nouveau mot de passe.', reason: 'Il te connecte ici et déconnecte tes autres appareils.' }
+};
+
+/* Textes de la fenêtre. mode : 'login', 'register', 'forgot' ou 'reset' ; intent peut être nul (bouton « Connexion »). */
 function authWords(mode, intent) {
+  if (PASSWORD_WORDS[mode]) return PASSWORD_WORDS[mode];
   const known = intent && INTENTS[intent.kind];
   const title = mode === 'login' ? 'Bon retour au Cercle.' : (known && known.title) || 'Ton compte, gratuit.';
   if (!known) return { title, reason: '' };

@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace LeCercle\Tests\Support;
 
 use LeCercle\User\ConfirmationMailer;
+use LeCercle\User\PasswordResetMailer;
 
-/** Double de test : garde les messages « envoyés » ; $deliver à faux simule un service d'envoi qui refuse. */
-final class RecordingConfirmationMailer implements ConfirmationMailer
+/** Double de test (confirmation et mot de passe oublié) : garde les messages « envoyés » ; $deliver à faux simule un service d'envoi qui refuse. */
+final class RecordingConfirmationMailer implements ConfirmationMailer, PasswordResetMailer
 {
     /** @var list<array{to: string, pseudo: string, token: string}> */
     public array $sent = [];

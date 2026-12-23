@@ -442,6 +442,11 @@ async function http() {
 
   S('invité');
   await page.click('#btnAuth');
+  await page.click('#authForgot');
+  await waitText('#authTitle', 'Mot de passe oublié ?');
+  if (await page.isVisible('#authPass')) throw new Error('demander un lien ne demande pas de mot de passe');
+  await page.click('#tabLogin');
+  await waitText('#authTitle', 'Bon retour au Cercle.');
   await page.fill('#authPseudo', '');
   await page.click('#authGuest');
   await waitText('#profileLine', 'Invite_');

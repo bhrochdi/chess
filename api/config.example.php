@@ -21,6 +21,8 @@ return [
     // WampServer n'a pas de service d'envoi d'e-mail : sans cette ligne, un compte inscrit reste
     // « adresse à confirmer » (ni messages privés, ni tournois). En production, l'omettre.
     'mail_confirmation' => false,
+    // Adresse du site dans les liens des e-mails, si ce n'est ni https://le-cercle.space ni un poste local :
+    // 'site_url' => 'https://club.exemple.fr',
 ];
 
 /*

@@ -9,7 +9,6 @@ use LeCercle\Shared\Clock;
 use LeCercle\Shared\ConflictException;
 use LeCercle\Shared\ForbiddenException;
 use LeCercle\Shared\LoginPolicy;
-use LeCercle\Shared\Member;
 use LeCercle\Shared\Millis;
 use LeCercle\Shared\NotFoundException;
 use LeCercle\Shared\Role;
@@ -103,7 +102,7 @@ final class AuthService
             $this->sendConfirmation($user);
         }
 
-        return $this->views->user($user, self::member($user));
+        return $this->views->user($user, $user->member());
     }
 
     /**
@@ -168,7 +167,7 @@ final class AuthService
         $user = $this->users->findByLogin($identifier);
         // Un compte existant est compté par son id : passer du pseudo à l'e-mail ne remet pas le compteur à zéro.
         // Clés hachées : la table des tentatives ne garde ni identifiant ni adresse en clair.
-        $limits = ['id:' . hash('sha256', $user === null ? $identifier : $user->id) => self::MAX_PER_IDENTIFIER];
+        $limits = [LoginPolicy::accountKey($user === null ? $identifier : $user->id) => self::MAX_PER_IDENTIFIER];
         if ($address !== '') {
             $limits[LoginPolicy::addressKey($address)] = LoginPolicy::MAX_PER_ADDRESS;
         }
@@ -202,7 +201,7 @@ final class AuthService
         }
         $this->session->logIn($user->id);
 
-        return $this->views->user($user, self::member($user));
+        return $this->views->user($user, $user->member());
     }
 
     /**
@@ -245,7 +244,7 @@ final class AuthService
         });
         $this->session->logIn($user->id);
 
-        return $this->views->user($user, self::member($user));
+        return $this->views->user($user, $user->member());
     }
 
     /**
@@ -273,7 +272,7 @@ final class AuthService
 
         $this->session->logIn($user->id);
 
-        return $this->views->user($user, self::member($user));
+        return $this->views->user($user, $user->member());
     }
 
     public function logout(): void
@@ -389,10 +388,5 @@ final class AuthService
         if (!$this->throttle->allow($kind . ':' . $address, $max, self::ACCOUNTS_WINDOW_MS, Millis::of($this->clock->now()))) {
             throw new TooManyRequestsException($message);
         }
-    }
-
-    private static function member(User $user): Member
-    {
-        return new Member($user->id, $user->pseudo, $user->role, $user->suspended, $user->provider === Provider::Guest, $user->needsEmailConfirmation());
     }
 }

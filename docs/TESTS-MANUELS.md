@@ -56,6 +56,12 @@ tel quel. Aucune réponse 500.
    - Attendu : « Trop de tentatives de connexion. Réessaie dans quelques
      minutes. » (HTTP 429), même avec le bon mot de passe.
    - Attendu : 15 minutes plus tard, la connexion réussit.
+   - **Connexion** → **Mot de passe oublié ?**, avec le pseudo de Bob puis avec un
+     pseudo inconnu : la même phrase dans les deux cas. Sans service d'envoi
+     (WampServer), « Ce site n'envoie pas d'e-mail. » dans les deux cas.
+   - Avec un service d'envoi, ouvrir le lien reçu : « Choisis un nouveau mot de
+     passe. », puis Bob est connecté, et ses autres navigateurs ne le sont plus. Le
+     même lien, rouvert : « Ce lien ne marche plus ».
 9. Fenêtre privée : **Jouer maintenant**, sur l'accueil ; puis, dans une autre
    fenêtre privée, **Connexion** → **Continuer sans compte** sans pseudo.
    - Attendu : la première ouvre aussitôt une partie contre l'ordinateur (débutant,

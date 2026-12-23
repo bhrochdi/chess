@@ -94,13 +94,26 @@ final class Infrastructure
         if (\is_string($env) && $env !== '') {
             return !\in_array(strtolower($env), ['off', '0', 'false', 'no'], true);
         }
-        if ($this->configFile !== null && is_file($this->configFile)) {
-            $data = require $this->configFile;
 
-            return !(\is_array($data) && ($data['mail_confirmation'] ?? true) === false);
-        }
+        return ($this->configured('mail_confirmation') ?? true) !== false;
+    }
 
-        return true;
+    /**
+     * Adresse du site pour les liens des e-mails, quand ce n'est pas https://le-cercle.space : SITE_URL dans
+     * l'environnement ou « 'site_url' => 'https://…' » dans api/config.php ; null sinon (voir SiteUrl::forMail()).
+     */
+    public function siteUrl(): ?string
+    {
+        $url = getenv('SITE_URL') ?: $this->configured('site_url');
+
+        return \is_string($url) ? $url : null;
+    }
+
+    private function configured(string $key): mixed
+    {
+        $data = $this->configFile !== null && is_file($this->configFile) ? require $this->configFile : null;
+
+        return \is_array($data) ? $data[$key] ?? null : null;
     }
 
     public function clock(): Clock
