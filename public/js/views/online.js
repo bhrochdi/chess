@@ -220,7 +220,8 @@ function renderOnline() {
     setTitle(OR.status === 'open' ? 'Défi en attente' : names.w + ' contre ' + names.b);
   }
   if (OR.status === 'open') {
-    st.innerHTML = 'En attente d’un adversaire… <span class="small">Partage le défi via le salon !</span>';
+    st.innerHTML = isPlayer ? 'En attente d’un adversaire… <span class="small">Partage le défi via le salon !</span>'
+      : '<strong>' + esc(challengerName()) + '</strong> t’attend. La partie commence dès que tu relèves le défi.';
   } else if (OR.status === 'finished') {
     const t = endText(OR);
     st.innerHTML = '<strong>' + esc(t.title) + '.</strong> ' + esc(t.detail) + ' (' + esc(OR.result || '') + ')';
@@ -241,13 +242,27 @@ function renderOnline() {
   /* Défi en attente : son auteur peut le retirer ; abandon et nulle n'ont pas de sens avant le premier joueur adverse. */
   const waiting = OR.status === 'open' && isPlayer;
   renderOnlineShare(waiting);
+  $('onlineJoin').hidden = OR.status !== 'open' || isPlayer;
+  $('btnOnlineJoinAuth').hidden = !!currentUser;
   $('btnCancelChallenge').hidden = !waiting;
-  $('btnResign').hidden = waiting;
-  $('btnDraw').hidden = waiting;
+  $('btnResign').hidden = $('btnDraw').hidden = OR.status === 'open';
   renderRematch(isPlayer);
   $('btnResign').disabled = !isPlayer || OR.status !== 'playing';
   $('btnDraw').disabled = !isPlayer || OR.status !== 'playing' || OR.drawOffer === OR.yourColor;
 }
+
+/* Défi ouvert par un lien : un visiteur le relève en un clic, en invité, ou se connecte d'abord. */
+const challengerName = () => (OR.white || OR.black).pseudo;
+$('btnOnlineJoin').addEventListener('click', async () => {
+  if (!OR || OR.status !== 'open') return;
+  const id = OR.id, peer = challengerName();
+  if (await ensurePlayer()) joinGame(id, peer);
+});
+$('btnOnlineJoinAuth').addEventListener('click', () => {
+  if (!OR || OR.status !== 'open') return;
+  const id = OR.id, peer = challengerName();
+  requirePseudo({ kind: 'join', name: peer, run: () => joinGame(id, peer) });
+});
 
 /* Revanche : proposée par un joueur d'une partie terminée, acceptée par l'autre depuis la même page. */
 function renderRematch(isPlayer) {
@@ -296,6 +311,8 @@ function renderReplayBar() {
 const ANALYSIS_LOADING_ERROR = 'Analyse indisponible pour le moment.';
 let analysisState = null;   // { id, data (null tant qu'elle n'est pas faite), loading, error }
 
+let analysisAsked = null;   // partie dont l'analyse, demandée avant la connexion, part dès que la page est relue
+
 const analysisOf = id => (analysisState && analysisState.id === id ? analysisState.data : null);
 function resetAnalysis() { analysisState = null; }
 
@@ -309,15 +326,21 @@ function renderAnalysis() {
     analysisState = { id: OR.id, data: null, loading: false, error: '', fetched: false };
   }
   const st = analysisState;
-  if (!st.fetched) { st.fetched = true; loadAnalysis(OR.id); }
+  if (!st.fetched) {
+    st.fetched = true;
+    const asked = analysisAsked === OR.id;
+    analysisAsked = null;
+    if (asked) { runAnalysis(); return; }
+    loadAnalysis(OR.id);
+  }
   const tooLong = OR.moves.length > ANALYSIS_MAX_PLIES;
-  const canRun = !st.data && !tooLong && isRegistered();
+  const canRun = !st.data && !tooLong;
   $('btnAnalyse').hidden = !canRun;
   $('btnAnalyse').disabled = st.loading;
   $('btnAnalyse').textContent = st.loading ? 'Analyse en cours…' : 'Analyser la partie';
   $('analysisHint').textContent = st.error || (st.data ? ''
     : tooLong ? 'Partie trop longue pour l’analyse (' + ANALYSIS_MAX_PLIES + ' demi-coups au plus).'
-    : !isRegistered() ? 'Crée un compte ou connecte-toi pour demander l’analyse de cette partie.'
+    : !isRegistered() ? 'L’ordinateur note chaque coup et signale les imprécisions, erreurs et gaffes. Il faut un compte, gratuit.'
     : 'L’ordinateur note chaque coup et signale les imprécisions, erreurs et gaffes.');
   $('analysisResult').hidden = !st.data;
   if (!st.data) return;
@@ -355,6 +378,8 @@ async function runAnalysis() {
   const st = analysisState;
   if (!OR || !st || st.loading) return;
   const page = onlinePage, id = OR.id;
+  if (!requireAccount(OR.mode === 'online' ? { kind: 'analysis', run: () => { analysisAsked = id; } }
+    : { kind: 'guestAnalysis', run: () => go(DEFAULT_PATH) })) return;
   st.loading = true; st.error = '';
   renderOnline();
   try {
@@ -455,9 +480,9 @@ $('gameChatSend').addEventListener('click', sendGameChat);
 $('gameChatInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendGameChat(); });
 async function sendGameChat() {
   const page = onlinePage;
-  if (!requirePseudo() || !stillOpen(page)) return;
   const v = $('gameChatInput').value.trim();
-  if (!v) return;
+  if (!v || !stillOpen(page)) return;
+  if (!requirePseudo({ kind: 'comment', run: () => { $('gameChatInput').value = v; sendGameChat(); } })) return;
   $('gameChatInput').value = '';
   /* Commentaire refusé : le texte revient dans le champ. */
   try {

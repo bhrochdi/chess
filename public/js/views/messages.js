@@ -72,7 +72,7 @@ setInterval(() => { if (!document.hidden && currentUser) refreshThreads(); }, 80
 /* Ouvre la conversation avec peerPseudo ; si ce joueur n'existe pas, l'adresse revient à la conversation
    précédente. */
 async function openThread(peerPseudo) {
-  if (!requirePseudo()) return;
+  if (!requirePseudo({ kind: 'message', name: peerPseudo })) return;   // l'adresse, relue, rouvre la conversation
   try { dmPeer = (await api('direct-messages', 'open', { pseudo: peerPseudo })).peer; }
   catch (e) {
     notifyClub(e.message);
@@ -114,7 +114,7 @@ $('dmNewBtn').addEventListener('click', () => {
 $('dmSend').addEventListener('click', sendDm);
 $('dmInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendDm(); });
 async function sendDm() {
-  if (!requirePseudo() || !dmPeer) return;
+  if (!dmPeer || !requirePseudo({ kind: 'message', name: dmPeer.pseudo })) return;
   const v = $('dmInput').value.trim();
   if (!v) return;
   $('dmInput').value = '';

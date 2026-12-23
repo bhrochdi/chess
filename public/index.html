@@ -213,6 +213,7 @@
         </div>
         <p class="small" id="puzzleStreak"></p>
         <p class="small" id="puzzleSignup" hidden>Crée un compte pour garder ta série de jours résolus.</p>
+        <button class="primary" id="puzzleKeep" hidden>Garder ma série</button>
       </div>
     </div>
   </div>
@@ -443,6 +444,11 @@
       <div class="card game-panel">
         <h2 id="onlineTitle">Partie</h2>
         <div class="status-line" id="onlineStatus"></div>
+        <!-- Défi ouvert par un lien d'invitation : le rejoindre, avec ou sans compte -->
+        <div class="toolbar" id="onlineJoin" hidden>
+          <button id="btnOnlineJoin" class="primary">Relever le défi</button>
+          <button id="btnOnlineJoinAuth" class="link-btn">J’ai déjà un compte</button>
+        </div>
         <div class="captures">
           <div class="cap-row"><span class="lbl">Blancs</span><span data-cap="w"></span><span class="score" data-score="w"></span></div>
           <div class="cap-row"><span class="lbl">Noirs</span><span data-cap="b"></span><span class="score" data-score="b"></span></div>
@@ -612,11 +618,13 @@
         <h3>Deux façons d'entrer</h3>
         <ul>
           <li><strong>Invité</strong> : « Jouer maintenant », sur l'accueil. Un clic lance une partie contre
-            l'ordinateur ; tu peux aussi discuter et écrire en privé, sous un nom du type <code>Invite_3fa9c2d1</code>. Pour choisir ce nom : bouton
-            <strong>Connexion</strong>, en haut à droite, puis « Continuer en invité ».</li>
+            l'ordinateur ; tu peux aussi relever un défi et discuter dans les salons, sous un nom du type
+            <code>Invite_3fa9c2d1</code>. Pour choisir ce nom : bouton <strong>Connexion</strong>, en haut à droite,
+            écris-le dans le premier champ, puis « Continuer sans compte ».</li>
           <li><strong>Compte inscrit</strong> : un pseudo (2 à 16 caractères : lettres, chiffres, - et _), une
-            adresse e-mail et un mot de passe de 6 caractères au moins. Il ouvre les tournois et garde le bilan de
-            tes parties en ligne. Tu te connectes ensuite avec ton pseudo ou ton e-mail.</li>
+            adresse e-mail et un mot de passe de 6 caractères au moins. Il ouvre les tournois et les messages privés,
+            et garde le bilan de tes parties en ligne. Si une action demandait un compte (relever un défi, garder ta
+            série, ouvrir une leçon…), elle reprend dès que tu es dans ton compte. Tu te connectes ensuite avec ton pseudo ou ton e-mail.</li>
         </ul>
         <p class="help-note">Un invité qui se déconnecte ne peut plus retrouver son compte. Pour garder tes parties
           d'une visite à l'autre, crée un compte inscrit.</p>
@@ -809,9 +817,10 @@
         <p class="small" id="faqEmpty" role="status" hidden>Aucune question ne correspond. Essaie un autre mot.</p>
         <div class="faq" id="faqList">
           <details class="faq-item"><summary>Faut-il un compte pour jouer ?</summary><div class="faq-a">
-            <p>Non : « Continuer en invité » suffit pour jouer, discuter et écrire en privé. Sans être connecté, tu
-              peux déjà regarder les parties en cours et lire les salons. Le compte inscrit ajoute les tournois et
-              un bilan durable de tes parties.</p></div></details>
+            <p>Non : « Jouer maintenant » lance une partie tout de suite, et « Continuer sans compte » suffit pour
+              relever un défi ou discuter dans les salons. Sans être connecté, tu peux déjà regarder les parties en
+              cours et lire les salons. Le compte inscrit ajoute les messages privés, les tournois, l'Académie, la
+              série du problème du jour et un bilan durable de tes parties.</p></div></details>
           <details class="faq-item"><summary>J'ai joué en invité : puis-je garder mes parties en créant un compte ?</summary><div class="faq-a">
             <p>Non. L'inscription crée un nouveau compte ; les parties jouées en invité restent attachées à
               l'invité. Et un invité qui se déconnecte ne peut plus revenir sur son compte.</p></div></details>
@@ -1208,24 +1217,32 @@
 </div>
 
 <div class="overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-  <div class="modal" style="width:430px; text-align:left">
+  <div class="modal auth-modal">
     <button class="modal-close" id="authClose" aria-label="Fermer">✕</button>
-    <h3 id="authTitle">Bienvenue au Cercle</h3>
+    <h3 id="authTitle">Bon retour au Cercle.</h3>
+    <!-- Pourquoi un compte, et ce qui reprend ensuite (js/core/intent.js) -->
+    <p class="auth-reason" id="authReason" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span id="authReasonText"></span></p>
 
-    <div id="authForm">
-      <div class="auth-tabs">
-        <button id="tabLogin" class="active">Connexion</button>
-        <button id="tabRegister">Créer un compte</button>
-      </div>
+    <!-- Un vrai formulaire : Entrée l'envoie, les gestionnaires de mots de passe le reconnaissent. Les erreurs
+         viennent du serveur (novalidate). -->
+    <form id="authForm" novalidate>
       <div class="fields">
-        <div id="fEmail" style="display:none"><label class="opt" for="authEmail">Adresse e-mail</label><input type="email" id="authEmail" maxlength="60" autocomplete="email" placeholder="toi@exemple.com"></div>
-        <div><label class="opt" for="authPseudo" id="authPseudoLabel">Pseudo ou e-mail</label><input type="text" id="authPseudo" maxlength="60" autocomplete="username" placeholder="ex. CavalierNoir"></div>
-        <div><label class="opt" for="authPass">Mot de passe</label><input type="password" id="authPass" maxlength="64" placeholder="6 caractères minimum"></div>
+        <div><label for="authPseudo" id="authPseudoLabel">Pseudo ou e-mail</label><input type="text" id="authPseudo" maxlength="60" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex. CavalierNoir" aria-describedby="authPseudoHint">
+          <p class="field-hint" id="authPseudoHint" hidden>2 à 16 lettres, chiffres, - ou _. Visible des autres joueurs.</p></div>
+        <div id="fEmail" hidden><label for="authEmail">Adresse e-mail</label><input type="email" id="authEmail" maxlength="60" autocomplete="email" placeholder="toi@exemple.com" aria-describedby="authEmailHint">
+          <p class="field-hint" id="authEmailHint">Un lien de confirmation y part ; il ouvre les tournois et les messages privés.</p></div>
+        <div><label for="authPass">Mot de passe</label><input type="password" id="authPass" maxlength="64" autocomplete="current-password" aria-describedby="authPassHint">
+          <p class="field-hint" id="authPassHint" hidden>6 caractères au moins.</p></div>
       </div>
       <p class="small" id="authMsg" role="status"></p>
-      <button class="primary" id="authSubmit" style="width:100%">Se connecter</button>
-      <button id="authGuest" style="width:100%; margin-top:8px">Continuer en invité</button>
-    </div>
+      <button type="submit" class="primary" id="authSubmit">Se connecter</button>
+      <div class="auth-alt">
+        <button type="button" class="link-btn" id="tabRegister">Créer un compte</button>
+        <button type="button" class="link-btn" id="tabLogin" hidden>J’ai déjà un compte</button>
+        <button type="button" class="link-btn" id="authGuest">Continuer sans compte</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -1270,6 +1287,7 @@
 <script src="js/views/local.js"></script>
 
 <!-- Noyau partagé -->
+<script src="js/core/intent.js"></script>
 <script src="js/core/auth.js"></script>
 <script src="js/core/presence.js"></script>
 

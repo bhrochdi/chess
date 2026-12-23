@@ -71,9 +71,8 @@ $('salonRoomSel').addEventListener('change', e => {
 $('salonSend').addEventListener('click', sendSalon);
 $('salonInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendSalon(); });
 async function sendSalon() {
-  if (!requirePseudo()) return;
   const v = $('salonInput').value.trim();
-  if (!v) return;
+  if (!v || !requirePseudo({ kind: 'chat', run: sendSalon })) return;
   $('salonInput').value = '';
   /* Message refusé (envoi trop rapide, salon archivé…) : le texte revient dans le champ. */
   try { await api('rooms', 'send', { roomId: salonRoomId, text: v }); } catch (e) { if (!$('salonInput').value) $('salonInput').value = v; notifyClub(e.message); }

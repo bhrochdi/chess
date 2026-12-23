@@ -42,4 +42,5 @@ limite de débit n'est posée, un visiteur n'ayant pas d'identité à limiter.
 `puzzle_solves(user_id, day, solved_at)` (migration `707-probleme-du-jour.sql` et sa jumelle SQLite, supprimée avec le
 compte) garde un jour par compte inscrit. `Streak::of` calcule la série courante (jours consécutifs jusqu'à aujourd'hui,
 ou jusqu'à hier tant qu'aujourd'hui n'est pas joué) et la meilleure sur les 400 derniers jours. Un invité, un visiteur
-ou un compte suspendu peut résoudre mais n'enregistre rien.
+ou un compte suspendu peut résoudre mais n'enregistre rien. Problème résolu sans compte, « Garder ma série » ouvre la
+création de compte, puis renvoie les mêmes coups à `attempt` : le serveur les juge de nouveau et compte le jour.

@@ -169,7 +169,7 @@ function openGameItem(g, mine) {
   if (!mine) {
     b.className = 'primary';
     b.textContent = 'Rejoindre';
-    b.addEventListener('click', () => joinGame(g.id));
+    b.addEventListener('click', () => joinGame(g.id, creator));
     item.appendChild(b);
     return item;
   }
@@ -188,17 +188,21 @@ function openGameItem(g, mine) {
 }
 
 /* -------- Création / rejoindre -------- */
-$('btnCreateGame').addEventListener('click', async () => {
-  if (!requirePseudo()) return;
+$('btnCreateGame').addEventListener('click', () => {
   const tcv = $('newTc').value;
   const tc = tcv === 'inf' ? null : { base: +tcv.split('|')[0], inc: +tcv.split('|')[1] };
+  createChallenge({ mode: 'online', tc, color: $('newColor').value, variant: $('newVariant').value });
+});
+async function createChallenge(settings) {
+  if (!requirePseudo({ kind: 'create', run: () => createChallenge(settings) })) return;
   try {
-    const { game } = await api('games', 'create', { mode: 'online', tc, color: $('newColor').value, variant: $('newVariant').value });
+    const { game } = await api('games', 'create', settings);
     enterOnlineGame(game.id);
   } catch (e) { notifyClub(e.message); }
-});
-async function joinGame(id) {
-  if (!requirePseudo()) return;
+}
+/* peer : l'auteur du défi, nommé par la fenêtre de connexion si elle s'ouvre. */
+async function joinGame(id, peer) {
+  if (!requirePseudo({ kind: 'join', name: peer, run: () => joinGame(id, peer) })) return;
   try {
     await api('games', 'join', { id });
     enterOnlineGame(id);

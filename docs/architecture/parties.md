@@ -220,7 +220,8 @@ Une partie terminée peut être analysée : l'ordinateur juge chaque coup. Le ca
 donc **à la demande**, **une seule fois par partie** et **limité** :
 
 - seule une partie terminée de 1 à 80 demi-coups s'analyse (409 sinon) ;
-- lancer le calcul demande un compte actif ; **6 calculs par compte en 10 minutes** (429 au-delà). Relire une analyse déjà
+- lancer le calcul demande un compte actif (la page ne le propose qu'aux comptes inscrits : un invité ou un visiteur voit la
+  création de compte, et l'analyse d'une partie en ligne démarre ensuite) ; **6 calculs par compte en 10 minutes** (429 au-delà). Relire une analyse déjà
   faite ne compte pas ;
 - la visibilité est celle de la partie : une partie en ligne se lit par tous, une partie contre l'ordinateur par son seul
   propriétaire (404 pour les autres) ;

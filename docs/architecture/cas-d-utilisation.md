@@ -231,10 +231,12 @@ rencontrent qu'une fois ; seuls les résultats de la ronde en cours se corrigent
 « Connexion » de la barre), ou « Jouer maintenant » sur l'accueil, qui crée un
 compte d'invité et lance une partie. Connecté, son
 avatar ouvre le menu du compte : « Mon profil » (`#/profil`), « Créer un
-compte » pour un invité, « Déconnexion ».
+compte » pour un invité, « Déconnexion ». La fenêtre s'ouvre aussi quand une
+action demande un compte (relever un défi, garder sa série, ouvrir une leçon) :
+elle dit pourquoi, et l'action reprend une fois le compte ouvert.
 
 S'inscrire (pseudo, e-mail, mot de passe), se connecter par pseudo ou e-mail,
-continuer en invité, se déconnecter. La session survit au rechargement de la
+continuer sans compte (en invité), se déconnecter. La session survit au rechargement de la
 page. Le nombre de joueurs en ligne, dans la barre, mène à la liste « Club »
 → « Joueurs en ligne ».
 
@@ -251,7 +253,8 @@ des parties en ligne terminées : elles ne peuvent pas être falsifiées, et la
 purge des parties terminées les conserve.
 
 **Code :** `src/User/` (`AuthService`, `PresenceService`), `api/auth.php` ;
-`public/js/core/auth.js`, `public/js/core/presence.js`.
+`public/js/core/auth.js`, `public/js/core/intent.js`,
+`public/js/core/presence.js`.
 
 **Détail :** [Utilisateurs](utilisateurs.md).
 

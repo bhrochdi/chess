@@ -62,7 +62,7 @@ async function renderTournDetail() {
       const b = document.createElement('button');
       b.className = T.registered ? 'danger' : 'primary';
       b.textContent = T.registered ? 'Me désinscrire' : "M'inscrire";
-      b.addEventListener('click', () => tournamentRegistration(T.id, T.registered ? 'unregister' : 'register'));
+      b.addEventListener('click', () => tournamentRegistration(T.id, T.registered ? 'unregister' : 'register', T.name));
       bar.appendChild(b);
     }
     box.appendChild(bar);
@@ -84,8 +84,8 @@ async function renderTournDetail() {
   });
 }
 
-async function tournamentRegistration(id, action) {
-  if (!requirePseudo()) return;
+async function tournamentRegistration(id, action, name) {
+  if (!requireAccount({ kind: 'tournament', name, run: () => tournamentRegistration(id, action, name) })) return;
   try { await api('tournaments', action, { id }); } catch (e) { notifyClub(e.message); }
   refreshTournois();
 }

@@ -259,4 +259,5 @@ $('acadBack').addEventListener('click', () => {
   acadZoomBack = document.querySelector('.acad-card').getBoundingClientRect();
   goBack('/academie');
 });
-$('acadLogin').addEventListener('click', openAuth);
+/* L'adresse, relue après la connexion, rouvre la leçon ou les catégories. */
+$('acadLogin').addEventListener('click', () => requireAccount({ kind: acadLastOpened && routeParts()[0] === 'lecon' ? 'lesson' : 'academy' }));
