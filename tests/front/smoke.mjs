@@ -130,7 +130,7 @@ async function http() {
     bg: getComputedStyle(document.body).backgroundColor,
   }));
   const expectTheme = (got, root, pressed) => {
-    const bg = root === 'clair' ? 'rgb(248, 243, 237)' : 'rgb(16, 23, 39)';
+    const bg = root === 'clair' ? 'rgb(248, 243, 237)' : 'rgb(18, 20, 25)';
     if (got.root !== root || got.pressed !== pressed || got.bg !== bg) {
       throw new Error('thème attendu ' + JSON.stringify({ root, pressed, bg }) + ', obtenu ' + JSON.stringify(got));
     }

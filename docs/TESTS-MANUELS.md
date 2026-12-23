@@ -622,23 +622,22 @@ Navigateur neuf (fenêtre privée), connecté avec un compte qui a des tournois 
 des parties.
 
 1. Ouvrir le site.
-   - Attendu : thème sombre (salon de nuit), bouton lune dans la barre du haut.
+   - Attendu : thème clair, fond ivoire, actions cobalt, bouton du thème dans la
+     barre du haut.
 2. Cliquer le bouton du thème.
-   - Attendu : thème clair, sans reste du sombre : fond ivoire, barre
-     du haut parchemin, bandeau d'accueil clair (cavalier ivoire, pièces et
-     cases en noyer), boutons verts, titres en Georgia.
+   - Attendu : thème nuit, sans reste du clair : fond presque noir, boutons cobalt
+     à texte blanc, liens bleu clair ; ni doré, ni prune, ni violet.
 3. **Jouer** → **À deux, sur cet écran**, jouer quelques coups en 3+2.
-   - Attendu : échiquier d'érable et de noyer, dernier coup surligné en laiton,
-     pendule en cours sur fond vert, case sélectionnée cerclée de vert.
+   - Attendu : les deux cases du dernier coup en jaune, pièces nettes sur toutes
+     les cases, pendule en cours sur fond cobalt, case choisie cerclée de sombre.
 4. Parcourir **Tournois**, **Club**, **Académie**, **Profil** et l'**Aide**.
-   - Attendu : aucun texte clair sur fond clair ; la carte profil est un champ
-     de parchemin lisible ; aucune trace de rose ni de violet (hors logo des
-     pages publiques).
+   - Attendu : aucun texte sombre sur fond sombre, contour des champs visible.
 5. Recharger la page, puis ouvrir une page publique (`/blog`).
-   - Attendu : le thème clair est gardé, sans éclair du sombre ; la page
-     publique est claire aussi.
+   - Attendu : le thème nuit est gardé, sans éclair du clair ; la page publique
+     est sombre aussi.
 6. Téléphone (390 × 844).
-   - Attendu : texte du bandeau lisible sur le voile ivoire ; barre du
-     navigateur couleur parchemin (Chrome Android).
-7. Recliquer le bouton du thème.
-   - Attendu : retour au salon de nuit, comme à l'étape 1.
+   - Attendu : texte du bandeau d'accueil lisible ; barre du navigateur de la
+     couleur du fond (Chrome Android).
+7. Recliquer le bouton du thème, puis refaire les étapes 3 et 4.
+   - Attendu : retour au thème clair, comme à l'étape 1 ; aucun texte clair sur
+     fond clair.

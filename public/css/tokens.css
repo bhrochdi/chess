@@ -1,108 +1,223 @@
-/* Le Cercle — jetons de l'identité (indépendante)
-   Couleurs : encre (structure) · violet (action) · gris teintés.
+/* Le Cercle — variables de l'identité : ivoire, cobalt, encre.
+   Un seul jeu de noms ; le thème nuit ne change que des valeurs.
    Typo : Bricolage Grotesque (titres) · Geist (interface) · Geist Mono (données).
-   Formes : arrondis généreux, boutons en pilule — le cercle comme motif. */
+   Contrastes contrôlés par tests/front/unit/tokens.test.js : 4,5:1 pour le texte, 3:1 pour les éléments d'interface. */
 
+:root, :root[data-theme="clair"] {
+  color-scheme: light;
+
+  /* Surfaces et filets */
+  --lc-page: #f8f3ed;
+  --lc-page-hero: #f5eee7;        /* bandeau d'accueil, sous le cavalier */
+  --lc-card: #fffbf6;
+  --lc-creux: #ede3d7;            /* retraits : survol d'une ligne, fond d'un interrupteur, champ inactif */
+  --lc-border: #e2d5c7;
+  --lc-border-strong: #cfbfb2;
+  --lc-champ: #857767;            /* contour des champs, 3:1 */
+  --lc-voile: #18171566;          /* sous une fenêtre */
+
+  /* Texte */
+  --lc-text-strong: #181715;
+  --lc-text-body: #4a4037;
+  --lc-text-muted: #5f5347;
+
+  /* Action cobalt */
+  --lc-primary: #1031c9;
+  --lc-primary-hover: #0c248f;
+  --lc-link: #1031c9;
+  --lc-link-hover: #0c248f;
+  --lc-accent: #1031c9;
+  --lc-accent-trait: #c6d0fc;
+  --lc-select: #dfe5ff;           /* choix coché, coup affiché */
+  --lc-select-pale: #edf0ff;      /* survol d'un choix, encadré d'information */
+
+  /* Bandeau cobalt */
+  --lc-bandeau: #1031c9;
+  --lc-bandeau-titre: #f8f3ed;
+  --lc-bandeau-texte: #e8ebff;
+  --lc-bandeau-surtitre: #c6d0fc;
+  --lc-bandeau-forme: #2749cb;
+  --lc-bandeau-trait: #4361db;
+
+  /* États */
+  --lc-succes: #1f6f4a;
+  --lc-succes-pale: #e3f1e8;
+  --lc-danger: #a1122d;
+  --lc-danger-pale: #f8dde2;
+
+  /* Annotations ?!, ?, ?? */
+  --lc-imprecision: #8a5a00;
+  --lc-imprecision-pale: #f6ead0;
+  --lc-erreur: #a93a0b;
+  --lc-erreur-pale: #fbe3d6;
+
+  /* Échiquier */
+  --lc-plateau-clair: #f2ece3;
+  --lc-plateau-fonce: #7991c7;
+  --lc-plateau-cadre: #eddbc6;
+  --lc-plateau-bord: #d7c3b0;
+  --lc-coord-clair: #4d63a0;      /* coordonnées posées sur une case claire, puis foncée */
+  --lc-coord-fonce: #14204a;
+  --lc-coup-clair: #f1db93;       /* dernier coup, selon la case */
+  --lc-coup-fonce: #cdb064;
+  --lc-case-choisie: #0c248f;
+  --lc-case-cible: #18171547;
+  --lc-fleche: #0f7a4a;
+
+  /* Focus et ombres */
+  --lc-focus-anneau: #1031c9;
+  --lc-ombre-pop: 0 2px 6px #2a211b14, 0 14px 30px -12px #2a211b38;
+}
+
+:root[data-theme="nuit"] {
+  color-scheme: dark;
+
+  --lc-page: #121419;
+  --lc-page-hero: #171a22;
+  --lc-card: #1c2029;
+  --lc-creux: #272c37;
+  --lc-border: #2c3240;
+  --lc-border-strong: #3d4454;
+  --lc-champ: #7c8599;
+  --lc-voile: #00000099;
+
+  --lc-text-strong: #f3eee6;
+  --lc-text-body: #d3cbbf;
+  --lc-text-muted: #a89e91;
+
+  --lc-primary: #3d5af1;
+  --lc-primary-hover: #4a66f5;
+  --lc-link: #8ea2ff;
+  --lc-link-hover: #b3c0ff;
+  --lc-accent: #8ea2ff;
+  --lc-accent-trait: #3a4a8c;
+  --lc-select: #263063;
+  --lc-select-pale: #1d2546;
+
+  --lc-bandeau: #1a2350;
+  --lc-bandeau-titre: #f3eee6;
+  --lc-bandeau-texte: #d9def5;
+  --lc-bandeau-surtitre: #a9b7ff;
+  --lc-bandeau-forme: #232d63;
+  --lc-bandeau-trait: #34407a;
+
+  --lc-succes: #6fd39b;
+  --lc-succes-pale: #16301f;
+  --lc-danger: #ff6b81;
+  --lc-danger-pale: #3f1a22;
+
+  --lc-imprecision: #e0b04a;
+  --lc-imprecision-pale: #3a2f14;
+  --lc-erreur: #f08a4b;
+  --lc-erreur-pale: #3d2316;
+
+  --lc-plateau-clair: #c9cfe0;
+  --lc-plateau-fonce: #4f66a6;
+  --lc-plateau-cadre: #2a2f3b;
+  --lc-plateau-bord: #3b4252;
+  --lc-coord-clair: #3b4f8a;
+  --lc-coord-fonce: #ffffff;
+  --lc-coup-clair: #e8d28c;
+  --lc-coup-fonce: #a88f4c;
+  --lc-case-choisie: #0d0f14;
+  --lc-case-cible: #0d0f1499;
+  --lc-fleche: #7ee0a8;
+
+  --lc-focus-anneau: #8ea2ff;
+  --lc-ombre-pop: 0 2px 6px #00000040, 0 14px 30px -12px #00000080;
+}
+
+/* Communes aux deux thèmes. */
 :root {
-  --club-display: var(--lc-font-titre);
-  --club-ivory: #f8f3ed;
-  --club-cobalt: #1031c9;
-  --club-blue-ink: #101727;
-  --club-blue-surface: #192338;
-  --club-blue-light: #adbdff;
-  --club-paper: #f5ebdd;
-  --club-gold: #e8bc78;
-  --club-night: #0c0914;
-  --club-surface: #171122;
-  --club-plum: #382044;
-  --club-green: #35d399;
-  --lc-ink-50:  oklch(0.97 0.008 285);
-  --lc-ink-100: oklch(0.93 0.014 285);
-  --lc-ink-200: oklch(0.86 0.022 285);
-  --lc-ink-300: oklch(0.74 0.035 285);
-  --lc-ink-400: oklch(0.58 0.045 285);
-  --lc-ink-500: oklch(0.43 0.05 285);
-  --lc-ink-600: oklch(0.29 0.045 285);
-  --lc-ink-700: oklch(0.24 0.04 285);
-  --lc-ink-800: oklch(0.20 0.035 285);
-  --lc-ink-900: oklch(0.16 0.03 285);
-
-  --lc-violet-50:  oklch(0.97 0.018 295);
-  --lc-violet-100: oklch(0.93 0.045 295);
-  --lc-violet-200: oklch(0.86 0.085 295);
-  --lc-violet-300: oklch(0.76 0.14 295);
-  --lc-violet-400: oklch(0.66 0.19 295);
-  --lc-violet-500: oklch(0.57 0.22 295);
-  --lc-violet-600: oklch(0.49 0.20 295);
-  --lc-violet-700: oklch(0.41 0.17 295);
-
-  --lc-gris-25:  oklch(0.99 0.002 285);
-  --lc-gris-50:  oklch(0.975 0.004 285);
-  --lc-gris-100: oklch(0.955 0.006 285);
-  --lc-gris-200: oklch(0.915 0.008 285);
-  --lc-gris-300: oklch(0.85 0.010 285);
-  --lc-gris-400: oklch(0.70 0.012 285);
-  --lc-gris-500: oklch(0.55 0.014 285);
-  --lc-gris-600: oklch(0.45 0.015 285);
-  --lc-gris-700: oklch(0.36 0.016 285);
-  --lc-gris-800: oklch(0.26 0.016 285);
-  --lc-gris-900: oklch(0.18 0.016 285);
-
-  --lc-succes-50:  oklch(0.97 0.025 155);
-  --lc-succes-100: oklch(0.92 0.05 155);
-  --lc-succes-500: oklch(0.64 0.14 155);
-  --lc-succes-600: oklch(0.55 0.13 155);
-  --lc-alerte-50:  oklch(0.97 0.03 75);
-  --lc-alerte-500: oklch(0.74 0.15 70);
-  --lc-alerte-600: oklch(0.62 0.14 65);
-  --lc-danger-50:  oklch(0.96 0.025 25);
-  --lc-danger-100: oklch(0.91 0.05 25);
-  --lc-danger-500: oklch(0.60 0.19 25);
-  --lc-danger-600: oklch(0.53 0.18 25);
-
-  --lc-plateau-clair: oklch(0.95 0.016 295);
-  --lc-plateau-fonce: oklch(0.67 0.075 295);
-  --lc-coup:  oklch(0.87 0.15 100 / 0.55);
-  --lc-echec: oklch(0.60 0.20 25 / 0.6);
-
-  --lc-primary: var(--lc-violet-600);
-  --lc-primary-hover: var(--lc-violet-700);
-  --lc-accent: var(--lc-violet-500);
-  --lc-link: var(--lc-violet-600);
-  --lc-nav: var(--lc-ink-800);
-  --lc-page: var(--lc-gris-50);
-  --lc-card: #ffffff;
-  --lc-border: var(--lc-gris-200);
-  --lc-border-strong: var(--lc-gris-300);
-  --lc-text-strong: var(--lc-gris-900);
-  --lc-text-body: var(--lc-gris-700);
-  --lc-text-muted: var(--lc-gris-500);
-  --lc-text-subtle: var(--lc-gris-400);
-  --lc-text-on-nav: oklch(0.82 0.03 290);
+  --lc-on-primary: #ffffff;
+  --lc-surface: var(--lc-card);
+  --lc-nav: var(--lc-page);
+  --lc-text-on-nav: var(--lc-text-strong);
+  --lc-text-subtle: var(--lc-text-muted);
+  --lc-gaffe: var(--lc-danger);
+  --lc-gaffe-pale: var(--lc-danger-pale);
+  --lc-echec: #d1293d;
+  --lc-piece: #181715;            /* trait des pièces : sombre la nuit aussi, les cases restent claires */
+  --lc-ombre: none;
+  --lc-focus: 0 0 0 2px var(--lc-page), 0 0 0 4px var(--lc-focus-anneau);
 
   --lc-font-titre: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif;
   --lc-font: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --lc-font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  /* Écart avec la maquette : Noto Sans Symbols 2 (Google Fonts) passe en tête. Segoe UI Symbol, seule
-     police disponible sous Windows, dessine ♚ et ♛ évidés, peu distincts des pièces blanches. */
+  /* Noto Sans Symbols 2 (Google Fonts) passe en tête : Segoe UI Symbol, seule police disponible sous
+     Windows, dessine ♚ et ♛ évidés, peu distincts des pièces blanches. */
   --lc-font-pieces: 'Noto Sans Symbols 2', 'DejaVu Sans', 'Segoe UI Symbol', 'Apple Symbols', serif;
 
+  /* Échelles de la refonte : tailles de texte, espacements, zones de clic. */
+  --lc-t-affiche: clamp(40px, 5vw, 72px);
+  --lc-t-titre-1: clamp(30px, 3.9vw, 56px);
+  --lc-t-titre-2: clamp(22px, 2vw, 28px);
+  --lc-t-titre-3: 20px;
+  --lc-t-corps: 16px;
+  --lc-t-petit: 14px;
+  --lc-t-legende: 13px;
+  --lc-t-pendule: clamp(18px, 1.7vw, 24px);
+  --lc-s-1: 4px;
+  --lc-s-2: 8px;
+  --lc-s-3: 12px;
+  --lc-s-4: 16px;
+  --lc-s-5: 24px;
+  --lc-s-6: 32px;
+  --lc-s-7: 48px;
+  --lc-s-8: 64px;
+  --lc-zone-tactile: 44px;
+  --lc-h-bouton: 48px;
+  --lc-h-bouton-l: 56px;
+  --lc-duree: 160ms;
+
+  /* Formes et hauteurs : valeurs d'avant la refonte, changées écran par écran. */
   --lc-r-xs: 6px;
   --lc-r-s: 10px;
   --lc-r-m: 14px;
   --lc-r-l: 20px;
   --lc-r-pill: 999px;
-
   --lc-nav-h: 60px;
   --lc-tab-h: 60px;    /* barre d'onglets du bas, sur téléphone */
   --lc-max: 1320px;
+}
+@media (prefers-reduced-motion: reduce) { :root { --lc-duree: 0ms; } }
 
-  --lc-ombre: 0 1px 2px oklch(0.2 0.03 285 / 0.05);
-  --lc-ombre-pop: 0 1px 2px oklch(0.2 0.03 285 / 0.08), 0 4px 12px oklch(0.2 0.03 285 / 0.06);
-  --lc-focus: 0 0 0 3px oklch(0.57 0.22 295 / 0.2);
+/* Correspondance provisoire : les anciens noms pointent sur les nouveaux. Ne plus les employer dans une règle
+   nouvelle ; chaque écran refait en retire, et le bloc part avec le dernier. */
+:root {
+  --club-display: var(--lc-font-titre);
+
+  --lc-ink-400: var(--lc-text-muted);
+  --lc-ink-700: var(--lc-text-body);
+  --lc-ink-800: var(--lc-text-strong);
+
+  --lc-violet-50: var(--lc-select-pale);
+  --lc-violet-100: var(--lc-select);
+  --lc-violet-300: var(--lc-accent);
+  --lc-violet-400: var(--lc-accent);
+  --lc-violet-500: var(--lc-accent);
+  --lc-violet-600: var(--lc-link);
+  --lc-violet-700: var(--lc-link-hover);
+
+  --lc-gris-25: var(--lc-card);
+  --lc-gris-50: var(--lc-creux);
+  --lc-gris-100: var(--lc-creux);
+  --lc-gris-200: var(--lc-border);
+  --lc-gris-500: var(--lc-text-muted);
+  --lc-gris-600: var(--lc-text-muted);
+  --lc-gris-700: var(--lc-text-body);
+  --lc-gris-900: var(--lc-text-strong);
+
+  --lc-succes-500: var(--lc-succes);
+  --lc-succes-600: var(--lc-succes);
+  --lc-alerte-50: var(--lc-imprecision-pale);
+  --lc-danger-50: var(--lc-danger-pale);
+  --lc-danger-100: var(--lc-danger);
+  --lc-danger-500: var(--lc-danger);
+  --lc-danger-600: var(--lc-danger);
 }
 
-::selection { background: var(--lc-violet-100); color: var(--lc-ink-800); }
+::selection { background: var(--lc-select); color: var(--lc-text-strong); }
 
 .club-logo { display: block; width: clamp(98px, 10vw, 150px); height: auto; }
 .club-logo-night, :root[data-theme="nuit"] .club-logo { display: none; }

@@ -129,7 +129,7 @@ requête, aucun cookie. L'activer suppose aussi d'élargir la CSP (`script-src` 
 - `SiteUrl` : base des liens absolus, tirée de la requête ; un `Host` qui n'a pas
   la forme d'un nom d'hôte est remplacé par `le-cercle.space`.
 - `Sitemap` : le plan du site. `public/sitemap.xml` n'existe plus.
-- Style : `public/css/pages.css` (jetons de `tokens.css`). Le thème ivoire et cobalt est celui de la première visite.
+- Style : `public/css/pages.css` (variables de `tokens.css`). Le thème ivoire et cobalt est celui de la première visite.
   Le script externe `js/theme.js`, chargé dans `<head>`, reprend le choix clair ou sombre
   enregistré dans l’application (`lecercle.theme`).
 
