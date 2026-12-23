@@ -1008,6 +1008,17 @@ button.link-btn {
   color: var(--lc-link); font: inherit; font-weight: 600;
   text-decoration: underline; text-underline-offset: 2px; white-space: normal;
 }
+/* Installer l'application (core/install.js) : un lien discret, puis une fenêtre. */
+button.install-link:not([hidden]) { display: inline-flex; align-items: center; justify-content: flex-start; gap: 8px; min-height: var(--lc-zone-tactile); font-size: 15px; text-align: left; }
+.install-modal { text-align: left; }
+.install-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; padding-right: 36px; }
+.install-head img { flex: none; border: 1px solid var(--lc-border); border-radius: 14px; }
+.install-head h3 { margin: 0; font-size: 26px; }
+.install-modal p { font-size: 16px; }
+.install-modal ol { margin: 0 0 16px; padding-left: 22px; font-size: 16px; line-height: 2; }
+.install-modal li .ic { width: 20px; height: 20px; margin: 0 2px; vertical-align: -4px; color: var(--lc-link); }
+.install-modal > button:is(.primary,.link-btn):not([hidden]) { display: flex; width: 100%; }
+.install-modal > button.link-btn { justify-content: center; min-height: var(--lc-zone-tactile); margin-top: 6px; }
 button.link-btn:hover:not(:disabled) { background: none; color: var(--lc-link-hover); text-decoration-thickness: 2px; }
 
 /* ---------- Aide : sommaire collant, sections, questions fréquentes ---------- */

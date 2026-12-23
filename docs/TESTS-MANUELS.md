@@ -447,6 +447,9 @@ Chrome ou Edge, site en HTTPS (ou `localhost`).
 1. Ouvrir le site, connecté : l'alerte apparaît dans le menu **Plus** ; le menu du navigateur propose
    **Installer Le Cercle**.
    - Attendu : l'application s'ouvre dans sa fenêtre, icône du Cercle.
+   - Sans l'installer, arriver sur le site : aucune proposition. Finir une partie contre l'ordinateur, ou résoudre le
+     problème du jour : un lien « installer l'application » ouvre une fenêtre avec **Installer** et **Plus tard**.
+     **Plus tard** retire le lien, même après un rechargement. Sur iPhone (Safari), la fenêtre montre le menu Partager.
 2. Menu **Plus**, **Alerte « à ton tour »** : l'allumer, accepter la permission.
    - Attendu : l'interrupteur est allumé ; un message confirme l'alerte. Refuser la permission : l'alerte disparaît du menu.
 3. **Alice** (noirs) ouvre sa partie en ligne puis passe sur un autre onglet ; **Bob** joue.

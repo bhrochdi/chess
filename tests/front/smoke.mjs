@@ -485,6 +485,16 @@ async function firstClick() {
   await waitText('#localStatus', 'Tu as abandonné');
   await wait('#btnLocalAgain', { state: 'visible' });
   await waitText('#localAnalyseNote', 'compte gratuit');
+
+  S('installation proposée après la partie, puis remise à plus tard');
+  const linkHidden = () => page.evaluate(() => document.querySelector('#localInstall').hidden);
+  if (!await linkHidden()) throw new Error('rien à installer : pas de lien');
+  await page.evaluate(() => dispatchEvent(new Event('beforeinstallprompt', { cancelable: true })));
+  await page.click('#localInstall');
+  await wait('#btnInstall', { state: 'visible' });
+  await page.click('#installLater');
+  await wait('#installOverlay', { state: 'hidden' });
+  if (!await linkHidden()) throw new Error('« Plus tard » retire le lien');
   await page.click('#btnLocalAnalyse');
   await wait('#analysisInvite', { state: 'visible' });
   await waitText('#analysisInviteText', 'reste au compte invité');

@@ -100,6 +100,7 @@ function renderLocal() {
   // L'analyse se lit sur la page de la partie (relecture coup par coup) : seulement contre l'ordinateur, où la partie est enregistrée.
   $('btnLocalAnalyse').hidden = !(finished && LG.mode === 'ai' && LG.moves.length > 0);
   $('localAnalyseNote').hidden = $('btnLocalAnalyse').hidden || isRegistered();
+  offerInstall($('localInstall'), finished);
 }
 
 function localStatusHtml(preparing) {

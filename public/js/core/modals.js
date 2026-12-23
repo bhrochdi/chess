@@ -22,7 +22,7 @@ for (const overlay of document.querySelectorAll('.overlay')) {
   }).observe(overlay, { attributes: true, attributeFilter: ['class'] });
   overlay.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
-      const close = overlay.querySelector('#authClose,#confirmNo');
+      const close = overlay.querySelector('.modal-close,#confirmNo');
       if (close) { event.preventDefault(); close.click(); }
     }
     if (event.key !== 'Tab') return;

@@ -91,14 +91,16 @@ du drapeau est constatée à la première lecture qui suit, même si le joueur f
 a fermé sa page.
 
 **Application installable et alerte « à ton tour » :** le site se propose à
-l'installation (`manifest.webmanifest`, `sw.js`). L'alerte du menu
+l'installation (`manifest.webmanifest`, `sw.js`) après une partie finie ou un problème résolu, jamais à
+l'arrivée. L'alerte du menu
 « Plus » (compte ou invité) active une notification quand l'adversaire a joué et que l'onglet est
 masqué ; elle ne prévient que pour la partie ouverte, tant que l'onglet ou
 l'application reste ouvert (pas de serveur de notifications). Détail :
 [Pages publiques](pages-publiques.md#application-installable).
 
 **Code :** `src/Game/`, `api/games.php` ; `public/js/views/play.js` (salon
-d'attente), `public/js/views/online.js`, `public/js/core/pwa.js`.
+d'attente), `public/js/views/online.js`, `public/js/core/pwa.js`,
+`public/js/core/install.js`.
 
 **Détail :** [Parties](parties.md).
 
