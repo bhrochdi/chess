@@ -154,7 +154,7 @@ quand on défie ce joueur), `#/partie/<id>`, `#/profil`, `#/joueur/<id>`, `#/cla
 `#/club/messages/<pseudo>`, `#/club/joueurs`, `#/academie`,
 `#/academie/<catégorie>` (`cours`, `partie`, `piege`), `#/lecon/<id>` (suivi de `compte`,
 la fenêtre de compte s'ouvre pour un visiteur),
-`#/aide/<section>`, `#/admin`, `#/admin/<sujet>` (`comptes`, `parties`, `salons`, `tournois`,
+`#/mot-de-passe/<jeton>` (lien reçu par e-mail), `#/aide/<section>`, `#/admin`, `#/admin/<sujet>` (`comptes`, `parties`, `salons`, `tournois`,
 `lecons`, `journal`), `#/admin/lecon/nouvelle`, `#/admin/lecon/<id>`.
 Une vue déclare les siennes avec `defineRoute()` (`navigation.js`) ; `go()` y
 mène en ajoutant une entrée à l'historique, si bien que Retour, Suivant, le

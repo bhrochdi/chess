@@ -13,6 +13,12 @@ test('sans intention : un titre, aucune raison, et l’invité reste possible', 
   assertEqual(intentResumes(null, member), false);
 });
 
+test('mot de passe oublié : les textes ne dépendent pas de l’action commencée', () => {
+  assertEqual(authWords('forgot', { kind: 'join', name: 'Karim', run }).title, 'Mot de passe oublié ?');
+  assertEqual(authWords('reset', null).title, 'Choisis un nouveau mot de passe.');
+  assertEqual(authWords('reset', null).reason, 'Il te connecte ici et déconnecte tes autres appareils.');
+});
+
 test('rejoindre un défi : la fenêtre nomme le joueur, un invité suffit', () => {
   const join = { kind: 'join', name: 'Karim', run };
   assertEqual(authWords('login', join).reason, 'Après la connexion, tu rejoins le défi de Karim.');

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace LeCercle\User;
 
-/** Port des jetons de confirmation d'adresse e-mail : à usage unique, valables jusqu'à une échéance. */
+/** Port des jetons envoyés par e-mail (confirmation d'adresse, mot de passe oublié) : à usage unique, avec une échéance. */
 interface EmailTokens
 {
     /**

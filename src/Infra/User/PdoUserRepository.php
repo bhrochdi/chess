@@ -85,6 +85,11 @@ final class PdoUserRepository implements UserRepository
         ]);
     }
 
+    public function changePassword(string $id, string $hash): void
+    {
+        $this->pdo->prepare('UPDATE users SET pass_hash = ?, session_version = session_version + 1 WHERE id = ?')->execute([$hash, $id]);
+    }
+
     public function topByRating(int $limit): array
     {
         return $this->fetch(" WHERE provider <> 'guest' ORDER BY rating DESC, pseudo LIMIT " . max(0, $limit), []);

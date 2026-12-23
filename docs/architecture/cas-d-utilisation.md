@@ -251,7 +251,8 @@ action demande un compte (relever un défi, garder sa série, ouvrir une leçon)
 elle dit pourquoi, et l'action reprend une fois le compte ouvert.
 
 S'inscrire (pseudo, e-mail, mot de passe), se connecter par pseudo ou e-mail,
-continuer sans compte (en invité), se déconnecter. La session survit au rechargement de la
+continuer sans compte (en invité), se déconnecter. Un mot de passe oublié se
+remplace par un lien reçu par e-mail. La session survit au rechargement de la
 page. Le nombre de joueurs en ligne, dans la barre, mène à la liste « Club »
 → « Joueurs en ligne ».
 
@@ -263,11 +264,13 @@ renvoyés ; même réponse pour un compte inconnu et un mauvais mot de passe, av
 le même temps de calcul ; après 5 échecs sur un compte ou 20 depuis une adresse
 en 15 minutes, la connexion est refusée (429) même avec le bon mot de passe,
 pour arrêter les essais en série ; l'identifiant de session change à la
-connexion. Les statistiques (victoires, défaites, nulles) se calculent à partir
+connexion. Le lien « mot de passe oublié » sert une fois, pendant une heure, et ne
+dit jamais si un compte existe ; le changement ferme les autres sessions. Les
+statistiques (victoires, défaites, nulles) se calculent à partir
 des parties en ligne terminées : elles ne peuvent pas être falsifiées, et la
 purge des parties terminées les conserve.
 
-**Code :** `src/User/` (`AuthService`, `PresenceService`), `api/auth.php` ;
+**Code :** `src/User/` (`AuthService`, `PasswordResetService`, `PresenceService`), `api/auth.php` ;
 `public/js/core/auth.js`, `public/js/core/intent.js`,
 `public/js/core/presence.js`.
 

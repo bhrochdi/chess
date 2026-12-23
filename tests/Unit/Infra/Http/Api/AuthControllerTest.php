@@ -22,6 +22,7 @@ use LeCercle\Tests\Support\RecordingAdminJournal;
 use LeCercle\Tests\Support\RecordingConfirmationMailer;
 use LeCercle\Tests\Support\UserRepositoryMembers;
 use LeCercle\User\AuthService;
+use LeCercle\User\PasswordResetService;
 use LeCercle\User\PresenceService;
 use LeCercle\User\UserAdminService;
 use LeCercle\User\UserViews;
@@ -53,6 +54,7 @@ final class AuthControllerTest extends TestCase
             new AuthService($this->users, new PlainPasswordHasher(), $this->session, $access, $clock, $transactions, $views, new InMemoryLoginAttempts(), new InMemoryThrottle(), new InMemoryEmailTokens(), $this->mailer),
             new UserAdminService($this->users, $access, $this->journal, $transactions, $views, $clock),
             new PresenceService($this->users, $access, $clock),
+            new PasswordResetService($this->users, new PlainPasswordHasher(), $this->session, $clock, $transactions, $views, new InMemoryLoginAttempts(), new InMemoryThrottle(), new InMemoryEmailTokens(), $this->mailer),
             '203.0.113.9',
         );
     }
@@ -145,6 +147,43 @@ final class AuthControllerTest extends TestCase
 
         self::assertSame([200, ['ok' => true, 'sent' => true]], $this->call('{"action":"resendConfirmation"}'));
         self::assertCount(2, $this->mailer->sent);
+    }
+
+    public function testPasswordResetAnswersTheSameWhetherTheAccountExists(): void
+    {
+        $this->register('alice');
+        $this->session->logOut();
+        $mails = \count($this->mailer->sent);
+
+        self::assertSame([200, ['ok' => true]], $this->call('{"action":"requestPasswordReset","identifiant":"personne@x.fr"}'));
+        self::assertCount($mails, $this->mailer->sent);
+        self::assertSame([200, ['ok' => true]], $this->call('{"action":"requestPasswordReset","identifiant":"alice@x.fr"}'));
+        self::assertCount($mails + 1, $this->mailer->sent);
+    }
+
+    public function testResetPasswordLogsInWithTheMailedToken(): void
+    {
+        $id = $this->register('alice');
+        $this->session->logOut();
+        $this->call('{"action":"requestPasswordReset","identifiant":"alice"}');
+
+        [$status, $body] = $this->call(json_encode(['action' => 'resetPassword', 'token' => $this->mailer->lastToken(), 'password' => self::SECRET . '-2'], JSON_THROW_ON_ERROR));
+
+        self::assertSame(200, $status, $this->json);
+        self::assertIsArray($body['user']);
+        self::assertSame($id, $body['user']['id']);
+        self::assertSame($id, $this->session->id());
+        $this->assertNoSecret();
+    }
+
+    public function testResetPasswordRefusesAnUnknownToken(): void
+    {
+        self::assertSame(
+            [422, ['ok' => false, 'error' => PasswordResetService::INVALID_LINK]],
+            $this->call('{"action":"resetPassword","token":"' . str_repeat('0', 48) . '","password":"nouveau-1"}'),
+        );
+        self::assertSame(422, $this->call('{"action":"resetPassword","password":"nouveau-1"}')[0]);
+        self::assertSame(422, $this->call('{"action":"requestPasswordReset"}')[0]);
     }
 
     public function testFirstRegisteredAccountIsAdminEvenAfterAGuest(): void

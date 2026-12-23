@@ -971,12 +971,14 @@
             <p>Non. L'inscription crée un nouveau compte ; les parties jouées en invité restent attachées à
               l'invité. Et un invité qui se déconnecte ne peut plus revenir sur son compte.</p></div></details>
           <details class="faq-item"><summary>J'ai oublié mon mot de passe.</summary><div class="faq-a">
-            <p>Le site ne propose pas encore de réinitialisation par e-mail, et personne ne peut lire ton mot de
-              passe : il est stocké sous une forme illisible. Si tu ne le retrouves pas, crée un nouveau compte avec
-              un autre pseudo et une autre adresse.</p></div></details>
+            <p>Dans la fenêtre <strong>Connexion</strong>, choisis « Mot de passe oublié ? » et écris ton pseudo ou ton
+              adresse. Un lien t'arrive par e-mail : il sert une seule fois, pendant une heure, à choisir un nouveau mot
+              de passe. Tes autres appareils sont alors déconnectés. Rien reçu ? Regarde dans les courriers
+              indésirables, puis vérifie que c'est bien l'adresse de ton inscription.</p></div></details>
           <details class="faq-item"><summary>« Trop de tentatives de connexion » : que faire ?</summary><div class="faq-a">
             <p>Après 5 mots de passe erronés sur un compte (ou 20 depuis la même connexion) en 15 minutes, la
-              connexion est bloquée, même avec le bon mot de passe. Attends un quart d'heure, puis réessaie.</p></div></details>
+              connexion est bloquée, même avec le bon mot de passe. Attends un quart d'heure, ou choisis un nouveau mot
+              de passe avec « Mot de passe oublié ? ».</p></div></details>
           <details class="faq-item"><summary>Que se passe-t-il si je ferme la page pendant une partie en ligne ?</summary><div class="faq-a">
             <p>La partie continue sur le serveur, et ta pendule tourne. Pour revenir, ouvre <strong>Jouer</strong> :
               ta partie est en haut, dans « Reprendre ». Si ta pendule arrive à zéro
@@ -1390,11 +1392,11 @@
          viennent du serveur (novalidate). -->
     <form id="authForm" novalidate>
       <div class="fields">
-        <div><label for="authPseudo" id="authPseudoLabel">Pseudo ou e-mail</label><input type="text" id="authPseudo" maxlength="60" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex. CavalierNoir" aria-describedby="authPseudoHint">
+        <div id="fPseudo"><label for="authPseudo" id="authPseudoLabel">Pseudo ou e-mail</label><input type="text" id="authPseudo" maxlength="60" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex. CavalierNoir" aria-describedby="authPseudoHint">
           <p class="field-hint" id="authPseudoHint" hidden>2 à 16 lettres, chiffres, - ou _. Visible des autres joueurs.</p></div>
         <div id="fEmail" hidden><label for="authEmail">Adresse e-mail</label><input type="email" id="authEmail" maxlength="60" autocomplete="email" placeholder="toi@exemple.com" aria-describedby="authEmailHint">
           <p class="field-hint" id="authEmailHint">Un lien de confirmation y part ; il ouvre les tournois et les messages privés.</p></div>
-        <div><label for="authPass">Mot de passe</label><input type="password" id="authPass" maxlength="64" autocomplete="current-password" aria-describedby="authPassHint">
+        <div id="fPass"><label for="authPass" id="authPassLabel">Mot de passe</label><input type="password" id="authPass" maxlength="64" autocomplete="current-password" aria-describedby="authPassHint">
           <p class="field-hint" id="authPassHint" hidden>6 caractères au moins.</p></div>
       </div>
       <p class="small" id="authMsg" role="status"></p>
@@ -1403,6 +1405,7 @@
         <button type="button" class="link-btn" id="tabRegister">Créer un compte</button>
         <button type="button" class="link-btn" id="tabLogin" hidden>J’ai déjà un compte</button>
         <button type="button" class="link-btn" id="authGuest">Continuer sans compte</button>
+        <button type="button" class="link-btn" id="authForgot">Mot de passe oublié ?</button>
       </div>
     </form>
   </div>

@@ -97,9 +97,26 @@ final class PdoEmailTokensTest extends DatabaseTestCase
     public function testDeletingTheAccountDeletesItsTokens(): void
     {
         $this->tokens->issue('u000000000001', $this->in('P2D'));
+        $resets = new PdoEmailTokens(self::pdo(), $this->clock, PdoEmailTokens::PASSWORD_RESETS);
+        $reset = $resets->issue('u000000000001', $this->in('PT1H'));
 
         (new PdoUserRepository(self::pdo()))->delete('u000000000001');
 
         self::assertSame(0, self::storedTokens());
+        self::assertNull($resets->consume($reset, $this->clock->now()));
+    }
+
+    /** Un lien de confirmation ne permet pas de changer le mot de passe, ni l'inverse. */
+    public function testPasswordResetsHaveTheirOwnTable(): void
+    {
+        $resets = new PdoEmailTokens(self::pdo(), $this->clock, PdoEmailTokens::PASSWORD_RESETS);
+        $confirmation = $this->tokens->issue('u000000000001', $this->in('P2D'));
+        $reset = $resets->issue('u000000000001', $this->in('PT1H'));
+
+        self::assertNull($resets->consume($confirmation, $this->clock->now()));
+        self::assertNull($this->tokens->consume($reset, $this->clock->now()));
+        self::assertSame('u000000000001', $resets->consume($reset, $this->clock->now()));
+        self::assertNull($resets->consume($reset, $this->clock->now()));
+        self::assertSame(1, self::storedTokens(), 'la confirmation attend toujours');
     }
 }

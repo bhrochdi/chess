@@ -38,6 +38,19 @@ final class SitemapTest extends TestCase
         self::assertSame('http://le-cercle.space', SiteUrl::fromServer([])->base);
     }
 
+    /** Un lien d'e-mail porte un jeton : le Host de la requête, choisi par le client, ne décide pas où il mène. */
+    public function testMailLinksNeverFollowAForeignHost(): void
+    {
+        $foreign = ['HTTPS' => 'on', 'HTTP_HOST' => 'pirate.example'];
+        self::assertSame('https://le-cercle.space', SiteUrl::forMail($foreign)->base);
+        self::assertSame('https://le-cercle.space', SiteUrl::forMail(['HTTP_HOST' => 'localhost.pirate.example'])->base);
+        self::assertSame('https://le-cercle.space', SiteUrl::forMail(['HTTP_HOST' => 'le-cercle.space'])->base);
+        self::assertSame('https://club.exemple.fr', SiteUrl::forMail($foreign, 'https://Club.exemple.fr/')->base);
+        self::assertSame('https://le-cercle.space', SiteUrl::forMail($foreign, 'pas une adresse')->base);
+        self::assertSame('http://localhost:8080', SiteUrl::forMail(['HTTP_HOST' => 'localhost:8080'])->base);
+        self::assertSame('http://le-cercle.localhost', SiteUrl::forMail(['HTTP_HOST' => 'le-cercle.localhost'])->base);
+    }
+
     public function testFaqIsReadFromTheHelpMarkup(): void
     {
         $html = '<div class="faq"><details class="faq-item"><summary>Un compte ?</summary><div class="faq-a">'
