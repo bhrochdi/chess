@@ -210,6 +210,7 @@ function renderOnline() {
   renderServerClocks($('onlineClocks'), shown, playerNames(), orReceivedAt, onlineIsFlipped());
   renderReplayBar();
   renderAnalysis();
+  $('gameChat').hidden = OR.mode !== 'online';
   const names = playerNames();
   $('onlineTitle').textContent = names.w + ' vs ' + names.b + ' — ' + tcText(OR.tc);
   let status;
@@ -493,7 +494,7 @@ $('btnOnlinePgn').addEventListener('click', async () => {
 /* -------- Commentaires en direct sur la partie -------- */
 async function syncGameChat() {
   const page = onlinePage;
-  if (!stillOpen(page)) return;
+  if (!stillOpen(page) || (OR && OR.mode !== 'online')) return;   // une partie contre l'ordinateur n'a pas de fil
   const gameId = page.id;
   let res;
   try { res = await api('game-comments', 'list', lastChatId === null ? { gameId } : { gameId, known: lastChatId }); } catch (e) { return; }
