@@ -216,7 +216,20 @@ texte posé sur le cobalt prend `--lc-on-primary`. Les anciens noms (`--lc-gris-
 bloc de correspondance, en fin de feuille, les fait pointer sur les nouveaux.
 `css/nocturne.css` ne garde que quelques réglages de disposition propres à la nuit.
 `tests/front/unit/tokens.test.js` contrôle que les deux thèmes ont les mêmes noms,
-que les contrastes atteignent WCAG AA et qu'aucune variable lue ne manque.
+que les contrastes atteignent WCAG AA, qu'aucune variable lue ne manque et qu'aucune
+couleur en dur ne revient dans `club.css` ni `pages.css` (dessin des pièces mis à part).
+
+Les commandes ont une seule forme, définie en tête de `css/styles.css` : rayon
+`--lc-r-xs`, hauteur `--lc-h-bouton` (48 px), ou `--lc-zone-tactile` (44 px) dans une
+liste, un tableau ou une barre d'outils. `button.primary` est l'action principale,
+sur fond cobalt ; un bouton sans classe est secondaire, à contour cobalt ;
+`button.danger` détruit ou abandonne ; `button.link-btn` est un lien dans une phrase.
+Un champ a un contour `--lc-champ` (3:1) et un texte de 16 px, sans quoi Safari
+agrandit la page à la saisie. Un choix (`.tile`, onglets de connexion) coché prend
+le fond `--lc-select` et un contour cobalt de 2 px.
+La règle `:focus-visible` pose le même anneau partout : ne pas en écrire une autre
+par composant, et ne pas retirer le contour. Seule la case de l'échiquier a le sien,
+un double cadre intérieur, distinct de la case choisie.
 
 L'accueil de `css/club.css` est ivoire et cobalt : bandeau pleine largeur
 (`img/accueil-cavalier.webp`), un seul bouton « Jouer en invité » (la connexion

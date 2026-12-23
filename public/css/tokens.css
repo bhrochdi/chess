@@ -139,7 +139,9 @@
   --lc-echec: #d1293d;
   --lc-piece: #181715;            /* trait des pièces : sombre la nuit aussi, les cases restent claires */
   --lc-ombre: none;
-  --lc-focus: 0 0 0 2px var(--lc-page), 0 0 0 4px var(--lc-focus-anneau);
+  --lc-coup-trait: #725122;       /* filet du dernier coup : le repère ne tient pas qu'à la couleur de la case */
+  --lc-image-fond: #f4eee8;       /* derrière une image d'ambiance, claire dans les deux thèmes */
+  --lc-image-encre: #181715;      /* texte posé sur cette image */
 
   --lc-font-titre: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif;
   --lc-font: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -170,8 +172,8 @@
   --lc-h-bouton-l: 56px;
   --lc-duree: 160ms;
 
-  /* Formes et hauteurs : valeurs d'avant la refonte, changées écran par écran. */
-  --lc-r-xs: 6px;
+  --lc-r-xs: 4px;                 /* boutons, champs, choix */
+  /* Formes et hauteurs suivantes : valeurs d'avant la refonte, changées écran par écran. */
   --lc-r-s: 10px;
   --lc-r-m: 14px;
   --lc-r-l: 20px;

@@ -641,3 +641,8 @@ des parties.
 7. Recliquer le bouton du thème, puis refaire les étapes 3 et 4.
    - Attendu : retour au thème clair, comme à l'étape 1 ; aucun texte clair sur
      fond clair.
+8. Dans les deux thèmes, parcourir au clavier (Tab, Maj+Tab) l'accueil, la fenêtre de
+   connexion, **Contre l'ordinateur** et **Contact**.
+   - Attendu : le même anneau cobalt (bleu clair la nuit) sur chaque lien, bouton,
+     champ et groupe de choix ; sur l'échiquier, un double cadre dans la case, qui
+     reste visible sur le dernier coup et ne se confond pas avec la case choisie.

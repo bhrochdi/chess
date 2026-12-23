@@ -231,7 +231,7 @@ function renderOnline() {
       (OR.yourColor === turn ? ' (à toi !)' : '') + chk + (isPlayer ? '' : ' <span class="small">· mode spectateur</span>');
     if (OR.drawOffer && isPlayer && OR.drawOffer !== OR.yourColor) {
       st.innerHTML += '<div style="margin-top:8px"><span class="small">' + esc(names[OR.drawOffer]) +
-        ' propose la nulle :</span> <button id="acceptDraw" class="primary" style="padding:4px 10px; font-size:13px">Accepter ½-½</button></div>';
+        ' propose la nulle :</span> <button id="acceptDraw" class="primary">Accepter ½-½</button></div>';
       $('acceptDraw').addEventListener('click', () => onlineRequest('acceptDraw'));
     } else if (OR.drawOffer && OR.drawOffer === OR.yourColor) {
       st.innerHTML += '<div class="small" style="margin-top:6px">Proposition de nulle envoyée…</div>';

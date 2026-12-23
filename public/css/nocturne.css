@@ -7,7 +7,6 @@
   #tournList .item { padding: 14px 16px; flex-wrap: wrap; }
   #tournList .item > span { min-width: 0; flex: 1 1 142px; overflow-wrap: anywhere; }
   #tournList .item strong { display: block; font-size: 16px; }
-  #tournList .item button { min-height: 38px; }
   #tournList .item:hover { border-color: var(--lc-border-strong); }
 
   @media (max-width: 820px) {
@@ -15,7 +14,6 @@
     .board-col { min-width: 0; }
     .play-tile { min-height: 96px; }
     .play-tile-ic { width: 44px; height: 44px; }
-    #tournList .item button { min-height: 42px; }
   }
   @media (max-width: 680px) {
     .play-tile { column-gap: 10px; padding-left: 12px; padding-right: 32px; }

@@ -71,3 +71,14 @@ test('Toute variable --lc- ou --club- lue par une feuille est définie', () => {
   const missing = new Set([...css.matchAll(/var\((--(?:lc|club|day|night|pg)-[a-z0-9-]+)/g)].map((m) => m[1]).filter((n) => !defined.has(n)));
   assertEqual([...missing], []);
 });
+
+test('Aucune couleur en dur dans club.css et pages.css, hors dessin des pièces', () => {
+  const found = [sheets[3], sheets[4]].join('\n').split('\n')
+    .filter((line) => /#[0-9a-f]{3,8}\b(?![^{}]*\{)/i.test(line) && !line.includes('piece'));
+  assertEqual(found, []);
+});
+
+test('L’anneau de focus n’est retiré que d’un titre atteint par programme', () => {
+  const rules = [...sheets.join('\n').matchAll(/([^{}]+)\{[^{}]*outline:\s*(?:none|0)\b/g)].map((m) => m[1].trim());
+  assertEqual(rules, ['.help-section:focus']);
+});

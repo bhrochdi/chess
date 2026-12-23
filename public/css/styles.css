@@ -61,7 +61,6 @@ header {
   background: var(--lc-violet-50); color: var(--lc-text-strong); border-bottom: 1px solid var(--lc-gris-200);
 }
 .email-banner[hidden] { display: none; }
-.email-banner button { padding: 4px 12px; font-size: 13px; }
 .brand {
   display: flex; align-items: center; gap: 10px; flex-shrink: 0;
   font-size: 20px; letter-spacing: -0.03em; line-height: 1; white-space: nowrap;
@@ -76,7 +75,7 @@ header {
 /* Onglets des six sections : des liens, l'adresse de chaque section (navigation.js). */
 .mainnav {
   display: flex; align-items: center; gap: 2px;
-  min-width: 0; padding: 6px 2px;
+  min-width: 0; padding: 6px 4px;     /* place de l'anneau de focus, que le défilement rognerait */
   overflow-x: auto; scrollbar-width: none;
 }
 .mainnav::-webkit-scrollbar { display: none; }
@@ -95,7 +94,7 @@ header {
 .top-spacer { flex: 1; }
 /* Bouton rond à icône seule (sons, thème). */
 .top-icon {
-  flex-shrink: 0; width: 36px; height: 36px; padding: 0;
+  flex-shrink: 0; width: var(--lc-zone-tactile); min-height: var(--lc-zone-tactile); padding: 0;
   border: 0; border-radius: 50%;
   background: transparent; color: var(--lc-text-on-nav);
 }
@@ -116,12 +115,12 @@ header {
 }
 .top-online:hover { background: var(--lc-creux); color: var(--lc-text-strong); }
 .top-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lc-succes-500); }
-.top-login { flex-shrink: 0; height: 34px; padding: 0 16px; }
+.top-login { flex-shrink: 0; min-height: var(--lc-zone-tactile); padding: 0 14px; font-size: var(--lc-t-petit); }
 
 /* Compte : avatar et pseudo ; dessous, le menu (profile.js). */
 .account { position: relative; flex-shrink: 0; }
 .account-btn {
-  height: 40px; padding: 0 8px 0 5px; gap: 8px;
+  min-height: var(--lc-zone-tactile); padding: 0 8px 0 5px; gap: 8px;
   border: 0; border-radius: var(--lc-r-pill);
   background: transparent; color: var(--lc-text-on-nav);
   font-size: 13.5px; font-weight: 600;
@@ -145,8 +144,8 @@ header {
 .account-head .small { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .menu-item {
   display: flex; align-items: center; justify-content: flex-start; gap: 10px;
-  width: 100%; height: 38px; padding: 0 12px;
-  border: 0; border-radius: var(--lc-r-s);
+  width: 100%; min-height: var(--lc-zone-tactile); padding: 0 12px;
+  border: 0; border-radius: var(--lc-r-xs);
   background: transparent; color: var(--lc-text-body);
   font-size: 13.5px; font-weight: 500; text-decoration: none;
 }
@@ -198,42 +197,51 @@ label.opt, .acad-step {
 .small { font-size: 12.5px; line-height: 1.5; color: var(--lc-text-muted); }
 .pseudo-tag { color: var(--lc-violet-600); }
 
-/* ---------- Boutons ---------- */
+/* ---------- Boutons ----------
+   Une seule forme. Principal : fond cobalt, un par écran. Les autres : contour cobalt, ou rouge si l'action détruit.
+   Dans une liste, un tableau ou une barre d'outils, la même forme à la hauteur tactile minimale. */
 button {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 36px; padding: 0 16px;
-  border: 1.5px solid var(--lc-border-strong);
-  border-radius: var(--lc-r-pill);
-  background: var(--lc-card); color: var(--lc-ink-700);
-  font-family: var(--lc-font); font-size: 13.5px; font-weight: 600; line-height: 1;
+  min-height: var(--lc-h-bouton); padding: 0 20px;
+  border: 1.5px solid var(--lc-accent);
+  border-radius: var(--lc-r-xs);
+  background: var(--lc-card); color: var(--lc-link);
+  font-family: var(--lc-font); font-size: var(--lc-t-corps); font-weight: 650; line-height: 1.2;
   white-space: nowrap; cursor: pointer;
-  transition: background 120ms, border-color 120ms, color 120ms;
+  transition: background var(--lc-duree), border-color var(--lc-duree), color var(--lc-duree);
 }
-button:hover:not(:disabled) { background: var(--lc-gris-50); }
-button.primary { border: 0; background: var(--lc-primary); color: var(--lc-on-primary); }
-button.primary:hover:not(:disabled) { background: var(--lc-primary-hover); }
-button.danger { border-color: var(--lc-danger-100); background: var(--lc-card); color: var(--lc-danger-600); }
-button.danger:hover:not(:disabled) { background: var(--lc-danger-50); }
+:where(.item, .actions, .toolbar, .replaybar, .email-banner, .acad-nav) button {
+  min-width: var(--lc-zone-tactile); min-height: var(--lc-zone-tactile); padding: 0 12px; font-size: var(--lc-t-petit);
+}
+button:hover:not(:disabled) { background: var(--lc-select-pale); }
+button.primary { border-color: var(--lc-primary); background: var(--lc-primary); color: var(--lc-on-primary); }
+button.primary:hover:not(:disabled) { border-color: var(--lc-primary-hover); background: var(--lc-primary-hover); }
+button.danger { border-color: var(--lc-danger); color: var(--lc-danger); }
+button.danger:hover:not(:disabled) { background: var(--lc-danger-pale); }
 button:disabled { opacity: .45; cursor: not-allowed; }
 .ic { width: 16px; height: 16px; flex-shrink: 0; }
 
-button:focus-visible, .sq:focus-visible, [role="button"]:focus-visible, a:focus-visible {
-  outline: 2px solid var(--lc-accent); outline-offset: 2px;
-}
+/* Un anneau de focus pour tout ce qui se commande au clavier. Un contour, pas une ombre : il reste visible en
+   contrastes forcés et ne remplace pas l'ombre d'un composant. */
+:focus-visible { outline: 2px solid var(--lc-focus-anneau); outline-offset: 2px; }
 
 /* ---------- Champs ---------- */
-input[type=text], input[type=password], input[type=number], input[type=search], select {
-  height: 40px; padding: 0 16px;
+/* 16 px au moins : en dessous, Safari agrandit la page quand on entre dans un champ. */
+input:where(:not([type=checkbox], [type=radio], [type=range], [type=file])), select, textarea {
+  height: var(--lc-h-bouton); padding: 0 12px;
   border: 1.5px solid var(--lc-champ);
-  border-radius: var(--lc-r-pill);
+  border-radius: var(--lc-r-xs);
   background: var(--lc-card); color: var(--lc-text-strong);
-  font-family: var(--lc-font); font-size: 14px; font-weight: 400;
-  transition: background 120ms, border-color 120ms, color 120ms;
+  font-family: var(--lc-font); font-size: var(--lc-t-corps); font-weight: 400;
+  transition: background var(--lc-duree), border-color var(--lc-duree), color var(--lc-duree);
 }
-textarea { border-color: var(--lc-champ); background: var(--lc-card); color: var(--lc-text-strong); }
-input::placeholder, textarea::placeholder { color: var(--lc-text-muted); opacity: 1; }
-input:focus, select:focus { outline: none; border-color: var(--lc-accent); box-shadow: var(--lc-focus); }
-input:disabled { background: var(--lc-gris-50); color: var(--lc-text-muted); cursor: not-allowed; }
+textarea { height: auto; padding-block: 10px; line-height: 1.5; resize: vertical; }
+:is(input, textarea)::placeholder { color: var(--lc-text-muted); opacity: 1; }
+:is(input, select, textarea):hover { border-color: var(--lc-text-muted); }
+:is(input, select, textarea):focus { border-color: var(--lc-accent); }
+:is(input, select, textarea):is(:disabled, [readonly]) { border-color: var(--lc-border); background-color: var(--lc-creux); color: var(--lc-text-muted); }
+:is(input, select, textarea):disabled { cursor: not-allowed; }
+:is(input, select, textarea)[aria-invalid="true"] { border-color: var(--lc-danger); }
 select {
   appearance: none; -webkit-appearance: none;
   padding-right: 40px; cursor: pointer;
@@ -257,12 +265,12 @@ select {
   display: inline-block; width: 8px; height: 8px; margin-right: 10px;
   border-radius: 50%; background: var(--lc-succes-500); vertical-align: middle;
 }
-.item button { height: 32px; padding: 0 14px; font-size: 13px; flex-shrink: 0; }
+.item button { flex-shrink: 0; }
 .item .actions { display: flex; gap: 6px; flex-shrink: 0; }
 .list:empty::after { content: attr(data-empty); padding: 9px 12px; font-size: 13px; color: var(--lc-text-muted); }
 
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
-.toolbar button { flex: 1; min-width: 110px; }
+.toolbar button { flex: 1; min-width: 110px; padding-inline: 8px; white-space: normal; }
 
 /* ---------- Échiquier ---------- */
 .game-layout { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 24px; }
@@ -297,7 +305,6 @@ select {
   display: flex; align-items: center; justify-content: center;
   line-height: 1; cursor: pointer;
 }
-.sq:focus-visible { z-index: 1; outline: 3px solid var(--lc-case-choisie); outline-offset: -3px; }
 .sq.light { --sq-fond: var(--lc-plateau-clair); background: var(--sq-fond); }
 .sq.dark { --sq-fond: var(--lc-plateau-fonce); background: var(--sq-fond); }
 .sq.light.lastmove { background: var(--lc-coup-clair); }
@@ -321,6 +328,14 @@ select {
 .sq.in-check.selected {
   box-shadow: inset 0 0 0 3px var(--lc-case-choisie), inset 0 0 0 calc(var(--cell) / 2) var(--sq-echec);
 }
+
+/* Case atteinte au clavier : double cadre, distinct de la case choisie, y compris sur le dernier coup ou un échec. */
+.board .sq:focus-visible {
+  z-index: 1; outline: 3px solid var(--lc-focus-anneau); outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px var(--lc-page);
+}
+.board .sq.selected:focus-visible { box-shadow: inset 0 0 0 5px var(--lc-page), inset 0 0 0 8px var(--lc-case-choisie); }
+.board .sq.in-check:focus-visible { box-shadow: inset 0 0 0 5px var(--lc-page), inset 0 0 0 calc(var(--cell) / 2) var(--sq-echec); }
 
 /* Le conteneur place la pièce au-dessus des repères et la dimensionne selon la case. */
 .pc {
@@ -425,13 +440,13 @@ select {
 
 /* ---------- Relecture d'une partie terminée ---------- */
 .replaybar {
-  display: flex; align-items: center; justify-content: center; gap: 6px;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
   margin-top: 12px; padding-top: 12px;
   border-top: 1px solid var(--lc-border);
 }
-.replaybar button { width: 34px; height: 34px; padding: 0; border-radius: 50%; font-size: 13px; }
+.replaybar button { width: var(--lc-zone-tactile); padding: 0; }
 .replaybar .small {
-  min-width: 9em; text-align: center;
+  min-width: 7em; text-align: center;
   font-family: var(--lc-font-mono); font-variant-numeric: tabular-nums;
 }
 
@@ -460,7 +475,7 @@ select {
 .msg.sys { font-size: 13px; color: var(--lc-text-muted); }
 .chatinput { display: flex; gap: 8px; margin-top: 14px; }
 .chatinput input { flex: 1; min-width: 0; }
-.chatinput button { width: 40px; height: 40px; padding: 0; flex-shrink: 0; }
+.chatinput button { width: var(--lc-h-bouton); padding: 0; flex-shrink: 0; }
 .chatlog:empty::after { content: attr(data-empty); font-size: 13px; color: var(--lc-text-muted); }
 
 /* ---------- Messagerie privée ---------- */
@@ -499,9 +514,9 @@ select {
 .modal .fields { display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px; text-align: left; }
 .modal .fields input { width: 100%; }
 button.modal-close {
-  position: absolute; top: 14px; right: 14px;
-  width: 34px; height: 34px; padding: 0;
-  border: 0; border-radius: 50%;
+  position: absolute; top: 10px; right: 10px;
+  width: var(--lc-zone-tactile); min-height: var(--lc-zone-tactile); padding: 0;
+  border: 0;
   background: transparent; color: var(--lc-text-muted);
   font-size: 15px;
 }
@@ -510,23 +525,15 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
 .promo-choices { display: flex; justify-content: center; gap: 12px; }
 .promo-choices button {
   width: 68px; height: 68px; padding: 0;
-  border-color: var(--lc-border); border-radius: var(--lc-r-m);
-  background: var(--lc-gris-50); color: var(--lc-gris-900);
+  border-color: var(--lc-champ);
+  background: var(--lc-creux); color: var(--lc-text-strong);
   font-family: var(--lc-font-pieces); font-size: 40px; font-weight: 400;
   font-variant-emoji: text;
 }
-.promo-choices button:hover:not(:disabled) { background: var(--lc-gris-100); border-color: var(--lc-accent); }
+.promo-choices button:hover:not(:disabled) { background: var(--lc-select-pale); border-color: var(--lc-accent); }
 
-/* Connexion : interrupteur segmenté. */
-.auth-tabs {
-  display: flex; gap: 4px; padding: 4px; margin-bottom: 18px;
-  border-radius: var(--lc-r-pill);
-  background: var(--lc-gris-100);
-}
-.auth-tabs button { flex: 1; height: 34px; border: 0; background: transparent; color: var(--lc-gris-600); }
-.auth-tabs button:hover:not(:disabled) { background: transparent; color: var(--lc-ink-800); }
-.auth-tabs button.active,
-.auth-tabs button.active:hover:not(:disabled) { background: var(--lc-card); color: var(--lc-ink-800); box-shadow: var(--lc-ombre-pop); }
+/* Connexion ou inscription : deux choix, comme les tuiles (voir plus bas). */
+.auth-tabs { margin-bottom: 18px; }
 
 /* ---------- Administration ---------- */
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
@@ -557,7 +564,6 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
 }
 .admin-table td { padding: 10px 8px; border-bottom: 1px solid var(--lc-gris-100); vertical-align: middle; }
 .admin-table td.actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.admin-table td.actions button { height: 30px; padding: 0 12px; font-size: 12.5px; }
 .role-badge, .ban-badge {
   display: inline-flex; align-items: center; height: 20px; padding: 0 8px;
   border-radius: var(--lc-r-pill);
@@ -579,56 +585,53 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
 .choice { position: relative; container-type: inline-size; }
 /* Le <select> masqué a le focus clavier : l'anneau entoure ses tuiles. */
 .choice:has(select:focus-visible) .tiles {
-  outline: 2px solid var(--lc-accent); outline-offset: 3px; border-radius: var(--lc-r-m);
+  outline: 2px solid var(--lc-focus-anneau); outline-offset: 3px; border-radius: var(--lc-r-xs);
 }
-.tiles-seg, .choice:has(select:focus-visible) .tiles-seg,
-.tiles-pill, .choice:has(select:focus-visible) .tiles-pill { border-radius: var(--lc-r-pill); }
 
-.tile { font-weight: 600; }
+/* Un choix : contour de champ ; coché, fond bleuté et contour cobalt de 2 px. */
+.tile, .auth-tabs button {
+  min-height: var(--lc-zone-tactile); padding: 0 12px;
+  border-color: var(--lc-champ); color: var(--lc-text-strong);
+  font-size: 15px;
+}
+.tile.active, .tile.active:hover:not(:disabled),
+.auth-tabs button.active, .auth-tabs button.active:hover:not(:disabled) {
+  border-color: var(--lc-accent); background: var(--lc-select); color: var(--lc-link);
+  box-shadow: inset 0 0 0 .5px var(--lc-accent);
+}
 .tile-glyph { font-family: var(--lc-font-pieces); font-size: 17px; font-weight: 400; font-variant-emoji: text; line-height: 1; }
 
 /* Cadence : tuiles en grille, valeur en grand. */
 .tiles-tc { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
 .tiles-tc .tile {
   flex-direction: column; align-items: flex-start; gap: 6px;
-  height: auto; padding: 14px 16px;
-  border-color: var(--lc-border); border-radius: var(--lc-r-m);
-  color: var(--lc-text-strong); text-align: left; white-space: normal;
+  padding: 14px 16px; text-align: left; white-space: normal;
 }
 .tiles-tc .tile-val { font-family: var(--lc-font-titre); font-size: 26px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
 .tile-sub { font-size: 12.5px; font-weight: 500; line-height: 1.2; color: var(--lc-text-muted); }
 
-/* Couleur : boutons pilule. */
+/* Couleur : choix côte à côte. */
 .tiles-pill { display: flex; flex-wrap: wrap; gap: 8px; }
-.tiles-pill .tile { flex: 1; height: 40px; border-color: var(--lc-border); color: var(--lc-text-strong); }
-/* Les trois pilules demandent environ 350 px : en dessous, elles s'empilent plutôt que de passer à 2 + 1. */
+.tiles-pill .tile { flex: 1; }
+/* Les trois choix demandent environ 350 px : en dessous, elles s'empilent plutôt que de passer à 2 + 1. */
 @container (max-width: 359px) {
   .tiles-pill { flex-direction: column; }
   .tiles-pill .tile { flex: none; }
 }
 
-.tiles-tc .tile:hover:not(:disabled),
-.tiles-pill .tile:hover:not(:disabled) { border-color: var(--lc-border-strong); }
-.tiles-tc .tile.active, .tiles-tc .tile.active:hover:not(:disabled),
-.tiles-pill .tile.active, .tiles-pill .tile.active:hover:not(:disabled) {
-  border-color: var(--lc-accent); background: var(--lc-violet-50); color: var(--lc-violet-700);
-}
-.tiles-tc .tile.active .tile-sub { color: var(--lc-violet-700); }
+.tile.active .tile-sub { color: var(--lc-link-hover); }
 
-/* Adversaire : interrupteur segmenté, comme les onglets de connexion. */
-.tiles-seg { display: flex; gap: 4px; padding: 4px; background: var(--lc-gris-100); }
-.tiles-seg .tile {
-  flex: 1 1 auto; height: 34px; padding: 0 6px;
-  border: 0; background: transparent; color: var(--lc-gris-600); font-size: 13px;
+/* Adversaire, connexion : choix segmenté. */
+.tiles-seg, .auth-tabs { display: flex; gap: 6px; }
+.tiles-seg .tile, .auth-tabs button { flex: 1 1 auto; padding: 0 6px; }
+/* Panneau d'une partie : quatre niveaux ne tiennent pas sur une ligne, deux par deux si. */
+@container (max-width: 359px) {
+  .tiles-seg:has(> .tile:nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }
+  .tiles-seg .tile { flex-direction: column; gap: 2px; padding-block: 6px; }
 }
-.tiles-seg .tile:hover:not(:disabled) { background: transparent; color: var(--lc-ink-800); }
-.tiles-seg .tile.active,
-.tiles-seg .tile.active:hover:not(:disabled) { background: var(--lc-card); color: var(--lc-ink-800); box-shadow: var(--lc-ombre-pop); }
 
 /* ---------- Carte profil ---------- */
 .profile-card strong { color: var(--lc-text-strong); }
-.profile-card button:not(.primary) { background: transparent; color: var(--lc-text-strong); }
-.profile-card button:not(.primary):hover:not(:disabled) { background: var(--lc-creux); }
 
 .profile-stats { margin: 18px 0 8px; }
 .pstats { display: flex; flex-wrap: wrap; gap: 12px 36px; }
@@ -667,13 +670,13 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
 /* Leçon ouverte : une carte de proportions fixes, l'échiquier dessus et le texte dessous (texte haut de 0,42
    échiquier, il défile s'il est long). Toute la carte suit une seule mesure, la case --acad-cell, prise sur la
    largeur ou la hauteur disponible : la carte tient toujours dans la fenêtre sans changer de forme.
-   Hauteur hors échiquier et texte : 175 px de carte (marges, en-tête, barre, coordonnées, boutons) et la
+   Hauteur hors échiquier et texte : 183 px de carte (marges, en-tête, barre, coordonnées, boutons) et la
    barre du haut avec les marges de la vue. */
 @media (min-width: 821px) { #view-academie { padding-block: 24px; } }
 #view-academie.lesson-open { padding-block: 16px; }
 @media (max-width: 820px) { #view-academie { padding-block: 16px; } }
 .acad-scene {
-  --acad-chrome: 268px;
+  --acad-chrome: 276px;
   --acad-cell: max(28px, min(80px, calc((var(--vh) - var(--acad-chrome)) / 11.36), calc((100vw - 95px) / 8)));
   position: relative; isolation: isolate; display: flex; justify-content: center;
 }
@@ -687,8 +690,9 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
   border-color: color-mix(in srgb, var(--lc-accent) 45%, var(--lc-border));
 }
 .acad-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 22px; }
-.acad-card .acad-back { height: 22px; padding: 0; border: none; background: none; font-size: 13px; font-weight: 600;
-  color: var(--lc-text-muted); white-space: nowrap; }
+/* 44 px à toucher dans un en-tête de 22 : la zone déborde sur la marge de la carte. */
+.acad-card .acad-back { min-height: var(--lc-zone-tactile); margin-block: -11px; padding: 0; border: none; background: none;
+  font-size: var(--lc-t-petit); font-weight: 600; color: var(--lc-text-muted); white-space: nowrap; }
 .acad-card .acad-back:hover:not(:disabled) { background: none; color: var(--lc-accent); }
 .acad-step { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .acad-progress { height: 4px; border-radius: 2px; overflow: hidden;
@@ -712,7 +716,7 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
 .acad-feedback.ok { color: var(--lc-succes-600); background: color-mix(in srgb, var(--lc-succes-600) 14%, transparent); }
 .acad-feedback.ko { color: var(--lc-danger-600); background: color-mix(in srgb, var(--lc-danger-600) 12%, transparent); }
 .acad-tools { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; }
-.acad-tools button { height: 28px; padding: 0; border: none; background: none; font-size: 13px;
+.acad-tools button { min-height: var(--lc-zone-tactile); padding: 0; border: none; background: none; font-size: var(--lc-t-petit);
   color: var(--lc-text-muted); text-decoration: underline; text-underline-offset: 3px; }
 .acad-tools button:hover:not(:disabled) { background: none; color: var(--lc-accent); }
 .acad-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -784,7 +788,6 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
 .welcome-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 24px; }
 .welcome-actions .primary span { margin-left: 5px; }
 #welcomeAuth { background: transparent; border-color: transparent; color: var(--lc-link); text-decoration: underline; text-underline-offset: 4px; }
-.hero-copy button:focus-visible { outline: 2px solid var(--lc-focus-anneau); outline-offset: 3px; }
 .profile-wrap { max-width: 760px; margin: 0 auto; }
 .section-title { margin: 8px 0 16px; font-size: clamp(26px, 3.2vw, 34px); font-weight: 700; letter-spacing: -.03em; }
 .play-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -917,11 +920,9 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
   .play-tile::after { transition: transform 280ms var(--lc-ease-spring); }
   .play-tile::before { transition: transform 320ms var(--lc-ease-out), opacity 260ms; }
 
-  /* ---- Boutons et commandes : appui qui s'enfonce, action principale qui se soulève ---- */
+  /* ---- Boutons et commandes : appui qui s'enfonce ; au survol, seule la couleur change ---- */
   button { transition: background 160ms, border-color 160ms, color 160ms, transform 220ms var(--lc-ease-spring), box-shadow 220ms; }
   button:active:not(:disabled) { transform: scale(.95); transition-duration: 80ms; }
-  button.primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 18px -8px var(--lc-primary); }
-  button.primary:active:not(:disabled) { transform: scale(.96); box-shadow: none; }
   .tiles-tc .tile.active, .tiles-pill .tile.active { animation: pop 380ms var(--lc-ease-spring); }
   .tiles-seg .tile.active, .auth-tabs button.active, .subnav a.active { animation: seg-in 320ms var(--lc-ease-spring); }
   .subnav a, .help-toc a, .menu-item, .threads .th { transition: background 180ms, color 180ms, box-shadow 180ms; }
@@ -1026,7 +1027,7 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
 }
 .back-link:hover { text-decoration: underline; }
 
-/* ---------- Club : sous-onglets en interrupteur segmenté, comme la connexion ---------- */
+/* ---------- Club : sous-onglets en interrupteur segmenté ---------- */
 .club-wrap { max-width: 980px; margin: 0 auto; }
 .subnav {
   display: flex; gap: 4px; max-width: 520px; margin: 0 auto 24px; padding: 4px;
@@ -1047,14 +1048,12 @@ a.small:hover { color: var(--lc-violet-700); text-decoration: underline; }
 
 /* ---------- Lien en forme de texte (bouton) ---------- */
 button.link-btn {
-  display: inline; height: auto; padding: 0;
-  border: 0; border-radius: 0; background: none;
+  display: inline; min-height: 0; padding: 0;
+  border: 0; background: none;
   color: var(--lc-link); font: inherit; font-weight: 600;
   text-decoration: underline; text-underline-offset: 2px; white-space: normal;
 }
-button.link-btn:hover:not(:disabled) { background: none; color: var(--lc-violet-700); }
-.profile-card button.link-btn,
-.profile-card button.link-btn:hover:not(:disabled) { border: 0; background: none; color: var(--lc-link); }
+button.link-btn:hover:not(:disabled) { background: none; color: var(--lc-link-hover); text-decoration-thickness: 2px; }
 
 /* ---------- Aide : sommaire collant, sections, questions fréquentes ---------- */
 .help-layout {
@@ -1073,7 +1072,6 @@ button.link-btn:hover:not(:disabled) { background: none; color: var(--lc-violet-
   color: var(--lc-text-body); font-weight: 500; text-decoration: none;
 }
 .help-toc a:hover { background: var(--lc-violet-50); color: var(--lc-violet-700); }
-.help-toc a:focus-visible { outline: 2px solid var(--lc-accent); outline-offset: 1px; }
 
 .help-section { scroll-margin-top: calc(var(--lc-nav-h) + 16px); }
 /* Focus posé par le sommaire (help.js) : il marque où reprendre la lecture, sans cadre autour de la carte. */
@@ -1116,7 +1114,6 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 }
 .faq-item[open] summary::after { content: '−'; }
 .faq-item summary:hover { color: var(--lc-violet-700); }
-.faq-item summary:focus-visible { outline: 2px solid var(--lc-accent); outline-offset: 2px; border-radius: var(--lc-r-xs); }
 .faq-a { padding: 0 4px 14px; }
 
 /* ---------- Adaptation à la largeur ---------- */
@@ -1219,7 +1216,6 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
     radial-gradient(ellipse 70% 60% at 50% 40%, color-mix(in srgb, var(--lc-violet-500) 16%, transparent), transparent 75%),
     linear-gradient(to bottom, transparent 72%, rgba(0, 0, 0, .3));
 }
-.lesson-ring:focus-visible { outline: 2px solid var(--lc-accent); outline-offset: 4px; }
 /* Thème clair : le sol ne s'assombrit presque pas, sinon il fait une tache grise sur le blanc. */
 :root[data-theme="clair"] .lesson-ring {
   background:
@@ -1297,17 +1293,9 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 .lesson-ed label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--lc-text-muted); }
 .lesson-ed-fields { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px 16px; }
 .lesson-ed-fields .wide { grid-column: 1 / -1; }
-.lesson-ed textarea {
-  padding: 10px 16px; resize: vertical;
-  border: 1.5px solid var(--lc-champ); border-radius: var(--lc-r-s);
-  background: var(--lc-card); color: var(--lc-text-strong);
-  font-family: var(--lc-font); font-size: 14px; line-height: 1.5;
-}
-.lesson-ed textarea:focus { outline: none; border-color: var(--lc-accent); box-shadow: var(--lc-focus); }
 .lesson-step-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .lesson-step-head h3 { font-size: 16px; margin: 0; }
 .lesson-step-head .toolbar { margin-left: auto; }
-.lesson-step-head .toolbar button { height: 30px; padding: 0 12px; font-size: 12.5px; }
 .lesson-step-body { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start; }
 .lesson-step-fields, .lesson-step-question { display: flex; flex-direction: column; gap: 10px; }
 .lesson-step-question[hidden] { display: none; }
@@ -1327,7 +1315,7 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 }
 @media (max-width: 480px) {
   header { padding: 0 16px; gap: 6px; }
-  .top-login { padding: 0 12px; }
+  .top-login { padding: 0 9px; }
 }
 /* Déconnecté, la barre du haut demande 379 px avec le nombre de joueurs en ligne : en dessous, il s'efface
    (la liste reste dans le Club). */
@@ -1349,7 +1337,7 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 }
 #cookiePanel p { margin: 8px 0; }
 .cookie-actions { display: flex; gap: 10px; padding-top: 6px; }
-.cookie-actions button { flex: 1; min-height: 42px; border-color: var(--lc-accent); }
+.cookie-actions button { flex: 1; }
 .security-panel { min-width: 0; }
 .security-bar, .security-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .security-panel h2 { margin-bottom: 4px; }
@@ -1372,7 +1360,6 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 #audienceBars progress { flex: 1; min-width: 0; width: 50px; height: 10px; accent-color: var(--lc-accent); }
 @media (max-width: 820px) {
   #cookiePanel { bottom: calc(var(--lc-tab-h) + env(safe-area-inset-bottom, 0px) + 8px); }
-  .security-panel button, .cookie-actions button { min-height: 44px; }
   #securityStats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #securityStats .stat-card { padding: 12px; }
   .security-panel select { margin: 4px 0; }
@@ -1382,10 +1369,12 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 .share { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .share-label { font-size: 13px; font-weight: 600; color: var(--lc-text-body); margin-right: 4px; }
 .share-link {
-  display: inline-block; padding: 6px 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600;
-  text-decoration: none; cursor: pointer; border: 1px solid var(--lc-violet-300); background: transparent; color: var(--lc-violet-600);
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: var(--lc-zone-tactile); min-height: var(--lc-zone-tactile); padding: 0 12px;
+  border: 1.5px solid var(--lc-accent); border-radius: var(--lc-r-xs);
+  color: var(--lc-link); font-size: var(--lc-t-petit); font-weight: 650; text-decoration: none;
 }
-.share-link:hover { background: var(--lc-violet-50); }
+.share-link:hover { background: var(--lc-select-pale); }
 #onlineShare h2 { margin-bottom: 8px; }
 
 /* Invitation à créer un compte, en fin de partie d'un invité */
@@ -1400,22 +1389,7 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 .contact-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 @media (max-width: 600px) { .contact-row { grid-template-columns: 1fr; } }
 .contact-form input, .contact-form select { width: 100%; }
-.contact-form input[type=email] {
-  height: 40px; padding: 0 16px;
-  border: 1.5px solid var(--lc-champ); border-radius: var(--lc-r-pill);
-  background: var(--lc-card); color: var(--lc-text-strong);
-  font-family: var(--lc-font); font-size: 14px;
-}
-.contact-form textarea {
-  width: 100%; min-height: 160px; padding: 10px 16px; resize: vertical;
-  border: 1.5px solid var(--lc-champ); border-radius: var(--lc-r-s);
-  background: var(--lc-card); color: var(--lc-text-strong);
-  font-family: var(--lc-font); font-size: 14px; line-height: 1.5;
-}
-.contact-form input[type=email]:focus, .contact-form textarea:focus {
-  outline: none; border-color: var(--lc-accent); box-shadow: var(--lc-focus);
-}
-.contact-form [aria-invalid="true"] { border-color: var(--lc-danger-600); }
+.contact-form textarea { width: 100%; min-height: 160px; }
 .contact-count { margin: 4px 0 0; text-align: right; color: var(--lc-text-muted); }
 .contact-form .acad-error { margin: 0; }
 .contact-done:empty { display: none; }
