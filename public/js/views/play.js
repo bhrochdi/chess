@@ -157,6 +157,7 @@ async function refreshGames() {
       live.appendChild(item);
     }
   }
+  $('watchEmpty').hidden = live.childElementCount > 0;
 }
 setInterval(() => { if ((currentView === 'lobby' || currentView === 'watch') && !document.hidden) refreshGames(); }, 5000);
 

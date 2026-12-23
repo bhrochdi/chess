@@ -67,13 +67,14 @@ const setting = async (id) => {
   await page.keyboard.press('Escape');
   await wait('#moreMenu', { state: 'hidden' });
 };
-/* Section de la barre (jouer, probleme, academie, club) ou entrée du menu « Plus » (regarder, tournois, aide),
-   puis attente de sa vue. */
-const IN_MORE = ['regarder', 'tournois', 'aide'];
+/* Section de la barre (jouer, probleme, academie), rubrique du Club, ou aide (menu « Plus »), puis attente de sa
+   vue. L'onglet Club ramène à la rubrique quittée en dernier : la barre des rubriques mène à la bonne. */
+const IN_CLUB = ['joueurs', 'regarder', 'classement', 'salons', 'messages', 'tournois'];
 const openSection = async (p, section) => {
-  if (!IN_MORE.includes(section)) { await p.click(`.mainnav a[data-nav=${section}]`); return; }
-  await p.click('#moreBtn');
-  await p.click(`#moreMenu [data-more=${section}]`);
+  if (section === 'aide') { await p.click('#moreBtn'); await p.click('#moreMenu [data-more=aide]'); return; }
+  if (!IN_CLUB.includes(section)) { await p.click(`.mainnav a[data-nav=${section}]`); return; }
+  await p.click('.mainnav a[data-nav=club]');
+  await p.click(`#clubNav a[data-club=${section}]`);
 };
 const nav = async (section, v) => {
   await openSection(page, section);
@@ -92,8 +93,7 @@ const account = async (item, v) => {
   if (v) await wait(`#view-${v}.active`);
 };
 const clubTab = async (tab) => {
-  await nav('club', 'club');
-  await page.click(`.subnav a[data-club=${tab}]`);
+  await openSection(page, tab);
   await wait(`#club-${tab}:not([hidden])`);
 };
 const S = (name) => { step = name; };
@@ -183,7 +183,7 @@ async function http() {
   await waitText('#welcomeKicker', 'Bon retour, Fumee');
   await wait('#topOnline', { state: 'visible' });
 
-  for (const [section, v] of [['jouer', 'play'], ['probleme', 'probleme'], ['regarder', 'watch'], ['tournois', 'tournois'], ['club', 'club'],
+  for (const [section, v] of [['jouer', 'play'], ['probleme', 'probleme'], ['regarder', 'watch'], ['tournois', 'tournois'], ['classement', 'leaderboard'], ['salons', 'club'],
     ['academie', 'academie'], ['aide', 'aide']]) {
     S('section ' + section);
     await nav(section, v);
@@ -360,7 +360,7 @@ async function http() {
   await page.setViewportSize({ width: 390, height: 844 });
   await until(page, () => getComputedStyle(document.querySelector('.mainnav')).position === 'fixed', null, { timeout: T });
   await nav('regarder', 'watch');
-  await nav('club', 'club');
+  await nav('salons', 'club');
   await page.setViewportSize({ width: 1280, height: 720 });
 
   S('académie');
@@ -714,8 +714,7 @@ async function duel() {
   await A.text('#onlineStatus', 'DuelNoir');
 
   S('profil : ouvert du classement, défi envoyé en message');
-  await B.click('#moreBtn');
-  await B.click('#menuLeaderboard');
+  await openSection(pageB, 'classement');
   await pageB.locator('#leaderboardList a', { hasText: 'DuelBlanc' }).click();
   await B.text('#profileName', 'DuelBlanc');
   await B.text('#profileGames', 'contre DuelNoir');
@@ -725,8 +724,7 @@ async function duel() {
   await B.click('#btnCreateGame');
   await B.click('#waitMessage');
   await B.text('#waitMessage', 'Envoyé à DuelBlanc');
-  await pageA.click('.mainnav a[data-nav=club]');
-  await pageA.click('.subnav a[data-club=messages]');
+  await openSection(pageA, 'messages');
   await pageA.locator('#dmThreads button', { hasText: 'DuelNoir' }).click();
   await pageA.locator('#dmLog a', { hasText: '/partie/' }).click();
   await pageA.waitForSelector('#btnOnlineJoin', { timeout: T });
@@ -736,8 +734,7 @@ async function duel() {
 
   S('messages privés');
   for (const p of [pageA, pageB]) {
-    await p.click('.mainnav a[data-nav=club]');
-    await p.click('.subnav a[data-club=messages]');
+    await openSection(p, 'messages');
     await p.waitForSelector('#club-messages:not([hidden])', { timeout: T });
   }
   await pageA.fill('#dmNewPeer', 'DuelNoir');

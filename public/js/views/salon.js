@@ -4,29 +4,38 @@
 ============================================================ */
 let salonRoomId = 'general';
 let salonLastId = null;      // dernier message affiché du salon actif
-let salonSeenId = null;      // dernier message vu dans le sous-onglet Salons (badge) : 0 pour un salon vide, null sans référence
+let salonSeenId = null;      // dernier message vu dans la rubrique Salons (badge) : 0 pour un salon vide, null sans référence
 let salonMessages = [];      // derniers messages reçus du salon actif
 let salonKnown = null;       // leur dernier identifiant, renvoyé au serveur : null avant la première réponse, 0 pour un salon vide
-let salonUnread = 0;         // nombre affiché par la pastille du sous-onglet (0 si masquée)
+let salonUnread = 0;         // nombre affiché par la pastille de la rubrique (0 si masquée)
 
-function populateSalonSelector(rooms) {
+/* Liste des salons : redessinée seulement si elle change, pour ne pas prendre le focus toutes les 3 s. */
+let salonRoomsKey = '';
+function renderRooms(rooms) {
   if (!rooms.some(r => r.id === salonRoomId)) salonRoomId = rooms.some(r => r.id === 'general') ? 'general' : (rooms[0] ? rooms[0].id : 'general');
-  const sel = $('salonRoomSel');
-  sel.innerHTML = '';
-  for (const r of rooms) {
-    const o = document.createElement('option');
-    o.value = r.id;
-    o.textContent = r.name;
-    if (r.id === salonRoomId) o.selected = true;
-    sel.appendChild(o);
-  }
+  const key = JSON.stringify([salonRoomId, rooms]);
+  if (key === salonRoomsKey) return;
+  salonRoomsKey = key;
+  const focused = $('salonRooms').contains(document.activeElement);
+  $('salonRooms').replaceChildren(...rooms.map(r => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = '# ' + r.name;
+    if (r.id === salonRoomId) b.setAttribute('aria-current', 'true');
+    b.addEventListener('click', () => openRoom(r.id));
+    li.appendChild(b);
+    return li;
+  }));
+  if (focused) $('salonRooms').querySelector('[aria-current]')?.focus();
   const active = rooms.find(r => r.id === salonRoomId);
+  $('salonName').textContent = active ? active.name : 'Salon';
   $('salonDesc').textContent = active ? active.description : '';
+  $('salonInput').placeholder = active ? 'Écrire dans ' + active.name + '…' : 'Écrire au salon…';
 }
 
 async function refreshSalon() {
   try {
-    populateSalonSelector((await api('rooms', 'list')).rooms);
+    renderRooms((await api('rooms', 'list')).rooms);
     const roomId = salonRoomId;
     const res = await api('rooms', 'messages', salonKnown === null ? { roomId } : { roomId, known: salonKnown });
     if (roomId !== salonRoomId) return;
@@ -40,11 +49,11 @@ async function refreshSalon() {
   if (last !== salonLastId) {
     salonLastId = last;
     renderChatLog($('salonLog'), chatEntries(messages));
+    $('salonEmpty').hidden = messages.length > 0;
   }
   if (inClub('salons')) salonSeenId = last;
   else if (salonSeenId !== null) updateSalonBadge(messages.filter(m => m.id > salonSeenId).length);
   else salonSeenId = last;
-  $('salonOnline').textContent = '· ' + (await onlinePlayers()).length + ' en ligne';
 }
 
 function updateSalonBadge(n) {
@@ -54,12 +63,12 @@ function updateSalonBadge(n) {
   else b.hidden = true;
   renderClubBadge();
 }
-/* Relu dans le sous-onglet Salons, et sur l'accueil pour que la pastille du Club y reste à jour. */
+/* Relu dans la rubrique Salons, et sur l'accueil pour que la pastille du Club y reste à jour. */
 setInterval(() => { if (!document.hidden && (inClub('salons') || currentView === 'play')) refreshSalon(); }, 3000);
 
 /* Changement de salon : on repart d'une base propre (pas de faux badge). */
-$('salonRoomSel').addEventListener('change', e => {
-  salonRoomId = e.target.value;
+function openRoom(id) {
+  salonRoomId = id;
   salonLastId = null;
   salonSeenId = null;
   salonMessages = [];
@@ -67,7 +76,7 @@ $('salonRoomSel').addEventListener('change', e => {
   $('salonLog').innerHTML = '';
   updateSalonBadge(0);
   refreshSalon();
-});
+}
 $('salonSend').addEventListener('click', sendSalon);
 $('salonInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendSalon(); });
 async function sendSalon() {

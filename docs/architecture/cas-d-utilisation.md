@@ -110,8 +110,8 @@ d'attente), `public/js/views/online.js`, `public/js/core/pwa.js`,
 
 ## UC3 — Regarder une partie
 
-**Acteur :** tout le monde, même sans compte. **Vue :** « Parties en cours »
-(`#/regarder`), puis la page de la partie.
+**Acteur :** tout le monde, même sans compte. **Vue :** « Club » → « Parties en
+cours » (`#/regarder`), puis la page de la partie.
 
 **Pourquoi :** suivre les parties des autres fait vivre le club et sert
 d'apprentissage. La lecture est publique ; seules les écritures demandent un
@@ -119,7 +119,7 @@ compte.
 
 Une partie terminée se revoit coup par coup (⏮ ◀ ▶ ⏭, flèches du clavier ou
 clic sur un coup de la feuille). Un joueur connecté retrouve ses parties en
-ligne terminées dans « Mes parties terminées », sur l'accueil.
+ligne terminées dans « Mes parties terminées », sous les parties en cours.
 
 **Garanties du serveur :** le spectateur reçoit le même état que les joueurs,
 sans coups légaux à jouer (`yourColor` vide) : il ne peut pas jouer. Les
@@ -140,8 +140,8 @@ ouvert à tous, comme les autres. « Lui écrire » ouvre la conversation.
 **Acteur :** invité ou joueur inscrit (lecture ouverte à tous). **Vue :**
 « Club » → « Salons » (`#/club/salons`).
 
-Plusieurs salons thématiques (« Général », « Débutants », « Analyses »…), un
-sélecteur, un badge de messages non lus sur le sous-onglet et sur l'onglet Club.
+Plusieurs salons thématiques (« Général », « Débutants », « Analyses »…), leur
+liste, un badge de messages non lus sur la rubrique et sur l'onglet Club.
 
 **Pourquoi :** un fil unique mélange tous les sujets ; des salons par thème
 gardent les échanges lisibles et permettent d'en archiver un sans perdre son
