@@ -37,6 +37,7 @@ FROM node:22-alpine AS jstest
 WORKDIR /app
 COPY tests/ tests/
 COPY public/js/ public/js/
+COPY public/css/ public/css/
 COPY public/index.html public/index.html
 RUN node tests/front/unit/run.mjs
 
