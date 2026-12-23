@@ -41,11 +41,9 @@ test('tournoi : reprise seulement avec une adresse confirmée, et la fenêtre ne
 });
 
 test('partie d’un invité : aucune promesse sur la partie finie', () => {
-  for (const kind of ['guestGame', 'guestAnalysis']) {
-    const words = authWords('register', { kind });
-    assertEqual(/prochaines parties/.test(words.reason) && /reste au compte invité/.test(words.reason), true, kind);
-  }
-  assertEqual(intentResumes({ kind: 'guestGame' }, member), false);
+  const words = authWords('register', { kind: 'guestAnalysis' });
+  assertEqual(/prochaines parties/.test(words.reason) && /reste au compte invité/.test(words.reason), true);
+  assertEqual(intentResumes({ kind: 'guestAnalysis' }, member), false);
 });
 
 test('compte suspendu, ou rien à rejouer : pas de reprise', () => {

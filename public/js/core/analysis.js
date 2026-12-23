@@ -38,12 +38,14 @@ function analysisChartModel(analysis, width, height) {
   };
 }
 
-function analysisChartSvg(analysis, width, height) {
+/* example : une image d'exemple, dont les points ne mènent nulle part. */
+function analysisChartSvg(analysis, width, height, example = false) {
   const m = analysisChartModel(analysis, width, height);
   const dots = m.dots.map(d =>
-    '<circle class="an-dot ' + ANALYSIS_MARK_CLASS[d.mark] + '" data-ply="' + d.ply + '" cx="' + d.x + '" cy="' + d.y + '" r="3.2" tabindex="0" role="button"' +
-    ' aria-label="Coup ' + d.ply + ' annoté ' + d.mark + '"><title>Coup ' + d.ply + ' ' + d.mark + '</title></circle>').join('');
-  return '<svg viewBox="0 0 ' + width + ' ' + height + '" width="100%" preserveAspectRatio="none" role="img" aria-label="Courbe de l’avantage au fil de la partie">' +
+    '<circle class="an-dot ' + ANALYSIS_MARK_CLASS[d.mark] + '" cx="' + d.x + '" cy="' + d.y + '" r="3.2"' + (example ? '/>' :
+    ' data-ply="' + d.ply + '" tabindex="0" role="button"' +
+    ' aria-label="Coup ' + d.ply + ' annoté ' + d.mark + '"><title>Coup ' + d.ply + ' ' + d.mark + '</title></circle>')).join('');
+  return '<svg viewBox="0 0 ' + width + ' ' + height + '" width="100%" preserveAspectRatio="none" role="img" aria-label="' + (example ? 'Exemple de courbe de l’avantage' : 'Courbe de l’avantage au fil de la partie') + '">' +
     '<path class="an-area" d="' + m.area + '"/>' +
     '<line class="an-mid" x1="0" x2="' + width + '" y1="' + m.mid + '" y2="' + m.mid + '"/>' +
     '<polyline class="an-line" points="' + m.line + '"/>' + dots + '</svg>';

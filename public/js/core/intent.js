@@ -22,9 +22,7 @@ const INTENTS = {
   lesson: { needs: 'member', title: 'Continue la leçon.', what: () => 'la leçon s’ouvre, et l’Académie garde ta progression' },
   academy: { needs: 'member', title: 'Suis les leçons.', what: () => 'les leçons s’ouvrent, et l’Académie garde ta progression' },
   /* Partie d'un invité contre l'ordinateur : elle n'appartient qu'à lui, le nouveau compte ne peut pas la lire. */
-  guestAnalysis: { needs: 'member', text: 'Ton compte analysera tes prochaines parties. Celle que tu viens de jouer reste au compte invité.' },
-  /* Fin d'une partie d'invité : rien à reprendre, et rien à promettre sur la partie finie. */
-  guestGame: { needs: 'member', text: 'Ton compte garde tes prochaines parties. Celle que tu viens de jouer reste au compte invité.' }
+  guestAnalysis: { needs: 'member', text: 'Ton compte analysera tes prochaines parties. Celle que tu viens de jouer reste au compte invité.' }
 };
 
 /* Textes de la fenêtre. mode : 'login' ou 'register' ; intent peut être nul (bouton « Connexion »). */

@@ -263,37 +263,31 @@ function renderServerClocks(el, game, names, receivedAt, flipped) {
   }
 }
 
-/* Action du bouton « Nouvelle partie » de la fenêtre de fin : fournie par la vue qui sait relancer une
-   partie (contre l'ordinateur, à deux), absente pour une partie en ligne. */
-let endNewAction = null;
-
-function showServerEnd(game, visible = () => true, options = {}) {
-  if (game.status !== 'finished') return;
-  const t = endText(game);
-  setTimeout(() => {
-    if (!visible()) return;
-    const winner = { '1-0': 'w', '0-1': 'b' }[game.result];
-    const ownSide = game.yourColor === 'w' || game.yourColor === 'b';
-    $('endOverlay').dataset.outcome = !winner ? 'draw' : ownSide && game.yourColor !== winner ? 'loss' : 'win';
-    $('endTitle').textContent = t.title;
-    $('endText').textContent = t.detail + '  (' + game.result + ')';
-    // Invitation douce : seul l'invité, qui n'a pas de compte durable, la reçoit, et il peut la fermer d'un clic.
-    $('endInvite').hidden = !(currentUser && currentUser.provider === 'guest');
-    // Un seul bouton principal : « Nouvelle partie » quand la vue en propose une, sinon « Fermer ».
-    endNewAction = options.onNew || null;
-    $('endNew').hidden = !endNewAction;
-    $('endClose').classList.toggle('primary', !endNewAction);
-    $('endOverlay').classList.add('show');
-    // Le focus va à « Nouvelle partie » (Entrée relance), même avant l'invitation de l'invité. La micro-tâche
-    // passe après celle de modals.js, qui a mémorisé le déclencheur à qui rendre le focus à la fermeture.
-    if (endNewAction) queueMicrotask(() => $('endNew').focus());
-  }, 400);
+/* Fin de partie, écrite dans la ligne d'état du panneau : l'échiquier et la dernière position restent en vue. */
+function endStatusHtml(game) {
+  const e = endHeadline(game);
+  return '<span class="kicker end-kicker">Partie terminée</span>' +
+    '<strong class="end-title" data-outcome="' + e.outcome + '">' + esc(e.title) + '</strong> ' +
+    '<span class="end-detail">' + esc(e.detail) + '</span>';
 }
 
-$('endNew').addEventListener('click', () => {
-  $('endOverlay').classList.remove('show');
-  if (endNewAction) endNewAction();
-});
+/* Une ligne d'état est annoncée aux lecteurs d'écran : elle n'est réécrite que si elle change. Vrai si elle l'a été. */
+const statusShown = new Map();
+function setStatusLine(id, html) {
+  if (statusShown.get(id) === html) return false;
+  statusShown.set(id, html);
+  $(id).innerHTML = html;
+  return true;
+}
+
+/* La partie vient de finir sous les yeux du joueur : sur un petit écran, le panneau remonte jusqu'à ses boutons. Le
+   focus, perdu avec les cases de l'échiquier, va au bouton principal ; une saisie en cours n'est pas interrompue. */
+function revealEnd(panel, button) {
+  panel.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  if (!button.hidden && (document.activeElement === document.body || document.activeElement?.closest('.board'))) {
+    button.focus({ preventScroll: true });
+  }
+}
 
 /* Télécharge le PGN préparé par le serveur. */
 async function downloadPgn(gameId) {

@@ -478,6 +478,19 @@ async function firstClick() {
   await until(page, () => document.querySelectorAll('#resumeBoard .sq').length === 64, null, { timeout: T });
   await page.click('#btnResume');
   await wait('#view-local.active');
+
+  S('fin : le résultat dans le panneau, puis l’aperçu de l’analyse');
+  await page.click('#btnLocalResign');
+  await page.click('#confirmYes');
+  await waitText('#localStatus', 'Tu as abandonné');
+  await wait('#btnLocalAgain', { state: 'visible' });
+  await waitText('#localAnalyseNote', 'compte gratuit');
+  await page.click('#btnLocalAnalyse');
+  await wait('#analysisInvite', { state: 'visible' });
+  await waitText('#analysisInviteText', 'reste au compte invité');
+  await page.click('#btnAnalysisReplay');
+  await wait('#view-local.active');
+  await waitText('#localStatus', 'À toi');
   await visitor.close();
 }
 
@@ -582,7 +595,7 @@ async function duel() {
   await B.text('#onlineStatus', 'Partie nulle');
 
   S('relecture');
-  for (const p of [pageA, pageB]) { await p.waitForSelector('#endOverlay.show', { timeout: T }); await p.click('#endClose'); }
+  for (const p of [pageA, pageB]) await p.waitForSelector('#onlineStatus .end-title', { timeout: T });
   const square = (p, i) => p.locator('#onlineBoard .sq').nth(i).textContent();
   await pageA.waitForSelector('#replayBar:not([hidden])', { timeout: T });
   await A.text('#replayPos', '2/2');
@@ -653,7 +666,7 @@ async function duel() {
   await A.text('#onlineStatus', 'Au trait');
   await A.click('#btnResign');
   await A.click('#confirmYes');
-  await A.text('#onlineStatus', 'Abandon');
+  await A.text('#onlineStatus', 'Tu as abandonné');
   await pageR.click('.mainnav a[data-nav=jouer]');
   await pageR.click('#accountBtn');
   await pageR.click('#menuAdmin');

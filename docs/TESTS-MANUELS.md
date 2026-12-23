@@ -129,14 +129,18 @@ tel quel. Aucune réponse 500.
      de la partie reprise.
 10. Contre l'ordinateur, finir une partie (abandon impossible : laisser tomber
     la pendule en **5**, ou se faire mater).
-    - Attendu : la fenêtre de résultat propose **Nouvelle partie** (bouton
-      principal, qui a le focus : Entrée relance) et **Fermer** ; Échap la ferme.
-    - Attendu : **Nouvelle partie** ferme la fenêtre et lance une partie, avec
-      les réglages choisis.
-    - Attendu : après **Fermer**, un bouton **Nouvelle partie** reste sous le
-      résultat, dans la carte du statut, sans ouvrir les réglages ; il disparaît
-      dès la nouvelle partie lancée.
-    - Attendu : en ligne (section 3), la fenêtre de fin n'a que **Fermer**.
+    - Attendu : aucune fenêtre ne recouvre l'échiquier. Le panneau dit « Partie
+      terminée » et « … Tu gagnes ! » ou « … L'ordinateur gagne. » ; **Nouvelle
+      partie** (bouton principal, qui a le focus : Entrée relance) et **Analyser
+      la partie** suivent. Sur un téléphone, ces boutons sont à l'écran sans
+      défiler.
+    - Attendu : **Nouvelle partie** lance une partie avec les réglages choisis.
+    - Attendu, en invité : « L'analyse demande un compte gratuit : tu verras
+      d'abord un aperçu. » ; **Analyser la partie** ouvre la page de la partie
+      sur un exemple, dit que cette partie reste au compte invité et propose
+      **Créer mon compte gratuit**, **J'ai déjà un compte** et **Rejouer sans
+      compte**. Le compte créé, une partie neuve commence.
+    - Attendu, avec un compte : **Analyser la partie** lance l'analyse aussitôt.
 
 ## 3. Partie en ligne
 
@@ -197,7 +201,7 @@ tel quel. Aucune réponse 500.
 
 ## 3 bis. Revanche
 
-1. Deux comptes jouent une partie en ligne ; l'un abandonne. Fermer la fenêtre de fin.
+1. Deux comptes jouent une partie en ligne ; l'un abandonne.
    - Attendu : les deux joueurs voient **↻ Revanche** (pas les spectateurs).
 2. **Alice** clique **↻ Revanche**.
    - Attendu : elle arrive sur un défi en attente, couleurs inversées, même cadence ; il

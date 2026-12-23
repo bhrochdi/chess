@@ -49,7 +49,7 @@ function adopt(game) {
   localBoard.clearSel();
   renderLocal();
   playSounds(gameSoundCues(before, game));
-  if (before && before.status === 'playing' && game.status === 'finished') showServerEnd(game, undefined, { onNew: localNew });
+  if (before && before.status === 'playing' && game.status === 'finished') revealEnd($('localPanel'), $('btnLocalAgain'));
 }
 
 /* Action sur la partie courante ; une partie qui a avancé ailleurs est relue. */
@@ -84,7 +84,7 @@ function renderLocal() {
   renderServerMoves($('localMoves'), LG || LOCAL_EMPTY);
   if (LG) renderServerClocks($('localClocks'), LG, localSideNames(LG), lgReceivedAt, localFlipped);
   else $('localClocks').innerHTML = '';
-  setLocalStatus(localStatusHtml(preparing));
+  setStatusLine('localStatus', localStatusHtml(preparing));
   // Pendant la partie, la ligne dit la partie en cours ; sinon, la prochaine.
   $('localSummary').textContent = settingsText(LG && !finished ? { level: LG.level, color: LG.yourColor, variant: LG.variant, tc: LG.tc } : localSettings());
   $('localGuestNote').hidden = !(LG && LG.mode === 'ai' && LG.moves.length < 2 && currentUser && !isRegistered());
@@ -99,22 +99,12 @@ function renderLocal() {
   $('btnLocalResign').disabled = Boolean(localBusy);
   // L'analyse se lit sur la page de la partie (relecture coup par coup) : seulement contre l'ordinateur, où la partie est enregistrée.
   $('btnLocalAnalyse').hidden = !(finished && LG.mode === 'ai' && LG.moves.length > 0);
-}
-
-/* Le statut est annoncé aux lecteurs d'écran : il n'est réécrit que s'il change. */
-let localStatusShown = null;
-function setLocalStatus(html) {
-  if (html === localStatusShown) return;
-  localStatusShown = html;
-  $('localStatus').innerHTML = html;
+  $('localAnalyseNote').hidden = $('btnLocalAnalyse').hidden || isRegistered();
 }
 
 function localStatusHtml(preparing) {
   if (!LG) return preparing ? 'Préparation de la partie…' : currentUser ? 'Prêt à jouer ?' : 'Prêt à jouer ? Aucun compte à créer.';
-  if (LG.status === 'finished') {
-    const t = endText(LG);
-    return '<strong>' + esc(t.title) + '.</strong> ' + esc(t.detail);
-  }
+  if (LG.status === 'finished') return endStatusHtml(LG);
   const check = LG.inCheck ? ' <strong class="in-check-text">Échec !</strong>' : '';
   const thinking = localBusy === 'move';
   if (LG.mode === 'ai') return '<strong>' + esc(aiStatusText(LG, thinking)) + '</strong>' + (thinking ? '' : check);
@@ -128,7 +118,6 @@ async function localNew() {
   const s = localSettings();
   LG = null;
   localCreating++;
-  $('endOverlay').classList.remove('show');
   renderLocal();
   let game = null;
   try {
@@ -246,12 +235,10 @@ window.addEventListener('popstate', closeLocalSettings);
 $('btnPlayNow').addEventListener('click', playNow);
 $('btnLocalNew').addEventListener('click', () => { closeLocalSettings(); localNew(); });
 $('btnLocalAgain').addEventListener('click', localNew);
-$('btnLocalAnalyse').addEventListener('click', () => { if (LG) go('/partie/' + encodeURIComponent(LG.id)); });
+/* Inscrit : l'analyse part aussitôt sur la page de la partie ; invité : la page s'ouvre sur son aperçu. */
+$('btnLocalAnalyse').addEventListener('click', () => { if (LG) { analysisAsked = LG.id; go('/partie/' + encodeURIComponent(LG.id)); } });
 $('btnLocalFlip').addEventListener('click', () => { localFlipped = !localFlipped; closeLocalSettings(); renderLocal(); });
-$('btnLocalUndo').addEventListener('click', () => {
-  $('endOverlay').classList.remove('show');
-  localRequest('undo');
-});
+$('btnLocalUndo').addEventListener('click', () => localRequest('undo'));
 $('btnLocalResign').addEventListener('click', async () => {
   if (!LG || LG.mode !== 'ai' || LG.status !== 'playing') return;
   const id = LG.id;
