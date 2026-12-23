@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LeCercle\Tests\Unit\Infra\Http\Api;
 
 use LeCercle\Chess\Ai\GameAnalyzer;
+use LeCercle\Chess\Ai\MateByChecks;
 use LeCercle\Chess\Ai\PieceSquareEvaluator;
 use LeCercle\Chess\Ai\PositionSearch;
 use LeCercle\Game\GameAnalysisService;
@@ -40,7 +41,7 @@ final class AnalysisControllerTest extends TestCase
             $this->clock,
             new InMemoryThrottle(),
             $this->rules,
-            new GameAnalyzer(new PositionSearch($this->rules->generator(), new PieceSquareEvaluator()), 3),
+            new GameAnalyzer(new PositionSearch($this->rules->generator(), new PieceSquareEvaluator()), new MateByChecks($this->rules->generator()), 3),
         );
         $response = (new HttpKernel(new ExceptionMapper(fn() => null)))
             ->handle('POST', $json, fn() => (new AnalysisController($service))->routes());

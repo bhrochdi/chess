@@ -40,11 +40,16 @@ final class PositionSearch
      * Meilleur coup de $p et sa note (vue des Blancs) ; le premier de l'ordre de recherche à note égale.
      * Sans coup légal : la note du mat ou du pat, et aucun coup.
      *
+     * $loses écarte un coup d'après la position qu'il donne (un mat que la recherche ne voit pas) ; il n'est consulté que
+     * pour un coup qui prendrait la tête. Tous écartés : la note du mat subi, et aucun coup.
+     *
+     * @param (\Closure(Position): bool)|null $loses
+     *
      * @return array{int, Move|null}
      *
      * @throws InvalidArgumentException si $depth est nul ou négatif
      */
-    public function best(Position $p, int $depth): array
+    public function best(Position $p, int $depth, ?\Closure $loses = null): array
     {
         self::assertDepth($depth);
         $moves = $this->ordered($p);
@@ -60,13 +65,13 @@ final class PositionSearch
             [$alpha, $beta] = $white ? [$bestScore, PHP_INT_MAX] : [PHP_INT_MIN, $bestScore];
             $child = $p->apply($move);
             $score = $this->minimax($child, $depth - 1, $alpha, $beta, !$white);
-            if ($bestMove === null || ($white ? $score > $bestScore : $score < $bestScore)) {
+            if (($bestMove === null || ($white ? $score > $bestScore : $score < $bestScore)) && !($loses !== null && $loses($child))) {
                 $bestScore = $score;
                 $bestMove = $move;
             }
         }
 
-        return [$bestScore, $bestMove];
+        return $bestMove === null ? [$white ? -self::MATE : self::MATE, null] : [$bestScore, $bestMove];
     }
 
     private static function assertDepth(int $depth): void
