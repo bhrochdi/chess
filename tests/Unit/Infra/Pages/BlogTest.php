@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LeCercle\Tests\Unit\Infra\Pages;
 
 use LeCercle\Infra\Pages\BlogLibrary;
+use LeCercle\Infra\Pages\BoardDiagram;
 use LeCercle\Infra\Pages\PublicSite;
 use LeCercle\Infra\Pages\Sitemap;
 use LeCercle\Infra\Pages\SiteUrl;
@@ -15,7 +16,7 @@ final class BlogTest extends TestCase
     private const DIR = __DIR__ . '/../../../../content/blog';
 
     private const ARTICLE = [
-        'slug' => 'regles', 'title' => 'Les règles', 'description' => 'Tout savoir.', 'published' => '2026-12-09',
+        'slug' => 'regles', 'title' => 'Les règles', 'description' => 'Tout savoir.', 'published' => '2026-12-09', 'lesson' => 'le-clouage',
         'body' => '<p>Bonjour <a href="/#/jouer/ordinateur">jouer</a>.</p>',
     ];
 
@@ -29,7 +30,8 @@ final class BlogTest extends TestCase
         self::assertSame('Tout savoir.', $page->description);
         self::assertSame('article', $page->ogType);
         self::assertStringContainsString('<p>Bonjour <a href="/#/jouer/ordinateur">jouer</a>.</p>', $page->bodyHtml);
-        self::assertStringContainsString('href="/#/jouer/ordinateur">Jouer maintenant', $page->bodyHtml);
+        self::assertStringContainsString('href="/#/jouer/ordinateur/debutant">Jouer au niveau Débutant', $page->bodyHtml);
+        self::assertStringNotContainsString('Leçon liée', $page->bodyHtml, 'leçon retirée : pas de lien mort');
         self::assertSame('BlogPosting', $page->jsonLd[0]['@type']);
         self::assertSame('2026-12-09T00:00:00+01:00', $page->jsonLd[0]['datePublished']);
         self::assertSame('https://le-cercle.space/', $page->jsonLd[0]['author']['url']);
@@ -38,6 +40,20 @@ final class BlogTest extends TestCase
         $list = $site->page('blog');
         self::assertNotNull($list);
         self::assertStringContainsString('<a href="/blog/regles">Les règles</a>', $list->bodyHtml);
+    }
+
+    public function testArticleLinksItsLessonAndDrawsItsBoards(): void
+    {
+        $article = ['body' => '<figure data-fen="4k3/4Q3/4K3/8/8/8/8/8 b - - 0 1" data-last="h4e7"><figcaption>Mat : fin.</figcaption></figure>'] + self::ARTICLE;
+        $page = (new PublicSite(
+            new ArrayPublicData(lessons: [['id' => 'le-clouage', 'kind' => 'cours', 'title' => 'Le clouage', 'summary' => 'S']], articles: [$article]),
+            new SiteUrl('https://le-cercle.space'),
+        ))->page('blog/regles');
+
+        self::assertNotNull($page);
+        self::assertStringContainsString('<figure class="diagram"><svg class="board"', $page->bodyHtml);
+        self::assertStringContainsString("</svg><figcaption>Mat\u{A0}: fin.</figcaption></figure>", $page->bodyHtml, 'espace insécable avant « : »');
+        self::assertStringContainsString('<a class="btn alt" href="/lecon/le-clouage">Ouvrir la leçon</a>', $page->bodyHtml);
     }
 
     public function testSitemapListsArticlesWithTheirDate(): void
@@ -91,6 +107,9 @@ final class BlogTest extends TestCase
             self::assertGreaterThanOrEqual(800, $words, $meta['slug']);
             self::assertLessThanOrEqual(160, mb_strlen($meta['description']), $meta['slug'] . ' : description longue pour un extrait Google');
             self::assertGreaterThan(40, mb_strlen($meta['description']), $meta['slug']);
+            self::assertSame(0, preg_match('/\b(vous|votre|vos)\b/iu', $article['body']), $meta['slug'] . ' : le site tutoie');
+            self::assertStringNotContainsString('data-fen', BoardDiagram::inArticle($article['body']), $meta['slug'] . ' : échiquier mal écrit');
+            self::assertGreaterThanOrEqual(2, substr_count($article['body'], '<figure data-fen='), $meta['slug']);
         }
     }
 
@@ -104,8 +123,9 @@ final class BlogTest extends TestCase
             $body = $library->find($slug)['body'] ?? '';
             self::assertSame(0, preg_match('/<(script|iframe|object|style|form)\b|\son\w+\s*=|javascript:/i', $body), $slug);
             preg_match_all('/<(\w+)/', $body, $tags);
-            self::assertSame([], array_diff(array_unique($tags[1]), ['p', 'h2', 'h3', 'ul', 'ol', 'li', 'strong', 'a']), $slug . ' : balise inattendue');
+            self::assertSame([], array_diff(array_unique($tags[1]), ['p', 'h2', 'h3', 'ul', 'ol', 'li', 'strong', 'a', 'figure', 'figcaption']), $slug . ' : balise inattendue');
 
+            self::assertStringContainsString("'" . $library->find($slug)['lesson'] . "'", $lessons, "$slug : leçon liée");
             preg_match_all('/href="([^"]*)"/', $body, $links);
             foreach ($links[1] as $href) {
                 if (preg_match('#\A/blog/([a-z0-9-]+)\z#', $href, $m) === 1) {
@@ -113,7 +133,7 @@ final class BlogTest extends TestCase
                 } elseif (preg_match('#\A/lecon/([a-z0-9-]+)\z#', $href, $m) === 1) {
                     self::assertStringContainsString("'" . $m[1] . "'", $lessons, "$slug : leçon $href");
                 } else {
-                    self::assertContains($href, ['/lecon', '/tournoi', '/#/jouer/ordinateur', '/#/jouer/en-ligne', '/#/jouer/a-deux'], "$slug : lien $href");
+                    self::assertContains($href, ['/lecon', '/tournoi', '/#/probleme', '/#/jouer/ordinateur', '/#/jouer/ordinateur/debutant', '/#/jouer/en-ligne', '/#/jouer/a-deux'], "$slug : lien $href");
                 }
             }
         }

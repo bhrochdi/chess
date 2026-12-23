@@ -37,7 +37,8 @@ Depuis l'accueil, « Jouer maintenant » ouvre en un clic une partie contre
 l'ordinateur : niveau débutant, Blancs, sans pendule. Un visiteur devient invité
 au passage, sans fenêtre ni pseudo à choisir. Une partie contre l'ordinateur déjà
 en cours est reprise ; l'accueil la met d'ailleurs en avant, avec sa position, à
-la place de « Jouer maintenant ».
+la place de « Jouer maintenant ». La fin d'un article du blog lance la même partie
+(`#/jouer/ordinateur/debutant`).
 
 La partie d'abord, les réglages ensuite : ils sont repliés derrière une ligne
 (« Débutant · Blancs · sans pendule ») et valent pour la prochaine partie. Contre
@@ -311,12 +312,13 @@ promouvoir un invité.
 
 ## UC11 — Suivre une leçon de l'Académie
 
-**Acteur :** joueur inscrit ; un visiteur lit le catalogue. **Vue :** « Apprendre ».
+**Acteur :** joueur inscrit ; un visiteur lit le catalogue et la première étape. **Vue :** « Apprendre ».
 
 La page présente une leçon à commencer ou à reprendre, puis trois listes (cours,
 parties de maîtres, pièges d'ouverture), avec le nombre de leçons terminées. Le
 joueur choisit une leçon et la suit étape par étape. Un visiteur voit les mêmes
-listes ; commencer une leçon lui demande un compte gratuit, puis la leçon s'ouvre.
+listes et lit la première étape de chaque leçon ; la suite lui demande un compte
+gratuit, puis la leçon s'ouvre.
 Aux questions, le joueur joue le coup qu'il pense être le bon ; il peut
 demander un indice, puis la solution après trois essais. Il reprend une leçon
 là où il l'a laissée, et son profil indique combien de leçons il a
@@ -330,7 +332,7 @@ enregistrée dit ce qu'il a déjà vu.
 quelles ; la réponse attendue n'est jamais envoyée avant d'être trouvée ou
 demandée ; on ne saute pas une question sans y répondre ou sans avoir épuisé
 trois essais ; la progression est liée au compte et disparaît avec lui. Un
-invité lit le catalogue mais ne suit pas de leçon, faute d'identité durable.
+invité lit le catalogue et la première étape mais ne suit pas de leçon, faute d'identité durable.
 
 **Code :** `src/Academy/`, `api/academy.php` ; `public/js/views/academy.js`.
 

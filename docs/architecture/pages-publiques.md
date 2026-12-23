@@ -15,13 +15,13 @@ m'inscris » mène à `/#/tournoi/<id>`).
 | Adresse | Contenu | Données |
 |---------|---------|---------|
 | `/blog` | liste des articles | `content/blog/catalogue.json` |
-| `/blog/<slug>` | article complet, appel à jouer, données `BlogPosting` | `content/blog/<slug>.html` |
+| `/blog/<slug>` | article complet avec ses échiquiers, appel à jouer, leçon liée ; données `BlogPosting` | `content/blog/<slug>.html` |
 | `/tournoi` | liste des tournois | `TournamentService::list()` |
 | `/tournoi/<id>` | fiche : format, cadence, état, joueurs, date de début, classement ; données `Event` une fois le tournoi lancé | `TournamentService::get()` |
 | `/partie/<id>` | une partie en ligne (défi, en cours, terminée) : joueurs, cadence, résultat, coups ; bouton vers l'application, partage ; **`noindex`** | `GameService::get()` (parties en ligne seulement) |
 | `/og/<genre>/<id>.jpg` | image de partage 1200 × 630 d'une partie, d'un tournoi ou d'un article | `ShareCard` |
 | `/lecon` | liste des leçons publiées | `LessonLibrary::all()` |
-| `/lecon/<id>` | titre, genre et résumé seulement ; données `LearningResource` | idem |
+| `/lecon/<id>` | titre, genre, résumé et première étape avec son échiquier ; données `LearningResource` | `LessonLibrary`, `LessonFrames::shownFen()` |
 | `/aide` | questions fréquentes ; données `FAQPage` | `public/index.html` (`HelpFaq`) |
 | `/sitemap.xml` | accueil, pages fixes, chaque tournoi, chaque leçon publiée | tout ce qui précède |
 
@@ -29,8 +29,10 @@ Une adresse inconnue répond 404 avec une page `noindex`. Un tournoi absent, un
 identifiant mal formé (`/tournoi/a/b`, `/lecon/a b`) ou une leçon en brouillon
 suivent la même règle.
 
-Le contenu d'une leçon (étapes, coups, réponses) n'est jamais publié : l'Académie
-reste réservée aux comptes inscrits. Les questions de l'aide ne sont écrites
+D'une leçon, seule la première étape est publique : son texte et sa position, comme dans l'Académie, avec le
+nombre d'étapes et de questions. Les étapes suivantes, les coups et les réponses ne sont jamais publiés ; quand la
+première étape est une question, la page la pose sans donner la réponse. **Continuer la leçon** mène à
+`/#/lecon/<id>/compte` : la fenêtre de compte pour un visiteur, la leçon pour un membre. Les questions de l'aide ne sont écrites
 qu'une fois, dans `index.html` : `HelpFaq` les lit pour la page et pour les
 données structurées.
 
@@ -103,11 +105,26 @@ et `/aide`, pour que les pages publiques soient découvertes sans passer par le 
 ## Blog
 
 Les articles sont des fichiers du dépôt, relus comme le reste du code : `content/blog/catalogue.json`
-(slug, titre, description, date de publication) et un fragment `<slug>.html` par article (titres `h2`/`h3`,
-paragraphes, listes, liens ; le `h1` est le titre du catalogue). `BlogLibrary` les lit ; une entrée sans fichier,
+(slug, titre, description, date de publication, leçon liée) et un fragment `<slug>.html` par article (titres
+`h2`/`h3`, paragraphes, listes, liens, échiquiers ; le `h1` est le titre du catalogue). Ils tutoient le lecteur. `BlogLibrary` les lit ; une entrée sans fichier,
 au slug ou à la date invalides est ignorée. Le HTML n'est jamais saisi par un visiteur : il est servi tel quel,
 et `BlogTest` interdit scripts, attributs `on…` et balises hors liste, vérifie que chaque lien interne mène à
 une page ou à une leçon existante, et que chaque article fait au moins 800 mots.
+
+Un échiquier s'écrit avec sa position, et le serveur le dessine en SVG (`BoardDiagram`), sans script ni image :
+
+```html
+<figure data-fen="…" data-last="h5f7" data-side="black"><figcaption>Mat du berger.</figcaption></figure>
+```
+
+`data-last` marque les deux cases du dernier coup, `data-side="black"` retourne l'échiquier ; les deux sont
+facultatifs. Un roi en échec est marqué d'office, et un lecteur d'écran entend la liste des pièces. `BlogTest` dessine
+chaque échiquier : une position mal écrite fait échouer les tests. Le serveur pose les espaces insécables devant
+« : », « ; », « ? », « ! » et dans les guillemets.
+
+Après l'article, **Jouer au niveau Débutant** (`/#/jouer/ordinateur/debutant`) lance la partie sans autre clic. Le champ
+`lesson` du catalogue nomme la leçon qui reprend le sujet : elle est proposée à côté de l'article, et omise si elle
+n'est plus publiée.
 
 Pour ajouter un article : écrire `content/blog/<slug>.html`, l'ajouter au catalogue, lancer les tests. Le
 sitemap le reprend seul. `content/blog/` et `content/share/` font partie du paquet OVH (`deploy/ovh/package.php`).
@@ -133,6 +150,9 @@ requête, aucun cookie. L'activer suppose aussi d'élargir la CSP (`script-src` 
   `hreflang="fr"`, Open Graph et Twitter, JSON-LD (échappé avec `JSON_HEX_TAG`,
   qui interdit toute sortie du bloc). Tout texte venu des données passe par
   `PageLayout::e()`.
+- `BoardDiagram` : échiquier en SVG d'une page publique. Ses pièces sont celles de
+  `public/js/core/util.js` (`BoardDiagramTest` vérifie qu'elles sont identiques) ; ses couleurs,
+  celles du thème.
 - `SiteUrl` : base des liens absolus, tirée de la requête ; un `Host` qui n'a pas
   la forme d'un nom d'hôte est remplacé par `le-cercle.space`.
 - `Sitemap` : le plan du site. `public/sitemap.xml` n'existe plus.

@@ -581,9 +581,13 @@ SELECT actor_id, action FROM admin_log ORDER BY id DESC LIMIT 10;
    - Attendu : « L'Académie : 31 leçons pas à pas. », « Le coup du berger » mis
      en avant avec son échiquier, puis trois listes (Cours, Parties de maîtres,
      Pièges d'ouverture) avec leur nombre de leçons.
-   - Cliquer une leçon : elle prend la place de la leçon mise en avant.
-     **Commencer avec un compte gratuit** ouvre la fenêtre « Continue la leçon. »,
-     sans bouton d'invité ; la fermer laisse la page en place.
+   - Cliquer une leçon : sa page publique (`/lecon/<id>`) montre la première
+     étape et son échiquier, rien de la suite. **Continuer la leçon** ouvre la
+     fenêtre « Continue la leçon. », sans bouton d'invité ; la fermer laisse le
+     catalogue, cette leçon mise en avant.
+   - Ouvrir `/blog/mat-du-berger-et-comment-se-defendre` : des échiquiers dans le
+     texte, la leçon liée à côté (dessous sur téléphone). **Jouer au niveau
+     Débutant** lance la partie sans autre clic.
 2. En invité, ouvrir **Apprendre**.
    - Attendu : les mêmes listes, et « Un compte invité ne la garderait pas. »
 3. Avec le compte de Bob : chaque liste dit « 0 / n terminée ». Réduire la fenêtre

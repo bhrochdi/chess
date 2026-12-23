@@ -5,7 +5,9 @@
 ============================================================ */
 
 defineRoute('jouer', ([mode, rival]) => {
-  if (mode === 'ordinateur') showLocal('ai');
+  /* #/jouer/ordinateur/debutant, la fin d'un article du blog : la partie démarre, comme avec « Jouer maintenant ». */
+  if (mode === 'ordinateur' && rival === 'debutant') { setRoute('/jouer/ordinateur'); showLocal('ai'); playNow(); }
+  else if (mode === 'ordinateur') showLocal('ai');
   else if (mode === 'a-deux') showLocal('local');
   else if (mode === 'en-ligne') { showView('lobby'); nameRival(rival); refreshGames(); onlinePlayers(); }
   else if (mode) go(DEFAULT_PATH, true);
