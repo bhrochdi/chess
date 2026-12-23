@@ -19,6 +19,8 @@ test('notification « à ton tour » : seulement quand l’adversaire vient de j
   const mine = { ...before, moves: ['e4', 'e5'], legalMoves: ['d2d4'] };
   assertEqual(shouldNotifyTurn(before, mine), true);
   assertEqual(shouldNotifyTurn(null, mine), false, 'ouverture de la partie');
+  assertEqual(shouldNotifyTurn({ ...before, status: 'open' }, { ...mine, moves: before.moves }), true, 'l’ami rejoint, à moi de commencer');
+  assertEqual(shouldNotifyTurn({ ...before, status: 'open' }, { ...mine, moves: before.moves, legalMoves: [] }), false, 'l’ami rejoint et commence');
   assertEqual(shouldNotifyTurn(before, { ...mine, id: 'g2' }), false, 'autre partie');
   assertEqual(shouldNotifyTurn(mine, mine), false, 'rien de nouveau');
   assertEqual(shouldNotifyTurn(before, { ...mine, legalMoves: [] }), false, 'c’est encore à l’adversaire (mon propre coup)');

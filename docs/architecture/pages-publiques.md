@@ -38,8 +38,8 @@ données structurées.
 
 Chaque page de partie, de tournoi et d'article porte une rangée de boutons : WhatsApp, Facebook, X (de simples
 liens, sans script tiers) et « Copier le lien » (`js/page-share.js`). Dans l'application, `js/core/share.js` pose
-la même rangée sur une partie (« Inviter un ami » tant que le défi attend un adversaire, « Partager la partie »
-ensuite) et sur un tournoi. Le lien partagé est toujours la page publique (`/partie/<id>`, `/tournoi/<id>`), pas
+la même rangée sur une partie commencée ou finie et sur un tournoi. Tant que le défi attend un adversaire, son auteur a
+deux choix seulement, WhatsApp ou copier le lien (`renderWaiting`, dans `online.js`). Le lien partagé est toujours la page publique (`/partie/<id>`, `/tournoi/<id>`), pas
 le fragment « #/ » : c'est elle qui porte l'aperçu, et son bouton ouvre l'application à la même ressource, où un
 invité relève le défi en un clic.
 
@@ -69,9 +69,9 @@ sur iPhone et iPad, qui n'ont pas cet événement, la fenêtre montre les deux g
 refus dans la fenêtre du navigateur, retire la proposition pour 30 jours (`localStorage`,
 `lecercle.installer-plus-tard`) ; fermer la fenêtre ne la retire pas.
 
-**Alerte « à ton tour »** (`js/core/pwa.js`) : l'interrupteur « Alerte » du menu « Plus », absent pour un visiteur, demande la permission du navigateur, puis garde
+**Alerte « à ton tour »** (`js/core/pwa.js`) : l'interrupteur « Alerte » du menu « Plus », absent pour un visiteur et répété sur un défi en attente, demande la permission du navigateur, puis garde
 le choix dans `localStorage` (`lecercle.alerte-tour`). Avec l'alerte active, la partie en ligne ouverte continue
-d'être relue toutes les 2,5 s même onglet masqué ; dès que l'adversaire a joué et qu'un coup est possible
+d'être relue toutes les 2,5 s même onglet masqué ; dès que l'adversaire a joué, ou rejoint le défi, et qu'un coup est possible
 (`shouldNotifyTurn`, dans `game-state.js`), une notification s'affiche. Pas de Web Push : aucune clé ni abonnement
 côté serveur, donc aucune alerte une fois l'onglet fermé, ni pour une partie qui n'est pas affichée. Les
 navigateurs ralentissent les onglets masqués : le délai peut atteindre une minute. La CSP n'a pas à changer

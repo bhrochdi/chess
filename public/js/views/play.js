@@ -7,7 +7,7 @@
 defineRoute('jouer', ([mode]) => {
   if (mode === 'ordinateur') showLocal('ai');
   else if (mode === 'a-deux') showLocal('local');
-  else if (mode === 'en-ligne') { showView('lobby'); refreshGames(); }
+  else if (mode === 'en-ligne') { showView('lobby'); refreshGames(); onlinePlayers(); }
   else if (mode) go(DEFAULT_PATH, true);
   else { showView('play'); refreshResume(); loadPuzzle(); }
 });

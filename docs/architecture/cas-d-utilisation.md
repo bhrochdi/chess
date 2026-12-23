@@ -73,8 +73,10 @@ maintenant »), `public/js/views/play.js` (accueil).
 **Acteur :** invité ou joueur inscrit. **Vues :** « Jouer » → « Avec un ami, à distance »
 (`#/jouer/en-ligne`), puis la page de la partie (`#/partie/<id>`).
 
-Un joueur crée un défi (cadence, couleur ou tirage au sort) ; il apparaît dans
-« Défis à relever ». Tant que personne ne l'a rejoint, son auteur peut
+Un joueur crée un défi (cadence, couleur ou tirage au sort ; la variante sous
+« Plus de réglages ») et envoie son lien, par WhatsApp ou en le copiant. L'attente
+dit quand la pendule partira et propose l'alerte « à ton tour ». Le défi apparaît
+aussi dans « Défis ouverts ». Tant que personne ne l'a rejoint, son auteur peut
 l'annuler. Un autre le rejoint et la partie commence. Chacun joue à
 son tour, peut proposer la nulle, l'accepter ou abandonner. La pendule tourne
 pour le camp au trait ; à zéro, la partie est perdue au temps.
@@ -93,8 +95,8 @@ a fermé sa page.
 **Application installable et alerte « à ton tour » :** le site se propose à
 l'installation (`manifest.webmanifest`, `sw.js`) après une partie finie ou un problème résolu, jamais à
 l'arrivée. L'alerte du menu
-« Plus » (compte ou invité) active une notification quand l'adversaire a joué et que l'onglet est
-masqué ; elle ne prévient que pour la partie ouverte, tant que l'onglet ou
+« Plus », proposée aussi pendant l'attente d'un défi (compte ou invité), active une notification quand l'adversaire a
+joué, ou rejoint le défi, et que l'onglet est masqué ; elle ne prévient que pour la partie ouverte, tant que l'onglet ou
 l'application reste ouvert (pas de serveur de notifications). Détail :
 [Pages publiques](pages-publiques.md#application-installable).
 

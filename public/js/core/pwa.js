@@ -20,14 +20,18 @@ function turnAlertsOn() {
   try { return localStorage.getItem(TURN_ALERT_KEY) === 'on'; } catch (e) { return false; }
 }
 
+/* Deux interrupteurs pour un seul choix : le menu « Plus » et le défi en attente. */
+const turnAlertButtons = document.querySelectorAll('[data-turn-alert]');
 function renderTurnAlertButton() {
-  const b = $('btnTurnAlert');
   /* Rien à attendre sans partie à soi : un visiteur ne la voit pas. */
-  b.hidden = !currentUser || !turnAlertSupported() || Notification.permission === 'denied';
-  b.setAttribute('aria-checked', String(turnAlertsOn()));
+  const hidden = !currentUser || !turnAlertSupported() || Notification.permission === 'denied';
+  for (const b of turnAlertButtons) {
+    b.hidden = hidden;
+    b.setAttribute('aria-checked', String(turnAlertsOn()));
+  }
 }
 
-$('btnTurnAlert').addEventListener('click', async () => {
+async function toggleTurnAlert() {
   let on = turnAlertsOn();
   if (!on && Notification.permission !== 'granted') {
     if (await Notification.requestPermission() !== 'granted') { renderTurnAlertButton(); return; }
@@ -36,14 +40,15 @@ $('btnTurnAlert').addEventListener('click', async () => {
   try { localStorage.setItem(TURN_ALERT_KEY, on ? 'off' : 'on'); } catch (e) { /* choix non gardé */ }
   renderTurnAlertButton();
   if (turnAlertsOn()) notifyClub('Alerte activée : tu seras prévenu quand c’est à toi de jouer, tant que cet onglet reste ouvert.');
-});
+}
+turnAlertButtons.forEach(b => b.addEventListener('click', toggleTurnAlert));
 
 /* Appelée à chaque nouvel état de la partie affichée. Sans effet si l'onglet est visible : le son suffit. */
 function notifyTurn(before, after) {
   if (!document.hidden || !turnAlertsOn() || !shouldNotifyTurn(before, after)) return;
   const opponent = after.yourColor === 'w' ? after.black : after.white;
   const options = {
-    body: (opponent ? opponent.pseudo : 'Ton adversaire') + ' a joué. C’est à toi.',
+    body: (opponent ? opponent.pseudo : 'Ton adversaire') + (before.status === 'open' ? ' a rejoint ta partie.' : ' a joué.') + ' C’est à toi.',
     tag: 'tour-' + after.id,
     renotify: true,
     icon: '/img/pwa-192.png',
