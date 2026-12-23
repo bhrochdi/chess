@@ -530,6 +530,67 @@ async function resume() {
   await visitor.close();
 }
 
+/* Problème du jour : joué sur l'accueil sans compte, fini sur sa page, compté une fois connecté. */
+async function dailyPuzzle() {
+  scenario = 'probleme';
+  const origin = new URL(BASE_URL).origin;
+  const visitor = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await refuseAudience(visitor);
+  page = await visitor.newPage();
+  collect(page, origin);
+  await page.goto(BASE_URL);
+  await until(page, () => document.querySelectorAll('#homePuzzleBoard .sq').length === 64, null, { timeout: T });
+
+  /* La page ne connaît pas la solution : chaque coup est demandé au serveur. */
+  S('recherche des coups');
+  const { side, wrong, key, mate } = await page.evaluate(async () => {
+    const { puzzle } = await api('puzzles', 'today');
+    const ask = (...moves) => api('puzzles', 'attempt', { day: puzzle.day, moves });
+    let wrong = null, key = null, reply = null, mate = null;
+    for (const uci of puzzle.board.legalMoves) {
+      const answer = await ask(uci);
+      if (answer.status === 'wrong') wrong = uci;
+      else { key = uci; reply = answer; }
+      if (wrong && key) break;
+    }
+    for (const uci of reply.status === 'continue' ? reply.shown[1].legalMoves : []) {
+      if ((await ask(key, uci)).status === 'solved') { mate = uci; break; }
+    }
+    return { side: puzzle.side, wrong, key, mate };
+  });
+  const play = async (board, uci) => {
+    for (const name of [uci.slice(0, 2), uci.slice(2, 4)]) {
+      const index = (8 - +name[1]) * 8 + name.charCodeAt(0) - 97;
+      await page.locator(board + ' .sq').nth(side === 'b' ? 63 - index : index).click();
+    }
+    if (uci.length === 5) await page.locator('.promo-choices button').first().click();
+  };
+
+  S('coup faux, puis coup clé sur l’accueil');
+  await play('#homePuzzleBoard', wrong);
+  await waitText('.home-puzzle [data-pz=status]', 'Pas tout à fait');
+  await play('#homePuzzleBoard', key);
+  if (mate) {
+    await waitText('.home-puzzle [data-pz=status]', 'mate en un coup');
+    S('le mat sur la page du problème');
+    await page.click('.home-puzzle a[href="#/probleme"]');
+    await wait('#view-probleme.active');
+    await play('#puzzleBoard', mate);
+  } else await nav('probleme', 'probleme');
+  await waitText('#view-probleme [data-pz=title]', 'Résolu');
+
+  S('garder la série');
+  await page.click('#view-probleme [data-pz=keep]');
+  await waitText('#authTitle', 'Garde ta série.');
+  await page.click('#tabLogin');
+  await page.fill('#authPseudo', 'Reprise');
+  await page.fill('#authPass', 'reprise-123');
+  await page.press('#authPass', 'Enter');
+  await waitText('#view-probleme .pz-count', '1 jour');
+  await waitText('#view-probleme .pz-week .done.today', 'résolu');
+  await visitor.close();
+}
+
 /* Deux joueurs, deux sessions : défi, coups dans les deux sens, nulle proposée puis acceptée. */
 async function duel() {
   scenario = 'duel';
@@ -678,7 +739,7 @@ async function duel() {
   await other.close();
 }
 
-for (const run of [firstClick, http, resume, duel]) {
+for (const run of [firstClick, http, resume, dailyPuzzle, duel]) {
   const before = errors.length;
   try { await run(); }
   catch (e) { record('exception', String(e.message || e)); }

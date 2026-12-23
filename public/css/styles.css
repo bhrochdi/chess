@@ -1317,11 +1317,6 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 .contact-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .privacy-footer a.link-btn { font-weight: 600; }
 
-/* Problème du jour (views/puzzle.js) */
-.puzzle-teaser { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; }
-.puzzle-teaser:hover { box-shadow: 0 2px 12px rgba(0, 0, 0, .12); }
-.puzzle-card .toolbar { margin-top: 10px; }
-
 /* Courbe Elo du profil (curve.js) */
 .elo-chart { display: block; width: 100%; max-width: 480px; height: auto; margin: 6px 0 12px; }
 .elo-grid { stroke: var(--lc-border); stroke-width: 1; }
@@ -1380,6 +1375,7 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 .sq-mark.inacc { --mark: var(--lc-imprecision); }
 .sq-mark.mist { --mark: var(--lc-erreur); }
 .sq-mark.blun { --mark: var(--lc-gaffe); }
+.sq-mark.wrong { --mark: var(--lc-danger); }
 .sq:has(.sq-mark) { z-index: 3; }
 .board { position: relative; }
 .board-arrow { position: absolute; inset: 0; z-index: 4; pointer-events: none; }

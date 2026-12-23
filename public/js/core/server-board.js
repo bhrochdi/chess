@@ -136,7 +136,7 @@ function ServerBoard(boardEl, opts) {
       if (king && king.r === r && king.c === c) sq.classList.add('in-check');
       if (game.hint && game.hint.square === nameOf(r, c)) {
         const sign = document.createElement('span');
-        sign.className = 'sq-mark ' + ANALYSIS_MARK_CLASS[game.hint.mark];
+        sign.className = 'sq-mark ' + (ANALYSIS_MARK_CLASS[game.hint.mark] || 'wrong');
         sign.textContent = game.hint.mark;
         sq.append(sign);
       }

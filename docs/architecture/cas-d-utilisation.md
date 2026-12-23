@@ -376,13 +376,14 @@ n'est gardé en base.
 
 ## UC14 — Résoudre le problème du jour
 
-**Acteur :** tout visiteur ; la série est réservée aux comptes inscrits. **Vue :** carte « Problème du jour » de
-l'accueil, puis `#/probleme`.
+**Acteur :** tout visiteur ; la série est réservée aux comptes inscrits. **Vue :** l'accueil, où
+l'échiquier du problème se joue directement, et `#/probleme`, en grand.
 
 Chaque jour (UTC) un problème est proposé : une position où le camp au trait mate en 2 coups. Le joueur joue son coup ;
 si le mat est forcé, l'adversaire répond et il cherche le mat, sinon il recommence. « Voir la solution » affiche la
-ligne sans compter comme une résolution. Un compte inscrit voit sa série de jours consécutifs résolus et sa meilleure
-série.
+ligne sans compter comme une résolution. Un problème commencé sur l'accueil se finit sur sa page. La semaine montre les
+jours résolus de la série en cours ; un compte inscrit lit aussi sa longueur et sa meilleure série, et l'accueil lui
+rappelle la série à garder. Sans compte, « Garder ma série » ouvre l'inscription, puis le jour compte.
 
 **Pourquoi :** une raison de revenir chaque jour, utile aussi à celui qui n'a personne contre qui jouer.
 
@@ -390,7 +391,8 @@ série.
 vérifié ne contient que des positions à coup clé unique. La position du jour ne contient pas la solution. Une
 résolution compte une fois par jour ; un invité, un visiteur ou un compte suspendu peut chercher mais n'enregistre rien.
 
-**Code :** `src/Puzzle/`, `src/Infra/Puzzle/`, `api/puzzles.php` ; `public/js/views/puzzle.js`.
+**Code :** `src/Puzzle/`, `src/Infra/Puzzle/`, `api/puzzles.php` ; `public/js/views/puzzle.js`,
+`public/js/core/streak.js`.
 
 **Détail :** [Problème du jour](probleme-du-jour.md).
 

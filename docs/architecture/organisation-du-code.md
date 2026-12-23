@@ -116,6 +116,7 @@ déclarent les fichiers chargés avant lui.
   affiché (`game-state.js` : pendule, état le plus récent, textes de fin),
   courbes (`curve.js` : géométrie commune et courbe Elo ; `analysis.js` :
   avantage au fil d'une partie, signes et meilleur coup),
+  semaine et phrases de la série (`streak.js`),
   navigation, tuiles de choix (`choice-tiles.js` : habillage d'un `<select>`
   masqué, qui reste la source de vérité), sons (`sound.js`), compte (`auth.js` :
   session, et tout ce qui en dépend à l'écran ; `intent.js` : l'action commencée
@@ -128,7 +129,7 @@ déclarent les fichiers chargés avant lui.
 - `js/views/` : une vue par fichier, rangées en quatre sections : **Jouer**
   (`play.js` : accueil et parties en ligne à créer ou rejoindre ; `local.js` :
   contre l'ordinateur et à deux ; `online.js` : la page d'une partie),
-  **Problème du jour** (`puzzle.js`), **Apprendre** (`academy.js`) et **Club**
+  **Problème du jour** (`puzzle.js` : sur l'accueil et sur sa page, un seul état), **Apprendre** (`academy.js`) et **Club**
   (`club.js` : sous-onglets et joueurs en ligne ; `salon.js`, `messages.js`),
   `watch.js` : parties en cours et terminées ; `tournaments.js` ; `leaderboard.js`),
   plus l'aide (`help.js`), le menu du compte et la page « Mon profil »

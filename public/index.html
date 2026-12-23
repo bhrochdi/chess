@@ -135,11 +135,27 @@
       <div class="list" id="resumeList"></div>
     </div>
 
-    <!-- Problème du jour : un mat en 2 pour tous (views/puzzle.js) -->
-    <a class="card puzzle-teaser" href="#/probleme" id="puzzleTeaser">
-      <strong>Problème du jour</strong>
-      <span class="small" id="puzzleTeaserText">Un mat en 2 à trouver. Reviens chaque jour pour garder ta série.</span>
-    </a>
+    <!-- Problème du jour : un mat en 2 pour tous, jouable ici même (views/puzzle.js, comme sur #/probleme) -->
+    <section class="home-puzzle puzzle-grid" aria-labelledby="homePuzzleTitle">
+      <div class="puzzle-head">
+        <p class="kicker">Problème du jour <span class="pz-chip" data-pz="mate">mat en 2</span></p>
+        <h2 id="homePuzzleTitle" data-pz="title">Un mat en 2 à trouver.</h2>
+        <p class="puzzle-intro" data-pz="intro">Joue ton premier coup ici même<span data-pz="account">, sans compte</span>. Un nouveau problème chaque nuit, le
+          même pour tous.</p>
+      </div>
+      <div class="board-frame">
+        <div class="ranks"></div>
+        <div class="board" id="homePuzzleBoard" role="group" aria-label="Échiquier du problème du jour"></div>
+        <div></div>
+        <div class="files"></div>
+      </div>
+      <div class="puzzle-side">
+        <p class="pz-status" data-pz="status" role="status"></p>
+        <div class="card pz-streak" data-pz="streak"></div>
+        <button class="primary" data-pz="keep" hidden>Garder ma série</button>
+        <a class="pz-link" href="#/probleme">Ouvrir le problème en grand</a>
+      </div>
+    </section>
 
     <section class="home-modes" aria-labelledby="playNewTitle">
       <div>
@@ -186,39 +202,37 @@
   </div>
 </div>
 
-<!-- ================= MON PROFIL (#/profil) : menu du compte ================= -->
 <!-- ============================================================
      PROBLÈME DU JOUR : #/probleme, rempli par views/puzzle.js
 ============================================================ -->
 <div class="view" id="view-probleme" data-title="Problème du jour" data-nav="probleme">
-  <div class="game-layout">
-    <div class="board-col">
-      <div class="board-wrap">
-        <div class="board-frame">
-          <div class="ranks"></div>
-          <div class="board" id="puzzleBoard" role="group" aria-label="Échiquier du problème du jour"></div>
-          <div></div>
-          <div class="files"></div>
-        </div>
-      </div>
+  <div class="game-layout puzzle-grid">
+    <div class="puzzle-head">
+      <p class="kicker">Problème du jour <span class="pz-chip" data-pz="mate">mat en 2</span> <span class="pz-date" data-pz="date"></span></p>
+      <h2 data-pz="title">Un mat en 2 à trouver.</h2>
     </div>
-    <div class="side">
-      <div class="card puzzle-card">
-        <h2>Problème du jour</h2>
-        <p class="status-line" id="puzzleGoal"></p>
-        <p class="status-line" id="puzzleStatus" role="status"></p>
-        <div class="toolbar">
-          <button class="primary" id="puzzleRetry" hidden>Réessayer</button>
-          <button id="puzzleSolution">Voir la solution</button>
-        </div>
-        <p class="small" id="puzzleStreak"></p>
-        <p class="small" id="puzzleSignup" hidden>Crée un compte pour garder ta série de jours résolus.</p>
-        <button class="primary" id="puzzleKeep" hidden>Garder ma série</button>
+    <div class="board-frame">
+      <div class="ranks"></div>
+      <div class="board" id="puzzleBoard" role="group" aria-label="Échiquier du problème du jour"></div>
+      <div></div>
+      <div class="files"></div>
+    </div>
+    <div class="puzzle-side">
+      <p class="pz-status" data-pz="status" role="status"></p>
+      <div class="card pz-streak" data-pz="streak"></div>
+      <button class="primary" data-pz="keep" hidden>Garder ma série</button>
+      <div class="pz-next" data-pz="next" hidden>
+        <h3>Et maintenant ?</h3>
+        <a class="pz-play" href="#/jouer/ordinateur">Jouer une partie</a>
+        <a href="#/academie">Suivre une leçon</a>
       </div>
+      <p class="puzzle-intro" data-pz="intro">Un problème par jour, le même pour tous<span data-pz="account">, sans compte</span>. Le suivant arrive cette nuit.</p>
+      <button class="link-btn" data-pz="solution">Voir la solution</button>
     </div>
   </div>
 </div>
 
+<!-- ================= MON PROFIL (#/profil) : menu du compte ================= -->
 <div class="view" id="view-profile" data-title="Mon profil">
   <div class="profile-wrap">
     <div class="card profile-card" id="profileCard">
@@ -1309,6 +1323,7 @@
 <!-- Vues Jouer (accueil, en ligne) et Regarder -->
 <script src="js/views/play.js"></script>
 <script src="js/views/watch.js"></script>
+<script src="js/core/streak.js"></script>
 <script src="js/views/puzzle.js"></script>
 
 <!-- Noyau partagé -->
