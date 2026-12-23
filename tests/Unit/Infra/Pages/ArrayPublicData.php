@@ -14,7 +14,7 @@ final class ArrayPublicData implements PublicData
      * @param array<string, array<string, mixed>> $details
      * @param list<array{id: string, kind: string, title: string, summary: string}> $lessons
      * @param list<array{q: string, a: string}> $faq
-     * @param list<array{slug: string, title: string, description: string, published: string, body: string}> $articles
+     * @param list<array{slug: string, title: string, description: string, published: string, lesson: string|null, body: string}> $articles
      * @param array<string, array<string, mixed>> $games
      */
     public function __construct(
@@ -41,6 +41,20 @@ final class ArrayPublicData implements PublicData
         return $this->lessons;
     }
 
+    public function lesson(string $id): ?array
+    {
+        foreach ($this->lessons as $lesson) {
+            if ($lesson['id'] === $id) {
+                return $lesson + [
+                    'steps' => 5, 'questions' => 1, 'place' => 1, 'total' => 10, 'text' => 'Les deux rois sont abrités.',
+                    'fen' => 'r5k1/5ppp/8/8/8/8/P4PPP/1R4K1 w - - 0 1', 'last' => null, 'orientation' => 'white',
+                ];
+            }
+        }
+
+        return null;
+    }
+
     public function faq(): array
     {
         return $this->faq;
@@ -54,7 +68,7 @@ final class ArrayPublicData implements PublicData
     public function articles(): array
     {
         return array_map(static fn(array $a): array => [
-            'slug' => $a['slug'], 'title' => $a['title'], 'description' => $a['description'], 'published' => $a['published'],
+            'slug' => $a['slug'], 'title' => $a['title'], 'description' => $a['description'], 'published' => $a['published'], 'lesson' => $a['lesson'],
         ], $this->articles);
     }
 

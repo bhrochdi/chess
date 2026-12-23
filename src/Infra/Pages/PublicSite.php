@@ -6,7 +6,7 @@ namespace LeCercle\Infra\Pages;
 
 /**
  * Les pages publiques, lisibles sans compte ni JavaScript : liste et fiche des tournois, leçons de l'Académie
- * (titre et résumé seulement : le cours reste réservé aux comptes), aide et questions fréquentes.
+ * (la première étape seulement : la suite reste réservée aux comptes), blog, aide et questions fréquentes.
  * Chaque page ouvre l'application à la même ressource, par son adresse en « #/ ».
  */
 final readonly class PublicSite
@@ -175,36 +175,44 @@ final readonly class PublicSite
             'Académie d’échecs : leçons, parties de maîtres et pièges',
             'L’Académie du Cercle : des leçons d’échecs pas à pas, des parties de maîtres commentées et des pièges d’ouverture à connaître.',
             '<section class="card"><h1>L’Académie d’échecs</h1>'
-            . '<p>Des leçons pas à pas, des parties de maîtres commentées et des pièges d’ouverture. Les leçons se suivent sur un échiquier, '
-            . 'avec ta progression gardée, dans un compte gratuit.</p>'
+            . '<p>Des leçons pas à pas, des parties de maîtres commentées et des pièges d’ouverture. La première étape de chaque leçon se lit sans compte ; '
+            . 'la suite se joue sur l’échiquier avec un compte gratuit, qui garde ta progression.</p>'
             . ($rows === '' ? '' : "<ul class=\"rows\">$rows</ul>") . '</section>',
         );
     }
 
+    /** La première étape se lit ici, sans compte ; la suite se joue dans l'application. */
     private function lesson(string $id): ?Page
     {
-        foreach ($this->data->lessons() as $lesson) {
-            if ($lesson['id'] !== $id) {
-                continue;
-            }
-            $e = PageLayout::e(...);
-
-            return new Page(
-                '/lecon/' . $id,
-                $lesson['title'] . ' — leçon d’échecs',
-                $lesson['summary'],
-                '<section class="card"><p class="crumbs"><a href="/lecon">Académie</a></p><h1>' . $e($lesson['title']) . '</h1>'
-                . '<p class="kind">' . $e(self::KINDS[$lesson['kind']] ?? $lesson['kind']) . '</p><p>' . $e($lesson['summary']) . '</p>'
-                . '<p><a class="btn" href="/#/lecon/' . $e($id) . '">Suivre la leçon sur l’échiquier</a>'
-                . '<span class="hint">Les leçons sont réservées aux comptes inscrits, gratuits.</span></p></section>',
-                [['@context' => 'https://schema.org', '@type' => 'LearningResource', 'name' => $lesson['title'],
-                    'description' => $lesson['summary'], 'inLanguage' => 'fr', 'url' => $this->site->to('/lecon/' . $id),
-                    'learningResourceType' => self::KINDS[$lesson['kind']] ?? 'Leçon', 'isAccessibleForFree' => true]],
-                'article',
-            );
+        $lesson = $this->data->lesson($id);
+        if ($lesson === null) {
+            return null;
         }
+        $e = PageLayout::e(...);
+        $kind = self::KINDS[$lesson['kind']] ?? 'Leçon';
+        $steps = $lesson['steps'];
+        $left = $steps - 1;
+        $bar = '<li class="now"></li>' . str_repeat('<li></li>', $left);
+        $more = $left < 1 ? '' : '<p class="lesson-more">Il reste ' . $left . ($left > 1 ? ' étapes' : ' étape')
+            . ($lesson['questions'] < 1 ? '' : ', dont ' . $lesson['questions'] . ' coup' . ($lesson['questions'] > 1 ? 's' : '') . ' à trouver toi-même')
+            . '. Elles se jouent sur l’échiquier, avec un compte gratuit qui garde ta progression.</p>';
 
-        return null;
+        return new Page(
+            '/lecon/' . $id,
+            $lesson['title'] . ' — leçon d’échecs',
+            $lesson['summary'],
+            '<article class="lesson"><div class="lesson-head"><p class="kicker"><a href="/lecon">Académie</a> · ' . $e($kind)
+            . ' ' . $lesson['place'] . ' sur ' . $lesson['total'] . '</p><h1>' . $e($lesson['title']) . '</h1>'
+            . '<ol class="lesson-bar" aria-hidden="true">' . $bar . '</ol><p class="meta">Étape 1 sur ' . $steps . ', ouverte à tous</p></div>'
+            . '<div class="lesson-board">' . BoardDiagram::svg($lesson['fen'], $lesson['last'], $lesson['orientation'] === 'black') . '</div>'
+            . '<div class="lesson-text"><p class="lesson-step">' . $e($lesson['text']) . '</p><p class="lead">' . $e($lesson['summary']) . '</p>' . $more
+            . '<p class="actions"><a class="btn" href="/#/lecon/' . $e($id) . '/compte">Continuer la leçon</a>'
+            . '<a class="quiet" href="/lecon">Toutes les leçons</a></p></div></article>',
+            [['@context' => 'https://schema.org', '@type' => 'LearningResource', 'name' => $lesson['title'],
+                'description' => $lesson['summary'], 'inLanguage' => 'fr', 'url' => $this->site->to('/lecon/' . $id),
+                'learningResourceType' => $kind, 'isAccessibleForFree' => true]],
+            'article',
+        );
     }
 
     private function blogList(): Page
@@ -234,16 +242,19 @@ final readonly class PublicSite
         $e = PageLayout::e(...);
         $path = '/blog/' . $slug;
         $date = '<time datetime="' . $e($a['published']) . '">' . $e(date("d/m/Y", (int) strtotime($a["published"]))) . '</time>';
-        $cta = '<aside class="cta"><p><strong>À toi de jouer.</strong> Mets ces idées en pratique : une partie contre l’ordinateur ne demande ni compte ni inscription.</p>'
-            . '<p><a class="btn" href="/#/jouer/ordinateur">Jouer maintenant</a> <a class="btn alt" href="/lecon">Voir les leçons de l’Académie</a></p></aside>';
+        $cta = '<aside class="cta"><h2>À toi de jouer</h2><p>Mets ces idées en pratique contre l’ordinateur, au niveau Débutant : '
+            . 'la partie commence tout de suite, sans compte ni inscription.</p>'
+            . '<p class="actions"><a class="btn" href="/#/jouer/ordinateur/debutant">Jouer au niveau Débutant</a>'
+            . '<a class="quiet" href="/lecon">Voir les leçons</a></p></aside>';
 
         return new Page(
             $path,
             $a['title'],
             $a['description'],
-            '<article class="card prose"><p class="crumbs"><a href="/blog">Blog</a></p><h1>' . $e($a['title']) . '</h1>'
-            . '<p class="meta">Publié le ' . $date . '</p>' . $a['body'] . $cta
-            . ShareLinks::row($this->site->to($path), $a['title'] . ' — Le Cercle', 'Partager cet article') . '</article>',
+            '<div class="post"><article class="prose"><p class="crumbs"><a href="/blog">Blog</a></p><h1>' . $e($a['title']) . '</h1>'
+            . '<p class="meta">Publié le ' . $date . '</p>' . BoardDiagram::inArticle(self::typography($a['body'])) . $cta
+            . ShareLinks::row($this->site->to($path), $a['title'] . ' — Le Cercle', 'Partager cet article') . '</article>'
+            . $this->linkedLesson($a['lesson']) . '</div>',
             [['@context' => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => $a['title'], 'description' => $a['description'],
                 'datePublished' => (new \DateTimeImmutable($a['published'], new \DateTimeZone('Europe/Paris')))->format('c'), 'inLanguage' => 'fr', 'mainEntityOfPage' => $this->site->to($path),
                 'image' => [$this->site->to('/img/le-cercle-partage.jpg')],
@@ -252,6 +263,26 @@ final readonly class PublicSite
             'article',
             image: $this->image('blog/' . $slug),
         );
+    }
+
+    /** Espaces insécables de la ponctuation française : jamais un « : » seul en début de ligne. */
+    private static function typography(string $html): string
+    {
+        return str_replace([' :', ' ;', ' ?', ' !', ' »', '« '], ["\u{A0}:", "\u{A0};", "\u{A0}?", "\u{A0}!", "\u{A0}»", "«\u{A0}"], $html);
+    }
+
+    /** La leçon qui reprend le sujet d'un article ; rien si elle n'est plus publiée. */
+    private function linkedLesson(?string $id): string
+    {
+        foreach ($id === null ? [] : $this->data->lessons() as $lesson) {
+            if ($lesson['id'] === $id) {
+                return '<aside class="linked" aria-labelledby="linkedTitle"><p class="kicker">Leçon liée</p><h2 id="linkedTitle">'
+                    . PageLayout::e($lesson['title']) . '</h2><p>' . PageLayout::e($lesson['summary']) . '</p>'
+                    . '<p><a class="btn alt" href="/lecon/' . PageLayout::e($id) . '">Ouvrir la leçon</a></p></aside>';
+            }
+        }
+
+        return '';
     }
 
     private const RESULTS = ['1-0' => 'Victoire des Blancs', '0-1' => 'Victoire des Noirs', '1/2-1/2' => 'Partie nulle'];

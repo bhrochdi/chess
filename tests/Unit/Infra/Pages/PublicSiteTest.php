@@ -106,12 +106,17 @@ final class PublicSiteTest extends TestCase
         self::assertStringContainsString('Aucun tournoi pour le moment', $empty->bodyHtml);
     }
 
-    public function testLessonPagesShowOnlyTheTeaser(): void
+    public function testLessonPageShowsTheFirstStepAndLeadsToTheAccount(): void
     {
         $site = $this->site(new ArrayPublicData(lessons: [self::LESSON]));
         $page = $site->page('lecon/mat-du-couloir');
 
         self::assertNotNull($page);
+        self::assertStringContainsString('Cours 1 sur 10', $page->bodyHtml);
+        self::assertStringContainsString('<svg class="board"', $page->bodyHtml);
+        self::assertStringContainsString('<p class="lesson-step">Les deux rois sont abrités.</p>', $page->bodyHtml);
+        self::assertStringContainsString('Il reste 4 étapes, dont 1 coup à trouver toi-même.', $page->bodyHtml);
+        self::assertStringContainsString('href="/#/lecon/mat-du-couloir/compte"', $page->bodyHtml);
         self::assertSame('Un roi sans case de fuite.', $page->description);
         self::assertSame('LearningResource', $page->jsonLd[0]['@type']);
         self::assertNull($site->page('lecon/absente'));

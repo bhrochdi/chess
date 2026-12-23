@@ -24,6 +24,7 @@ a { color: var(--pg-link); }
 .site-head nav { display: flex; gap: 4px; margin-right: auto; }
 .site-head nav a { display: inline-flex; align-items: center; min-height: var(--lc-zone-tactile); padding: 0 12px; font-weight: 650; }
 .site-head nav a:hover { color: var(--lc-link); }
+.nav-long { white-space: pre; }     /* garde l'espace devant « du jour » */
 /* Menu « Plus », sans script : un <details>. */
 .more { position: relative; }
 .more summary {
@@ -45,6 +46,7 @@ a { color: var(--pg-link); }
 }
 .btn:hover { border-color: var(--lc-primary-hover); background: var(--lc-primary-hover); }
 main { max-width: 760px; margin: 0 auto; padding: 24px 16px; }
+main:has(> .lesson, > .post) { max-width: 1184px; }
 .card { background: var(--pg-card); border: 1px solid var(--pg-line); border-radius: 3px; border-top: 3px solid var(--pg-link); overflow-wrap: anywhere; padding: clamp(18px,4vw,36px); }
 h1, h2 { font-family: var(--club-display); line-height: 1.12; font-weight: 700; letter-spacing: -.035em; }
 h1 { margin: 0 0 16px; font-size: clamp(2rem,5vw,3.25rem); }
@@ -62,12 +64,58 @@ h3 { margin: 24px 0 4px; }
 .site-foot { max-width: 760px; margin: 0 auto; padding: 8px 16px 32px; font-size: .9rem; color: var(--pg-muted); }
 
 /* Articles du blog */
-.prose h2 { margin: 32px 0 8px; font-size: 1.35rem; }
-.prose h3 { font-size: 1.1rem; }
+.post { display: grid; grid-template-columns: minmax(0,720px) minmax(0,320px); justify-content: space-between; align-items: start; gap: 40px 64px; padding-block: 8px 48px; }
+.prose { overflow-wrap: anywhere; }
+.prose h1 { text-wrap: balance; }
+.prose > :is(p,ul,ol) { font-size: 1.125rem; line-height: 1.7; color: var(--lc-text-body); }
+.prose > :is(.crumbs,.meta) { font-size: .95rem; }
+.prose strong { color: var(--lc-text-strong); }
+.prose h2 { margin: 40px 0 8px; font-size: clamp(1.6rem,3vw,2rem); }
+.prose h3 { margin-top: 28px; font: 700 1.25rem/1.3 var(--lc-font-titre); letter-spacing: -.02em; }
 .prose ul, .prose ol { padding-left: 1.4em; }
-.prose li { margin: 4px 0; }
-.cta { margin-top: 32px; padding: 16px 20px; border-radius: 3px; background: var(--pg-cta-bg); color: var(--pg-ink); }
-.cta p { margin: 0 0 8px; }
+.prose li { margin: 6px 0; }
+.kicker { margin: 0; color: var(--lc-link); font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.lead { margin: 0; font-size: 1.1rem; line-height: 1.55; color: var(--lc-text-body); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 0; }
+.quiet { display: inline-flex; align-items: center; min-height: var(--lc-zone-tactile); font-weight: 600; }
+.cta { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 40px; padding: clamp(20px,3vw,28px); border-radius: 6px; background: var(--lc-page-hero); }
+.cta :is(h2,p) { margin: 0; }
+.linked { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 12px; padding: 24px; border: 1px solid var(--pg-line); border-radius: 6px; background: var(--pg-card); }
+.linked :is(h2,p) { margin: 0; }
+.linked h2 { font-size: 1.6rem; }
+
+/* Échiquiers (src/Infra/Pages/BoardDiagram.php) : mêmes couleurs et mêmes pièces que l'application. */
+.board { display: block; width: 100%; height: auto; }
+.bd-light { fill: var(--lc-plateau-clair); }
+.bd-dark { fill: var(--lc-plateau-fonce); }
+.bd-last { fill: var(--lc-coup-clair); stroke: var(--lc-coup-trait); stroke-width: 2; }
+.bd-last-dark { fill: var(--lc-coup-fonce); }
+.bd-check { fill: color-mix(in srgb, var(--lc-echec) 60%, transparent); stroke: var(--lc-echec); stroke-width: 3; }
+.bd-piece { fill: var(--lc-piece); stroke: var(--lc-piece); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.piece-svg-white { fill: #fff9ee; }
+.piece-svg-detail { fill: none; stroke: #fff9ee; }
+.piece-svg-white .piece-svg-detail { stroke: var(--lc-piece); }
+.bd-names { fill: var(--lc-text-muted); font: 600 11px 'Geist Mono', ui-monospace, monospace; text-anchor: middle; }
+.diagram { margin: 24px 0; }
+.diagram .board { max-width: 464px; }
+.diagram figcaption { max-width: 464px; margin-top: 10px; font-size: .95rem; line-height: 1.5; color: var(--pg-muted); }
+
+/* Leçon : l'échiquier, puis la première étape à côté (dessous sur téléphone) */
+.lesson {
+  display: grid; grid-template: "board head" auto "board text" 1fr / minmax(0,576px) minmax(0,480px); justify-content: center; align-items: start;
+  gap: 20px 56px; padding-block: 8px 48px;
+}
+.lesson-head { grid-area: head; }
+.lesson-board { grid-area: board; }
+.lesson-text { grid-area: text; }
+.lesson-head, .lesson-text { display: flex; flex-direction: column; gap: 14px; }
+.lesson :is(.lesson-head,.lesson-text) > * { margin: 0; }
+.lesson .kicker a { color: inherit; }
+.lesson-bar { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.lesson-bar li { flex: 1; height: 6px; border-radius: 3px; background: var(--lc-creux); }
+.lesson-bar .now { background: var(--lc-primary); }
+.lesson-step { padding: 16px 18px; border-radius: 6px; background: var(--lc-select-pale); font-size: 1.1rem; line-height: 1.5; }
+.lesson-more { color: var(--lc-text-body); }
 .btn.alt { border-color: var(--lc-accent); background: transparent; color: var(--lc-link); }
 .btn.alt:hover { background: var(--lc-select-pale); }
 
@@ -84,6 +132,14 @@ h3 { margin: 24px 0 4px; }
 .moves { font-family: 'Geist Mono', ui-monospace, monospace; font-size: .95rem; line-height: 1.8; }
 
 .site-head .brand { font-size: clamp(22px,2vw,32px); font-weight: 700; letter-spacing: -.065em; text-transform: lowercase; }
+@media (max-width: 900px) {
+  .post { grid-template-columns: minmax(0,1fr); }
+  .linked { position: static; }
+  .lesson { grid-template: "head" auto "board" auto "text" auto / minmax(0,1fr); justify-content: stretch; gap: 16px; padding-block: 0 24px; }
+  .lesson-head { gap: 8px; }
+  .lesson-head h1 { font-size: 1.9rem; }
+  .lesson-board { width: 100%; max-width: 480px; margin: 0 auto; }
+}
 @media (max-width: 600px) {
   .site-head { gap: 4px; }
   .site-head nav { order: 1; width: 100%; justify-content: space-between; }

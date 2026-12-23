@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace LeCercle\Infra\Pages;
 
 /**
- * Les articles du blog : `catalogue.json` (slug, titre, description, date) et un fichier `<slug>.html` par article.
+ * Les articles du blog : `catalogue.json` (slug, titre, description, date, leçon liée facultative) et un fichier `<slug>.html` par article.
  * Le HTML est écrit par l'équipe, dans le dépôt, jamais saisi par un visiteur : il est servi tel quel.
  */
 final class BlogLibrary
 {
-    /** @var list<array{slug: string, title: string, description: string, published: string}>|null */
+    /** @var list<array{slug: string, title: string, description: string, published: string, lesson: string|null}>|null */
     private ?array $catalogue = null;
 
     public function __construct(private readonly string $dir) {}
 
-    /** @return list<array{slug: string, title: string, description: string, published: string}> du plus récent au plus ancien */
+    /** @return list<array{slug: string, title: string, description: string, published: string, lesson: string|null}> du plus récent au plus ancien */
     public function articles(): array
     {
         if ($this->catalogue !== null) {
@@ -38,14 +38,15 @@ final class BlogLibrary
                 || !is_file($this->dir . '/' . $slug . '.html')) {
                 continue;
             }
-            $list[] = ['slug' => $slug, 'title' => $title, 'description' => $description, 'published' => $published];
+            $lesson = $row['lesson'] ?? null;
+            $list[] = ['slug' => $slug, 'title' => $title, 'description' => $description, 'published' => $published, 'lesson' => \is_string($lesson) ? $lesson : null];
         }
         usort($list, static fn(array $a, array $b): int => strcmp($b['published'], $a['published']));
 
         return $this->catalogue = $list;
     }
 
-    /** @return array{slug: string, title: string, description: string, published: string, body: string}|null */
+    /** @return array{slug: string, title: string, description: string, published: string, lesson: string|null, body: string}|null */
     public function find(string $slug): ?array
     {
         foreach ($this->articles() as $article) {

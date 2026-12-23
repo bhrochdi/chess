@@ -148,11 +148,12 @@ déclarent les fichiers chargés avant lui.
 - `js/main.js` : démarrage.
 
 Chaque vue a son adresse dans le fragment de l'URL : `#/jouer` (l'accueil),
-`#/jouer/ordinateur`, `#/jouer/a-deux`, `#/jouer/en-ligne` (suivi d'un pseudo
+`#/jouer/ordinateur` (suivi de `debutant`, la partie démarre), `#/jouer/a-deux`, `#/jouer/en-ligne` (suivi d'un pseudo
 quand on défie ce joueur), `#/partie/<id>`, `#/profil`, `#/joueur/<id>`, `#/classement`,
 `#/regarder`, `#/tournois`, `#/tournoi/<id>`, `#/club/salons`,
 `#/club/messages/<pseudo>`, `#/club/joueurs`, `#/academie`,
-`#/academie/<catégorie>` (`cours`, `partie`, `piege`), `#/lecon/<id>`,
+`#/academie/<catégorie>` (`cours`, `partie`, `piege`), `#/lecon/<id>` (suivi de `compte`,
+la fenêtre de compte s'ouvre pour un visiteur),
 `#/aide/<section>`, `#/admin`, `#/admin/<sujet>` (`comptes`, `parties`, `salons`, `tournois`,
 `lecons`, `journal`), `#/admin/lecon/nouvelle`, `#/admin/lecon/<id>`.
 Une vue déclare les siennes avec `defineRoute()` (`navigation.js`) ; `go()` y

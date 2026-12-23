@@ -35,8 +35,13 @@ defineRoute('academie', ([kind]) => {
   if (back !== null) window.scrollTo(0, back);   // retour d'une leçon : la liste là où elle a été quittée
 });
 
-/* #/lecon/<id> : la leçon, rouverte à l'étape où le membre l'a laissée. Sans compte, le catalogue la met en avant. */
-defineRoute('lecon', ([id]) => {
+/* #/lecon/<id> : la leçon, rouverte à l'étape où le membre l'a laissée. Sans compte, le catalogue la met en avant.
+   #/lecon/<id>/compte, le bouton de sa page publique : la fenêtre du compte s'ouvre aussitôt. */
+defineRoute('lecon', ([id, then]) => {
+  if (id && then === 'compte') {
+    setRoute('/lecon/' + encodeURIComponent(id));
+    if (!isRegistered()) requireAccount({ kind: 'lesson' });
+  }
   if (!acadWanted) acadScroll = currentView === 'academie' ? window.scrollY : 0;
   const same = currentView === 'academie' && acadWanted === id;
   showView('academie');
@@ -112,7 +117,7 @@ function renderCatalogue() {
   $('acadNote').textContent = member
     ? (done ? 'Ta progression : ' + done + (done > 1 ? ' leçons terminées' : ' leçon terminée') + ' sur ' + acadLessons.length + '.'
       : 'Ta progression s’enregistre à chaque étape : tu peux quitter une leçon et la reprendre plus tard.')
-    : 'Le catalogue est ouvert à tous. Les leçons se suivent avec un compte gratuit, qui garde ta progression.'
+    : 'La première étape de chaque leçon est ouverte à tous. La suite se joue avec un compte gratuit, qui garde ta progression.'
       + (currentUser ? ' Un compte invité ne la garderait pas.' : '');
   renderFeatured(wanted ? { lesson: wanted, why: '', action: 'Ouvrir la leçon' } : suggestedLesson(acadLessons), member);
   const shown = acadKind || LESSON_KINDS[0].id;
@@ -124,15 +129,18 @@ function renderCatalogue() {
     if (k.id === shown) tab.setAttribute('aria-current', 'true'); else tab.removeAttribute('aria-current');
     const col = document.querySelector('#acadGroups [data-kind="' + k.id + '"]');
     col.querySelector('.acad-count').textContent = kindCount(acadLessons, k.id, member);
-    const rows = mine.map(lessonRow).join('') || '<li class="small">Aucune leçon pour l’instant.</li>';
+    const rows = mine.map(l => lessonRow(l, member)).join('') || '<li class="small">Aucune leçon pour l’instant.</li>';
     const list = col.querySelector('ol');
     if (list.dataset.rows !== rows) { list.innerHTML = rows; list.dataset.rows = rows; }   // inchangée : le focus reste sur sa ligne
   }
 }
 
-function lessonRow(l) {
+/* Où mène une leçon : à son étape pour un membre ; sinon à sa page publique, qui montre la première. */
+const lessonHref = (l, member) => (member ? '#/lecon/' : '/lecon/') + encodeURIComponent(l.id);
+
+function lessonRow(l, member) {
   const state = lessonState(l);
-  return '<li><a href="#/lecon/' + encodeURIComponent(l.id) + '"><span>' + esc(l.title) + '</span>' +
+  return '<li><a href="' + lessonHref(l, member) + '"><span>' + esc(l.title) + '</span>' +
     (state ? '<span class="acad-state' + (l.status === 'termine' ? ' done' : '') + '">' + state + '</span>' : '') +
     '<svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" ' +
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></li>';
@@ -147,11 +155,12 @@ function renderFeatured(pick, member) {
   $('acadFeaturedTitle').textContent = l.title;
   $('acadFeaturedText').textContent = l.summary;
   $('acadFeaturedSteps').textContent = lessonState(l) || l.steps + ' étapes';
-  $('acadFeaturedLink').hidden = !member;
-  $('acadFeaturedLink').textContent = pick.action;
-  $('acadFeaturedLink').href = '#/lecon/' + encodeURIComponent(l.id);
-  $('acadLogin').hidden = member;
-  $('acadLogin').dataset.lesson = l.id;
+  /* Sans compte, à l'adresse d'une leçon : le compte d'abord, la première étape en second. */
+  const invited = !member && l.id === acadWanted;
+  $('acadFeaturedLink').textContent = invited ? 'Lire la première étape' : pick.action;
+  $('acadFeaturedLink').href = lessonHref(l, member);
+  $('acadFeaturedLink').classList.toggle('primary', !invited);
+  $('acadLogin').hidden = !invited;
   renderMiniBoard($('acadFeaturedBoard'), l.fen, l.orientation === 'black');
 }
 
@@ -247,7 +256,4 @@ $('acadHint').addEventListener('click', () => academyRequest('hint', { index: AS
 $('acadSolution').addEventListener('click', () => academyRequest('solution', { index: AS.index }));
 $('acadRestart').addEventListener('click', () => academyRequest('restart'));
 /* L'adresse de la leçon, relue après la connexion, l'ouvre. */
-$('acadLogin').addEventListener('click', () => {
-  if (acadWanted !== $('acadLogin').dataset.lesson) go('/lecon/' + encodeURIComponent($('acadLogin').dataset.lesson));
-  requireAccount({ kind: 'lesson' });
-});
+$('acadLogin').addEventListener('click', () => requireAccount({ kind: 'lesson' }));

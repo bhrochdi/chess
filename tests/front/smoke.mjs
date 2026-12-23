@@ -525,8 +525,13 @@ async function resume() {
   collect(page, origin);
 
   S('leçon');
-  await page.goto(BASE_URL + '#/lecon/mat-du-couloir');
-  // Sans compte, le catalogue se lit et la leçon de l'adresse est mise en avant.
+  // Sans compte, la page publique donne la première étape ; « Continuer la leçon » ouvre la fenêtre de compte.
+  await page.goto(BASE_URL + 'lecon/mat-du-couloir');
+  await wait('.lesson svg.board');
+  await page.click('.lesson .btn');
+  await waitText('#authTitle', 'Continue la leçon.');
+  // Refermée, elle laisse le catalogue, la leçon de l'adresse mise en avant.
+  await page.keyboard.press('Escape');
   await waitText('#acadFeaturedTitle', 'Le mat du couloir');
   await waitText('#acadGroups', '10 leçons');
   await page.click('#acadLogin');

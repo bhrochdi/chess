@@ -257,7 +257,7 @@ affichée, puis rejoue l'action. Fermer la fenêtre l'oublie.
 |--------|----------------|----------------|
 | Relever ou créer un défi, écrire dans un salon ou sous une partie | invité | l'action elle-même, réglages et texte compris |
 | Problème résolu, « Garder ma série » | inscrit | les coups repartent au serveur, qui les juge et compte le jour |
-| Leçon | inscrit | l'adresse, relue, ouvre la leçon |
+| Leçon, depuis l'Académie ou sa page publique | inscrit | l'adresse, relue, ouvre la leçon |
 | Analyse d'une partie en ligne | inscrit | l'analyse démarre |
 | Analyse d'une partie d'invité contre l'ordinateur | inscrit | rien : cette partie reste au compte invité, la fenêtre le dit ; l'accueil s'ouvre |
 | Tournoi, message privé | inscrit, adresse confirmée | l'inscription ou la conversation à la connexion ; après une création de compte, la fenêtre annonce qu'il faut d'abord ouvrir le lien reçu par e-mail |

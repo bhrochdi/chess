@@ -120,6 +120,10 @@ compte (« 1 / 10 terminée », ou « 10 leçons » sans compte inscrit). Une li
 porte le titre et, s'il y a lieu, « Terminée » ou « Étape 3 sur 5 ». Un genre
 sans leçon affiche « Aucune leçon pour l'instant. ».
 
+Pour un visiteur ou un invité, chaque ligne mène à la page publique de la leçon (`/lecon/<id>`), qui donne sa première
+étape ([Pages publiques](pages-publiques.md)). La leçon mise en avant propose **Lire la première étape** ; arrivé par
+`#/lecon/<id>`, elle propose d'abord **Commencer avec un compte gratuit**.
+
 Sur grand écran, les trois listes sont côte à côte. Sur téléphone, trois liens
 (`#/academie/cours`, `#/academie/partie`, `#/academie/piege`) en montrent une à
 la fois ; un genre inconnu ramène à `#/academie`. Le catalogue déjà reçu
@@ -129,7 +133,8 @@ s'affiche tout de suite, puis le serveur le remet à jour.
 atteinte. Sans compte inscrit, l'adresse montre le catalogue, cette leçon mise
 en avant, et **Commencer avec un compte gratuit** ouvre la fenêtre de connexion
 (intention `lesson`) ; le compte ouvert, l'adresse est relue et la leçon
-s'ouvre. Avec un compte, l'échiquier est à gauche et l'étape à droite ; sur
+s'ouvre. `#/lecon/<id>/compte`, la suite de la page publique, ouvre cette
+fenêtre d'emblée. Avec un compte, l'échiquier est à gauche et l'étape à droite ; sur
 téléphone, le titre et l'étape passent au-dessus de l'échiquier, le texte
 dessous. L'étape porte la place de la leçon (« Cours · leçon 1 sur 10 »), son
 titre, une barre d'autant de segments que d'étapes, le texte (dans un encadré
@@ -152,7 +157,7 @@ pour le nouveau compte.
 
 | Règle | Détail |
 |-------|--------|
-| Accès | le catalogue est ouvert à tous ; les leçons, aux comptes inscrits : un invité reçoit « Crée un compte pour suivre l'Académie. » |
+| Accès | le catalogue et la première étape de chaque leçon (page publique) sont ouverts à tous ; la suite, aux comptes inscrits : un invité reçoit « Crée un compte pour suivre l'Académie. » |
 | Avancer | une étape d'explication se passe par `advance` ; une question, en jouant un coup de `accept` |
 | Revenir | toute étape déjà débloquée se relit ; aucune étape au-delà ne s'ouvre |
 | Mauvaise réponse | « Ce n'est pas le coup attendu. », essais illimités ; un coup illégal est refusé (422) sans compter comme essai |

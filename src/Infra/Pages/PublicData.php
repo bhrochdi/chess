@@ -16,13 +16,21 @@ interface PublicData
     /** @return list<array{id: string, kind: string, title: string, summary: string}> leçons publiées */
     public function lessons(): array;
 
+    /**
+     * Une leçon publiée et sa première étape, la seule lisible sans compte ; null si elle n'existe pas. `questions` :
+     * nombre de coups à trouver ; `place` et `total` : son rang dans son genre ; `last` : dernier coup joué (UCI).
+     *
+     * @return array{id: string, kind: string, title: string, summary: string, steps: int, questions: int, place: int, total: int, text: string, fen: string, last: string|null, orientation: string}|null
+     */
+    public function lesson(string $id): ?array;
+
     /** @return list<array{q: string, a: string}> questions fréquentes de l'aide, réponses en texte brut */
     public function faq(): array;
 
-    /** @return list<array{slug: string, title: string, description: string, published: string}> articles du blog, du plus récent au plus ancien */
+    /** @return list<array{slug: string, title: string, description: string, published: string, lesson: string|null}> articles du blog, du plus récent au plus ancien */
     public function articles(): array;
 
-    /** @return array{slug: string, title: string, description: string, published: string, body: string}|null */
+    /** @return array{slug: string, title: string, description: string, published: string, lesson: string|null, body: string}|null */
     public function article(string $slug): ?array;
 
     /** @return array<string, mixed>|null une partie en ligne vue par un visiteur anonyme, ou null si elle n'existe pas ou n'est pas publique */

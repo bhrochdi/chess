@@ -15,6 +15,18 @@ for path in /blog /blog/regles-des-echecs /tournoi /lecon /aide /lecon/mat-du-co
     grep -q '<meta property="og:title"' <<<"$page" || fail "GET $path : Open Graph absent"
     grep -qi '^Set-Cookie:' <<<"$page" && fail "GET $path : cookie posé par une page publique"
 done
+
+# Une leçon montre sa première étape, échiquier compris, et mène au compte ; un article a ses diagrammes. Rien de plus :
+# le texte des étapes suivantes reste dans l'Académie.
+lesson_page=$(curl -s "$base/lecon/le-coup-du-berger")
+grep -q 'class="lesson-step"' <<<"$lesson_page" || fail "GET /lecon/le-coup-du-berger : première étape absente"
+grep -q '<svg class="board"' <<<"$lesson_page" || fail "GET /lecon/le-coup-du-berger : échiquier absent"
+grep -q 'href="/#/lecon/le-coup-du-berger/compte"' <<<"$lesson_page" || fail "GET /lecon/le-coup-du-berger : suite de la leçon absente"
+[[ $(grep -o 'class="lesson-step"' <<<"$lesson_page" | wc -l) -eq 1 ]] || fail "GET /lecon/le-coup-du-berger : une seule étape est publique"
+article_page=$(curl -s "$base/blog/mat-du-berger-et-comment-se-defendre")
+grep -q 'class="diagram"' <<<"$article_page" || fail "GET /blog/mat-du-berger-et-comment-se-defendre : diagramme absent"
+grep -q 'data-fen' <<<"$article_page" && fail "GET /blog/mat-du-berger-et-comment-se-defendre : diagramme non dessiné"
+
 help_page=$(curl -s "$base/aide")
 grep -q '"@type":"FAQPage"' <<<"$help_page" || fail "GET /aide : données FAQPage absentes"
 
