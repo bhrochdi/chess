@@ -207,13 +207,16 @@ propres règles (voir `academie.md`). Sur téléphone, l'Académie et la leçon
 tiennent dans l'écran ; une partie empile l'échiquier et ses réglages, et la
 page défile.
 
-Le thème « salon de nuit » tient dans `css/nocturne.css`, chargé après
-`styles.css` : il redéfinit les jetons de couleur (`--lc-*`) et habille
-l'accueil, les tuiles, l'échiquier, les pendules et la liste des tournois,
-sans toucher au mouvement de `styles.css`. Il n'y ajoute que des décors (la
-poussière dorée de l'accueil, la figure des tuiles, l'éclat doré du coup joué).
-Aucun script ne l'accompagne : l'accueil n'a plus de halo ni de poussière
-dorée posés en JavaScript.
+Les couleurs des deux thèmes sont dans `css/tokens.css`, une seule liste de
+variables `--lc-*` : fonds ivoire, encre et cobalt le jour ; fonds presque noirs
+et cobalt éclairci la nuit. Le thème ne change que des valeurs, jamais des noms.
+Une règle nouvelle prend une variable de cette liste, pas une couleur en dur ; un
+texte posé sur le cobalt prend `--lc-on-primary`. Les anciens noms (`--lc-gris-*`,
+`--lc-violet-*`, `--lc-ink-*`…) restent lus par les écrans pas encore refaits : un
+bloc de correspondance, en fin de feuille, les fait pointer sur les nouveaux.
+`css/nocturne.css` ne garde que quelques réglages de disposition propres à la nuit.
+`tests/front/unit/tokens.test.js` contrôle que les deux thèmes ont les mêmes noms,
+que les contrastes atteignent WCAG AA et qu'aucune variable lue ne manque.
 
 L'accueil de `css/club.css` est ivoire et cobalt : bandeau pleine largeur
 (`img/accueil-cavalier.webp`), un seul bouton « Jouer en invité » (la connexion
@@ -222,24 +225,15 @@ reste dans la barre du haut, `#btnAuth`) et trois tuiles-images
 sous-titre reste lisible par les lecteurs d'écran (`visually-hidden`). Pure
 mise en forme : aucun gestionnaire ni appel d'API.
 
-Le thème clair, « salon de jour », est son jumeau dans `css/jour.css`, chargé
-juste après : marbre ivoire, encre d'ébène, vert de tournoi pour les actions,
-échiquier d'érable et de noyer, titres en Georgia, bandeau d'accueil
-`img/salon-cavalier-jour.webp` (pièces et cases en noyer). Il redéfinit les
-mêmes jetons et habille la barre du haut, l'accueil, les tuiles, l'échiquier, la
-carte profil et les panneaux des tournois et de l'Académie, à plat : ni dégradé
-(hors le voile du bandeau sur téléphone), ni halo, ni ombre au repos.
-
-Le bouton lune/soleil de la barre du haut (`btnTheme`) passe du thème sombre,
-par défaut, au thème clair. `js/theme.js` est le seul script chargé dans
-`<head>`, juste après les deux feuilles : il lit le choix gardé dans le
-`localStorage` de ce navigateur (`lecercle.theme`), active la feuille du thème
-choisi et désactive l'autre avant le premier affichage, sans éclair de l'autre
-thème ; la couleur de la barre du navigateur (`meta theme-color`) suit. Valeur
-absente ou inconnue, ou `localStorage` refusé (navigation privée) : sombre. Le
-test unitaire `tests/front/unit/theme.test.js` couvre ces cas et la bascule ; le
-scénario navigateur (`tests/front/smoke.mjs`) clique le bouton, vérifie qu'une
-seule des deux feuilles est active et recharge la page.
+Le bouton lune/soleil de la barre du haut (`btnTheme`) passe du thème clair, par
+défaut, au thème nuit. `js/theme.js`, chargé dans `<head>`, lit le choix gardé
+dans le `localStorage` de ce navigateur (`lecercle.theme`) et pose `data-theme`
+sur `<html>` avant le premier affichage, sans éclair de l'autre thème ; la couleur
+de la barre du navigateur (`meta theme-color`) suit. Valeur absente ou inconnue,
+ou `localStorage` refusé (navigation privée) : clair. Le test unitaire
+`tests/front/unit/theme.test.js` couvre ces cas et la bascule ; le scénario
+navigateur (`tests/front/smoke.mjs`) clique le bouton, vérifie le fond de la page
+et recharge.
 Les pages publiques (`pages-publiques.md`) chargent le même script et suivent
 ce choix.
 

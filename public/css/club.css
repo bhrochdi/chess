@@ -1,4 +1,4 @@
-/* Composition commune aux deux salons. Les teintes de surface et d'encre viennent du thème actif. */
+/* Composition commune aux deux thèmes. Les teintes de surface et d'encre viennent du thème actif. */
 :root { --panel-pad: clamp(16px, 2vw, 28px); }
 body { background: var(--lc-page); }
 .top-icon, .account-btn, .top-login, .top-online { min-height: 44px; }
@@ -8,10 +8,8 @@ body { background: var(--lc-page); }
 
 /* Navigation commune aux vues de l’application. */
 header {
-  --lc-text-on-nav: #191918;
   background: var(--lc-nav); border-bottom: 1px solid var(--lc-border-strong); box-shadow: none;
 }
-:root[data-theme="nuit"] header { --lc-text-on-nav: #f8f3ed; }
 header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text-on-nav); }
 .mainnav a:is(:hover,.active) { color: var(--lc-link); background: transparent; box-shadow: none; }
 @media (max-width: 999px) {
@@ -21,7 +19,7 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
   header .mainnav a:focus-visible { outline: 2px solid var(--lc-link); outline-offset: -3px; }
 }
 .nav-ink { background: var(--lc-accent); height: 2px; top: auto; bottom: 2px; }
-#btnAuth { color: white; background: #142fc4; border: none; border-radius: 3px; }
+#btnAuth { color: var(--lc-on-primary); background: var(--lc-primary); border: none; border-radius: 3px; }
 @media (min-width: 1000px) {
   header { padding-inline: 3vw; gap: clamp(10px,1.6vw,26px); }
   .mainnav .ic { display: none; }
@@ -29,7 +27,7 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
 }
 
 #view-play {
-  --paper: var(--club-ivory); --cobalt: var(--club-cobalt); --inset: clamp(16px,2.5vw,60px);
+  --inset: clamp(16px,2.5vw,60px);
   max-width: none; padding: 0 0 20px; background: var(--lc-page); color: var(--lc-text-strong);
 }
 #view-play > .stack { height: auto; gap: clamp(18px,1.8vw,32px); }
@@ -37,17 +35,17 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
 #view-play .club-hero {
   min-height: 0; max-height: none; aspect-ratio: 3.45; flex: none;
   justify-content: flex-start; align-items: center; padding: 3.5vw;
-  color: #090909; background: #f5eee7; border: 0; border-radius: 0; box-shadow: none;
+  color: var(--lc-text-strong); background: var(--lc-page-hero); border: 0; border-radius: 0; box-shadow: none;
 }
 #view-play .club-hero::before {
   inset: 0; background: url('../img/accueil-cavalier.webp') right center / cover no-repeat;
   animation: none; transform: none;
 }
 #view-play .club-hero::after { content: none; }
-:root[data-theme="nuit"] #view-play .club-hero { color: #fff; }
 :root[data-theme="nuit"] #view-play .club-hero::after {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(100deg, #101727 0%, #101727f5 43%, #10172760 75%, transparent);
+  background: linear-gradient(100deg, var(--lc-page-hero) 0%, color-mix(in srgb, var(--lc-page-hero) 96%, transparent) 43%,
+    color-mix(in srgb, var(--lc-page-hero) 38%, transparent) 75%, transparent);
 }
 #view-play .hero-copy { max-width: 58%; }
 #view-play .club-hero h2 {
@@ -58,10 +56,10 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
 #view-play .welcome-actions[hidden] { display: none; }
 #view-play #welcomeGuest {
   min-height: 44px; padding: .58em 1.55em; border: 0; border-radius: 3px;
-  color: white; background: var(--cobalt); font-size: clamp(16px,1.8vw,30px); font-weight: 650;
+  color: var(--lc-on-primary); background: var(--lc-primary); font-size: clamp(16px,1.8vw,30px); font-weight: 650;
 }
-#view-play #welcomeGuest:hover { background: #091f91; }
-#view-play :is(#welcomeGuest,.play-tile):focus-visible { outline: 3px solid #121212; outline-offset: 3px; }
+#view-play #welcomeGuest:hover { background: var(--lc-primary-hover); }
+#view-play :is(#welcomeGuest,.play-tile):focus-visible { outline: 3px solid var(--lc-focus-anneau); outline-offset: 3px; }
 #view-play .section-title {
   margin: 0 0 .55em; color: var(--lc-text-strong); font: 700 clamp(28px,2.9vw,54px)/1.12 var(--lc-font-titre);
   letter-spacing: -.055em;
@@ -113,13 +111,13 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
 .card, .scoresheet, .modal, .account-menu { border-radius: 4px; background: var(--lc-card); }
 .card.profile-card, #resumeCard { background: var(--lc-card); border-color: var(--lc-border); color: var(--lc-text-body); }
 .card h2, .scoresheet h2, .modal h3 { color: var(--lc-text-strong); }
-button.primary { border-radius: 3px; background: var(--club-cobalt); color: white; box-shadow: none; }
-button.primary:hover:not(:disabled) { background: #0b269e; color: white; box-shadow: none; }
+button.primary { border-radius: 3px; background: var(--lc-primary); color: var(--lc-on-primary); box-shadow: none; }
+button.primary:hover:not(:disabled) { background: var(--lc-primary-hover); color: var(--lc-on-primary); box-shadow: none; }
 :is(.tiles-seg .tile,.auth-tabs button,.subnav a).active { background: var(--lc-violet-50); color: var(--lc-link); }
 .board { box-shadow: 0 0 0 1px var(--lc-border-strong); }
 .ranks span, .files span { color: var(--lc-text-muted); }
 .clock { background: var(--lc-card); }
-.clock.running:not(.flag) { background: var(--club-cobalt); border-color: var(--club-cobalt); color: white; box-shadow: none; }
+.clock.running:not(.flag) { background: var(--lc-primary); border-color: var(--lc-primary); color: var(--lc-on-primary); box-shadow: none; }
 .clock.running:not(.flag) .who { color: inherit; }
 :is(#tournListCard,#acadIntroCard) > h2 {
   display: flex; align-items: center; padding: clamp(16px,3vw,40px);
@@ -213,12 +211,10 @@ input, select, textarea { max-width: 100%; }
 .movelist { scrollbar-color: var(--lc-border-strong) transparent; overscroll-behavior: contain; }
 .pc .piece-svg { width: 1.14em; height: 1.14em; filter: drop-shadow(0 2px 1px #22132652); }
 .pc { filter: none; }
-:is(.captures,.promo-choices) .piece-svg { color: #281d2b; --piece-paper: #fff9ee; }
-:root[data-theme="nuit"] :is(.captures,.promo-choices) .piece-svg:not(.piece-svg-white) { stroke: #cbbac9; }
+:is(.captures,.promo-choices) .piece-svg { color: var(--lc-piece); --piece-paper: #fff9ee; }
+:root[data-theme="nuit"] :is(.captures,.promo-choices) .piece-svg:not(.piece-svg-white) { stroke: var(--lc-text-muted); }
 .sq.lastmove { outline: 2px solid #725122; outline-offset: -2px; }
-.sq.move-hint::before { background: #38273795; box-shadow: 0 0 0 1.5px #fff1c9c4; }
-.sq.capture-hint::before { border-color: #57283ec9; }
-.sq.in-check { outline: 3px solid #962739; outline-offset: -3px; }
+.sq.in-check { outline: 3px solid var(--lc-echec); outline-offset: -3px; }
 
 @media (min-width: 821px) {
   .side .toolbar button { min-height: 40px; }

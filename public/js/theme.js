@@ -1,5 +1,5 @@
 'use strict';
-/* Le choix mémorisé est appliqué dans <head>. Les deux palettes sont déjà chargées. */
+/* Le choix mémorisé est appliqué dans <head>. Les deux palettes sont dans tokens.css. */
 
 const THEME_PREF_KEY = 'lecercle.theme';
 
@@ -9,7 +9,7 @@ function readThemePref() {
 
 function applyTheme(theme) {
   const bar = document.querySelector('meta[name="theme-color"]');
-  if (bar) bar.content = theme === 'nuit' ? '#101727' : '#f8f3ed';
+  if (bar) bar.content = theme === 'nuit' ? '#121419' : '#f8f3ed';
   document.documentElement.dataset.theme = theme;
   const button = document.getElementById('btnTheme');
   if (button) {

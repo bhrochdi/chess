@@ -1,7 +1,7 @@
 // Thème clair ou sombre (js/theme.js) : clair tant que rien n'est choisi, le bouton bascule et le choix est gardé.
 const storage = {};
 let storageBroken = false;
-const themeColor = { content: '#101727' };
+const themeColor = { content: '#121419' };
 let button = null;
 let ready = null;
 
@@ -35,7 +35,7 @@ function openPage() {
 }
 const reset = () => { for (const k of Object.keys(storage)) delete storage[k]; storageBroken = false; };
 
-test('Aucun choix gardé : thème clair, feuille du salon de jour active', () => {
+test('Aucun choix gardé : thème clair', () => {
   reset();
   const b = openPage();
   assertEqual(root(), 'clair');
@@ -52,7 +52,7 @@ test('Valeur gardée inconnue ou abîmée : clair', () => {
   }
 });
 
-test('Un clic passe en clair : salon de jour à la place du salon de nuit, bouton relâché, choix gardé', () => {
+test('Un clic passe en clair : bouton relâché, choix gardé', () => {
   reset();
   storage['lecercle.theme'] = 'nuit';
   const b = openPage();
@@ -71,7 +71,7 @@ test('Un second clic revient au sombre', () => {
   b.listeners.click();
   b.listeners.click();
   assertEqual(root(), 'nuit');
-  assertEqual(themeColor.content, '#101727');
+  assertEqual(themeColor.content, '#121419');
   assertEqual(b.attrs['aria-pressed'], 'true');
   assertEqual(storage['lecercle.theme'], 'nuit');
 });
