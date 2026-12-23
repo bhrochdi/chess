@@ -233,52 +233,72 @@
   </div>
 </div>
 
-<!-- ================= MON PROFIL (#/profil) : menu du compte ================= -->
+<!-- ================= PROFIL : le sien (#/profil), celui d'un autre joueur (#/joueur/<id>) =================
+     data-own : ne se montre que sur son propre profil. -->
 <div class="view" id="view-profile" data-title="Mon profil">
-  <div class="profile-wrap">
-    <div class="card profile-card" id="profileCard">
-      <h2>Mon profil</h2>
-      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
-        <span id="profileLine" class="small">Connecte-toi pour accéder aux fonctions en ligne.</span>
-        <button class="primary" id="profileAuth">Connexion / Créer un compte</button>
+  <div class="pf" id="profileCard">
+    <div class="pf-head">
+      <span class="pf-avatar" id="profileAvatar" aria-hidden="true"></span>
+      <div>
+        <h2 id="profileName">Mon profil</h2>
+        <p id="profileSince"></p>
       </div>
-      <!-- Classement Elo et lien vers le classement public (comptes inscrits), rempli par auth.js -->
-      <p class="small" id="profileRating" hidden>Classement : <strong id="profileRatingN"></strong> ·
-        <a href="#/classement">Voir le classement</a></p>
-      <!-- Courbe du classement Elo (comptes inscrits), dessinée par profile.js à l'ouverture de la page -->
-      <div id="profileElo" hidden>
-        <p class="small" id="profileEloNote"></p>
-        <div id="profileEloChart"></div>
+      <div class="pf-actions" id="profileActions" hidden>
+        <a class="btn primary" id="profileChallenge">Le défier</a>
+        <a class="btn" id="profileMessage">Lui écrire</a>
       </div>
-      <!-- Bilan des parties en ligne terminées (comptes inscrits), rempli par auth.js -->
-      <div class="profile-stats" id="profileStats" hidden>
-        <div class="pstats">
-          <div class="pstat win"><span class="pstat-n" id="statW"></span><span class="pstat-l">Victoires</span></div>
-          <div class="pstat draw"><span class="pstat-n" id="statD"></span><span class="pstat-l">Nulles</span></div>
-          <div class="pstat loss"><span class="pstat-n" id="statL"></span><span class="pstat-l">Défaites</span></div>
-        </div>
-        <div class="pstat-bar" aria-hidden="true"><span class="win" id="barW"></span><span class="draw" id="barD"></span><span class="loss" id="barL"></span></div>
-      </div>
-      <!-- Leçons de l'Académie terminées (comptes inscrits), rempli par academy.js -->
-      <p class="small" id="profileAcademy" hidden></p>
-      <!-- Présentation et avatar (tout compte connecté, invité compris) : public, modifiable par son titulaire -->
-      <div class="stack" id="profileEdit" hidden style="gap:8px; margin-top:14px; max-width:420px">
-        <h3 style="margin:0">Mon profil public</h3>
-        <img id="profileAvatarPreview" alt="" hidden style="width:48px; height:48px; border-radius:50%; object-fit:cover">
-        <label class="small" for="profileBio">Présentation (160 caractères maximum)</label>
+    </div>
+    <!-- Compte connecté, e-mail et réglages : rempli par renderAccount() -->
+    <section class="pf-account" data-own aria-labelledby="profileAccountTitle">
+      <h3 id="profileAccountTitle">Mon compte</h3>
+      <p id="profileLine">Connecte-toi pour accéder aux fonctions en ligne.</p>
+      <button class="primary" id="profileAuth">Connexion / Créer un compte</button>
+      <details class="settings-more" id="profileEdit" hidden>
+        <summary>Modifier ma présentation et mon avatar</summary>
+        <label for="profileBio">Présentation (160 caractères maximum)</label>
         <textarea id="profileBio" maxlength="160" rows="2"></textarea>
-        <label class="small" for="profileAvatarUrl">Adresse de l'avatar (http:// ou https://)</label>
+        <label for="profileAvatarUrl">Adresse de l'avatar (http:// ou https://)</label>
         <input type="text" id="profileAvatarUrl" placeholder="https://…">
         <div class="toolbar">
           <button class="primary" id="profileEditSave">Enregistrer</button>
-          <span class="small" id="profileEditMsg"></span>
+          <span class="small" id="profileEditMsg" role="status"></span>
         </div>
+      </details>
+      <p class="small">Ton pseudo, ta présentation, ton classement et tes parties en ligne sont <strong>visibles par
+        tous</strong>. Tes messages privés ne sont lus que par vous deux, mais ne sont pas chiffrés.</p>
+    </section>
+    <div class="pf-grid" id="profileGrid" hidden>
+      <!-- Classement Elo et sa courbe (comptes inscrits) -->
+      <section class="pf-elo" id="profileElo" aria-label="Classement Elo">
+        <p class="pf-rating"><strong id="profileRatingN"></strong> <span id="profileEloChange"></span></p>
+        <div id="profileEloChart"></div>
+        <p class="pf-span" id="profileEloSpan" hidden><span></span><span></span></p>
+        <p class="small" id="profileEloNote"></p>
+        <a class="btn primary" id="profileFirstGame" href="#/jouer/en-ligne" hidden>Défier un ami</a>
+      </section>
+      <div class="pf-side">
+        <section id="profileStats" aria-labelledby="profileStatsTitle">
+          <h3 id="profileStatsTitle">Bilan en ligne</h3>
+          <div class="pf-bar" aria-hidden="true"><span class="win" id="barW"></span><span class="draw" id="barD"></span><span class="loss" id="barL"></span></div>
+          <p class="pf-counts"><span class="win"><strong id="statW"></strong> <span></span></span> <span class="draw"><strong id="statD"></strong> <span></span></span> <span class="loss"><strong id="statL"></strong> <span></span></span></p>
+        </section>
+        <section id="profileStreak" data-own hidden aria-labelledby="profileStreakTitle">
+          <h3 id="profileStreakTitle">Problème du jour</h3>
+          <p id="profileStreakText"></p>
+        </section>
+        <!-- Leçons terminées, rempli par academy.js -->
+        <section id="profileAcademy" data-own hidden aria-labelledby="profileAcademyTitle">
+          <h3 id="profileAcademyTitle">Académie</h3>
+          <div class="pf-bar thin" aria-hidden="true"><span class="win" id="profileAcademyBar"></span><span id="profileAcademyRest"></span></div>
+          <p id="profileAcademyText"></p>
+        </section>
+        <section aria-labelledby="profileGamesTitle">
+          <h3 id="profileGamesTitle">Dernières parties</h3>
+          <ul class="pf-games" id="profileGames"></ul>
+          <p id="profileGamesNote"></p>
+          <a href="#/regarder" id="profileAllGames" data-own hidden>Toutes mes parties</a>
+        </section>
       </div>
-      <p class="small" style="margin-top:10px">
-        Les parties en ligne et les salons sont <strong>visibles par les autres joueurs</strong> ; les messages
-        privés ne sont lus que par leurs deux correspondants, mais ne sont pas chiffrés.
-        L'affichage se met à jour toutes les 2 à 3 secondes.
-      </p>
     </div>
   </div>
 </div>
@@ -330,7 +350,7 @@
         </div>
       </details>
       <button class="primary" id="btnCreateGame">Créer le défi</button>
-      <p class="small">Tu recevras un lien à envoyer. Ton ami joue même sans compte.</p>
+      <p class="small" id="lobbyNote">Tu recevras un lien à envoyer. Ton ami joue même sans compte.</p>
     </section>
     <section class="lobby-open" aria-labelledby="openGamesTitle">
       <h2 id="openGamesTitle">Défis ouverts</h2>
@@ -477,9 +497,10 @@
         <!-- Défi créé, en attente : le lien à envoyer, et l'alerte pour ne pas surveiller la page (online.js, pwa.js) -->
         <div class="wait" id="onlineWait" hidden>
           <p class="kicker" id="waitKicker"></p>
-          <h3>Envoie le lien à ton ami.</h3>
+          <h3 id="waitTitle">Envoie le lien à ton ami.</h3>
           <label for="waitLink">Le lien de ta partie</label>
           <input type="text" id="waitLink" readonly>
+          <button type="button" class="primary" id="waitMessage" hidden></button>
           <div class="wait-send">
             <a class="btn primary" id="waitWhatsapp" target="_blank" rel="noopener noreferrer"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>WhatsApp</a>
             <button type="button" id="waitCopy">Copier le lien</button>
@@ -711,7 +732,7 @@
           <li><strong>Plus</strong> (les trois points, en haut à droite) : les parties en cours et tes parties
             terminées, les tournois, le classement, l'aide, et les réglages (alerte, sons, thème nuit).</li>
           <li><strong>Ton compte</strong>, en haut à droite : un clic sur ton avatar ouvre <strong>Mon
-            profil</strong> (ton bilan de parties), la <strong>Déconnexion</strong> et, pour l'administration du
+            profil</strong> (ton Elo, ton bilan et tes dernières parties), la <strong>Déconnexion</strong> et, pour l'administration du
             club, l'<strong>Administration</strong>. Juste avant, le nombre de joueurs en ligne mène à leur
             liste.</li>
         </ul>
@@ -772,9 +793,9 @@
       <section class="card help-section" id="aide-classement" tabindex="-1">
         <h2>Classement</h2>
         <p>Chaque compte inscrit a un <strong>classement Elo</strong>, visible sur <strong>Ton compte → Mon
-          profil</strong> et dans <strong>Classement</strong>, qui liste les 50 meilleurs comptes du club. Il
-          démarre à <strong>1200</strong> et évolue à la fin de chaque partie <strong>en ligne</strong> entre deux
-          comptes inscrits : le gagnant en gagne, le perdant en perd, d'autant plus que l'écart entre les deux
+          profil</strong> et dans <strong>Classement</strong>, qui liste les 50 meilleurs comptes du club ;
+          touche un nom pour ouvrir son profil et le défier. Il démarre à <strong>1200</strong> et évolue à la fin
+          de chaque partie <strong>en ligne</strong> entre deux comptes inscrits : le gagnant en gagne, le perdant en perd, d'autant plus que l'écart entre les deux
           classements était grand ; une nulle entre classements égaux ne change rien.</p>
         <p class="help-note">Les parties jouées en invité, en local ou contre l'ordinateur ne comptent pour aucun
           classement.</p>
@@ -1352,6 +1373,7 @@
 <script src="js/core/api.js"></script>
 <script src="js/core/fen.js"></script>
 <script src="js/core/game-state.js"></script>
+<script src="js/core/player.js"></script>
 <script src="js/core/curve.js"></script>
 <script src="js/core/analysis.js"></script>
 <script src="js/core/server-board.js"></script>

@@ -1,6 +1,7 @@
 'use strict';
 /* ============================================================
    CLASSEMENT (#/classement) — les 50 meilleurs comptes par classement Elo, publics (api/auth.php: leaderboard).
+   Chaque ligne mène au profil du joueur.
 ============================================================ */
 defineRoute('classement', async () => {
   showView('leaderboard');
@@ -9,10 +10,8 @@ defineRoute('classement', async () => {
   try {
     const { users } = await api('auth', 'leaderboard');
     box.innerHTML = users.map((u, i) =>
-      '<div class="item"><span class="small"><strong>' + (i + 1) + '.</strong> ' + esc(u.pseudo) +
-      (u.role === 'admin' ? ' <span class="role-badge">ADMIN</span>' : '') +
-      (u.role === 'moderator' ? ' <span class="role-badge">MODÉRATEUR</span>' : '') +
-      '</span><strong>' + u.rating + '</strong></div>').join('');
+      '<a class="item' + (currentUser && u.id === currentUser.id ? ' me' : '') + '" href="#' + playerPath(u.id) + '"><span><span class="rank">' + (i + 1) + '</span> <strong>' + esc(u.pseudo) + '</strong>' +
+      roleBadge(u) + '</span><strong class="elo">' + u.rating + '</strong></a>').join('');
   } catch (e) {
     box.textContent = e.message;
   }

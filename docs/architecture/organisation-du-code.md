@@ -114,6 +114,7 @@ déclarent les fichiers chargés avant lui.
   aucune erreur), échiquier
   piloté par le serveur (`server-board.js`), lecture FEN (`fen.js`), état
   affiché (`game-state.js` : pendule, état le plus récent, textes de fin),
+  phrases du profil (`player.js`),
   courbes (`curve.js` : géométrie commune et courbe Elo ; `analysis.js` :
   avantage au fil d'une partie, signes et meilleur coup),
   semaine et phrases de la série (`streak.js`),
@@ -133,7 +134,7 @@ déclarent les fichiers chargés avant lui.
   **Problème du jour** (`puzzle.js` : sur l'accueil et sur sa page, un seul état), **Apprendre** (`academy.js`) et **Club**
   (`club.js` : sous-onglets et joueurs en ligne ; `salon.js`, `messages.js`),
   `watch.js` : parties en cours et terminées ; `tournaments.js` ; `leaderboard.js`),
-  plus l'aide (`help.js`), le menu du compte et la page « Mon profil »
+  plus l'aide (`help.js`), le profil, le sien ou celui d'un autre joueur
   (`profile.js`) et l'administration, ouverte depuis ce menu (`admin.js`,
   `admin-rooms.js`, `admin-tournaments.js`, `admin-lessons.js` pour l'éditeur
   de leçons). L'aide est du contenu statique
@@ -144,7 +145,8 @@ déclarent les fichiers chargés avant lui.
 - `js/main.js` : démarrage.
 
 Chaque vue a son adresse dans le fragment de l'URL : `#/jouer` (l'accueil),
-`#/jouer/ordinateur`, `#/jouer/a-deux`, `#/jouer/en-ligne`, `#/partie/<id>`,
+`#/jouer/ordinateur`, `#/jouer/a-deux`, `#/jouer/en-ligne` (suivi d'un pseudo
+quand on défie ce joueur), `#/partie/<id>`, `#/profil`, `#/joueur/<id>`, `#/classement`,
 `#/regarder`, `#/tournois`, `#/tournoi/<id>`, `#/club/salons`,
 `#/club/messages/<pseudo>`, `#/club/joueurs`, `#/academie`,
 `#/academie/<catégorie>` (`cours`, `partie`, `piege`), `#/lecon/<id>`,

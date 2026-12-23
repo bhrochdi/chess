@@ -217,8 +217,8 @@ d'alors n'a jamais été conservé, la courbe démarre à la première partie su
 `ratingHistory` (publique, comme `leaderboard` : le classement l'est déjà) renvoie les 100 derniers points
 (`AuthService::RATING_HISTORY_POINTS`) ; `start` est le classement avant le premier point renvoyé
 (`rating - delta`), ou le classement actuel s'il n'y en a aucun. Le dessin (`public/js/core/curve.js`,
-SVG sans style ni script en ligne) est sur « Mon profil » : un pas par partie, bornes min et max, infobulle
-« 1216 (+16) · date » sur chaque point.
+SVG sans style ni script en ligne) est sur le profil, le sien comme celui d'un autre joueur : un pas par partie,
+graduations rondes, infobulle « 1216 (+16) · date » au survol d'un point.
 
 ## Profil public
 
@@ -229,6 +229,12 @@ d'un compte quelconque ; 404 « Utilisateur introuvable. » si l'id est inconnu.
 `updateProfile` (tout compte connecté, invité compris) modifie son propre
 profil : un paramètre absent laisse le champ inchangé, une chaîne vide
 l'efface.
+
+La page (`public/js/views/profile.js`) est la même pour `#/profil` et
+`#/joueur/<id>` ; ce qui porte `data-own` (série, Académie, compte) ne se
+montre que sur le sien. Elle lit `ratingHistory` et `games` `playerHistory`
+([Parties](parties.md)). Un invité n'a ni Elo ni bilan : seules ses parties
+s'affichent. Les lignes du classement mènent au profil.
 
 ## Statistiques
 

@@ -66,7 +66,11 @@ async function refreshAcademySummary() {
   if (!isRegistered()) { el.hidden = true; return; }
   try {
     const s = (await api('academy', 'summary')).summary;
-    el.textContent = 'Académie : ' + s.finished + (s.finished > 1 ? ' leçons terminées' : ' leçon terminée') + ' sur ' + s.total;
+    $('profileAcademyBar').style.flexGrow = s.finished;
+    $('profileAcademyRest').style.flexGrow = Math.max(0, s.total - s.finished);
+    $('profileAcademyText').innerHTML = s.finished
+      ? '<strong>' + s.finished + '</strong> ' + (s.finished > 1 ? 'leçons terminées' : 'leçon terminée') + ' sur ' + s.total
+      : 'Aucune leçon terminée. <a href="#/academie">Voir les leçons</a>';
     el.hidden = false;
   } catch (e) { el.hidden = true; }
 }

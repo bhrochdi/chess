@@ -127,6 +127,12 @@ positions de la relecture sont calculées par le serveur. L'historique complet
 n'est servi qu'à son joueur ; le profil d'un joueur montre à tous ses dix
 dernières parties en ligne terminées, chacune déjà publique.
 
+**Le profil d'un joueur** (`#/joueur/<id>`) s'ouvre depuis le classement ou
+depuis le nom d'un adversaire : Elo, courbe, bilan, dernières parties, sans
+compte. « Le défier » mène à la création d'un défi au nom du joueur, puis
+propose de lui envoyer le lien en message privé ; le défi lui-même reste
+ouvert à tous, comme les autres. « Lui écrire » ouvre la conversation.
+
 **Détail :** [Parties](parties.md).
 
 ## UC4 — Discuter en salon
@@ -237,8 +243,9 @@ rencontrent qu'une fois ; seuls les résultats de la ronde en cours se corrigent
 **Acteur :** visiteur. **Fenêtre :** connexion et inscription (bouton
 « Connexion » de la barre), ou « Jouer maintenant » sur l'accueil, qui crée un
 compte d'invité et lance une partie. Connecté, son
-avatar ouvre le menu du compte : « Mon profil » (`#/profil`), « Créer un
-compte » pour un invité, « Déconnexion ». La fenêtre s'ouvre aussi quand une
+avatar ouvre le menu du compte : « Mon profil » (`#/profil` : Elo et courbe,
+bilan, série du problème du jour, leçons, dernières parties, présentation),
+« Créer un compte » pour un invité, « Déconnexion ». La fenêtre s'ouvre aussi quand une
 action demande un compte (relever un défi, garder sa série, ouvrir une leçon) :
 elle dit pourquoi, et l'action reprend une fois le compte ouvert.
 
@@ -310,7 +317,7 @@ La page s'ouvre sur trois cartes, une par catégorie (cours, parties de
 maîtres, pièges), avec le nombre de leçons terminées. Le joueur ouvre une
 catégorie, choisit une leçon dans sa liste et la suit étape par étape. Aux questions, il joue le coup qu'il pense être le bon ; il peut
 demander un indice, puis la solution après trois essais. Il reprend une leçon
-là où il l'a laissée, et la carte profil indique combien de leçons il a
+là où il l'a laissée, et son profil indique combien de leçons il a
 terminées.
 
 **Pourquoi :** jouer seul ne montre pas à un débutant ce qu'il a manqué. Une

@@ -214,10 +214,29 @@ function renderWaiting(waiting) {
   $('waitKicker').textContent = 'Défi créé · ' + tcText(OR.tc) + variantTag(OR);
   $('waitLink').value = url;
   $('waitWhatsapp').href = shareLinkUrls(url, 'Je te défie aux échecs sur Le Cercle !').whatsapp;
+  /* Défi lancé depuis un profil : son joueur reçoit le lien en message privé, si l'auteur peut en écrire. */
+  const rival = challengeRivals.get(OR.id), writes = !!rival && isRegistered() && !currentUser.emailPending;
+  $('waitTitle').textContent = 'Envoie le lien à ' + (rival ? rival.name : 'ton ami') + '.';
+  $('waitMessage').hidden = !writes;
+  $('waitWhatsapp').classList.toggle('primary', !writes);
+  if (writes) {
+    $('waitMessage').disabled = rival.sent;
+    $('waitMessage').textContent = rival.sent ? 'Envoyé à ' + rival.name : 'L’envoyer à ' + rival.name + ' en message privé';
+  }
   $('waitStart').textContent = OR.tc ? 'La pendule part dès que ton ami rejoint la partie.' : 'La partie commence dès que ton ami la rejoint.';
 }
 $('waitLink').addEventListener('focus', () => $('waitLink').select());
 $('waitCopy').addEventListener('click', () => copyLink($('waitCopy'), $('waitLink').value));
+$('waitMessage').addEventListener('click', async () => {
+  const game = OR, link = $('waitLink').value, rival = challengeRivals.get(game.id);
+  $('waitMessage').disabled = true;
+  try {
+    const { peer } = await api('direct-messages', 'open', { pseudo: rival.name });
+    await api('direct-messages', 'send', { peerId: peer.id, text: 'Je te défie aux échecs, ' + tcText(game.tc) + ' : ' + link });
+    rival.sent = true;
+  } catch (e) { notifyClub(e.message); }
+  if (OR && OR.status === 'open') renderWaiting(true);
+});
 
 function renderOnline() {
   if (!OR) return;
