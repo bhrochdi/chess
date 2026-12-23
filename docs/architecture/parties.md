@@ -50,7 +50,19 @@ Tab atteint le plateau, les flèches parcourent les cases et Entrée ou Espace
 sélectionne la pièce puis sa destination. En relecture, les flèches gauche et
 droite parcourent les coups de la partie.
 
-Avant le premier coup, les réglages locaux passent en tête du panneau de jeu.
+L'échiquier est entre les deux joueurs : l'adversaire en haut, soi-même en bas,
+chacun avec son temps (`.clockbar`, ordre donné par `flipped`). Sur téléphone,
+il tient en entier au-dessus de la barre d'onglets, et la feuille de partie
+devient une bande qui défile en largeur.
+
+Une partie contre l'ordinateur ou à deux est prête dès l'arrivée. Une ligne dit ce
+qui est réglé (`settingsText`) et ouvre les réglages (`#localSettings`, un
+`<dialog>` : à la place du panneau sur grand écran, en feuille modale sur
+téléphone). Ils valent pour la prochaine partie : rien ne change tant que le
+joueur ne clique pas sur « Lancer une nouvelle partie ». Les échecs960 sont dans
+« Plus de réglages ». Arriver sur la page par son adresse, sans compte, montre
+« Commencer la partie », qui crée l'invité.
+
 Pendant la partie, la feuille suit les nouveaux coups tant que le joueur
 n’est pas remonté dans l’historique. Les deux pendules indiquent le trait
 même pour une partie sans limite de temps.

@@ -237,7 +237,7 @@ async function http() {
 
   S('partie locale contre l\'ordinateur');
   await tile('ordinateur', 'local');
-  await waitText('#localStatus', 'Trait aux Blancs');   // partie reprise ou créée : l'échiquier attend un coup
+  await waitText('#localStatus', 'À toi');   // partie reprise ou créée : l'échiquier attend un coup
   await page.locator('#localBoard .sq').nth(52).click();
   await page.locator('#localBoard .sq').nth(36).click();
   await until(page,
@@ -247,11 +247,20 @@ async function http() {
   await wait('#localBoard .piece-arrives .pc');
 
   S('annulation contre l\'ordinateur');
-  await page.click('#localOptions summary');
   await page.click('#btnLocalUndo');
   await until(page,
     () => [...document.querySelectorAll('#localMoves .ply')].filter((s) => s.textContent.trim()).length === 0,
     null, { timeout: T });
+
+  S('réglages : pour la prochaine partie');
+  await page.click('#btnLocalSettings');
+  await page.selectOption('#localLevel', 'ai-3');
+  await page.click('#btnLocalKeep');
+  await waitText('#localSummary', 'Débutant');         // celle-ci continue
+  await page.click('#btnLocalSettings');
+  await page.click('#btnLocalNew');
+  await waitText('#localSummary', 'Club');
+  if (await page.isVisible('#localSettings')) throw new Error('les réglages doivent se refermer');
 
   S('partie en ligne');
   await tile('en-ligne', 'lobby');
@@ -444,7 +453,15 @@ async function firstClick() {
   await wait('#btnAuth', { state: 'visible' });
   await page.click('#btnPlayNow');
   await wait('#view-local.active');
-  await waitText('#localStatus', 'Trait aux Blancs');
+  await waitText('#localStatus', 'À toi : tu as les Blancs');
+  const seen = await page.evaluate(() => {
+    const board = document.querySelector('#localBoard').getBoundingClientRect();
+    return { top: board.top, bottom: board.bottom, right: board.right, tabs: document.querySelector('.mainnav').getBoundingClientRect().top,
+      settings: document.querySelector('#localSettings').open };
+  });
+  if (seen.top < 0 || seen.bottom > seen.tabs || seen.right > 390 || seen.settings) {
+    throw new Error('échiquier entier et réglages repliés attendus à 390 px : ' + JSON.stringify(seen));
+  }
   await waitText('#profileLine', 'Invite_');
   if (await page.isVisible('#authOverlay')) throw new Error('aucune fenêtre ne doit s’ouvrir');
 

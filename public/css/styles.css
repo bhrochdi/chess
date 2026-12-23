@@ -368,6 +368,8 @@ select {
 /* --vh : hauteur utile de la fenêtre ; sous 1000 px de large, la barre d'onglets fixée en bas en prend une part. */
 :root { --vh: 100dvh; }
 @media (max-width: 999px) { :root { --vh: calc(100dvh - var(--lc-tab-h) - env(safe-area-inset-bottom, 0px)); } }
+/* Le bandeau « Confirme ton adresse e-mail », sur une ligne, prend sa part lui aussi. */
+@media (min-width: 1000px) { :root:has(.email-banner:not([hidden])) { --vh: calc(100dvh - 62px); } }
 /* Pages à échiquier sur grand écran : l'échiquier se règle sur la hauteur de la fenêtre pour que la page tienne
    sans défiler. --board-chrome : hauteur prise au-dessus et au-dessous de l'échiquier (barre du haut, marges,
    coordonnées, pendules) ; --board-side : largeur prise à côté (panneau, écarts, marges). */
@@ -376,24 +378,20 @@ select {
   .game-layout .board {
     --cell: max(36px, min(80px, calc((var(--vh) - var(--board-chrome, calc(var(--lc-nav-h) + 88px))) / 8), calc((100vw - var(--board-side, 460px)) / 8)));
   }
-  #view-local { --board-chrome: calc(var(--lc-nav-h) + 156px); }
-  #onlineGameUI { --board-chrome: calc(var(--lc-nav-h) + 290px); }
+  /* Une barre de joueur au-dessus de l'échiquier, une au-dessous. */
+  :is(#view-local, #onlineGameUI) { --board-chrome: calc(var(--lc-nav-h) + 187px); }
   #onlineGameUI .side { max-height: calc(var(--vh) - var(--lc-nav-h) - 48px); overflow-y: auto; }
 }
 
 /* ---------- Pendules ---------- */
-.clockbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .clock {
-  min-width: 120px; padding: 10px 18px;
-  border-radius: var(--lc-r-pill);
-  background: var(--lc-gris-100); color: var(--lc-text-strong);
+  color: var(--lc-text-strong);
   font-family: var(--lc-font-mono); font-size: 24px; font-weight: 600; line-height: 1.15; letter-spacing: -.035em;
   font-variant-numeric: tabular-nums; text-align: center;
 }
 .clock .who {
-  display: block; margin-bottom: 2px;
-  font-family: var(--lc-font); font-size: 11.5px; font-weight: 500; line-height: 1.3; letter-spacing: normal;
-  color: var(--lc-gris-600); white-space: nowrap;
+  font-family: var(--lc-font); font-size: 15px; font-weight: 500; line-height: 1.3; letter-spacing: normal;
+  color: var(--lc-text-body);
 }
 .clock.running { background: var(--lc-primary); color: var(--lc-on-primary); }
 .clock.flag { border-color: var(--lc-danger); background: var(--lc-danger); color: var(--lc-page); }

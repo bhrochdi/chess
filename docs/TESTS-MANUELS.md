@@ -75,43 +75,49 @@ tel quel. Aucune réponse 500.
 
 ## 2. Jeu local et contre l'ordinateur
 
-1. Déconnecté : **Jouer** → **Contre l'ordinateur**.
-   - Attendu : position de départ ; le statut dit « Aucun compte à créer. » ;
-     **Nouvelle partie** crée un invité et lance la partie avec les réglages choisis.
-2. Connecté : **Jouer** → **À deux, sur cet écran**, cadence **3+2** (blitz), puis
-   **Nouvelle partie**.
+1. Fenêtre privée, sans compte : **Jouer** → **Contre l'ordinateur**.
+   - Attendu : la partie est prête, « À toi : tu as les Blancs », et « Tu joues sans
+     compte ». La ligne des réglages dit « Débutant · Blancs · sans pendule ».
+   - Fenêtre privée neuve, à l'adresse `#/jouer/ordinateur` : **Commencer la partie**
+     crée l'invité et lance la partie.
+2. Téléphone (390 × 844) : même page.
+   - Attendu : l'échiquier entier, les deux joueurs et la ligne des réglages sont
+     visibles sans défiler ; **Réglages** ouvre une feuille en bas de l'écran, que
+     Échap, la croix ou un appui au-dessus referment.
+3. Connecté : **Jouer** → **À deux, sur cet écran**, **Réglages**, cadence **3+2**
+   (blitz), puis **Lancer une nouvelle partie**.
    - Attendu : seuls les coups légaux sont proposés (pastilles) ; le roque, la
      prise en passant et la promotion (choix de la pièce) fonctionnent.
    - Attendu : la pendule du camp au trait décompte.
-3. **↶ Annuler** après quelques coups.
-   - Attendu : le dernier coup disparaît.
-4. **⇅ Retourner**.
-   - Attendu : l'échiquier et les coordonnées s'inversent.
-5. Choisir l'adversaire **Club** (ordinateur).
-   - Attendu : une nouvelle partie commence, l'adresse passe à
-     `#/jouer/ordinateur` et le titre à « Contre l'ordinateur » ; après chaque
-     coup, « l'ordinateur réfléchit… », puis l'ordinateur répond.
-   - Attendu : **↶ Annuler** retire le coup de l'ordinateur et le vôtre.
-   - Contre l'ordinateur, **⚐ Abandonner** puis confirmer.
+   - **Annuler le coup** : le dernier coup disparaît.
+   - **Réglages** → **Plus de réglages** → **Retourner l'échiquier** : l'échiquier, les
+     coordonnées et les deux joueurs s'inversent.
+4. Contre l'ordinateur, partie commencée : **Réglages** → **Club**, puis **Continuer celle-ci**.
+   - Attendu : la partie continue, au niveau d'avant.
+   - **Réglages** → **Lancer une nouvelle partie** : elle commence au niveau Club.
+5. Jouer un coup.
+   - Attendu : « L'ordinateur réfléchit… », puis l'ordinateur répond.
+   - Attendu : **Annuler mon coup** retire le coup de l'ordinateur et le tien.
+   - **Abandonner**, puis confirmer.
    - Attendu : la partie se termine « par abandon », défaite du joueur ; le
-     bouton n'existe pas en mode **À deux** ; le classement ne bouge pas.
-   - Contre l'ordinateur, choisir **Ta couleur** → **Noirs**.
-   - Attendu : une nouvelle partie commence, l'ordinateur joue le premier coup,
-     l'échiquier est retourné (Noirs en bas) et les pendules disent « Ordinateur »
-     en haut ; **↶ Annuler** retire ton coup et la réponse, jamais l'ouverture.
-     **Au hasard** tire une couleur ; avec **À deux**, le choix n'apparaît pas.
+     bouton n'existe pas **À deux** ; le classement ne bouge pas.
+   - **Réglages** → **Ta couleur** → **Noirs**, puis lancer la partie.
+   - Attendu : l'ordinateur joue le premier coup, l'échiquier est retourné (Noirs
+     en bas), « Ordinateur » est en haut ; **Annuler mon coup** retire ton coup et la
+     réponse, jamais l'ouverture. **Au hasard** tire une couleur.
 6. Recharger la page ; puis **Jouer** → **À deux, sur cet écran**, et retour à
    **Contre l'ordinateur**.
    - Attendu : chaque page reprend sa dernière partie, là où elle en était.
-   - Attendu : sur **Jouer**, « Reprendre » liste une ligne pour chacune.
-7. **⤓ Export PGN**.
+   - Attendu : sur **Jouer**, l'une est mise en avant, l'autre est dans « Tes autres
+     parties en cours ».
+7. **Réglages** → **Plus de réglages** → **Exporter le PGN**.
    - Attendu : un fichier `.pgn` se télécharge, avec les coups en notation
      algébrique.
 8. Partie en **3+2** : jouer un coup, puis laisser tomber la pendule.
    - Attendu : à 0, la partie se termine au temps.
-9. **Au clavier** : Tab jusqu'au choix de l'adversaire, puis de la cadence.
-   - Attendu : un anneau entoure les tuiles ; les flèches changent la valeur,
-     la tuile active suit et une nouvelle partie commence, comme avec la souris.
+9. **Au clavier** : ouvrir **Réglages**, puis Tab jusqu'au niveau et à la cadence.
+   - Attendu : un anneau entoure les tuiles ; les flèches changent la valeur et
+     la tuile active suit ; Échap referme et rend le focus à **Réglages**.
    - Attendu : après un rechargement (étape 6), les tuiles actives sont celles
      de la partie reprise.
 10. Contre l'ordinateur, finir une partie (abandon impossible : laisser tomber
@@ -119,9 +125,9 @@ tel quel. Aucune réponse 500.
     - Attendu : la fenêtre de résultat propose **Nouvelle partie** (bouton
       principal, qui a le focus : Entrée relance) et **Fermer** ; Échap la ferme.
     - Attendu : **Nouvelle partie** ferme la fenêtre et lance une partie, avec
-      l'adversaire et la cadence choisis.
+      les réglages choisis.
     - Attendu : après **Fermer**, un bouton **Nouvelle partie** reste sous le
-      résultat, dans la carte du statut, sans rouvrir les options ; il disparaît
+      résultat, dans la carte du statut, sans ouvrir les réglages ; il disparaît
       dès la nouvelle partie lancée.
     - Attendu : en ligne (section 3), la fenêtre de fin n'a que **Fermer**.
 
@@ -228,7 +234,7 @@ tel quel. Aucune réponse 500.
 
 ### 3 sexies. Échecs960
 
-1. Jouer › Contre l'ordinateur : choisir la variante **Échecs960** (nouvelle partie). La première rangée est mélangée ; les deux camps sont identiques.
+1. Jouer › Contre l'ordinateur : **Réglages** → **Plus de réglages** → **Échecs960**, puis lancer la partie. La première rangée est mélangée ; les deux camps sont identiques.
 2. Défier en ligne avec la même variante : le défi s'affiche avec « Échecs960 » dans la liste ; la revanche garde la position.
 3. Quand c'est possible, sélectionner le roi : la tour et la case d'arrivée du roque sont marquées ; cliquer l'une ou l'autre roque.
 4. Export PGN : les en-têtes `Variant`, `SetUp` et `FEN` sont présents. Relecture et analyse partent de la bonne position.

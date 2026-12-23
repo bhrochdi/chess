@@ -176,7 +176,8 @@ function renderServerMoves(el, game, onPick) {
   if (el.dataset.position === position) return;
   const follow = !el.children.length || el.scrollHeight - el.scrollTop - el.clientHeight < 28
     || el.dataset.game !== String(game.id);
-  const scroll = el.scrollTop;
+  const followX = el.dataset.game !== String(game.id) || el.scrollWidth - el.scrollLeft - el.clientWidth < 28;
+  const scroll = el.scrollTop, scrollX = el.scrollLeft;
   el.dataset.position = position;
   el.dataset.game = String(game.id);
   el.innerHTML = '';
@@ -220,14 +221,22 @@ function renderServerMoves(el, game, onPick) {
     currentEl.classList.add('ply-new');
     currentEl.style.animationDelay = -since + 'ms';
   }
-  if (replaying && currentEl) el.scrollTop = Math.max(0, currentEl.offsetTop - el.offsetTop - el.clientHeight / 2);
-  else if (!replaying) el.scrollTop = follow ? el.scrollHeight : scroll;
+  /* Sur téléphone, la feuille est une bande qui défile en largeur (club.css) : même règle dans l'autre sens. */
+  if (replaying && currentEl) {
+    el.scrollTop = Math.max(0, currentEl.offsetTop - el.offsetTop - el.clientHeight / 2);
+    el.scrollLeft = Math.max(0, currentEl.offsetLeft - el.offsetLeft - el.clientWidth / 2);
+  } else if (!replaying) {
+    el.scrollTop = follow ? el.scrollHeight : scroll;
+    el.scrollLeft = followX ? el.scrollWidth : scrollX;
+  }
 }
 
 /* receivedAt : Date.now() au moment où l'état a été reçu. Sans cadence, game.clock existe quand même (un
    chrono ascendant, game.clock.countUp) : le temps de réflexion de chaque camp s'affiche et monte, mais
-   sans les signaux « pendule basse » (flag, low) qui n'ont pas de sens pour un chrono qui ne s'arrête pas. */
-function renderServerClocks(el, game, names, receivedAt) {
+   sans les signaux « pendule basse » (flag, low) qui n'ont pas de sens pour un chrono qui ne s'arrête pas.
+   Chaque camp a sa barre de son côté de l'échiquier (club.css) : flipped met celle des Noirs en bas. */
+function renderServerClocks(el, game, names, receivedAt, flipped) {
+  el.classList.toggle('flipped', Boolean(flipped));
   const turn = game.status === 'playing' ? game.fen.split(' ')[1] : null;
   const countUp = Boolean(game.clock && game.clock.countUp);
   for (const col of ['b', 'w']) {

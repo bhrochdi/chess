@@ -39,15 +39,17 @@ au passage, sans fenêtre ni pseudo à choisir. Une partie contre l'ordinateur d
 en cours est reprise ; l'accueil la met d'ailleurs en avant, avec sa position, à
 la place de « Jouer maintenant ».
 
-Le joueur choisit un adversaire (deux joueurs sur le même écran, ou l'ordinateur
-en niveau débutant, club ou maître), sa couleur contre l'ordinateur (blancs, noirs
-ou au hasard ; avec les noirs, l'ordinateur joue le premier coup) et une cadence
-(sans pendule, 3 min + 2 s, 10 min ou 15 min + 10 s), puis joue. Il peut annuler
+La partie d'abord, les réglages ensuite : ils sont repliés derrière une ligne
+(« Débutant · Blancs · sans pendule ») et valent pour la prochaine partie. Contre
+l'ordinateur, le joueur y choisit le niveau (débutant, club ou maître), sa couleur
+(blancs, noirs ou au hasard ; avec les noirs, l'ordinateur joue le premier coup) et
+la variante ; dans les deux cas, la cadence (sans pendule, 3 min + 2 s, 10 min ou
+15 min + 10 s). « Lancer une nouvelle partie » les applique. Il peut annuler
 son dernier coup, retourner
 l'échiquier et exporter la partie en PGN. En rouvrant la vue, même après un
 rechargement, il retrouve la partie en cours. À la fin de la partie, la fenêtre
 de résultat et la carte du statut proposent chacune « Nouvelle partie », qui
-relance avec l'adversaire et la cadence choisis.
+relance avec les réglages choisis.
 
 **Pourquoi :** c'est l'entraînement sans adversaire disponible, et la porte
 d'entrée du site. Le faire passer par le même `GameService` que les parties en

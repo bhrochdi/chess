@@ -3,10 +3,6 @@
    JOUER — accueil du site (#/jouer) et parties en ligne à créer ou à rejoindre (#/jouer/en-ligne)
    (api/games.php). Les deux autres façons de jouer, contre l'ordinateur et à deux, sont dans local.js.
 ============================================================ */
-const AI_LEVEL_NAMES = { 'ai-2': 'débutant', 'ai-3': 'club', 'ai-4': 'maître' };
-const tcText = tc => tc ? (tc.base / 60) + ' min' + (tc.inc ? ' + ' + tc.inc + ' s' : '') : 'sans pendule';
-/* « , Échecs960 » après la cadence d'une partie d'échecs960 ; rien aux échecs classiques. */
-const variantTag = g => g.variant === 'chess960' ? ', Échecs960' : '';
 
 defineRoute('jouer', ([mode]) => {
   if (mode === 'ordinateur') showLocal('ai');
@@ -90,6 +86,16 @@ function resumeWords(game) {
   return game.turn === game.yourColor
     ? { title: 'C’est à toi de jouer contre ' + name + '.', text: 'Partie en ligne. ' + rhythm + (game.tc && game.clock && game.clock.running ? ' Ta pendule tourne.' : ''), button: 'Reprendre la partie', path }
     : { title: name + ' réfléchit à son coup.', text: 'Partie en ligne. ' + rhythm, button: 'Ouvrir la partie', path };
+}
+
+/* Un visiteur qui choisit une partie sur cet écran devient invité au passage : elle est prête en arrivant. */
+for (const kind of ['ai', 'local']) {
+  const path = LOCAL_PAGES[kind].path;
+  document.querySelector('.mode-row[href="#' + path + '"]').addEventListener('click', async e => {
+    if (currentUser) return;
+    e.preventDefault();
+    if (await ensurePlayer()) go(path);
+  });
 }
 
 $('btnResume').addEventListener('click', () => { if (resumePath) go(resumePath); });

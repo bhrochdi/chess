@@ -6,7 +6,7 @@ namespace LeCercle\Chess\Ai;
 
 use LeCercle\Chess\MoveGenerator;
 
-/** Niveaux de l'IA ; les valeurs sont celles du sélecteur `localMode` du front. */
+/** Niveaux de l'IA ; les valeurs sont celles du sélecteur `localLevel` du front. */
 enum AiLevel: string
 {
     case Beginner = 'ai-2';
