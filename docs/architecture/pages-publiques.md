@@ -48,12 +48,16 @@ invité relève le défi en un clic.
 Une partie n'est jamais indexée (`noindex`) et reste hors du plan du site ; son aperçu de partage fonctionne
 quand même. Les parties contre l'ordinateur et à deux sur un écran sont privées : 404.
 
-**Image dynamique.** `ShareCard` repeint la zone de texte de l'image du site (`public/img/le-cercle-partage.jpg`)
-avec le genre, le titre et le sous-titre de la page, en Bricolage Grotesque (`content/share/`, licence OFL).
-Le titre tient sur trois lignes au plus : il est écrit en taille 50, puis 44, puis 38, à la plus grande taille
+**Image du site** (`public/img/le-cercle-partage.jpg`, 1200 × 630) : la promesse de l'accueil en encre sur ivoire, et le
+cavalier devant son triangle cobalt. C'est l'aperçu de l'accueil et des pages sans image propre.
+
+**Image dynamique.** `ShareCard` écrit à la place de cette promesse le genre, le titre et le sous-titre de la page, en
+Bricolage Grotesque (`content/share/`, licence OFL : une graisse par fichier, GD ne sait pas en choisir une dans une
+police variable). La colonne de texte est d'une seule couleur, que `ShareCard` prend sur le bord pour effacer l'ancien.
+Le sous-titre a deux lignes au plus. Le titre tient sur trois lignes : il est écrit en taille 50, puis 44, puis 38, à la plus grande taille
 où il tient en entier ; ce n'est qu'au-delà, en taille 38, que la troisième ligne finit par une ellipse.
 Les textes viennent du serveur ; la requête n'apporte que l'identifiant, jamais un texte libre. Le JPEG pèse
-environ 90 Ko (WhatsApp ignore les aperçus trop lourds) et se met en cache une dizaine de minutes. Il demande
+entre 60 et 85 Ko (WhatsApp ignore les aperçus trop lourds) et se met en cache une dizaine de minutes. Il demande
 l'extension GD avec FreeType : sans elle, `ShareCard::available()` est faux, les pages gardent l'image fixe et
 `/og/…` répond 404.
 
@@ -84,7 +88,9 @@ navigateurs ralentissent les onglets masqués : le délai peut atteindre une min
 Google n'affiche une icône dans ses résultats que si elle est carrée, d'un côté multiple de 48 px, et
 accessible aux robots. Le logo est donc déclaré en `favicon.ico` (48 px, PNG dans un conteneur ICO, servi à la
 racine pour les robots qui l'y cherchent), en SVG, et en PNG de 32, 96 et 192 px (`public/img/favicon-*.png`),
-dans `public/index.html` et dans `PageLayout`. Les PNG sont rendus depuis `logo-marque.svg`, fond transparent.
+dans `public/index.html` et dans `PageLayout`. Les PNG sont rendus depuis `logo-marque.svg`, fond transparent ;
+`apple-touch-icon.png` et les icônes `pwa-*.png` en ont un, l'ivoire de la page. Un changement du logo les refait tous,
+ainsi que `favicon.ico` et l'image de partage.
 Google rafraîchit l'icône d'un site à son rythme (plusieurs jours à quelques semaines) : une ancienne icône
 peut rester affichée après la correction.
 

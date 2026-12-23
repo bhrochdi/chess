@@ -105,9 +105,16 @@ final class ShareTest extends TestCase
         }
     }
 
+    private static function shareCard(): ShareCard
+    {
+        $root = __DIR__ . '/../../../../';
+
+        return new ShareCard($root . 'public/img/le-cercle-partage.jpg', $root . 'content/share/BricolageGrotesque-Regular.ttf', $root . 'content/share/BricolageGrotesque-ExtraBold.ttf');
+    }
+
     public function testShareCardDrawsA1200By630Jpeg(): void
     {
-        $card = new ShareCard(__DIR__ . '/../../../../public/img/le-cercle-partage.jpg', __DIR__ . '/../../../../content/share/BricolageGrotesque.ttf');
+        $card = self::shareCard();
         if (!$card->available()) {
             self::markTestSkipped('GD avec FreeType indisponible.');
         }
@@ -118,12 +125,12 @@ final class ShareTest extends TestCase
         self::assertNotFalse($size);
         self::assertSame([1200, 630, IMAGETYPE_JPEG], [$size[0], $size[1], $size[2]]);
         self::assertLessThan(250_000, \strlen($jpeg), 'WhatsApp ignore les aperçus trop lourds');
-        self::assertFalse((new ShareCard('/absent.jpg', '/absent.ttf'))->available());
+        self::assertFalse((new ShareCard('/absent.jpg', '/absent.ttf', '/absent.ttf'))->available());
     }
 
     public function testShareCardShrinksTheTitleBeforeCuttingIt(): void
     {
-        $card = new ShareCard(__DIR__ . '/../../../../public/img/le-cercle-partage.jpg', __DIR__ . '/../../../../content/share/BricolageGrotesque.ttf');
+        $card = self::shareCard();
         if (!$card->available()) {
             self::markTestSkipped('GD avec FreeType indisponible.');
         }

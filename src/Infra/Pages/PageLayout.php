@@ -8,7 +8,7 @@ namespace LeCercle\Infra\Pages;
 final readonly class PageLayout
 {
     private const IMAGE = '/img/le-cercle-partage.jpg';
-    private const IMAGE_ALT = 'Le Cercle, club d’échecs en ligne. Un cavalier d’ivoire sur un échiquier prune.';
+    private const IMAGE_ALT = 'Le Cercle, club d’échecs en ligne. Un cavalier d’ivoire devant un grand triangle bleu cobalt.';
 
     public function __construct(private SiteUrl $site) {}
 

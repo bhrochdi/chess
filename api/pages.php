@@ -45,7 +45,7 @@ try {
     $infra = Infrastructure::fromGlobals(__DIR__ . '/config.php');
     $site = SiteUrl::fromServer($_SERVER);
     $services = new GameTournamentServices($infra);
-    $cards = new ShareCard(__DIR__ . '/../public/img/le-cercle-partage.jpg', __DIR__ . '/../content/share/BricolageGrotesque.ttf');
+    $cards = new ShareCard(__DIR__ . '/../public/img/le-cercle-partage.jpg', __DIR__ . '/../content/share/BricolageGrotesque-Regular.ttf', __DIR__ . '/../content/share/BricolageGrotesque-ExtraBold.ttf');
     $data = new LiveData(
         $services->tournaments(),
         $services->games(),
