@@ -118,6 +118,28 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
 .learn-cta:hover { background: var(--lc-bandeau-forme); }
 .learn-band a:focus-visible { outline-color: var(--lc-bandeau-titre); }
 
+/* ---------- Jouer en ligne (#/jouer/en-ligne) : créer un défi, ou relever celui d'un autre ---------- */
+.lobby { display: grid; grid-template-columns: minmax(0,520px) minmax(0,1fr); align-items: start; gap: clamp(32px,4.4vw,64px); }
+.lobby h2 { margin: 0; font: 700 clamp(36px,4vw,56px)/1.02 var(--lc-font-titre); letter-spacing: -.045em; color: var(--lc-text-strong); }
+.lobby > section { display: flex; flex-direction: column; gap: 18px; }
+.lobby .small { margin: 0; font-size: 14px; }
+.lobby .opt { font-size: 15px; font-weight: 650; letter-spacing: 0; text-transform: none; color: var(--lc-text-strong); }
+.lobby .tiles-seg .tile { flex: 1 1 0; min-height: 52px; flex-direction: column; gap: 2px; }
+.settings-more summary span { font-weight: 500; color: var(--lc-text-muted); }
+.lobby .lobby-open { gap: 12px; padding: clamp(18px,2vw,28px); border-radius: 6px; background: var(--lc-page-hero); }
+.lobby-open h2 { font-size: 28px; }
+#lobbyOnline { margin: 0; font-size: 15px; color: var(--lc-text-body); }
+#lobbyOnline::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--lc-border-strong); }
+#lobbyOnline.someone::before { background: var(--lc-succes); }
+@media (max-width: 820px) {
+  .lobby { grid-template-columns: minmax(0,1fr); gap: 28px; }
+  .lobby > section { gap: 14px; }
+  #btnCreateGame { min-height: var(--lc-h-bouton-l); font-size: 18px; }
+  .lobby-open h2 { font-size: 24px; }
+  /* Le lien à envoyer passe avant un échiquier où rien ne se joue encore. */
+  .waiting .side { order: -1; }
+}
+
 /* ---------- Problème du jour (views/puzzle.js) : le même bloc sur l'accueil et sur #/probleme ---------- */
 .puzzle-grid {
   display: grid; grid-template: "board head" auto "board side" 1fr / auto minmax(0,440px);

@@ -83,7 +83,7 @@
       <a class="menu-item" href="#/classement" id="menuLeaderboard"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M5 9a3 3 0 0 1-3-3V5h3"/><path d="M19 9a3 3 0 0 0 3-3V5h-3"/></svg>Classement</a>
       <a class="menu-item" href="#/aide" data-more="aide"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>Aide</a>
       <div class="menu-sep" role="separator"></div>
-      <button type="button" class="menu-item" id="btnTurnAlert" role="switch" aria-checked="false" hidden><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Alerte « à ton tour »<span class="switch" aria-hidden="true"></span></button>
+      <button type="button" class="menu-item" id="btnTurnAlert" data-turn-alert role="switch" aria-checked="false" hidden><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Alerte « à ton tour »<span class="switch" aria-hidden="true"></span></button>
       <button type="button" class="menu-item" id="btnSound" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>Sons<span class="switch" aria-hidden="true"></span></button>
       <button type="button" class="menu-item" id="btnTheme" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>Thème nuit<span class="switch" aria-hidden="true"></span></button>
     </div>
@@ -295,43 +295,49 @@
 
 <!-- ================= JOUER EN LIGNE (#/jouer/en-ligne) : créer un défi, relever celui d'un autre ================= -->
 <div class="view" id="view-lobby" data-title="Jouer en ligne" data-nav="jouer">
-  <div class="grid2">
-    <div class="card">
-      <h2>Créer une partie en ligne</h2>
-      <div class="stack" style="gap:18px">
-        <div class="choice">
-          <label class="opt" for="newTc">Cadence</label>
-          <select id="newTc" class="visually-hidden">
-            <option value="inf" data-tile="∞" data-tile-sub="sans pendule" selected>Sans pendule</option>
-            <option value="300|0" data-tile="5" data-tile-sub="blitz">Blitz — 5 min</option>
-            <option value="600|0" data-tile="10" data-tile-sub="rapide">Rapide — 10 min</option>
-          </select>
-          <div class="tiles tiles-tc" data-tiles-for="newTc"></div>
-        </div>
-        <div class="choice">
-          <label class="opt" for="newColor">Je joue</label>
-          <select id="newColor" class="visually-hidden">
-            <option value="w" data-tile="Blancs" data-tile-glyph="♔">Les Blancs</option>
-            <option value="random" data-tile="Aléatoire" data-tile-glyph="♔♚" selected>Couleur aléatoire</option>
-            <option value="b" data-tile="Noirs" data-tile-glyph="♚">Les Noirs</option>
-          </select>
-          <div class="tiles tiles-pill" data-tiles-for="newColor"></div>
-        </div>
+  <div class="lobby">
+    <section class="lobby-create" aria-labelledby="lobbyTitle">
+      <p class="kicker">Jouer en ligne</p>
+      <h2 id="lobbyTitle">Défie un ami.</h2>
+      <div class="choice">
+        <label class="opt" for="newTc">Cadence</label>
+        <select id="newTc" class="visually-hidden">
+          <option value="inf" data-tile="∞" data-tile-sub="sans pendule" selected>Sans pendule</option>
+          <option value="300|0" data-tile="5 min" data-tile-sub="blitz">Blitz — 5 min</option>
+          <option value="600|0" data-tile="10 min" data-tile-sub="rapide">Rapide — 10 min</option>
+        </select>
+        <div class="tiles tiles-seg" data-tiles-for="newTc"></div>
+      </div>
+      <div class="choice">
+        <label class="opt" for="newColor">Tu joues</label>
+        <select id="newColor" class="visually-hidden">
+          <option value="w" data-tile="Blancs">Les Blancs</option>
+          <option value="random" data-tile="Au hasard" selected>Couleur au hasard</option>
+          <option value="b" data-tile="Noirs">Les Noirs</option>
+        </select>
+        <div class="tiles tiles-seg" data-tiles-for="newColor"></div>
+      </div>
+      <details class="settings-more">
+        <summary>Plus de réglages <span>variante Échecs960</span></summary>
         <div class="choice">
           <label class="opt" for="newVariant">Variante</label>
           <select id="newVariant" class="visually-hidden">
             <option value="standard" data-tile="Classique" selected>Échecs classiques</option>
-            <option value="chess960" data-tile="Échecs960" data-tile-sub="position tirée au sort">Échecs960 (Fischer)</option>
+            <option value="chess960" data-tile="Échecs960">Échecs960 (Fischer)</option>
           </select>
-          <div class="tiles tiles-pill" data-tiles-for="newVariant"></div>
+          <div class="tiles tiles-seg" data-tiles-for="newVariant"></div>
+          <p class="small">Échecs960 : les pièces de la première rangée sont tirées au sort, les mêmes pour vous deux.</p>
         </div>
-        <button class="primary" id="btnCreateGame">Créer et attendre un adversaire</button>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Défis à relever</h2>
-      <div class="list" id="openGames" data-empty="Aucun défi en attente. Crée le tien !"></div>
-    </div>
+      </details>
+      <button class="primary" id="btnCreateGame">Créer le défi</button>
+      <p class="small">Tu recevras un lien à envoyer. Ton ami joue même sans compte.</p>
+    </section>
+    <section class="lobby-open" aria-labelledby="openGamesTitle">
+      <h2 id="openGamesTitle">Défis ouverts</h2>
+      <p id="lobbyOnline"></p>
+      <div class="list" id="openGames" data-empty="Aucun défi ouvert. Le plus sûr pour avoir un adversaire : crée ton défi et envoie le lien à un ami."></div>
+      <p class="small">Les défis des autres joueurs s’affichent ici dès qu’ils en créent.</p>
+    </section>
   </div>
 </div>
 
@@ -461,6 +467,22 @@
       <div class="card game-panel" id="onlinePanel">
         <h2 id="onlineTitle">Partie</h2>
         <div class="status-line" id="onlineStatus" role="status"></div>
+        <!-- Défi créé, en attente : le lien à envoyer, et l'alerte pour ne pas surveiller la page (online.js, pwa.js) -->
+        <div class="wait" id="onlineWait" hidden>
+          <p class="kicker" id="waitKicker"></p>
+          <h3>Envoie le lien à ton ami.</h3>
+          <label for="waitLink">Le lien de ta partie</label>
+          <input type="text" id="waitLink" readonly>
+          <div class="wait-send">
+            <a class="btn primary" id="waitWhatsapp" target="_blank" rel="noopener noreferrer"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>WhatsApp</a>
+            <button type="button" id="waitCopy">Copier le lien</button>
+          </div>
+          <p class="wait-note"><strong id="waitStart"></strong> Garde cette page ouverte.</p>
+          <button type="button" class="wait-alert" data-turn-alert role="switch" aria-checked="false" hidden>
+            <span><strong>Me prévenir quand il joue</strong> <span>Une alerte s’affiche quand ton ami rejoint la partie ou joue, tant que cette page reste ouverte.</span></span>
+            <span class="switch" aria-hidden="true"></span>
+          </button>
+        </div>
         <!-- Défi ouvert par un lien d'invitation : le rejoindre, avec ou sans compte -->
         <div class="toolbar" id="onlineJoin" hidden>
           <button id="btnOnlineJoin" class="primary">Relever le défi</button>
@@ -473,7 +495,7 @@
         <div class="toolbar">
           <button id="btnResign" class="danger">⚐ Abandonner</button>
           <button id="btnDraw">½ Proposer nulle</button>
-          <button id="btnCancelChallenge" class="danger" hidden>✕ Annuler le défi</button>
+          <button id="btnCancelChallenge" class="link-btn" hidden>Annuler le défi</button>
         </div>
         <div class="toolbar" style="margin-top:8px">
           <button id="btnRematch" class="primary" hidden>↻ Revanche</button>
@@ -721,10 +743,11 @@
       <section class="card help-section" id="aide-en-ligne" tabindex="-1">
         <h2>Jouer en ligne</h2>
         <ol>
-          <li>Dans <strong>Jouer</strong>, choisis <strong>En ligne</strong>, puis une cadence et ta couleur (Blancs,
-            Noirs ou aléatoire), et <strong>Créer et attendre un adversaire</strong>.</li>
-          <li>Ton défi apparaît chez tous les joueurs, dans « Défis à relever ». Tant que personne ne l'a rejoint,
-            tu peux le retirer avec <strong>✕ Annuler le défi</strong>.</li>
+          <li>Dans <strong>Jouer</strong>, choisis <strong>Avec un ami, à distance</strong>, puis une cadence et ta
+            couleur (Blancs, Noirs ou au hasard), et <strong>Créer le défi</strong>.</li>
+          <li>Envoie le lien à ton ami, par WhatsApp ou en le copiant : il joue même sans compte, et la pendule ne part
+            que lorsqu'il rejoint la partie. Ton défi apparaît aussi chez les autres joueurs, dans « Défis ouverts ».
+            Tant que personne ne l'a rejoint, tu peux le retirer avec <strong>Annuler le défi</strong>.</li>
           <li>Pour relever le défi d'un autre joueur, clique sur <strong>Rejoindre</strong> : la partie commence
             aussitôt, pendule comprise.</li>
         </ol>

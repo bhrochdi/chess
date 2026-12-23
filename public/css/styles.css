@@ -208,7 +208,7 @@ label.opt, .acad-step {
 /* ---------- Boutons ----------
    Une seule forme. Principal : fond cobalt, un par écran. Les autres : contour cobalt, ou rouge si l'action détruit.
    Dans une liste, un tableau ou une barre d'outils, la même forme à la hauteur tactile minimale. */
-button {
+button, a.btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: var(--lc-h-bouton); padding: 0 20px;
   border: 1.5px solid var(--lc-accent);
@@ -222,8 +222,9 @@ button {
   min-width: var(--lc-zone-tactile); min-height: var(--lc-zone-tactile); padding: 0 12px; font-size: var(--lc-t-petit);
 }
 button:hover:not(:disabled) { background: var(--lc-select-pale); }
-button.primary { border-color: var(--lc-primary); background: var(--lc-primary); color: var(--lc-on-primary); }
-button.primary:hover:not(:disabled) { border-color: var(--lc-primary-hover); background: var(--lc-primary-hover); }
+a.btn { text-decoration: none; }
+:is(button,a.btn).primary { border-color: var(--lc-primary); background: var(--lc-primary); color: var(--lc-on-primary); }
+:is(button,a.btn).primary:hover:not(:disabled) { border-color: var(--lc-primary-hover); background: var(--lc-primary-hover); }
 button.danger { border-color: var(--lc-danger); color: var(--lc-danger); }
 button.danger:hover:not(:disabled) { background: var(--lc-danger-pale); }
 button:disabled { opacity: .45; cursor: not-allowed; }
@@ -1308,6 +1309,23 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 }
 .share-link:hover { background: var(--lc-select-pale); }
 #onlineShare h2 { margin-bottom: 8px; }
+
+/* Défi en attente (renderWaiting) : envoyer le lien, savoir quand la partie commence, être prévenu. */
+.wait { display: flex; flex-direction: column; gap: 10px; }
+.wait[hidden] { display: none; }
+.wait > * { margin: 0; }
+.wait h3 { font: 700 clamp(24px,2.6vw,34px)/1.1 var(--lc-font-titre); letter-spacing: -.035em; color: var(--lc-text-strong); }
+.wait label { margin-top: 4px; font-size: 15px; font-weight: 650; color: var(--lc-text-strong); }
+.wait input { width: 100%; min-height: var(--lc-h-bouton); font-family: var(--lc-font-mono); font-size: 14px; text-overflow: ellipsis; }
+.wait-send { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.wait-send > * { padding: 0 10px; }
+.wait-note { padding: 12px 14px; border-radius: 6px; background: var(--lc-select-pale); font-size: 15px; line-height: 1.45; color: var(--lc-text-body); }
+.wait-note strong { color: var(--lc-text-strong); }
+button.wait-alert:not([hidden]) { display: flex; gap: 14px; width: 100%; padding: 12px 14px; border-color: var(--lc-border); background: var(--lc-card); text-align: left; white-space: normal; }
+.wait-alert strong { display: block; font-size: 15px; color: var(--lc-text-strong); }
+.wait-alert span span { font-size: 14px; font-weight: 400; line-height: 1.45; color: var(--lc-text-body); }
+.waiting :is(#onlineTitle,.captures,#btnOnlinePgn) { display: none; }
+.waiting #onlineStatus { color: var(--lc-text-muted); font-weight: 600; }
 
 /* Invitation à créer un compte, en fin de partie d'un invité */
 #btnLocalAgain { width: 100%; }

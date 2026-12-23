@@ -69,7 +69,7 @@ tel quel. Aucune réponse 500.
      partie. Résoudre le problème du jour puis **Garder ma série** : le compte
      créé, la série vaut 1 jour. Fermer la fenêtre avant de se connecter
      n'enchaîne rien ensuite.
-   - Attendu : le lien d'un défi (**Inviter un ami**) ouvert sans compte montre
+   - Attendu : le lien d'un défi (**Copier le lien**) ouvert sans compte montre
      « … t'attend » et **Relever le défi**, qui lance la partie en un clic.
 10. Dans l'onglet réseau, la réponse de `me` ou de `login` ne contient aucune
     empreinte de mot de passe (`$2y$…`).
@@ -144,17 +144,19 @@ tel quel. Aucune réponse 500.
 
 ## 3. Partie en ligne
 
-1. **Alice** : **Jouer** → **Avec un ami, à distance** → cadence **5** (blitz) → **Créer et
-   attendre un adversaire**.
-   - Attendu : « En attente d'un adversaire… » ; à la place d'**Abandonner**
-     et **Proposer nulle**, un bouton **✕ Annuler le défi**.
-   - **✕ Annuler le défi** puis confirmer : retour à **Jouer en ligne**, le défi
-     a disparu des « Défis à relever ». Recréer un défi pour la suite.
-   - Dans « Défis à relever », son propre défi porte aussi **✕ Annuler** ; celui
+1. **Alice** : **Jouer** → **Avec un ami, à distance** → cadence **5 min** (blitz) →
+   **Créer le défi**.
+   - Attendu : « En attente de ton ami… », « Envoie le lien à ton ami. », le lien, **WhatsApp** (ouvre une
+     conversation avec le lien) et **Copier le lien** (« Lien copié ») ; « La pendule part dès que ton ami
+     rejoint la partie. » ; l'interrupteur **Me prévenir quand il joue**, le même que dans le menu **Plus**.
+   - Attendu : à 390 px, tout cela est au-dessus de l'échiquier.
+   - **Annuler le défi** puis confirmer : retour à **Jouer en ligne**, le défi
+     a disparu des « Défis ouverts ». Recréer un défi pour la suite.
+   - Dans « Défis ouverts », son propre défi porte aussi **✕ Annuler** ; celui
      des autres porte seulement **Rejoindre**.
    - Sur **Jouer**, « Reprendre » liste « Ton défi », avec **Ouvrir**.
-2. **Bob** : **Jouer** → **Avec un ami, à distance** : la partie apparaît dans « Défis à
-   relever » → **Rejoindre**.
+2. **Bob** : **Jouer** → **Avec un ami, à distance** : la partie apparaît dans « Défis
+   ouverts » → **Rejoindre**.
    - Attendu : les deux écrans passent en partie en cours en quelques secondes
      (rafraîchissement toutes les 2,5 s).
 3. Jouer quelques coups chacun son tour.

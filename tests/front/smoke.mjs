@@ -268,6 +268,11 @@ async function http() {
   await wait('#view-online.active');
   await waitText('#onlineStatus', 'attente');
   if (!/#\/partie\/g[0-9a-f]+$/.test(page.url())) throw new Error('adresse de la partie attendue : ' + page.url());
+  await waitText('#waitStart', 'La partie commence dès que ton ami la rejoint.');
+  const invite = await page.evaluate(() => ({ link: document.querySelector('#waitLink').value, whatsapp: document.querySelector('#waitWhatsapp').href }));
+  if (!/\/partie\/g[0-9a-f]+$/.test(invite.link) || !invite.whatsapp.includes(encodeURIComponent(invite.link))) {
+    throw new Error('lien du défi attendu : ' + JSON.stringify(invite));
+  }
   await page.reload();
   await waitText('#onlineStatus', 'attente');
   await page.fill('#gameChatInput', 'coucou partie');
@@ -644,9 +649,11 @@ async function duel() {
   await pageA.selectOption('#newColor', 'w');
   await A.click('#btnCreateGame');
   await A.text('#onlineStatus', 'attente');
+  await pageA.waitForSelector('#onlineWait', { state: 'visible', timeout: T });
   await B.text('#openGames', 'DuelBlanc');
   await pageB.locator('#openGames button', { hasText: 'Rejoindre' }).first().click();
   await B.text('#onlineStatus', 'Au trait');
+  await pageA.waitForSelector('#onlineWait', { state: 'hidden', timeout: T });
 
   S('coups');
   await A.text('#onlineStatus', 'à toi');

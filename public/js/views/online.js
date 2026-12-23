@@ -185,23 +185,30 @@ async function readOnline(page) {
   if (stillOpen(page) && !page.cancelling) await syncGameChat();
 }
 
-/* Inviter un ami (défi en attente) ou partager la partie : le lien mène à la page publique /partie/<id>, qui porte
-   l'aperçu. Dessiné une fois par partie et par nature de lien : la relecture périodique ne le refait pas. */
-function renderOnlineShare(inviting) {
+/* Partager une partie commencée ou finie : le lien mène à la page publique /partie/<id>, qui porte l'aperçu. Dessiné
+   une fois par partie : la relecture périodique ne le refait pas. */
+function renderOnlineShare(waiting) {
   const box = $('onlineShare');
-  const key = OR.id + ':' + (inviting ? 'invite' : 'share');
-  if (box.dataset.key === key) return;
-  box.dataset.key = key;
-  box.hidden = false;
-  box.innerHTML = '<h2>' + (inviting ? 'Inviter un ami' : 'Partager la partie') + '</h2>' +
-    (inviting ? '<p class="small">Envoie-lui ce lien : un clic lui suffit pour relever ton défi, même sans compte.</p>' : '') +
-    '<div id="onlineShareRow"></div>';
-  renderShare($('onlineShareRow'), {
-    url: sharePageUrl('partie', OR.id),
-    text: inviting ? 'Je te défie aux échecs sur Le Cercle !' : 'Une partie d’échecs sur Le Cercle',
-    label: inviting ? 'Inviter un ami' : 'Partager la partie'
-  });
+  box.hidden = waiting;
+  if (waiting || box.dataset.key === OR.id) return;
+  box.dataset.key = OR.id;
+  box.innerHTML = '<h2>Partager la partie</h2><div id="onlineShareRow"></div>';
+  renderShare($('onlineShareRow'), { url: sharePageUrl('partie', OR.id), text: 'Une partie d’échecs sur Le Cercle', label: 'Partager la partie' });
 }
+
+/* Défi en attente, vu par son auteur : deux façons d'envoyer le lien, et quand la partie commence. */
+function renderWaiting(waiting) {
+  $('onlineGameUI').classList.toggle('waiting', waiting);
+  $('onlineWait').hidden = !waiting;
+  if (!waiting) return;
+  const url = sharePageUrl('partie', OR.id);
+  $('waitKicker').textContent = 'Défi créé · ' + tcText(OR.tc) + variantTag(OR);
+  $('waitLink').value = url;
+  $('waitWhatsapp').href = shareLinkUrls(url, 'Je te défie aux échecs sur Le Cercle !').whatsapp;
+  $('waitStart').textContent = OR.tc ? 'La pendule part dès que ton ami rejoint la partie.' : 'La partie commence dès que ton ami la rejoint.';
+}
+$('waitLink').addEventListener('focus', () => $('waitLink').select());
+$('waitCopy').addEventListener('click', () => copyLink($('waitCopy'), $('waitLink').value));
 
 function renderOnline() {
   if (!OR) return;
@@ -224,7 +231,7 @@ function renderOnline() {
     setTitle(OR.status === 'open' ? 'Défi en attente' : names.w + ' contre ' + names.b);
   }
   if (OR.status === 'open') {
-    status = isPlayer ? 'En attente d’un adversaire… <span class="small">Partage le défi via le salon !</span>'
+    status = isPlayer ? 'En attente de ton ami…'
       : '<strong>' + esc(challengerName()) + '</strong> t’attend. La partie commence dès que tu relèves le défi.';
   } else if (OR.status === 'finished') {
     status = endStatusHtml(OR);
@@ -244,6 +251,7 @@ function renderOnline() {
   if (setStatusLine('onlineStatus', status)) $('acceptDraw')?.addEventListener('click', () => onlineRequest('acceptDraw'));
   /* Défi en attente : son auteur peut le retirer ; abandon et nulle n'ont pas de sens avant le premier joueur adverse. */
   const waiting = OR.status === 'open' && isPlayer;
+  renderWaiting(waiting);
   renderOnlineShare(waiting);
   $('onlineJoin').hidden = OR.status !== 'open' || isPlayer;
   $('btnOnlineJoinAuth').hidden = !!currentUser;
