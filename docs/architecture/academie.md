@@ -242,5 +242,4 @@ revient si la leçon est republiée.
   en cours voit la leçon telle qu'elle est.
 - Pas de puzzles, d'ouvertures guidées, de coaching par l'IA ni de badges :
   ce sont les étapes suivantes de l'Académie.
-- Le profil montre une seule ligne (« Académie : N leçons terminées sur M »),
-  sans page de profil détaillée.
+- Le profil montre le nombre de leçons terminées, sans le détail par leçon.

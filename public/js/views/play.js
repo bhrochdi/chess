@@ -4,10 +4,10 @@
    (api/games.php). Les deux autres façons de jouer, contre l'ordinateur et à deux, sont dans local.js.
 ============================================================ */
 
-defineRoute('jouer', ([mode]) => {
+defineRoute('jouer', ([mode, rival]) => {
   if (mode === 'ordinateur') showLocal('ai');
   else if (mode === 'a-deux') showLocal('local');
-  else if (mode === 'en-ligne') { showView('lobby'); refreshGames(); onlinePlayers(); }
+  else if (mode === 'en-ligne') { showView('lobby'); nameRival(rival); refreshGames(); onlinePlayers(); }
   else if (mode) go(DEFAULT_PATH, true);
   else { showView('play'); refreshResume(); loadPuzzle(); }
 });
@@ -188,6 +188,17 @@ function openGameItem(g, mine) {
 }
 
 /* -------- Création / rejoindre -------- */
+/* #/jouer/en-ligne/<pseudo> (« Le défier », sur un profil) : la page nomme l'adversaire, et le défi créé propose de
+   lui envoyer le lien (renderWaiting, online.js). Le défi reste ouvert : l'API ne le réserve à personne. */
+let lobbyRival = null;
+const challengeRivals = new Map();   // identifiant du défi → { name, sent }
+
+function nameRival(name) {
+  lobbyRival = /^[A-Za-z0-9_-]{2,16}$/.test(name || '') ? name : null;
+  $('lobbyTitle').textContent = 'Défie ' + (lobbyRival || 'un ami') + '.';
+  $('lobbyNote').textContent = lobbyRival ? 'Tu recevras un lien à envoyer à ' + lobbyRival + '.' : 'Tu recevras un lien à envoyer. Ton ami joue même sans compte.';
+}
+
 $('btnCreateGame').addEventListener('click', () => {
   const tcv = $('newTc').value;
   const tc = tcv === 'inf' ? null : { base: +tcv.split('|')[0], inc: +tcv.split('|')[1] };
@@ -197,6 +208,7 @@ async function createChallenge(settings) {
   if (!requirePseudo({ kind: 'create', run: () => createChallenge(settings) })) return;
   try {
     const { game } = await api('games', 'create', settings);
+    if (lobbyRival) challengeRivals.set(game.id, { name: lobbyRival, sent: false });
     enterOnlineGame(game.id);
   } catch (e) { notifyClub(e.message); }
 }

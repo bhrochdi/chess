@@ -55,8 +55,8 @@ function ratingChartModel(history, width, height) {
   };
 }
 
-function ratingChartSvg(history) {
-  const W = 420, H = 180;
+/* W et H : la taille à l'écran, pour que les textes et les traits gardent la leur. */
+function ratingChartSvg(history, W, H) {
   const m = ratingChartModel(history, W, H);
   const last = m.points[m.points.length - 1];
   const dots = m.points.map((p, i) => {
@@ -64,7 +64,7 @@ function ratingChartSvg(history) {
     const when = p.at ? ' · ' + new Date(p.at).toLocaleDateString('fr-FR') : '';
     const text = i === 0 ? 'Départ : ' + p.rating : p.rating + ' (' + sign + p.delta + ')' + when;
     const cls = 'elo-dot' + (p === last ? ' last' : p.delta > 0 ? ' up' : p.delta < 0 ? ' down' : '');
-    return '<circle class="' + cls + '" cx="' + p.x + '" cy="' + p.y + '" r="' + (p === last ? 5 : 3) + '"><title>' + esc(text) + '</title></circle>';
+    return '<circle class="' + cls + '" cx="' + p.x + '" cy="' + p.y + '" r="5"><title>' + esc(text) + '</title></circle>';
   }).join('');
   const grid = m.ticks.map(t => '<line class="elo-grid" x1="44" x2="' + (W - 12) + '" y1="' + t.y + '" y2="' + t.y + '"/>' +
     '<text class="elo-axis" x="36" y="' + (t.y + 4) + '" text-anchor="end">' + t.value + '</text>').join('');

@@ -139,6 +139,11 @@ Seules les parties en ligne existantes acceptent des commentaires ; toute autre 
   | `deleteMessage` | `Suppression d’un message du salon « X » (pseudo)` |
   | `clear` | `Salon « X » vidé` |
 
+À l'écran, un message est du texte : seule l'adresse d'une partie ou d'un
+tournoi du site y devient un lien (`linkGames()`, `core/chat-log.js`), pour
+qu'un défi envoyé en message s'ouvre d'un clic. Aucune autre adresse n'est
+cliquable.
+
 ---
 
 ← [Parties](parties.md) · [Sommaire](README.md) · [Utilisateurs](utilisateurs.md) →

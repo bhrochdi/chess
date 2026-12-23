@@ -713,6 +713,26 @@ async function duel() {
   await B.click('#confirmYes');
   await A.text('#onlineStatus', 'DuelNoir');
 
+  S('profil : ouvert du classement, défi envoyé en message');
+  await B.click('#moreBtn');
+  await B.click('#menuLeaderboard');
+  await pageB.locator('#leaderboardList a', { hasText: 'DuelBlanc' }).click();
+  await B.text('#profileName', 'DuelBlanc');
+  await B.text('#profileGames', 'contre DuelNoir');
+  await B.text('#profileEloChange', 'à la dernière partie');
+  await B.click('#profileChallenge');
+  await B.text('#lobbyTitle', 'Défie DuelBlanc.');
+  await B.click('#btnCreateGame');
+  await B.click('#waitMessage');
+  await B.text('#waitMessage', 'Envoyé à DuelBlanc');
+  await pageA.click('.mainnav a[data-nav=club]');
+  await pageA.click('.subnav a[data-club=messages]');
+  await pageA.locator('#dmThreads button', { hasText: 'DuelNoir' }).click();
+  await pageA.locator('#dmLog a', { hasText: '/partie/' }).click();
+  await pageA.waitForSelector('#btnOnlineJoin', { timeout: T });
+  await B.click('#btnCancelChallenge');
+  await B.click('#confirmYes');
+
   S('messages privés');
   for (const p of [pageA, pageB]) {
     await p.click('.mainnav a[data-nav=club]');

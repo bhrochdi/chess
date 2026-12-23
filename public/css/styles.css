@@ -460,9 +460,8 @@ select {
 /* ---------- Historique ---------- */
 .list.history { max-height: 420px; }
 .list.history .outcome { display: inline-block; min-width: 5.2em; font-weight: 600; }
-.outcome.win { color: var(--lc-succes-600); }
-.outcome.loss { color: var(--lc-danger-600); }
-.outcome.draw { color: var(--lc-gris-500); }
+.outcome.win { color: var(--lc-succes); }
+.outcome.loss, .outcome.draw { color: var(--lc-text-body); }
 
 /* ---------- Discussions ---------- */
 .chatbox { display: flex; flex-direction: column; }
@@ -648,33 +647,6 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
   .tiles-seg .tile { flex-direction: column; gap: 2px; padding-block: 6px; }
 }
 
-/* ---------- Carte profil ---------- */
-.profile-card strong { color: var(--lc-text-strong); }
-
-.profile-stats { margin: 18px 0 8px; }
-.pstats { display: flex; flex-wrap: wrap; gap: 12px 36px; }
-.pstat { display: flex; flex-direction: column; gap: 6px; }
-.pstat-n {
-  font-family: var(--lc-font-titre); font-size: 26px; font-weight: 700; line-height: 1; letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums; color: var(--lc-text-strong);
-}
-.pstat-l {
-  display: flex; align-items: center; gap: 7px;
-  font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
-  color: var(--lc-text-muted);
-}
-.pstat-l::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.pstat.win .pstat-l::before, .pstat-bar .win { background: var(--lc-succes-500); }
-.pstat.draw .pstat-l::before, .pstat-bar .draw { background: var(--lc-ink-400); }
-.pstat.loss .pstat-l::before, .pstat-bar .loss { background: var(--lc-danger-500); }
-.pstat-bar {
-  display: flex; height: 8px; margin-top: 14px;
-  border-radius: var(--lc-r-pill); overflow: hidden;
-  background: var(--lc-creux);
-}
-.pstat-bar span { flex: 0 1 0; }
-#profileAcademy { margin-top: 10px; }
-
 /* ---------- Académie : tuiles de Jouer, carte et liste de Tournois ---------- */
 .acad-intro { margin-top: 10px; }
 .acad-count { margin-top: 4px; font-size: 12.5px; font-weight: 600; color: var(--tile-ink); font-variant-numeric: tabular-nums; }
@@ -760,7 +732,6 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
 
 
 /* ---------- Profil, titres de section, tuiles (Académie, administration) ---------- */
-.profile-wrap { max-width: 760px; margin: 0 auto; }
 .section-title { margin: 8px 0 16px; font-size: clamp(26px, 3.2vw, 34px); font-weight: 700; letter-spacing: -.03em; }
 .play-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .play-tile {
@@ -869,8 +840,8 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
   .view.entering :is(.item, .threads .th, .admin-table tbody tr):nth-child(6) { animation-delay: 320ms; }
   .view.entering :is(.item, .threads .th, .admin-table tbody tr):nth-child(n+7) { animation-delay: 360ms; }
   /* Chiffres et barre du bilan, tableau de bord. */
-  .view.entering :is(.pstat, .stat-card) { animation: rise 520ms 200ms var(--lc-ease-spring) backwards; }
-  .view.entering .pstat-bar span { transform-origin: left; animation: grow-x 900ms 300ms var(--lc-ease-out) backwards; }
+  .view.entering .stat-card { animation: rise 520ms 200ms var(--lc-ease-spring) backwards; }
+  .view.entering .pf-bar span { transform-origin: left; animation: grow-x 900ms 300ms var(--lc-ease-out) backwards; }
 
   /* ---- Accueil ---- */
   .view.entering .hero-copy:not([hidden]) > * { animation: rise 520ms var(--lc-ease-out) backwards; }
@@ -1357,13 +1328,15 @@ button.wait-alert:not([hidden]) { display: flex; gap: 14px; width: 100%; padding
 .privacy-footer a.link-btn { font-weight: 600; }
 
 /* Courbe Elo du profil (curve.js) */
-.elo-chart { display: block; width: 100%; max-width: 480px; height: auto; margin: 6px 0 12px; }
+.elo-chart { display: block; width: 100%; height: auto; }
 .elo-grid { stroke: var(--lc-border); stroke-width: 1; }
 .elo-area { fill: var(--lc-select-pale); }
 .elo-line { fill: none; stroke: var(--lc-link); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.elo-dot { fill: var(--lc-text-muted); }
-.elo-dot.up { fill: var(--lc-succes); }
-.elo-dot.down { fill: var(--lc-danger); }
+/* Le trait suffit : un point ne se montre qu'au survol, avec sa date et son écart. Le dernier reste visible. */
+.elo-dot { fill: transparent; }
+.elo-dot:hover { fill: var(--lc-text-muted); }
+.elo-dot.up:hover { fill: var(--lc-succes); }
+.elo-dot.down:hover { fill: var(--lc-danger); }
 .elo-dot.last { fill: var(--lc-link); stroke: var(--lc-surface); stroke-width: 2; }
 .elo-axis { fill: var(--lc-text-muted); font: 500 12px var(--lc-font-mono); }
 

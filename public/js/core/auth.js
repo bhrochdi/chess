@@ -8,17 +8,6 @@ let currentUser = null;     // compte connecté tel que le serveur le décrit (i
 let authMode = 'login';     // 'login' | 'register'
 let pendingIntent = null;   // action à reprendre une fois le compte ouvert (intent.js) ; oubliée si la fenêtre se ferme
 
-/* Bilan des parties en ligne terminées : trois compteurs et une barre empilée proportionnelle
-   (victoires, nulles, défaites). Sans partie, la barre reste vide. */
-function renderProfileStats(s) {
-  $('statW').textContent = s.w;
-  $('statD').textContent = s.d;
-  $('statL').textContent = s.l;
-  $('barW').style.flexGrow = s.w;
-  $('barD').style.flexGrow = s.d;
-  $('barL').style.flexGrow = s.l;
-}
-
 /* Initiales de l'avatar : la première lettre du pseudo, puis sa première majuscule suivante, ou sa deuxième
    lettre (« DuelBlanc » → DB, « Alice » → AL). */
 function initialsOf(name) {
@@ -64,31 +53,8 @@ function refreshProfileUI() {
   }
   /* Adresse non confirmée : le serveur le dit (emailPending), le bandeau ne fait que l'afficher. */
   $('emailBanner').hidden = !(registered && currentUser.emailPending);
-  $('profileStats').hidden = !registered;
-  $('profileAuth').hidden = registered;
-  $('profileRating').hidden = !registered;
-  if (registered) $('profileRatingN').textContent = currentUser.rating;
-  /* Présentation et avatar : modifiables par tout compte connecté, invité compris. */
-  $('profileEdit').hidden = !currentUser;
-  if (currentUser) {
-    $('profileBio').value = currentUser.bio || '';
-    $('profileAvatarUrl').value = currentUser.avatarUrl || '';
-    $('profileAvatarPreview').hidden = !currentUser.avatarUrl;
-    if (currentUser.avatarUrl) $('profileAvatarPreview').src = currentUser.avatarUrl;
-    $('profileEditMsg').textContent = '';
-  }
-  if (registered) {
-    $('profileLine').innerHTML = 'Connecté : <strong class="pseudo-tag">' + esc(pseudo) + '</strong>' + role + ' ' +
-      '<span class="small">(' + esc(currentUser.email || '—') + ')</span>';
-    renderProfileStats(currentUser.stats || { w: 0, l: 0, d: 0 });
-  } else if (currentUser) {
-    $('profileLine').innerHTML = 'Invité : <strong class="pseudo-tag">' + esc(pseudo) + '</strong> ' +
-      '<span class="small">(crée un compte pour conserver tes statistiques)</span>';
-    $('profileAuth').textContent = 'Créer un compte';
-  } else {
-    $('profileLine').textContent = 'Connecte-toi pour accéder aux fonctions en ligne.';
-    $('profileAuth').textContent = 'Connexion / Créer un compte';
-  }
+  renderAccount();
+  refreshOwnProfile();
   refreshAcademySummary();
 }
 

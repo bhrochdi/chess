@@ -182,6 +182,7 @@ tel quel. Aucune réponse 500.
      terminées seulement (pas les parties locales ni contre l'ordinateur).
    - Attendu : la barre empilée a des segments proportionnels aux trois
      compteurs ; elle n'apparaît pas pour un invité ni sans connexion.
+   - Attendu : « Dernières parties » liste les dix dernières, avec un lien vers chacune et vers le profil de l'adversaire.
 10. Partie terminée : utiliser ⏮ ◀ ▶ ⏭, les flèches ← → du clavier, puis
     cliquer sur un coup de la feuille de partie.
     - Attendu : l'échiquier, les pièces prises et les pendules montrent la
@@ -217,11 +218,16 @@ tel quel. Aucune réponse 500.
 ### 3 ter. Courbe Elo
 
 1. Deux comptes **inscrits** (pas invités), sans partie classée : **Mon profil**.
-   - Attendu : « Ta courbe Elo apparaîtra après ta première partie en ligne classée. », pas de dessin.
+   - Attendu : « 1200 Elo de départ », « Ta courbe commence avec ta première partie en ligne contre un inscrit. » et
+     le bouton **Défier un ami**.
 2. Jouer trois parties en ligne entre eux (abandon suffit), en alternant le gagnant ; rouvrir **Mon profil**.
-   - Attendu : une courbe de 4 points (départ + 3 parties), points verts après un gain, rouges après une défaite ;
+   - Attendu : l'Elo en grand, « +14 à la dernière partie » (ou « −14 »), une courbe de 4 points (départ + 3 parties) ;
      survoler un point : « 1216 (+16) · date ».
 3. Une partie contre l'ordinateur ou avec un invité ne change pas la courbe.
+4. Menu **⋯** → **Classement**, puis cliquer sur l'autre joueur (sans compte aussi).
+   - Attendu : son profil (`#/joueur/<id>`) : Elo, courbe, bilan, dernières parties ; ni son e-mail, ni sa série.
+   - **Le défier** → « Défie X. » → **Créer le défi** → **L'envoyer à X en message privé** : X reçoit le lien, qui
+     ouvre le défi dans l'application.
 
 ### 3 quater. Problème du jour
 
@@ -601,8 +607,8 @@ SELECT actor_id, action FROM admin_log ORDER BY id DESC LIMIT 10;
    - Attendu : l'adresse est `#/lecon/partie-de-l-opera` ; la leçon reprend à
      l'étape 3. **← Retour aux leçons** : elle est « En cours · étape 3/n ».
 9. Menu du compte → **Mon profil**.
-   - Attendu : « Académie : 1 leçon terminée sur N », N étant le nombre total
-     de leçons.
+   - Attendu : sous « Académie », « 1 leçon terminée sur N », N étant le
+     nombre total de leçons.
 10. En base : `SELECT lesson_id, step_reached, solutions_shown, finished_at FROM academy_progress;`
     - Attendu : une ligne par leçon ouverte ; `solutions_shown` = 1 pour le
       piège de Légal.
