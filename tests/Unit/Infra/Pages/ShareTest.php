@@ -86,7 +86,7 @@ final class ShareTest extends TestCase
     {
         $data = new ArrayPublicData(
             details: ['t1' => ArrayPublicData::tournament1()],
-            articles: [['slug' => 'regles', 'title' => 'Les règles', 'description' => 'D', 'published' => '2026-12-09', 'body' => '']],
+            articles: [['slug' => 'regles', 'title' => 'Les règles', 'description' => 'D', 'published' => '2026-12-09', 'lesson' => null, 'body' => '']],
             games: ['g1' => ArrayPublicData::game1()],
         );
         $site = $this->site($data);

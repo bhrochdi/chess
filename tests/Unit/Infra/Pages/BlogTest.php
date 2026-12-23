@@ -125,7 +125,8 @@ final class BlogTest extends TestCase
             preg_match_all('/<(\w+)/', $body, $tags);
             self::assertSame([], array_diff(array_unique($tags[1]), ['p', 'h2', 'h3', 'ul', 'ol', 'li', 'strong', 'a', 'figure', 'figcaption']), $slug . ' : balise inattendue');
 
-            self::assertStringContainsString("'" . $library->find($slug)['lesson'] . "'", $lessons, "$slug : leçon liée");
+            $linked = $library->find($slug)['lesson'] ?? 'aucune';
+            self::assertStringContainsString("'$linked'", $lessons, "$slug : leçon liée");
             preg_match_all('/href="([^"]*)"/', $body, $links);
             foreach ($links[1] as $href) {
                 if (preg_match('#\A/blog/([a-z0-9-]+)\z#', $href, $m) === 1) {
