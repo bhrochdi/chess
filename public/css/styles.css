@@ -368,6 +368,8 @@ select {
 /* --vh : hauteur utile de la fenêtre ; sous 1000 px de large, la barre d'onglets fixée en bas en prend une part. */
 :root { --vh: 100dvh; }
 @media (max-width: 999px) { :root { --vh: calc(100dvh - var(--lc-tab-h) - env(safe-area-inset-bottom, 0px)); } }
+/* Le bandeau « Confirme ton adresse e-mail », sur une ligne, prend sa part lui aussi. */
+@media (min-width: 1000px) { :root:has(.email-banner:not([hidden])) { --vh: calc(100dvh - 62px); } }
 /* Pages à échiquier sur grand écran : l'échiquier se règle sur la hauteur de la fenêtre pour que la page tienne
    sans défiler. --board-chrome : hauteur prise au-dessus et au-dessous de l'échiquier (barre du haut, marges,
    coordonnées, pendules) ; --board-side : largeur prise à côté (panneau, écarts, marges). */
