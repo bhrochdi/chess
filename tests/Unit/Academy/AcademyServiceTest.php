@@ -38,7 +38,20 @@ final class AcademyServiceTest extends TestCase
         $this->f->session->logOut();
         $this->expectException(ForbiddenException::class);
         $this->expectExceptionMessage('Connexion requise.');
-        $this->service->catalogue();
+        $this->service->summary();
+    }
+
+    public function testCatalogueIsOpenToVisitorsAndGuestsWithoutProgress(): void
+    {
+        $this->service->answer('promo', 0, 'e7e8q');
+        $this->f->session->logOut();
+        $visitor = $this->service->catalogue();
+        $this->f->session->logIn(AcademyFixture::GUEST);
+
+        self::assertSame(['deux', 'promo', 'texte'], array_column($visitor, 'id'));
+        self::assertSame(['nouveau', 'nouveau', 'nouveau'], array_column($visitor, 'status'));
+        self::assertSame([0, 0, 0], array_column($visitor, 'stepReached'));
+        self::assertSame($visitor, $this->service->catalogue());
     }
 
     public function testGuestIsRefused(): void

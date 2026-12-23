@@ -1,10 +1,12 @@
-# Académie : réservée aux comptes inscrits ; leçons lues par le serveur, jamais servies telles quelles.
+# Académie : catalogue ouvert à tous, leçons réservées aux comptes inscrits ; lues par le serveur, jamais servies telles quelles.
 expect_status 404 GET /content/academy/catalogue.json
 expect_status 404 GET /api/../content/academy/catalogue.json
 new_session
-expect_api 403 /api/academy.php '{"action":"catalogue"}' 'Connexion requise.'
+expect_api 200 /api/academy.php '{"action":"catalogue"}' '"id":"mat-du-couloir"'
+expect_api 403 /api/academy.php '{"action":"open","lessonId":"mat-du-couloir"}' 'Connexion requise.'
 expect_api 200 /api/auth.php '{"action":"guest"}' '"provider":"guest"'
-expect_api 403 /api/academy.php '{"action":"catalogue"}' "Crée un compte pour suivre l'Académie."
+expect_api 200 /api/academy.php '{"action":"catalogue"}' '"status":"nouveau"'
+expect_api 403 /api/academy.php '{"action":"summary"}' "Crée un compte pour suivre l'Académie."
 new_session
 register_user
 expect_api 200 /api/academy.php '{"action":"catalogue"}' '"id":"mat-du-couloir"'

@@ -195,7 +195,7 @@
         <h2 id="learnTitle">Progresse à ton rythme.</h2>
         <p>Des cours, des parties de maîtres commentées et des pièges d’ouverture. Les leçons se suivent avec un
           compte gratuit.</p>
-        <a class="learn-cta" href="/lecon">Voir les leçons</a>
+        <a class="learn-cta" href="#/academie">Voir les leçons</a>
       </div>
       <div>
         <p class="kicker">Sur le blog</p>
@@ -778,7 +778,7 @@
             contre l'ordinateur, à deux sur cet écran, ou en ligne.</li>
           <li><strong>Problème du jour</strong> : une position à résoudre, la même pour tous.</li>
           <li><strong>Apprendre</strong> : l'Académie, des leçons pas à pas (cours, parties de maîtres commentées,
-            pièges d'ouverture), réservées aux comptes inscrits.</li>
+            pièges d'ouverture). Tout le monde lit le catalogue ; les leçons se suivent avec un compte inscrit.</li>
           <li><strong>Club</strong> : les joueurs en ligne, les parties en cours et tes parties terminées, le
             classement, les salons de discussion, tes messages privés et les tournois.</li>
           <li><strong>Plus</strong> (les trois points, en haut à droite) : l'aide et les réglages (alerte, sons,
@@ -965,7 +965,7 @@
           <details class="faq-item"><summary>Faut-il un compte pour jouer ?</summary><div class="faq-a">
             <p>Non : « Jouer maintenant » lance une partie tout de suite, et « Continuer sans compte » suffit pour
               relever un défi ou discuter dans les salons. Sans être connecté, tu peux déjà regarder les parties en
-              cours et lire les salons. Le compte inscrit ajoute les messages privés, les tournois, l'Académie, la
+              cours et lire les salons. Le compte inscrit ajoute les messages privés, les tournois, les leçons, la
               série du problème du jour et un bilan durable de tes parties.</p></div></details>
           <details class="faq-item"><summary>J'ai joué en invité : puis-je garder mes parties en créant un compte ?</summary><div class="faq-a">
             <p>Non. L'inscription crée un nouveau compte ; les parties jouées en invité restent attachées à
@@ -1083,49 +1083,78 @@
 
 <!-- ================= ACADÉMIE (#/academie, #/academie/<catégorie>, #/lecon/<id>) ================= -->
 <div class="view" id="view-academie" data-title="Académie" data-nav="academie">
-  <div class="stack" id="acadCatalogue">
-    <div class="card" id="acadIntroCard">
-      <h2>Académie</h2>
-      <p class="small acad-intro">Des leçons pas à pas : cours, parties de maîtres commentées et pièges expliqués. Ta progression est enregistrée sur ton compte.</p>
-      <div id="acadNotice" style="display:none">
-        <p class="small" id="acadNoticeText"></p>
-        <button class="primary" id="acadLogin">Connexion / Créer un compte</button>
+  <!-- Catalogue, ouvert à tous : une leçon mise en avant, puis trois listes (academy.js) -->
+  <div class="acad" id="acadCatalogue">
+    <div class="acad-top">
+      <div>
+        <p class="kicker">Apprendre</p>
+        <h2>L’Académie : <span id="acadTotal">des</span> leçons pas à pas.</h2>
+        <p>On lit une position, puis on joue le coup sur l’échiquier. Cours, parties de maîtres commentées, pièges
+          d’ouverture.</p>
       </div>
+      <p class="acad-note" id="acadNote" role="note">Chargement des leçons…</p>
     </div>
-    <!-- Catégories (tuiles) ou leçons d'une catégorie, remplies par academy.js -->
-    <div id="acadGroups"></div>
     <p class="acad-error" id="acadError" role="alert"></p>
+    <section class="acad-featured" id="acadFeatured" aria-labelledby="acadFeaturedTitle" hidden>
+      <div aria-hidden="true"><div id="acadFeaturedBoard"></div></div>
+      <div>
+        <p class="kicker" id="acadFeaturedWhy"></p>
+        <h3 id="acadFeaturedTitle"></h3>
+        <p id="acadFeaturedText"></p>
+        <p class="small" id="acadFeaturedSteps"></p>
+        <a class="btn primary" id="acadFeaturedLink" href="#/academie">Commencer la leçon</a>
+        <button class="primary" id="acadLogin" hidden>Commencer avec un compte gratuit</button>
+      </div>
+    </section>
+    <!-- Téléphone : une liste à la fois. Grand écran : les trois côte à côte, sans ces liens. -->
+    <nav class="acad-tabs" id="acadTabs" aria-label="Genre de leçon">
+      <a href="#/academie/cours" data-kind="cours">Cours</a>
+      <a href="#/academie/partie" data-kind="partie">Parties</a>
+      <a href="#/academie/piege" data-kind="piege">Pièges</a>
+    </nav>
+    <div class="acad-cols" id="acadGroups">
+      <section data-kind="cours" aria-labelledby="acadCours">
+        <div class="acad-col-head"><h3 id="acadCours">Cours</h3><span class="acad-count"></span></div>
+        <ol></ol>
+      </section>
+      <section data-kind="partie" aria-labelledby="acadParties">
+        <div class="acad-col-head"><h3 id="acadParties">Parties de maîtres</h3><span class="acad-count"></span></div>
+        <ol></ol>
+      </section>
+      <section data-kind="piege" aria-labelledby="acadPieges">
+        <div class="acad-col-head"><h3 id="acadPieges">Pièges d’ouverture</h3><span class="acad-count"></span></div>
+        <ol></ol>
+      </section>
+    </div>
   </div>
-  <!-- Leçon ouverte : une carte, l'échiquier dessus et le texte dessous, de proportions fixes -->
-  <div class="acad-scene" id="acadLesson" style="display:none">
-    <div class="card acad-card">
-      <div class="acad-card-head">
-        <button class="acad-back" id="acadBack">← Retour aux leçons</button>
-        <p class="acad-step" id="acadStep"></p>
+  <!-- Leçon ouverte : l'échiquier, et à côté (dessous sur téléphone) l'étape -->
+  <div class="puzzle-grid acad-lesson" id="acadLesson" hidden>
+    <div class="puzzle-head acad-lesson-head">
+      <p class="kicker" id="acadPlace"></p>
+      <h2 id="acadTitle"></h2>
+      <ol class="acad-bar" id="acadBar" aria-hidden="true"></ol>
+      <p class="acad-step" id="acadStep"></p>
+    </div>
+    <div class="board-frame">
+      <div class="ranks"></div>
+      <div class="board" id="acadBoard" role="group" aria-label="Échiquier de la leçon"></div>
+      <div></div>
+      <div class="files"></div>
+    </div>
+    <div class="puzzle-side acad-side">
+      <p class="acad-text" id="acadText" aria-live="polite"></p>
+      <p class="acad-moves" id="acadMoves"></p>
+      <p class="acad-hint" id="acadHintText" hidden></p>
+      <p class="acad-feedback" id="acadFeedback" role="status"></p>
+      <div class="acad-actions">
+        <button class="primary" id="acadNext">Étape suivante</button>
+        <a class="btn primary" id="acadNextLesson" href="#/academie" hidden>Leçon suivante</a>
+        <button id="acadHint">Indice</button>
+        <button id="acadSolution">Voir la solution</button>
+        <button id="acadPrev">Étape précédente</button>
+        <button id="acadRestart">Recommencer</button>
       </div>
-      <div class="acad-progress" aria-hidden="true"><span id="acadProgress"></span></div>
-      <div class="board-frame">
-        <div class="ranks"></div>
-        <div class="board" id="acadBoard" role="group" aria-label="Échiquier de la leçon"></div>
-        <div></div>
-        <div class="files"></div>
-      </div>
-      <div class="acad-body">
-        <h2 id="acadTitle"></h2>
-        <p class="status-line" id="acadText"></p>
-        <p class="acad-moves" id="acadMoves"></p>
-        <p class="acad-hint" id="acadHintText" style="display:none"></p>
-        <p class="acad-feedback" id="acadFeedback" aria-live="polite"></p>
-        <div class="acad-tools">
-          <button id="acadHint">Indice</button>
-          <button id="acadSolution">Voir la solution</button>
-          <button id="acadRestart">Recommencer</button>
-        </div>
-      </div>
-      <div class="acad-nav">
-        <button id="acadPrev">◀ Précédent</button>
-        <button class="primary" id="acadNext">Suivant ▶</button>
-      </div>
+      <a class="acad-all" id="acadBack" href="#/academie">Toutes les leçons</a>
     </div>
   </div>
 </div>
@@ -1430,7 +1459,7 @@
 <script src="js/core/analysis.js"></script>
 <script src="js/core/server-board.js"></script>
 <script src="js/core/mini-board.js"></script>
-<script src="js/core/lesson-ring.js"></script>
+<script src="js/core/lessons.js"></script>
 <script src="js/core/navigation.js"></script>
 <script src="js/core/menu.js"></script>
 <script src="js/core/choice-tiles.js"></script>

@@ -577,40 +577,39 @@ SELECT actor_id, action FROM admin_log ORDER BY id DESC LIMIT 10;
 
 ## 14. Académie
 
-1. Sans session, ouvrir **Académie**.
-   - Attendu : « Connecte-toi pour suivre l'Académie. » et le bouton de
-     connexion ; aucune leçon listée.
-2. En invité, ouvrir **Académie**.
-   - Attendu : « Crée un compte pour suivre l'Académie… ».
-3. Avec le compte de Bob : trois tuiles (Cours, Parties de maîtres, Pièges),
-   chacune avec « 0 / n terminée ». Cliquer **Pièges**.
-   - Attendu : le bandeau Académie disparaît, le titre « Pièges » surmonte
-     l'anneau des pièges, au moins dix, « Nouveau · n étapes », et le bouton
-     **← Retour aux catégories** sous la carte de devant ramène aux tuiles et
-     au bandeau.
-   - Tourner l'anneau par les chevrons, les flèches ← → du clavier, un
-     glissement de plus de 40 px et un clic sur une carte de côté.
-   - Attendu : chaque geste amène une autre carte devant, sans ouvrir de
-     leçon ; seul le bouton de la carte de devant réagit.
-4. **Le piège de Légal** → **Commencer** : la carte grandit jusqu'à la carte de
-   leçon, l'échiquier dessus et le texte dessous, sans barre de défilement.
-   Passer les deux premières étapes avec **Suivant**.
-   - Attendu : à l'étape 3, **Suivant** est grisé et l'échiquier accepte un coup.
+1. Sans session, ouvrir **Apprendre**.
+   - Attendu : « L'Académie : 31 leçons pas à pas. », « Le coup du berger » mis
+     en avant avec son échiquier, puis trois listes (Cours, Parties de maîtres,
+     Pièges d'ouverture) avec leur nombre de leçons.
+   - Cliquer une leçon : elle prend la place de la leçon mise en avant.
+     **Commencer avec un compte gratuit** ouvre la fenêtre « Continue la leçon. »,
+     sans bouton d'invité ; la fermer laisse la page en place.
+2. En invité, ouvrir **Apprendre**.
+   - Attendu : les mêmes listes, et « Un compte invité ne la garderait pas. »
+3. Avec le compte de Bob : chaque liste dit « 0 / n terminée ». Réduire la fenêtre
+   à 390 px.
+   - Attendu : trois liens (Cours, Parties, Pièges) avec leur nombre, une seule
+     liste à la fois ; changer de liste ne fait pas remonter la page.
+4. Pièges d'ouverture → **Le piège de Légal** : l'échiquier à gauche, l'étape à
+   droite, sans défilement à 1280×800. Passer les deux premières étapes avec
+   **Étape suivante**.
+   - Attendu : à l'étape 3, **Étape suivante** disparaît, la question est dans un
+     encadré et l'échiquier accepte un coup.
 5. Jouer un autre coup que Cxe5 trois fois.
    - Attendu : « Ce n'est pas le coup attendu. » ; **Voir la solution**
      n'apparaît qu'après le troisième essai.
 6. **Indice**, puis **Voir la solution**.
    - Attendu : l'indice s'affiche sous le texte ; la solution joue Cxe5 Fxd1 et
      débloque l'étape suivante.
-7. Finir la leçon (Fxf7+, Cd5#, puis **Terminer**).
-   - Attendu : « Étape 6 / 6 · leçon terminée », **Recommencer** visible ;
-     **← Retour aux leçons** ramène à la liste des pièges, où la leçon est
-     « Terminée » ; **← Retour aux catégories**, puis la tuile **Pièges**
-     affiche « 1 / n terminée ».
-8. Ouvrir la tuile **Parties de maîtres**, commencer **La partie de l'Opéra**,
-   avancer de deux étapes, puis recharger la page.
+7. Finir la leçon (Fxf7+, Cd5#, puis **Terminer la leçon**).
+   - Attendu : « Étape 6 sur 6 · leçon terminée », **Leçon suivante** et
+     **Recommencer** visibles ; **Toutes les leçons** ramène à la liste, à la même
+     hauteur, où la leçon est « Terminée » et le genre à « 1 / n terminée ».
+8. Commencer **La partie de l'Opéra**, avancer de deux étapes, puis recharger la
+   page.
    - Attendu : l'adresse est `#/lecon/partie-de-l-opera` ; la leçon reprend à
-     l'étape 3. **← Retour aux leçons** : elle est « En cours · étape 3/n ».
+     l'étape 3. **Toutes les leçons** : elle est mise en avant, « À reprendre »,
+     et sa ligne dit « Étape 3 sur n ».
 9. Menu du compte → **Mon profil**.
    - Attendu : sous « Académie », « 1 leçon terminée sur N », N étant le
      nombre total de leçons.
@@ -650,9 +649,9 @@ SELECT actor_id, action FROM admin_log ORDER BY id DESC LIMIT 10;
      **Tester la leçon** apparaissent.
 7. **Tester la leçon**.
    - Attendu : la leçon s'ouvre comme pour un membre ; Bob ne la voit pas dans
-     l'anneau des cours.
+     la liste des cours.
 8. **Publier**, puis ↑ sur « Essai » dans la liste.
-   - Attendu : Bob voit « Essai » dans l'anneau des cours, à la place choisie.
+   - Attendu : Bob voit « Essai » dans la liste des cours, à la place choisie.
 9. Dans la liste, « Essai » publiée.
    - Attendu : pas de bouton **Supprimer** ; après **Dépublier** dans
      l'éditeur, il apparaît et la suppression réussit.

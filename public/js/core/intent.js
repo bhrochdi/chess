@@ -20,7 +20,6 @@ const INTENTS = {
   analysis: { needs: 'member', what: () => 'l’analyse de cette partie démarre' },
   puzzle: { needs: 'member', title: 'Garde ta série.', what: () => 'le problème que tu viens de résoudre compte : ta série commence aujourd’hui' },
   lesson: { needs: 'member', title: 'Continue la leçon.', what: () => 'la leçon s’ouvre, et l’Académie garde ta progression' },
-  academy: { needs: 'member', title: 'Suis les leçons.', what: () => 'les leçons s’ouvrent, et l’Académie garde ta progression' },
   /* Partie d'un invité contre l'ordinateur : elle n'appartient qu'à lui, le nouveau compte ne peut pas la lire. */
   guestAnalysis: { needs: 'member', text: 'Ton compte analysera tes prochaines parties. Celle que tu viens de jouer reste au compte invité.' }
 };

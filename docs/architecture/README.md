@@ -35,7 +35,7 @@ flowchart LR
 |--------|-----|---------------------|
 | Visiteur | personne non connectée | lit l'état public : parties en cours, salons, tournois, joueurs en ligne |
 | Invité | compte créé d'un clic, sans e-mail ni mot de passe (`Invite_` + 8 caractères) | joue et discute ; ne s'inscrit pas aux tournois ; ne peut pas se reconnecter après une déconnexion |
-| Joueur inscrit | compte avec pseudo, e-mail et mot de passe | tout ce que fait l'invité, plus les tournois, l'Académie et des statistiques durables |
+| Joueur inscrit | compte avec pseudo, e-mail et mot de passe | tout ce que fait l'invité, plus les tournois, les leçons de l'Académie et des statistiques durables |
 | Administrateur | joueur inscrit au rôle `admin` ; le premier compte inscrit le devient | modère les comptes, salons et parties, pilote les tournois, lit le journal |
 
 Pourquoi un invité est un vrai compte : toutes les parties, même locales, sont

@@ -23,7 +23,7 @@ test('rejoindre un défi : la fenêtre nomme le joueur, un invité suffit', () =
 });
 
 test('problème, leçon, analyse : il faut un compte inscrit', () => {
-  for (const kind of ['puzzle', 'lesson', 'academy', 'analysis']) {
+  for (const kind of ['puzzle', 'lesson', 'analysis']) {
     assertEqual(guestIsEnough({ kind }), false, kind);
     assertEqual(intentResumes({ kind, run }, guest), false, kind);
     assertEqual(intentResumes({ kind, run }, fresh), true, kind);

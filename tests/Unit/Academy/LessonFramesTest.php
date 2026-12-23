@@ -97,6 +97,30 @@ final class LessonFramesTest extends TestCase
         self::assertSame(['e5'], $frames[1]->playedSan);
     }
 
+    public function testShownFenFollowsPlayAndAnswerLikeFrames(): void
+    {
+        $lesson = self::lesson([
+            ['text' => 'a', 'play' => ['e2e4', 'e7e5']],
+            ['text' => 'b', 'find' => ['accept' => ['g1f3', 'f1c4'], 'hint' => 'h', 'then' => ['b8c6']]],
+            ['text' => 'c', 'play' => ['f1b5']],
+        ]);
+        $frames = LessonFrames::standard();
+
+        foreach ($frames->of($lesson) as $i => $frame) {
+            self::assertSame($frame->shownFen, $frames->shownFen($lesson, $i));
+        }
+    }
+
+    public function testShownFenRejectsIllegalMove(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('Leçon « t » : étape 2, coup illégal « e7e4 ».');
+        LessonFrames::standard()->shownFen(self::lesson([
+            ['text' => 'a', 'play' => ['e2e4']],
+            ['text' => 'b', 'play' => ['e7e4']],
+        ]), 1);
+    }
+
     public function testLegalUcisAndCheck(): void
     {
         $frames = LessonFrames::standard();

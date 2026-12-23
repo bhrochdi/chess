@@ -62,7 +62,11 @@ final class SeedLessonsTest extends TestCase
     {
         $frames = LessonFrames::standard();
         foreach (self::lessons() as $lesson) {
-            self::assertCount($lesson->count(), $frames->of($lesson), $lesson->id);
+            $all = $frames->of($lesson);
+            self::assertCount($lesson->count(), $all, $lesson->id);
+            foreach ($all as $i => $frame) {
+                self::assertSame($frame->shownFen, $frames->shownFen($lesson, $i), "{$lesson->id}, étape " . ($i + 1));
+            }
             $questions = array_filter($lesson->steps, static fn($s): bool => $s->find !== null);
             self::assertNotEmpty($questions, "{$lesson->id} : au moins une question attendue.");
         }
