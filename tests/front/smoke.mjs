@@ -233,6 +233,12 @@ async function http() {
     const shown = items.filter((d) => !d.hidden);
     return shown.length > 0 && shown.length < items.length;
   }, null, { timeout: T });
+  /* Les nouveautés ont chacune leur question : une recherche par leur nom en trouve une. */
+  for (const word of ['analyser la partie', 'revanche', 'echecs960', 'alerte', 'installer']) {
+    await page.fill('#faqSearch', word);
+    await until(page, () => document.querySelector('#faqEmpty').hidden
+      && [...document.querySelectorAll('#faqList .faq-item')].some((d) => !d.hidden), null, { timeout: T });
+  }
   await page.fill('#faqSearch', '');
 
   S('partie locale contre l\'ordinateur');
