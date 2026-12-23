@@ -37,9 +37,11 @@ test('état plus récent', () => {
   assertEqual(newer(a, null), true);
   assertEqual(newer(a, { ...a, status: 'finished' }), false);
   const done = { moves: ['e4'], status: 'finished', updatedAt: 5, rematch: null };
-  assertEqual(newer({ ...done, rematch: { id: 'g1', mine: false } }, done), true, 'revanche proposée');
-  assertEqual(newer(done, { ...done, rematch: { id: 'g1', mine: false } }), true, 'revanche retirée');
-  assertEqual(newer({ ...done, rematch: { id: 'g1', mine: true } }, { ...done, rematch: { id: 'g1', mine: false } }), false, 'même revanche');
+  const proposed = { ...done, rematch: { id: 'g1', mine: false, status: 'open' } };
+  assertEqual(newer(proposed, done), true, 'revanche proposée');
+  assertEqual(newer(done, proposed), true, 'revanche retirée');
+  assertEqual(newer({ ...done, rematch: { id: 'g1', mine: false, status: 'playing' } }, proposed), true, 'revanche acceptée');
+  assertEqual(newer({ ...proposed }, proposed), false, 'même revanche');
   assertEqual(newer({ ...a, updatedAt: 10, drawOffer: 'b' }, { ...a, updatedAt: 11 }), false);
   assertEqual(newer({ ...a, drawOffer: 'w' }, a), true);
   assertEqual(newer({ ...a, drawOffer: 'b' }, { ...a, drawOffer: 'w' }), true);
@@ -176,4 +178,15 @@ test('Contre l’ordinateur, le statut dit à qui est le tour', () => {
   assertEqual(aiStatusText(g('b', 'b', ['e4']), false), 'À toi : tu as les Noirs.');
   assertEqual(aiStatusText(g('w', 'w', ['e4', 'e5']), false), 'À toi.');
   assertEqual(aiStatusText(g('w', 'w', ['e4', 'e5']), true), 'L’ordinateur réfléchit…');
+});
+
+test('revanche : à proposer, proposée, à accepter, commencée', () => {
+  const game = { mode: 'online', status: 'finished', yourColor: 'w', white: { pseudo: 'Alice' }, black: { pseudo: 'Bob' }, tc: { base: 600, inc: 0 }, rematch: null };
+  const with_ = (mine, status) => rematchWords({ ...game, rematch: { id: 'g2', mine, status } });
+  assertEqual(rematchWords(game), { button: 'Proposer une revanche', action: 'propose', note: 'Même cadence, 10 min, couleurs inversées : tu prendras les Noirs.' });
+  assertEqual([with_(true, 'open').news, with_(true, 'open').cancel, with_(true, 'open').button], ['Revanche proposée à Bob.', true, undefined]);
+  assertEqual(with_(false, 'open').action, 'accept');
+  assertEqual(with_(false, 'open').note, 'Même cadence, 10 min. Tu prends les Noirs.');
+  assertEqual([with_(true, 'playing').action, with_(false, 'finished').action], ['open', 'open']);
+  assertEqual(rematchWords({ ...game, yourColor: 'b', tc: null }).note, 'Toujours sans pendule, couleurs inversées : tu prendras les Blancs.');
 });

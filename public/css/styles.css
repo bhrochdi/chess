@@ -1310,6 +1310,16 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 .share-link:hover { background: var(--lc-select-pale); }
 #onlineShare h2 { margin-bottom: 8px; }
 
+/* Revanche (renderRematch) : l'encadré dit où elle en est, le bouton ce qu'on peut faire. */
+.rematch { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.rematch[hidden] { display: none; }
+.rematch > * { margin: 0; }
+.rematch-news { width: 100%; padding: 12px 14px; border-radius: 6px; background: var(--lc-select-pale); font-size: 16px; font-weight: 650; color: var(--lc-text-strong); }
+.rematch .small { font-size: 14px; }
+.rematch .small:empty { display: none; }
+.rematch .primary { width: 100%; }
+.rematch .link-btn:not([hidden]) { display: inline-flex; align-items: center; min-height: var(--lc-zone-tactile); font-size: 15px; }
+
 /* Défi en attente (renderWaiting) : envoyer le lien, savoir quand la partie commence, être prévenu. */
 .wait { display: flex; flex-direction: column; gap: 10px; }
 .wait[hidden] { display: none; }

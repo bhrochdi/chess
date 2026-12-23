@@ -204,12 +204,15 @@ tel quel. Aucune réponse 500.
 ## 3 bis. Revanche
 
 1. Deux comptes jouent une partie en ligne ; l'un abandonne.
-   - Attendu : les deux joueurs voient **↻ Revanche** (pas les spectateurs).
-2. **Alice** clique **↻ Revanche**.
-   - Attendu : elle arrive sur un défi en attente, couleurs inversées, même cadence ; il
-     n'est pas dans la liste « Jouer → En ligne ».
-3. **Bob**, sur la partie terminée (3 s au plus) : le bouton devient **↻ Accepter la revanche**.
-   - Attendu : un clic lance la partie ; un troisième compte ne peut pas la rejoindre.
+   - Attendu : les deux joueurs voient **Proposer une revanche**, bouton principal, avec la cadence et la couleur à
+     venir (pas les spectateurs). **Analyser la partie** vient ensuite, sans couleur pleine.
+2. **Alice** clique **Proposer une revanche**.
+   - Attendu : elle reste sur la partie finie, « Revanche proposée à Bob. » et **Retirer la proposition**. La revanche
+     n'est pas dans la liste « Défis ouverts ».
+3. **Bob**, sur la partie terminée (3 s au plus) : « Alice te propose une revanche. », **Accepter la revanche**.
+   - Attendu : un clic lance la partie, couleurs inversées, et mène aussi Alice à la nouvelle partie (3 s au plus) ; un
+     troisième compte ne peut pas la rejoindre.
+   - Alice retire sa proposition avant l'accord : l'encadré disparaît des deux côtés.
 
 ### 3 ter. Courbe Elo
 

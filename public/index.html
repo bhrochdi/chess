@@ -467,6 +467,13 @@
       <div class="card game-panel" id="onlinePanel">
         <h2 id="onlineTitle">Partie</h2>
         <div class="status-line" id="onlineStatus" role="status"></div>
+        <!-- Revanche, action principale de la fin : à proposer, proposée ou à accepter (renderRematch, online.js) -->
+        <div class="rematch" id="rematchBox" hidden>
+          <p class="rematch-news" id="rematchNews" role="status" hidden></p>
+          <button id="btnRematch" class="primary"></button>
+          <p class="small" id="rematchNote"></p>
+          <button type="button" class="link-btn" id="btnRematchCancel">Retirer la proposition</button>
+        </div>
         <!-- Défi créé, en attente : le lien à envoyer, et l'alerte pour ne pas surveiller la page (online.js, pwa.js) -->
         <div class="wait" id="onlineWait" hidden>
           <p class="kicker" id="waitKicker"></p>
@@ -498,7 +505,6 @@
           <button id="btnCancelChallenge" class="link-btn" hidden>Annuler le défi</button>
         </div>
         <div class="toolbar" style="margin-top:8px">
-          <button id="btnRematch" class="primary" hidden>↻ Revanche</button>
           <button id="btnOnlinePgn">⤓ Export PGN</button>
           <button id="btnOnlineLeave">← Retour</button>
         </div>

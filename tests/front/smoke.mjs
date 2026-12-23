@@ -696,6 +696,23 @@ async function duel() {
   await pageB.waitForSelector('#replayBar:not([hidden])', { timeout: T });
   await B.text('#replayPos', '2/2');
 
+  S('revanche : proposée, retirée, reproposée, acceptée');
+  await A.text('#rematchNote', 'tu prendras les Noirs');
+  await A.click('#btnRematch');
+  await A.text('#rematchNews', 'Revanche proposée à DuelNoir');
+  await B.text('#rematchNews', 'DuelBlanc te propose une revanche');
+  await A.click('#btnRematchCancel');
+  await A.text('#btnRematch', 'Proposer une revanche');
+  await B.text('#btnRematch', 'Proposer une revanche');
+  await A.click('#btnRematch');
+  await B.text('#btnRematch', 'Accepter la revanche');
+  await B.click('#btnRematch');
+  await B.text('#onlineStatus', 'à toi');        // couleurs inversées : Noir joue les Blancs
+  await A.text('#onlineStatus', 'Au trait');     // l'auteur est mené à la revanche dès qu'elle commence
+  await B.click('#btnResign');
+  await B.click('#confirmYes');
+  await A.text('#onlineStatus', 'DuelNoir');
+
   S('messages privés');
   for (const p of [pageA, pageB]) {
     await p.click('.mainnav a[data-nav=club]');

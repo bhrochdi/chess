@@ -79,7 +79,9 @@ dit quand la pendule partira et propose l'alerte « à ton tour ». Le défi app
 aussi dans « Défis ouverts ». Tant que personne ne l'a rejoint, son auteur peut
 l'annuler. Un autre le rejoint et la partie commence. Chacun joue à
 son tour, peut proposer la nulle, l'accepter ou abandonner. La pendule tourne
-pour le camp au trait ; à zéro, la partie est perdue au temps.
+pour le camp au trait ; à zéro, la partie est perdue au temps. La partie finie,
+chacun peut proposer une revanche aux couleurs inversées, retirer sa proposition
+ou accepter celle de l'autre, sans quitter la page.
 
 **Pourquoi :** c'est la fonction centrale d'un club en ligne. Deux personnes
 sur deux machines doivent voir la même partie et ne pas pouvoir tricher.

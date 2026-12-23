@@ -22,10 +22,11 @@ final readonly class GamePulse
         public ?GameClock $clock,
         public \DateTimeImmutable $updatedAt,
         public ?string $rematchId = null,
+        public ?GameStatus $rematchStatus = null,
     ) {}
 
-    /** @param ?string $rematchId partie de revanche proposée à partir de celle-ci, si elle existe */
-    public static function of(Game $game, ?string $rematchId = null): self
+    /** @param ?GameSummary $rematch partie de revanche proposée à partir de celle-ci, si elle existe */
+    public static function of(Game $game, ?GameSummary $rematch = null): self
     {
         return new self(
             $game->mode(),
@@ -35,13 +36,14 @@ final readonly class GamePulse
             $game->drawOffer(),
             $game->clock(),
             $game->updatedAt(),
-            $rematchId,
+            $rematch?->id,
+            $rematch?->status,
         );
     }
 
     /**
      * Jeton d'état : change à chaque écriture de la partie (coup, siège pris, proposition de nulle, fin,
-     * annulation) et quand une revanche lui est proposée. Le navigateur le renvoie pour savoir si son affichage est à jour.
+     * annulation) et quand sa revanche est proposée, retirée ou acceptée. Le navigateur le renvoie pour savoir si son affichage est à jour.
      */
     public function version(): string
     {
@@ -51,9 +53,10 @@ final readonly class GamePulse
             $this->status->value,
             $this->drawOffer->value ?? '-',
         ];
-        // Une revanche proposée ne réécrit pas la partie terminée : elle change quand même ce qu'on y voit.
+        // Une revanche ne réécrit pas la partie terminée : elle change quand même ce qu'on y voit.
         if ($this->rematchId !== null) {
             $parts[] = $this->rematchId;
+            $parts[] = $this->rematchStatus->value ?? '-';
         }
 
         return implode('.', $parts);

@@ -333,10 +333,14 @@ final class GameServiceTest extends TestCase
 
         $this->as(self::BOB);
         $source = $service->get($id);
-        self::assertSame(['id' => $view['id'], 'mine' => false], $source['rematch']);
+        self::assertSame(['id' => $view['id'], 'mine' => false, 'status' => 'open'], $source['rematch']);
+        self::assertSame($id, $view['rematchOf']);
         self::assertSame('playing', $service->join($view['id'])['status']);
         $this->as(self::ALICE);
-        self::assertSame(['id' => $view['id'], 'mine' => true], $service->get($id)['rematch']);
+        $accepted = $service->getIfChanged($id, $source['version']);
+        self::assertNotNull($accepted, 'la relecture de la partie finie apprend que la revanche a commencé');
+        self::assertSame(['id' => $view['id'], 'mine' => true, 'status' => 'playing'], $accepted['rematch']);
+        self::assertNull($service->getIfChanged($id, $accepted['version']));
     }
 
     public function testRematchChallengeIsHiddenFromTheLobbyAndRefusedToOthers(): void

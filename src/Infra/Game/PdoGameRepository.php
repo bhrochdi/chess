@@ -83,7 +83,8 @@ final class PdoGameRepository implements GameRepository
         $stmt = $this->pdo->prepare(
             'SELECT mode, owner_id, status, tc_base, tc_inc, white_ms, black_ms, clock_running, clock_since, draw_offer, updated_at,'
             . ' (SELECT COUNT(*) FROM game_moves WHERE game_id = games.id) AS ply_count,'
-            . ' (SELECT r.id FROM games r WHERE r.rematch_of = games.id ORDER BY r.created_at, r.id LIMIT 1) AS rematch_id'
+            . ' (SELECT r.id FROM games r WHERE r.rematch_of = games.id ORDER BY r.created_at, r.id LIMIT 1) AS rematch_id,'
+            . ' (SELECT r.status FROM games r WHERE r.rematch_of = games.id ORDER BY r.created_at, r.id LIMIT 1) AS rematch_status'
             . ' FROM games WHERE id = ?',
         );
         $stmt->execute([$id]);
@@ -101,6 +102,7 @@ final class PdoGameRepository implements GameRepository
             $this->clockOf($row),
             SqlTime::parse((string) $row['updated_at']),
             $row['rematch_id'] === null ? null : (string) $row['rematch_id'],
+            $row['rematch_status'] === null ? null : GameStatus::from((string) $row['rematch_status']),
         );
     }
 
