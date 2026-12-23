@@ -897,7 +897,6 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-gris-100); color:
   .promo-choices button:nth-child(3) { animation-delay: 100ms; }
   .promo-choices button:nth-child(4) { animation-delay: 150ms; }
   .promo-choices button:hover:not(:disabled) { transform: translateY(-3px) scale(1.06); }
-  #endOverlay.show #endTitle { animation: pop 520ms 120ms var(--lc-ease-spring) backwards; }
 
   /* ---- Échiquier ---- */
   .sq.selected .pc { transform: translateY(-5%) scale(1.08); animation: lift 260ms var(--lc-ease-spring); filter: drop-shadow(0 4px 3px #1817154d); }
@@ -1300,10 +1299,7 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 #onlineShare h2 { margin-bottom: 8px; }
 
 /* Invitation à créer un compte, en fin de partie d'un invité */
-.end-invite { padding: 10px 12px; border-radius: 10px; background: var(--lc-violet-50); color: var(--lc-ink-800); }
-.end-invite button.link-btn { margin-left: 4px; }
-.end-actions { justify-content: center; }
-#btnLocalAgain { width: 100%; margin-top: 10px; }
+#btnLocalAgain { width: 100%; }
 
 /* Contact (#/contact) : formulaire envoyé à l'équipe du club */
 .contact-wrap { max-width: 680px; margin: 0 auto; width: 100%; }
@@ -1341,10 +1337,23 @@ input[type=search].faq-search { width: 100%; margin-bottom: 8px; }
 .an-mid { stroke: var(--lc-border); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .an-line { fill: none; stroke: var(--lc-accent); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
 .an-dot { cursor: pointer; stroke: var(--lc-surface); stroke-width: 1; }
+/* Invitation à l'analyse : un exemple encadré de pointillés, sans rien de cliquable. */
+.an-invite { display: flex; flex-direction: column; gap: 12px; }
+.an-invite > * { margin: 0; }
+.an-invite h3 { font: 700 24px/1.15 var(--lc-font-titre); letter-spacing: -.02em; color: var(--lc-text-strong); }
+.an-invite > p { font-size: 15px; line-height: 1.5; }
+.an-example { padding: 14px; border: 1px dashed var(--lc-border-strong); border-radius: 6px; }
+.an-tag { display: inline-block; margin-bottom: 10px; padding: 3px 10px; border-radius: 999px; background: var(--lc-creux); font-size: 13px; font-weight: 600; color: var(--lc-text-body); }
+.an-example .an-chart { height: 64px; }
+.an-example .an-dot { cursor: default; }
+.an-sample { margin: 0; font-size: 14px; color: var(--lc-text-body); }
+.an-sample strong { font-family: var(--lc-font-mono); font-weight: 600; color: var(--lc-text-strong); }
+.an-alt { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.an-alt button.link-btn { min-height: var(--lc-zone-tactile); font-size: 15px; }
 .an-dot.inacc, .movelist .mk.inacc { fill: var(--lc-imprecision); color: var(--lc-imprecision); }
-.an-dot.mist, .movelist .mk.mist { fill: var(--lc-erreur); color: var(--lc-erreur); }
+.an-dot.mist, .movelist .mk.mist, .an-sample .mk { fill: var(--lc-erreur); color: var(--lc-erreur); }
 .an-dot.blun, .movelist .mk.blun { fill: var(--lc-gaffe); color: var(--lc-gaffe); }
-.movelist .mk { margin-left: 2px; font-weight: 700; }
+.movelist .mk, .an-sample .mk { margin-left: 2px; font-weight: 700; }
 .an-note { margin: 6px 0 10px; font-size: 14px; min-height: 1.4em; }
 .an-summary { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
 .an-summary th, .an-summary td { padding: 4px 6px; text-align: right; border-top: 1px solid var(--lc-border); }

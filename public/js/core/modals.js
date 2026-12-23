@@ -22,7 +22,7 @@ for (const overlay of document.querySelectorAll('.overlay')) {
   }).observe(overlay, { attributes: true, attributeFilter: ['class'] });
   overlay.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
-      const close = overlay.querySelector('#authClose,#confirmNo,#endClose');
+      const close = overlay.querySelector('#authClose,#confirmNo');
       if (close) { event.preventDefault(); close.click(); }
     }
     if (event.key !== 'Tab') return;
@@ -54,8 +54,6 @@ function askPromotion(color) {
     $('promoOverlay').classList.add('show');
   });
 }
-$('endClose').addEventListener('click', () => $('endOverlay').classList.remove('show'));
-$('endRegister').addEventListener('click', () => { $('endOverlay').classList.remove('show'); openAuth('register', { kind: 'guestGame' }); });
 
 let confirmResolve = null;
 function askConfirm(title, text) {

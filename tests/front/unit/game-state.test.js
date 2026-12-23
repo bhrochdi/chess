@@ -64,6 +64,25 @@ test('textes de fin', () => {
   assertEqual(endText(g('admin', '1/2-1/2')), { title: 'Partie close', detail: 'Clôturée par l’administration.' });
 });
 
+test('fin de partie dite au joueur', () => {
+  const moves = ['e4', 'e5', 'Bc4', 'Nc6', 'Qh5', 'Nf6', 'Qxf7#'];
+  const g = (reason, result, extra) => Object.assign({ mode: 'ai', level: 'ai-2', yourColor: 'w', reason, result, moves,
+    white: { pseudo: 'alice' }, black: null }, extra || {});
+  assertEqual(endHeadline(g('mat', '1-0')), { title: 'Échec et mat. Tu gagnes !', detail: 'Contre l’ordinateur, niveau débutant, en 4 coups.', outcome: 'win' });
+  assertEqual(endHeadline(g('mat', '0-1')).title, 'Échec et mat. L’ordinateur gagne.');
+  assertEqual(endHeadline(g('abandon', '0-1')), { title: 'Tu as abandonné.', detail: 'Contre l’ordinateur, niveau débutant, en 4 coups.', outcome: 'loss' });
+  const online = { mode: 'online', level: null, yourColor: 'b', black: { pseudo: 'bob' } };
+  assertEqual(endHeadline(g('abandon', '0-1', online)).title, 'alice abandonne. Tu gagnes !');
+  assertEqual(endHeadline(g('temps', '1-0', online)), { title: 'Temps écoulé. alice gagne.', detail: 'Contre alice, en 4 coups.', outcome: 'loss' });
+  assertEqual(endHeadline(g('pat', '1/2-1/2')), { title: 'Pat.', detail: 'Aucun coup légal : la partie est nulle.', outcome: 'draw' });
+});
+
+test('fin de partie : un spectateur et deux joueurs sur un écran lisent le texte neutre', () => {
+  const g = extra => Object.assign({ reason: 'mat', result: '1-0', moves: ['e4', 'e5', 'Qh5'], white: { pseudo: 'alice' }, black: { pseudo: 'bob' } }, extra);
+  assertEqual(endHeadline(g({ mode: 'online', yourColor: null })), { title: 'Échec et mat.', detail: 'alice remporte la partie en 2 coups.', outcome: '' });
+  assertEqual(endHeadline(g({ mode: 'local', yourColor: 'w' })).title, 'Échec et mat.');
+});
+
 const frames = [
   { fen: 'start w', inCheck: false, lastMove: null, captured: { w: [], b: [] }, clock: { whiteMs: 300000, blackMs: 300000 } },
   { fen: 'after-e4 b', inCheck: false, lastMove: { from: 'e2', to: 'e4' }, captured: { w: [], b: [] }, clock: { whiteMs: 298000, blackMs: 300000 } },

@@ -63,6 +63,13 @@ joueur ne clique pas sur « Lancer une nouvelle partie ». Les échecs960 sont d
 « Plus de réglages ». Arriver sur la page par son adresse, sans compte, montre
 « Commencer la partie », qui crée l'invité.
 
+Fin de partie : aucune fenêtre ne recouvre l'échiquier. La ligne d'état du
+panneau devient le résultat (`endHeadline` : « Échec et mat. Tu gagnes ! », ou
+le texte neutre pour un spectateur et à deux sur un écran), et les actions
+suivent : « Nouvelle partie » et « Analyser la partie » contre l'ordinateur,
+« Revanche » en ligne. `revealEnd` amène le panneau à l'écran sur un téléphone
+et donne le focus au bouton principal, sans interrompre une saisie.
+
 Pendant la partie, la feuille suit les nouveaux coups tant que le joueur
 n’est pas remonté dans l’historique. Les deux pendules indiquent le trait
 même pour une partie sans limite de temps.

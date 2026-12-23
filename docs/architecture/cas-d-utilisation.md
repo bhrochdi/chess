@@ -397,7 +397,9 @@ résolution compte une fois par jour ; un invité, un visiteur ou un compte susp
 ## UC15 — Analyser une partie terminée
 
 **Acteur :** tout visiteur lit une analyse déjà faite ; un compte actif la demande. **Vue :** page de la partie
-(`#/partie/<id>`), carte « Analyse » ; bouton « Analyser la partie » à la fin d'une partie contre l'ordinateur.
+(`#/partie/<id>`), carte « Analyse » ; bouton « Analyser la partie » à la fin d'une partie contre l'ordinateur, qui
+lance l'analyse d'un compte inscrit. Un invité ou un visiteur voit d'abord un aperçu sur un exemple, puis la création de
+compte ; sa partie contre l'ordinateur reste au compte invité, et la page le dit.
 
 Le bouton lance le calcul. La feuille de partie montre alors les coups annotés `?!`, `?` et `??`, une courbe de l'avantage
 dont chaque point annoté ramène à la position, le meilleur coup à la place de chaque erreur, et le bilan de chaque camp.

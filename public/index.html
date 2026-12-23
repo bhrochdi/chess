@@ -335,7 +335,7 @@
       </div>
     </div>
     <div class="side">
-      <div class="card game-panel">
+      <div class="card game-panel" id="localPanel">
         <h2 id="localTitle">Contre l'ordinateur</h2>
         <div class="status-line" id="localStatus" role="status"></div>
         <p class="small" id="localGuestNote" hidden>Tu joues sans compte : rien à remplir.</p>
@@ -345,6 +345,7 @@
           <button id="btnLocalUndo" hidden><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg><span id="localUndoLabel">Annuler mon coup</span></button>
           <button id="btnLocalResign" class="danger" hidden><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></svg>Abandonner</button>
         </div>
+        <p class="small" id="localAnalyseNote" hidden>L’analyse demande un compte gratuit : tu verras d’abord un aperçu.</p>
         <div class="captures">
           <div class="cap-row"><span class="lbl">Blancs</span><span data-cap="w"></span><span class="score" data-score="w"></span></div>
           <div class="cap-row"><span class="lbl">Noirs</span><span data-cap="b"></span><span class="score" data-score="b"></span></div>
@@ -441,9 +442,9 @@
       </div>
     </div>
     <div class="side">
-      <div class="card game-panel">
+      <div class="card game-panel" id="onlinePanel">
         <h2 id="onlineTitle">Partie</h2>
-        <div class="status-line" id="onlineStatus"></div>
+        <div class="status-line" id="onlineStatus" role="status"></div>
         <!-- Défi ouvert par un lien d'invitation : le rejoindre, avec ou sans compte -->
         <div class="toolbar" id="onlineJoin" hidden>
           <button id="btnOnlineJoin" class="primary">Relever le défi</button>
@@ -480,6 +481,23 @@
         <h2>Analyse</h2>
         <p class="small" id="analysisHint"></p>
         <button class="primary" id="btnAnalyse" hidden>Analyser la partie</button>
+        <!-- Sans compte : un aperçu d'abord, le compte ensuite (online.js) -->
+        <div class="an-invite" id="analysisInvite" hidden>
+          <h3>Vois où une partie se gagne.</h3>
+          <div class="an-example">
+            <span class="an-tag">Aperçu sur un exemple</span>
+            <div class="an-chart" id="analysisExample"></div>
+            <p class="an-sample"><strong>12. Fxb7</strong> <span class="mk mist">?</span> meilleur coup : <strong>12. O-O</strong></p>
+          </div>
+          <p>L’ordinateur note chaque coup, montre le meilleur à la place de chaque erreur et trace la courbe de
+            l’avantage.</p>
+          <p><strong>L’analyse demande un compte gratuit.</strong> <span id="analysisInviteText"></span></p>
+          <button type="button" class="primary" id="btnAnalysisRegister">Créer mon compte gratuit</button>
+          <div class="an-alt">
+            <button type="button" class="link-btn" id="btnAnalysisLogin">J’ai déjà un compte</button>
+            <button type="button" class="link-btn" id="btnAnalysisReplay">Rejouer sans compte</button>
+          </div>
+        </div>
         <div id="analysisResult" hidden>
           <div class="an-chart" id="analysisChart"></div>
           <p class="an-note" id="analysisNote" aria-live="polite"></p>
@@ -487,7 +505,7 @@
           <p class="small">Avis rapide de l’ordinateur (réflexion courte, sans prolongement des captures) : à prendre comme une indication.</p>
         </div>
       </div>
-      <div class="card chatbox" style="min-height:240px">
+      <div class="card chatbox" id="gameChat" style="min-height:240px">
         <h2>Commentaires en direct</h2>
         <div class="chatlog" id="gameChatLog" data-empty="Joueurs et spectateurs peuvent commenter ici."></div>
         <div class="chatinput">
@@ -1200,19 +1218,6 @@
   <div class="modal">
     <h3 id="promoTitle">Promotion du pion</h3>
     <div class="promo-choices" id="promoChoices"></div>
-  </div>
-</div>
-
-<div class="overlay" id="endOverlay" role="dialog" aria-modal="true" aria-labelledby="endTitle">
-  <div class="modal">
-    <h3 id="endTitle"></h3>
-    <p id="endText"></p>
-    <p class="end-invite" id="endInvite" hidden>Tu joues en invité. Un compte gratuit garde le bilan de tes parties en ligne et ouvre les tournois et l’Académie.
-      <button type="button" class="link-btn" id="endRegister">Créer mon compte</button></p>
-    <div class="toolbar end-actions">
-      <button class="primary" id="endNew" hidden>Nouvelle partie</button>
-      <button class="primary" id="endClose">Fermer</button>
-    </div>
   </div>
 </div>
 

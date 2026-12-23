@@ -150,3 +150,24 @@ function endText(game) {
     default: return { title: 'Partie terminée', detail: '' };
   }
 }
+
+/* La même fin, dite à celui qui regarde : « Échec et mat. Tu gagnes ! ». Un spectateur, ou deux joueurs sur un écran,
+   lisent le texte neutre. outcome : 'win', 'loss' ou 'draw' pour un joueur, vide sinon. */
+function endHeadline(game) {
+  const t = endText(game);
+  const me = game.mode !== 'local' && (game.yourColor === 'w' || game.yourColor === 'b') ? game.yourColor : null;
+  const winner = game.result === '1-0' ? 'w' : game.result === '0-1' ? 'b' : null;
+  if (!me || !winner || game.reason === 'admin') return { title: t.title + '.', detail: t.detail, outcome: me && !winner ? 'draw' : '' };
+  const won = winner === me;
+  const opponent = game.mode === 'ai' ? 'L’ordinateur' : sideName(game, me === 'w' ? 'b' : 'w').name;
+  const title = game.reason === 'abandon'
+    ? (won ? opponent + ' abandonne. Tu gagnes !' : 'Tu as abandonné.')
+    : t.title + '. ' + (won ? 'Tu gagnes !' : opponent + ' gagne.');
+  const turns = Math.ceil(game.moves.length / 2);
+  return {
+    title,
+    detail: 'Contre ' + (game.mode === 'ai' ? 'l’ordinateur, niveau ' + (AI_LEVEL_NAMES[game.level] || '?') : opponent) +
+      (turns ? ', en ' + turns + (turns > 1 ? ' coups' : ' coup') : '') + '.',
+    outcome: won ? 'win' : 'loss'
+  };
+}

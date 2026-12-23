@@ -247,17 +247,9 @@ input, select, textarea { max-width: 100%; }
   margin: 8px 0; padding: 10px 12px; border-inline-start: 3px solid var(--lc-accent);
   background: var(--lc-gris-50); color: var(--lc-text-strong); border-radius: 4px;
 }
-#endOverlay .modal::before, #onlineLoading:not([hidden])::before, .preparing #localStatus::before {
+#onlineLoading:not([hidden])::before, .preparing #localStatus::before {
   content: ''; display: inline-block; vertical-align: middle; width: 28px; height: 28px;
   background: url('../img/logo-marque.svg') center / contain no-repeat; margin-right: 8px;
-}
-#endOverlay .modal::before { width: 55px; height: 55px; margin: 0 auto 12px; }
-#endOverlay { --result-accent: var(--lc-border-strong); }
-#endOverlay[data-outcome="win"] { --result-accent: var(--lc-succes-600); }
-#endOverlay[data-outcome="loss"] { --result-accent: var(--lc-danger-600); }
-#endOverlay .modal {
-  border-top: 3px solid var(--result-accent);
-  background: radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--result-accent) 14%,transparent),transparent 64%),var(--lc-card);
 }
 /* ---------- Partie : l'échiquier entre les deux joueurs, un panneau, des réglages repliés ---------- */
 /* Les deux barres sont dans .clockbar ; chacune se place de son côté de l'échiquier. */
@@ -285,6 +277,20 @@ input, select, textarea { max-width: 100%; }
 .game-panel > .toolbar:not(:has(> :not([hidden]))) { display: none; }
 .captures .cap-row:not(:has(svg)), .captures:not(:has(svg)) { display: none; }
 .in-check-text { color: var(--lc-danger); }
+/* Fin de partie : le résultat prend la place du titre du panneau. */
+.game-panel:has(.end-title) > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.end-kicker, .end-title, .end-detail { display: block; }
+.end-title {
+  margin: 6px 0 8px; font: 700 clamp(28px,2.6vw,38px)/1.08 var(--lc-font-titre); letter-spacing: -.03em;
+  color: var(--lc-text-strong); text-wrap: balance;
+}
+/* Rejouer et analyser d'abord ; revenir sur le dernier coup reste possible, en retrait. */
+.game-panel:has(.end-title) .toolbar { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.game-panel:has(.end-title) .toolbar > button { padding-inline: 8px; }
+.game-panel:has(.end-title) #btnLocalUndo { grid-column: 1 / -1; border-color: transparent; background: transparent; }
+.end-detail { font-size: 16px; line-height: 1.5; color: var(--lc-text-body); }
+.game-panel { scroll-margin: 12px 0; }
+.analysis { scroll-margin-top: calc(var(--lc-nav-h) + 12px); }
 .settings-row {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding-top: 12px; border-top: 1px solid var(--lc-border); font-size: 15px; line-height: 1.35;
@@ -357,7 +363,6 @@ html:has(.game-settings:modal) { overflow: hidden; }
   .board .piece-arrives .pc { animation-duration: 145ms; }
   .game-settings:modal { animation: sheet-in .22s ease-out; }
   #onlineLoading:not([hidden])::before, .preparing #localStatus::before { animation: club-wait 1.4s ease-in-out infinite alternate; }
-  #endOverlay.show .modal::before { animation: club-seal .35s ease-out both; }
   @supports (transition-behavior: allow-discrete) {
     .overlay { transition: opacity .16s, display .16s allow-discrete; opacity: 0; }
     .overlay.show { opacity: 1; }
@@ -365,7 +370,6 @@ html:has(.game-settings:modal) { overflow: hidden; }
 }
 @keyframes club-wait { to { opacity: .45; transform: rotate(-12deg); } }
 @keyframes sheet-in { from { transform: translateY(40px); opacity: 0; } }
-@keyframes club-seal { from { opacity: 0; transform: translateY(5px) scale(.9); } }
 
 /* Zones de clic d'au moins 44 px sur écran tactile ou étroit : sommaire de l'aide, liens du bas de page. */
 @media (pointer: coarse), (max-width: 820px) {

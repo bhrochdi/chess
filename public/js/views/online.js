@@ -49,7 +49,7 @@ function adoptOnline(page, game) {
   renderOnline();
   playSounds(gameSoundCues(before, game));
   notifyTurn(before, game);
-  if (before && before.status !== 'finished' && game.status === 'finished') showServerEnd(game, () => stillOpen(page) && currentView === 'online');
+  if (before && before.status !== 'finished' && game.status === 'finished' && currentView === 'online') revealEnd($('onlinePanel'), $('btnRematch'));
 }
 
 async function onlineRequest(action, payload = {}) {
@@ -210,35 +210,35 @@ function renderOnline() {
   renderServerClocks($('onlineClocks'), shown, playerNames(), orReceivedAt, onlineIsFlipped());
   renderReplayBar();
   renderAnalysis();
+  $('gameChat').hidden = OR.mode !== 'online';
   const names = playerNames();
   $('onlineTitle').textContent = names.w + ' vs ' + names.b + ' — ' + tcText(OR.tc);
-  const st = $('onlineStatus');
+  let status;
   const isPlayer = OR.yourColor === 'w' || OR.yourColor === 'b';
-  /* Une partie qu'on joue est rangée sous Jouer ; regardée ou terminée, sous Club. */
+  /* Une partie qu'on joue est rangée sous Jouer, comme toute partie contre l'ordinateur ; regardée ou terminée, sous Club. */
   if (currentView === 'online') {
-    setNavSection(isPlayer && OR.status !== 'finished' ? 'jouer' : 'club');
+    setNavSection(isPlayer && (OR.mode === 'ai' || OR.status !== 'finished') ? 'jouer' : 'club');
     setTitle(OR.status === 'open' ? 'Défi en attente' : names.w + ' contre ' + names.b);
   }
   if (OR.status === 'open') {
-    st.innerHTML = isPlayer ? 'En attente d’un adversaire… <span class="small">Partage le défi via le salon !</span>'
+    status = isPlayer ? 'En attente d’un adversaire… <span class="small">Partage le défi via le salon !</span>'
       : '<strong>' + esc(challengerName()) + '</strong> t’attend. La partie commence dès que tu relèves le défi.';
   } else if (OR.status === 'finished') {
-    const t = endText(OR);
-    st.innerHTML = '<strong>' + esc(t.title) + '.</strong> ' + esc(t.detail) + ' (' + esc(OR.result || '') + ')';
+    status = endStatusHtml(OR);
   } else {
     const turn = parseFen(OR.fen).turn;
     const colDot = turn === 'w' ? '#faf6ec' : '#1c1611';
     const chk = OR.inCheck ? ' — <strong style="color:var(--check)">Échec !</strong>' : '';
-    st.innerHTML = '<span class="turn-dot" style="background:' + colDot + '"></span>Au trait : <strong>' + esc(names[turn]) + '</strong>' +
+    status = '<span class="turn-dot" style="background:' + colDot + '"></span>Au trait : <strong>' + esc(names[turn]) + '</strong>' +
       (OR.yourColor === turn ? ' (à toi !)' : '') + chk + (isPlayer ? '' : ' <span class="small">· mode spectateur</span>');
     if (OR.drawOffer && isPlayer && OR.drawOffer !== OR.yourColor) {
-      st.innerHTML += '<div style="margin-top:8px"><span class="small">' + esc(names[OR.drawOffer]) +
+      status += '<div style="margin-top:8px"><span class="small">' + esc(names[OR.drawOffer]) +
         ' propose la nulle :</span> <button id="acceptDraw" class="primary">Accepter ½-½</button></div>';
-      $('acceptDraw').addEventListener('click', () => onlineRequest('acceptDraw'));
     } else if (OR.drawOffer && OR.drawOffer === OR.yourColor) {
-      st.innerHTML += '<div class="small" style="margin-top:6px">Proposition de nulle envoyée…</div>';
+      status += '<div class="small" style="margin-top:6px">Proposition de nulle envoyée…</div>';
     }
   }
+  if (setStatusLine('onlineStatus', status)) $('acceptDraw')?.addEventListener('click', () => onlineRequest('acceptDraw'));
   /* Défi en attente : son auteur peut le retirer ; abandon et nulle n'ont pas de sens avant le premier joueur adverse. */
   const waiting = OR.status === 'open' && isPlayer;
   renderOnlineShare(waiting);
@@ -311,7 +311,7 @@ function renderReplayBar() {
 const ANALYSIS_LOADING_ERROR = 'Analyse indisponible pour le moment.';
 let analysisState = null;   // { id, data (null tant qu'elle n'est pas faite), loading, error }
 
-let analysisAsked = null;   // partie dont l'analyse, demandée avant la connexion, part dès que la page est relue
+let analysisAsked = null;   // partie dont l'analyse, demandée ailleurs (fin de partie, avant la connexion), part à l'ouverture de la page
 
 const analysisOf = id => (analysisState && analysisState.id === id ? analysisState.data : null);
 function resetAnalysis() { analysisState = null; }
@@ -326,21 +326,23 @@ function renderAnalysis() {
     analysisState = { id: OR.id, data: null, loading: false, error: '', fetched: false };
   }
   const st = analysisState;
+  const tooLong = OR.moves.length > ANALYSIS_MAX_PLIES;
   if (!st.fetched) {
     st.fetched = true;
     const asked = analysisAsked === OR.id;
     analysisAsked = null;
-    if (asked) { runAnalysis(); return; }
+    if (asked && !tooLong && isRegistered()) { runAnalysis(); return; }
     loadAnalysis(OR.id);
+    if (asked) requestAnimationFrame(() => box.scrollIntoView({ block: 'start' }));
   }
-  const tooLong = OR.moves.length > ANALYSIS_MAX_PLIES;
   const canRun = !st.data && !tooLong;
-  $('btnAnalyse').hidden = !canRun;
+  $('btnAnalyse').hidden = !canRun || !isRegistered();
+  renderAnalysisInvite(canRun && !isRegistered());
   $('btnAnalyse').disabled = st.loading;
   $('btnAnalyse').textContent = st.loading ? 'Analyse en cours…' : 'Analyser la partie';
+  $('analysisHint').hidden = !$('analysisInvite').hidden;
   $('analysisHint').textContent = st.error || (st.data ? ''
     : tooLong ? 'Partie trop longue pour l’analyse (' + ANALYSIS_MAX_PLIES + ' demi-coups au plus).'
-    : !isRegistered() ? 'L’ordinateur note chaque coup et signale les imprécisions, erreurs et gaffes. Il faut un compte, gratuit.'
     : 'L’ordinateur note chaque coup et signale les imprécisions, erreurs et gaffes.');
   $('analysisResult').hidden = !st.data;
   if (!st.data) return;
@@ -374,12 +376,38 @@ async function loadAnalysis(id) {
   if (stillOpen(page) && OR) renderOnline();
 }
 
+/* Sans compte : ce que montre une analyse, sur un exemple, avant de demander quoi que ce soit. La partie contre
+   l'ordinateur reste au compte invité : la page le dit, et ne promet que les prochaines. */
+const ANALYSIS_EXAMPLE = {
+  startEval: 20,
+  plies: [35, 30, 60, 40, 55, -180, -150, -160, 380, 420, 400].map((v, i) => ({ eval: v, mark: { 5: '?', 8: '??' }[i] }))
+};
+function renderAnalysisInvite(show) {
+  $('analysisInvite').hidden = !show;
+  if (!show) return;
+  if (!$('analysisExample').firstChild) $('analysisExample').innerHTML = analysisChartSvg(ANALYSIS_EXAMPLE, 300, 64, true);
+  $('analysisInviteText').textContent = OR.mode === 'online'
+    ? 'Ton compte créé, l’analyse de cette partie démarre.'
+    : 'Cette partie reste au compte invité : ton compte analysera tes prochaines parties.';
+  $('btnAnalysisReplay').hidden = OR.mode !== 'ai';
+}
+
+/* Ce qui suit la création du compte : l'analyse de cette partie en ligne ; sinon une partie neuve, qui s'analysera. */
+function analysisIntent() {
+  const id = OR.id;
+  if (OR.mode === 'online') return { kind: 'analysis', run: () => { analysisAsked = id; } };
+  return { kind: 'guestAnalysis', run: () => { go(LOCAL_PAGES.ai.path); notifyClub('Tes prochaines parties pourront être analysées.'); } };
+}
+$('btnAnalysisRegister').addEventListener('click', () => { if (OR) openAuth('register', analysisIntent()); });
+$('btnAnalysisLogin').addEventListener('click', () => { if (OR) openAuth('login', analysisIntent()); });
+/* La page reprend une partie en cours, sinon en crée une. */
+$('btnAnalysisReplay').addEventListener('click', () => { LG = null; go(LOCAL_PAGES.ai.path); });
+
 async function runAnalysis() {
   const st = analysisState;
   if (!OR || !st || st.loading) return;
   const page = onlinePage, id = OR.id;
-  if (!requireAccount(OR.mode === 'online' ? { kind: 'analysis', run: () => { analysisAsked = id; } }
-    : { kind: 'guestAnalysis', run: () => go(DEFAULT_PATH) })) return;
+  if (!requireAccount(analysisIntent())) return;
   st.loading = true; st.error = '';
   renderOnline();
   try {
@@ -466,7 +494,7 @@ $('btnOnlinePgn').addEventListener('click', async () => {
 /* -------- Commentaires en direct sur la partie -------- */
 async function syncGameChat() {
   const page = onlinePage;
-  if (!stillOpen(page)) return;
+  if (!stillOpen(page) || (OR && OR.mode !== 'online')) return;   // une partie contre l'ordinateur n'a pas de fil
   const gameId = page.id;
   let res;
   try { res = await api('game-comments', 'list', lastChatId === null ? { gameId } : { gameId, known: lastChatId }); } catch (e) { return; }
