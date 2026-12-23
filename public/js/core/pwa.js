@@ -39,7 +39,7 @@ async function toggleTurnAlert() {
   }
   try { localStorage.setItem(TURN_ALERT_KEY, on ? 'off' : 'on'); } catch (e) { /* choix non gardé */ }
   renderTurnAlertButton();
-  if (turnAlertsOn()) notifyClub('Alerte activée : tu seras prévenu quand c’est à toi de jouer, tant que cet onglet reste ouvert.');
+  if (turnAlertsOn()) notifyClub('Alerte activée : une notification s’affiche quand c’est à toi de jouer, tant que cet onglet reste ouvert.');
 }
 turnAlertButtons.forEach(b => b.addEventListener('click', toggleTurnAlert));
 

@@ -66,5 +66,10 @@ final class SitemapTest extends TestCase
 
         self::assertGreaterThan(10, \count($faq));
         self::assertSame('Faut-il un compte pour jouer ?', $faq[0]['q']);
+        // Les nouveautés de la refonte ont chacune leur question.
+        $all = implode("\n", array_map(static fn(array $f): string => $f['q'] . ' ' . $f['a'], $faq));
+        foreach (['Analyser la partie', 'Proposer une revanche', 'Échecs960', 'Alerte « à ton tour »', 'Sur l\'écran d\'accueil', 'Mot de passe oublié ?'] as $term) {
+            self::assertStringContainsString($term, $all);
+        }
     }
 }

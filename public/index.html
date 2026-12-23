@@ -758,7 +758,8 @@
       <section class="card help-section" id="aide-demarrer" tabindex="-1">
         <h2>Bien démarrer</h2>
         <p>Le Cercle est le site d'un club d'échecs : on y joue contre l'ordinateur, à deux sur le même écran ou
-          en ligne, on y discute et on y dispute des tournois. Tout se passe dans le navigateur, sans rien installer.</p>
+          en ligne, on y discute et on y dispute des tournois. Tout se passe dans le navigateur, sans rien installer ; tu peux aussi l'ajouter à
+          ton écran d'accueil.</p>
         <h3>Deux façons d'entrer</h3>
         <ul>
           <li><strong>Invité</strong> : « Jouer maintenant », sur l'accueil. Un clic lance une partie contre
@@ -776,9 +777,11 @@
         <ul>
           <li><strong>Jouer</strong> : l'accueil du site. Tes parties à reprendre, puis trois façons de jouer :
             contre l'ordinateur, à deux sur cet écran, ou en ligne.</li>
-          <li><strong>Problème du jour</strong> : une position à résoudre, la même pour tous.</li>
+          <li><strong>Problème du jour</strong> : une position à résoudre, la même pour tous, nouvelle chaque nuit. Avec
+            un compte inscrit, chaque jour résolu allonge ta série.</li>
           <li><strong>Apprendre</strong> : l'Académie, des leçons pas à pas (cours, parties de maîtres commentées,
-            pièges d'ouverture). Tout le monde lit le catalogue ; les leçons se suivent avec un compte inscrit.</li>
+            pièges d'ouverture). La première étape de chaque leçon est ouverte à tous ; la suite demande un compte
+            inscrit, qui garde ta progression.</li>
           <li><strong>Club</strong> : les joueurs en ligne, les parties en cours et tes parties terminées, le
             classement, les salons de discussion, tes messages privés et les tournois.</li>
           <li><strong>Plus</strong> (les trois points, en haut à droite) : l'aide et les réglages (alerte, sons,
@@ -814,9 +817,15 @@
           <li>Dans <strong>Réglages</strong>, <strong>Plus de réglages</strong> : la variante Échecs960,
             <strong>Retourner l'échiquier</strong> et <strong>Exporter le PGN</strong>, lisible par tout logiciel d'échecs.</li>
         </ul>
+        <p><strong>Échecs960</strong> : les pièces de la première rangée sont tirées au sort, les mêmes pour les deux
+          camps. Les règles ne changent pas ; pour roquer, joue ton roi sur ta tour.</p>
         <p>La partie est gardée par le serveur : après un rechargement, ou depuis un autre appareil connecté au
           même compte, tu la retrouves là où tu l'avais laissée. Chacune des deux pages reprend sa dernière
           partie.</p>
+        <h3>Comprendre ses erreurs</h3>
+        <p>Une partie finie contre l'ordinateur ou en ligne propose <strong>Analyser la partie</strong> : l'ordinateur
+          note chaque coup, montre le meilleur à la place de chaque erreur et trace la courbe de l'avantage. Il faut un
+          compte inscrit, et une partie de 40 coups au plus.</p>
       </section>
 
       <section class="card help-section" id="aide-en-ligne" tabindex="-1">
@@ -835,6 +844,11 @@
           ouverts aux joueurs comme aux spectateurs. <strong>← Retour</strong> ramène à la page d'où tu viens sans
           quitter la partie : elle continue, ta pendule aussi, et tu la retrouves dans « Reprendre », sur
           <strong>Jouer</strong>.</p>
+        <p>À la fin, <strong>Proposer une revanche</strong> garde la cadence et inverse les couleurs. Elle commence dès
+          que ton adversaire accepte, pendule comprise.</p>
+        <p>Pour ne pas surveiller la page, allume <strong>Alerte « à ton tour »</strong> dans le menu
+          <strong>Plus</strong> : une notification s'affiche quand ton adversaire a joué ou rejoint ta partie, tant que la
+          page de la partie reste ouverte, même derrière une autre.</p>
         <h3>Regarder et revoir</h3>
         <p><strong>Club → Parties en cours</strong> : chacune s'ouvre en spectateur. Une
           partie terminée se revoit coup par coup : boutons ⏮ ◀ ▶ ⏭, flèches <kbd>←</kbd> <kbd>→</kbd> du clavier,
@@ -845,7 +859,7 @@
       <section class="card help-section" id="aide-classement" tabindex="-1">
         <h2>Classement</h2>
         <p>Chaque compte inscrit a un <strong>classement Elo</strong>, visible sur <strong>Ton compte → Mon
-          profil</strong> et dans <strong>Classement</strong>, qui liste les 50 meilleurs comptes du club ;
+          profil</strong> et dans <strong>Club → Classement</strong>, qui liste les 50 meilleurs comptes du club ;
           touche un nom pour ouvrir son profil et le défier. Il démarre à <strong>1200</strong> et évolue à la fin
           de chaque partie <strong>en ligne</strong> entre deux comptes inscrits : le gagnant en gagne, le perdant en perd, d'autant plus que l'écart entre les deux
           classements était grand ; une nulle entre classements égaux ne change rien.</p>
@@ -922,7 +936,7 @@
         <p>L'administration du club organise les tournois ; tout joueur inscrit peut y participer, mais pas un
           compte invité.</p>
         <ol>
-          <li>Dans <strong>Tournois</strong>, ouvre un tournoi (<strong>Voir</strong>), puis
+          <li>Dans <strong>Club → Tournois</strong>, ouvre un tournoi (<strong>Voir</strong>), puis
             <strong>M'inscrire</strong>. Tant que les inscriptions sont ouvertes, tu peux aussi te désinscrire.</li>
           <li>Au lancement, chaque rencontre reçoit sa partie en ligne : <strong>Jouer ma partie (ronde N)</strong>
             t'y emmène. La pendule ne part qu'au premier coup des Blancs ; rien ne presse si ton adversaire n'est
@@ -952,7 +966,7 @@
           <li>un double bip quand ta pendule passe sous 10 secondes ;</li>
           <li>une notification pour un nouveau message privé ou une proposition de nulle.</li>
         </ul>
-        <p>Le bouton haut-parleur, en haut à droite, coupe ou rétablit les sons ; ce choix est gardé dans ce
+        <p>L'interrupteur <strong>Sons</strong>, dans le menu <strong>Plus</strong>, coupe ou rétablit les sons ; ce choix est gardé dans ce
           navigateur. Les navigateurs n'autorisent le son qu'après une première action sur la page : tant que tu
           n'as rien cliqué, le site reste muet.</p>
       </section>
@@ -992,7 +1006,20 @@
               même s'il a fermé sa page. Sans pendule, rien ne force la fin : propose la nulle, abandonne, ou demande
               à l'administration du club de clore la partie.</p></div></details>
           <details class="faq-item"><summary>Puis-je annuler un coup en ligne ?</summary><div class="faq-a">
-            <p>Non. <strong>↶ Annuler</strong> n'existe qu'en partie locale et contre l'ordinateur.</p></div></details>
+            <p>Non. <strong>Annuler mon coup</strong> n'existe qu'à deux sur le même écran et contre l'ordinateur.</p></div></details>
+          <details class="faq-item"><summary>Comment savoir que c'est à moi de jouer ?</summary><div class="faq-a">
+            <p>Allume <strong>Alerte « à ton tour »</strong>, dans le menu <strong>Plus</strong> ou sur ton défi en
+              attente. Ton navigateur t'avertit quand ton adversaire a joué, tant que la page de la partie reste ouverte,
+              même derrière une autre. Page fermée, plus d'alerte.</p></div></details>
+          <details class="faq-item"><summary>Comment rejouer contre le même adversaire ?</summary><div class="faq-a">
+            <p>Sur la partie en ligne finie, clique sur <strong>Proposer une revanche</strong> : même cadence, couleurs
+              inversées. Elle commence dès qu'il l'accepte, sur cette même page. Tu peux retirer ta proposition tant qu'il
+              n'a pas répondu.</p></div></details>
+          <details class="faq-item"><summary>Que sont les Échecs960 ?</summary><div class="faq-a">
+            <p>Les échecs habituels, avec les pièces de la première rangée tirées au sort parmi 960 positions, les mêmes
+              pour les deux camps : les ouvertures apprises par cœur n'y servent plus. Pour roquer, joue ton roi sur ta
+              tour. Choisis la variante dans <strong>Plus de réglages</strong>, avant de créer un défi ou de lancer une
+              partie.</p></div></details>
           <details class="faq-item"><summary>Pourquoi l'ordinateur met-il du temps à répondre ?</summary><div class="faq-a">
             <p>Il réfléchit sur le serveur. Les niveaux Débutant et Club répondent presque aussitôt ; Maître calcule
               plus loin et peut prendre quelques secondes. Son temps de réflexion est décompté de sa pendule.</p></div></details>
@@ -1023,9 +1050,19 @@
             <p>Oui : le site s'adapte à la largeur de l'écran, et un toucher remplace le clic. Sur un téléphone, les
               quatre entrées (Jouer, Problème, Apprendre, Club) passent dans une barre en bas de l'écran, à portée du
               pouce ; ton compte et le menu <strong>Plus</strong> restent en haut.</p></div></details>
+          <details class="faq-item"><summary>Comment installer Le Cercle sur mon téléphone ?</summary><div class="faq-a">
+            <p>Avec Chrome ou Edge, ouvre le menu du navigateur et choisis d'installer l'application ; le site te le propose
+              aussi après une partie finie ou un problème résolu. Sur iPhone et iPad, dans Safari : <strong>Partager</strong>,
+              puis « Sur l'écran d'accueil ». Le Cercle s'ouvre alors sans barre d'adresse ; il lui faut toujours une
+              connexion à Internet.</p></div></details>
+          <details class="faq-item"><summary>Comment savoir où je me suis trompé ?</summary><div class="faq-a">
+            <p>Une fois la partie finie, clique sur <strong>Analyser la partie</strong> : l'ordinateur note chaque coup et
+              montre le meilleur à la place de chaque erreur. L'analyse demande un compte inscrit, et une partie de 40 coups
+              au plus. Tu retrouves tes parties en ligne dans <strong>Mon profil</strong>.</p></div></details>
           <details class="faq-item"><summary>Comment analyser une partie dans un autre logiciel ?</summary><div class="faq-a">
-            <p><strong>⤓ Export PGN</strong>, à côté de l'échiquier, télécharge un fichier <code>.pgn</code> que
-              lisent les logiciels et les sites d'analyse.</p></div></details>
+            <p>Exporte-la : <strong>⤓ Export PGN</strong> à côté d'une partie en ligne ; <strong>Exporter le PGN</strong>
+              dans <strong>Réglages</strong>, puis <strong>Plus de réglages</strong>, contre l'ordinateur ou à deux. Le
+              fichier <code>.pgn</code> s'ouvre dans les logiciels et les sites d'analyse.</p></div></details>
           <details class="faq-item"><summary>Comment devient-on administrateur ?</summary><div class="faq-a">
             <p>Le premier compte inscrit sur la plateforme l'est d'office ; ensuite, seul un administrateur peut en
               nommer un autre. L'administration s'ouvre par le menu du compte, en haut à droite.</p></div></details>

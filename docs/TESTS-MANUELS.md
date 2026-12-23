@@ -490,6 +490,8 @@ Chrome ou Edge, site en HTTPS (ou `localhost`).
    - Attendu : seules les questions qui contiennent tous les mots restent ; trois
      résultats ou moins s'ouvrent d'eux-mêmes ; « Aucune question ne
      correspond. » pour « zzz » ; toutes les questions reviennent.
+   - « analyser la partie », « revanche », « echecs960 », « alerte » et « installer »
+     trouvent chacun leur question.
 3. Au clavier : Tab jusqu'à une question, Entrée.
    - Attendu : la réponse s'ouvre et se referme.
 4. Largeur de téléphone (390 px).
