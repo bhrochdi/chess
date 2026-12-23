@@ -68,6 +68,7 @@ function renderPuzzle() {
   each('solution', el => { el.hidden = done; el.disabled = pzBusy; });
   each('keep', el => { el.hidden = PZ.registered || !pzMate; });
   each('next', el => { el.hidden = !done; el.classList.toggle('main', PZ.registered); });
+  offerInstall($('puzzleInstall'), done);
   each('streak', el => { el.innerHTML = streakHtml(state); });
   const { text, tone } = pzStatus || (done ? { text: pzMate ? 'Résolu : échec et mat.' : 'Tu l’as déjà résolu aujourd’hui.', tone: 'ok' }
     : { text: 'À toi : touche une pièce ' + (PZ.side === 'w' ? 'blanche' : 'noire') + '.', tone: '' });

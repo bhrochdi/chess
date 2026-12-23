@@ -155,8 +155,7 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
 .pz-next { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
 .pz-next[hidden] { display: none; }
 .pz-next h3 { flex: 1 0 100%; margin: 0; font: 700 15px/1.4 var(--lc-font); letter-spacing: 0; }
-.pz-link, .pz-next a, .puzzle-side .link-btn { display: inline-flex; align-items: center; min-height: var(--lc-zone-tactile); color: var(--lc-link); font-size: 16px; font-weight: 600; text-underline-offset: 4px; }
-.puzzle-side .link-btn[hidden] { display: none; }
+.pz-link, .pz-next a, .puzzle-side .link-btn:not([hidden]) { display: inline-flex; align-items: center; min-height: var(--lc-zone-tactile); color: var(--lc-link); font-size: 16px; font-weight: 600; text-underline-offset: 4px; }
 /* Une fois la série gardée, « Jouer une partie » devient l'action principale. */
 .pz-next.main .pz-play {
   min-height: var(--lc-h-bouton); padding: 0 20px; border-radius: var(--lc-r-xs);

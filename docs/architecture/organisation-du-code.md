@@ -117,6 +117,7 @@ déclarent les fichiers chargés avant lui.
   courbes (`curve.js` : géométrie commune et courbe Elo ; `analysis.js` :
   avantage au fil d'une partie, signes et meilleur coup),
   semaine et phrases de la série (`streak.js`),
+  proposition d'installer l'application (`install.js`), alerte « à ton tour » (`pwa.js`),
   navigation, tuiles de choix (`choice-tiles.js` : habillage d'un `<select>`
   masqué, qui reste la source de vérité), sons (`sound.js`), compte (`auth.js` :
   session, et tout ce qui en dépend à l'écran ; `intent.js` : l'action commencée

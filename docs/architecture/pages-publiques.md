@@ -62,6 +62,13 @@ l'extension GD avec FreeType : sans elle, `ShareCard::available()` est faux, les
 worker **ne met rien en cache** : l'état d'une partie vient toujours du serveur, une page périmée serait fausse.
 Il sert aux notifications et à leur clic, qui ramène l'onglet du Cercle sur la partie.
 
+**Proposition d'installer** (`js/core/install.js`) : jamais à l'arrivée. Un lien paraît sous une partie finie contre
+l'ordinateur ou à deux, et sous le problème du jour résolu, si l'installation est possible et que l'application n'est pas
+déjà ouverte. `beforeinstallprompt` est gardé jusqu'au clic (Chrome, Edge), ce qui retire aussi le bandeau du navigateur ;
+sur iPhone et iPad, qui n'ont pas cet événement, la fenêtre montre les deux gestes du menu Partager. « Plus tard », ou un
+refus dans la fenêtre du navigateur, retire la proposition pour 30 jours (`localStorage`,
+`lecercle.installer-plus-tard`) ; fermer la fenêtre ne la retire pas.
+
 **Alerte « à ton tour »** (`js/core/pwa.js`) : l'interrupteur « Alerte » du menu « Plus », absent pour un visiteur, demande la permission du navigateur, puis garde
 le choix dans `localStorage` (`lecercle.alerte-tour`). Avec l'alerte active, la partie en ligne ouverte continue
 d'être relue toutes les 2,5 s même onglet masqué ; dès que l'adversaire a joué et qu'un coup est possible
