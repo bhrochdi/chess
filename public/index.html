@@ -78,9 +78,6 @@
   <div class="account" id="topMore">
     <button type="button" class="top-icon" id="moreBtn" aria-expanded="false" aria-controls="moreMenu" aria-label="Plus : aide et réglages"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
     <div class="account-menu" id="moreMenu" hidden>
-      <a class="menu-item" href="#/regarder" data-more="regarder"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>Parties en cours</a>
-      <a class="menu-item" href="#/tournois" data-more="tournois"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>Tournois</a>
-      <a class="menu-item" href="#/classement" id="menuLeaderboard"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M5 9a3 3 0 0 1-3-3V5h3"/><path d="M19 9a3 3 0 0 0 3-3V5h-3"/></svg>Classement</a>
       <a class="menu-item" href="#/aide" data-more="aide"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>Aide</a>
       <div class="menu-sep" role="separator"></div>
       <button type="button" class="menu-item" id="btnTurnAlert" data-turn-alert role="switch" aria-checked="false" hidden><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Alerte « à ton tour »<span class="switch" aria-hidden="true"></span></button>
@@ -95,6 +92,16 @@
   <span id="emailBannerText">Confirme ton adresse e-mail pour écrire en privé et t’inscrire aux tournois : un lien t’a été envoyé.</span>
   <button type="button" id="emailResend">Renvoyer l’e-mail</button>
 </div>
+
+<!-- ================= CLUB : ses six rubriques, la même barre sur chacune (showView, navigation.js) ================= -->
+<nav class="subnav" id="clubNav" aria-label="Club" hidden>
+  <a href="#/club/joueurs" data-club="joueurs">Joueurs en ligne</a>
+  <a href="#/regarder" data-club="regarder">Parties en cours</a>
+  <a href="#/classement" data-club="classement">Classement</a>
+  <a href="#/club/salons" data-club="salons">Salons <span class="badge" id="salonBadge" hidden></span></a>
+  <a href="#/club/messages" data-club="messages">Messages <span class="badge" id="dmBadge" hidden></span></a>
+  <a href="#/tournois" data-club="tournois">Tournois</a>
+</nav>
 
 <!-- ================= JOUER (#/jouer) : accueil du site ================= -->
 <div class="view active" id="view-play" data-nav="jouer">
@@ -300,16 +307,6 @@
         </section>
       </div>
     </div>
-  </div>
-</div>
-
-<!-- ================= CLASSEMENT (#/classement) : les 50 meilleurs comptes par classement Elo ================= -->
-<div class="view" id="view-leaderboard" data-title="Classement" data-nav="club">
-  <div class="card">
-    <h2>Classement</h2>
-    <p class="small">Classement Elo des parties en ligne entre comptes inscrits (K = 32). Les invités n'y figurent
-      pas : leurs parties ne modifient le classement de personne.</p>
-    <div class="list" id="leaderboardList" data-empty="Aucun compte classé pour l'instant."></div>
   </div>
 </div>
 
@@ -592,93 +589,147 @@
   </div>
 </div>
 
-<!-- ================= REGARDER (#/regarder) : parties en cours, mes parties terminées ================= -->
-<div class="view" id="view-watch" data-title="Parties en cours" data-nav="club">
-  <div class="stack">
-    <div class="card">
-      <h2>Parties en cours</h2>
-      <div class="list" id="liveGames" data-empty="Aucune partie en cours."></div>
-    </div>
-
-    <div class="card" id="historyCard" hidden>
-      <h2>Mes parties terminées</h2>
-      <div class="list history" id="historyList" data-empty="Aucune partie en ligne terminée pour le moment."></div>
-      <div class="toolbar" style="margin-top:10px">
-        <button type="button" id="historyMore" hidden>Parties plus anciennes</button>
+<!-- ================= CLUB : parties en cours (#/regarder) et parties terminées du joueur ================= -->
+<div class="view" id="view-watch" data-title="Parties en cours" data-nav="club" data-club="regarder">
+  <div class="club">
+    <h2>Parties en cours</h2>
+    <div class="list" id="liveGames"></div>
+    <div class="empty" id="watchEmpty" hidden>
+      <span class="empty-ring" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+      <div>
+        <h3>Aucune partie en cours en ce moment.</h3>
+        <p>Les parties en ligne se regardent ici en direct, avec leurs commentaires. La tienne y apparaîtra aussi.</p>
+        <p class="empty-actions"><a class="btn primary" href="#/jouer/en-ligne">Créer un défi</a></p>
       </div>
     </div>
+    <section id="historyCard" aria-labelledby="historyTitle" hidden>
+      <h3 id="historyTitle">Mes parties terminées</h3>
+      <div class="list history" id="historyList" data-empty="Aucune partie en ligne terminée pour le moment."></div>
+      <button type="button" id="historyMore" hidden>Parties plus anciennes</button>
+    </section>
   </div>
 </div>
 
-<!-- ================= CLUB (#/club/salons, #/club/messages, #/club/joueurs) ================= -->
-<div class="view" id="view-club" data-title="Club" data-nav="club">
-  <div class="club-wrap">
-    <nav class="subnav" aria-label="Club">
-      <a href="#/club/salons" data-club="salons">Salons <span class="badge" id="salonBadge" hidden></span></a>
-      <a href="#/club/messages" data-club="messages">Messages <span class="badge" id="dmBadge" hidden></span></a>
-      <a href="#/club/joueurs" data-club="joueurs">Joueurs<span class="sub-long"> en ligne</span></a>
-    </nav>
+<!-- ================= CLUB : classement (#/classement), les 50 meilleurs comptes par classement Elo ================= -->
+<div class="view" id="view-leaderboard" data-title="Classement" data-nav="club" data-club="classement">
+  <div class="club">
+    <h2>Classement</h2>
+    <p class="club-intro">Seules comptent les parties en ligne entre inscrits ; chacun commence à 1200. Touche un nom pour
+      ouvrir son profil.</p>
+    <div class="empty" id="leaderboardEmpty" hidden>
+      <span class="empty-ring" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>
+      <div>
+        <h3>La première place est libre.</h3>
+        <p>Personne n’a encore joué de partie classée. Ouvre un compte, défie un autre inscrit, et le classement commence.</p>
+        <p class="empty-actions"><a class="btn primary" href="#/jouer/en-ligne">Créer un défi</a></p>
+      </div>
+    </div>
+    <table class="ranking" id="leaderboardTable" hidden>
+      <thead><tr><th scope="col">Rang</th><th scope="col">Joueur</th><th scope="col">Elo</th><th scope="col">Parties en ligne</th></tr></thead>
+      <tbody id="leaderboardList"></tbody>
+    </table>
+    <p id="leaderboardError" role="status"></p>
+  </div>
+</div>
 
-    <div class="club-panel" id="club-salons">
-      <div class="card chatbox" style="min-height:480px">
-        <h2 style="display:flex; align-items:center; gap:10px; flex-wrap:wrap">
-          <span>Salon :</span>
-          <select id="salonRoomSel"></select>
-          <a class="small" id="salonOnline" href="#/club/joueurs"></a>
-        </h2>
-        <p class="small" id="salonDesc" style="margin:-4px 0 8px"></p>
-        <div class="chatlog" id="salonLog" style="max-height:430px" data-empty="Le salon est calme… Lance la conversation !"></div>
+<!-- ================= CLUB : salons, messages, joueurs en ligne (#/club/salons, #/club/messages, #/club/joueurs) ================= -->
+<div class="view" id="view-club" data-title="Club" data-nav="club">
+  <div class="club" id="club-salons">
+    <h2>Salons</h2>
+    <p class="club-intro">Des discussions publiques : tout le monde peut lire, les joueurs peuvent écrire.</p>
+    <div class="rooms">
+      <ul id="salonRooms" aria-label="Liste des salons"></ul>
+      <section class="card chatbox" aria-labelledby="salonName">
+        <h3 id="salonName"></h3>
+        <p class="small" id="salonDesc"></p>
+        <div class="chatlog" id="salonLog"></div>
+        <div class="empty" id="salonEmpty" hidden>
+          <span class="empty-ring" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span>
+          <div>
+            <h3>Personne n’a encore écrit ici.</h3>
+            <p>Lance la conversation : une question, une partie à commenter, un défi à proposer.</p>
+          </div>
+        </div>
         <div class="chatinput">
-          <input type="text" id="salonInput" maxlength="300" placeholder="Écrire au salon…">
+          <label class="visually-hidden" for="salonInput">Écrire dans le salon</label>
+          <input type="text" id="salonInput" maxlength="500">
           <button class="primary" id="salonSend" aria-label="Envoyer" title="Envoyer"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg></button>
         </div>
+        <p class="small">500 caractères au plus.</p>
+      </section>
+    </div>
+  </div>
+
+  <div class="club" id="club-messages" hidden>
+    <h2>Messages</h2>
+    <p class="club-intro">Lus par vous deux seulement, mais pas chiffrés : n’y écris rien de secret.</p>
+    <div class="empty" id="dmVisitor" hidden>
+      <span class="empty-ring" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
+      <div>
+        <h3>Connecte-toi pour lire tes messages.</h3>
+        <p>Un compte gratuit suffit pour écrire aux autres joueurs du club.</p>
+        <p class="empty-actions"><button type="button" class="primary" id="dmLogin">Connexion</button></p>
       </div>
     </div>
-
-    <div class="club-panel" id="club-messages" hidden>
-      <div class="card">
-        <h2>Messagerie privée <span class="small">(non chiffrée)</span></h2>
-        <div class="dm-layout">
-          <div>
-            <div style="display:flex; gap:8px; margin-bottom:10px">
-              <input type="text" id="dmNewPeer" placeholder="Pseudo…" maxlength="16" style="flex:1">
-              <button id="dmNewBtn">＋</button>
-            </div>
-            <div class="threads list" id="dmThreads" data-empty="Aucune conversation."></div>
-          </div>
-          <div class="chatbox">
-            <h2 id="dmTitle">Sélectionne une conversation</h2>
-            <div class="chatlog" id="dmLog" style="max-height:380px" data-empty=""></div>
-            <div class="chatinput">
-              <input type="text" id="dmInput" maxlength="300" placeholder="Message privé…" disabled>
-              <button class="primary" id="dmSend" aria-label="Envoyer" title="Envoyer" disabled><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg></button>
-            </div>
-          </div>
+    <div class="dm-new" id="dmNew">
+      <label for="dmNewPeer">Écrire à un joueur</label>
+      <input type="text" id="dmNewPeer" placeholder="Son pseudo" maxlength="16" autocomplete="off">
+      <button id="dmNewBtn">Ouvrir</button>
+    </div>
+    <div class="empty" id="dmEmpty" hidden>
+      <span class="empty-ring" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
+      <div>
+        <h3>Aucune conversation pour l’instant.</h3>
+        <p>Écris le pseudo d’un joueur ci-dessus, ou choisis « Lui écrire » sur son profil.</p>
+        <p class="empty-actions"><a class="btn primary" href="#/classement">Trouver un joueur</a></p>
+      </div>
+    </div>
+    <div class="dm-layout" id="dmLayout" hidden>
+      <div class="threads" id="dmThreads" role="group" aria-label="Conversations"></div>
+      <section class="card chatbox" aria-labelledby="dmTitle">
+        <h3 id="dmTitle">Choisis une conversation</h3>
+        <div class="chatlog" id="dmLog"></div>
+        <div class="chatinput">
+          <label class="visually-hidden" for="dmInput">Ton message</label>
+          <input type="text" id="dmInput" maxlength="500" placeholder="Message privé…" disabled>
+          <button class="primary" id="dmSend" aria-label="Envoyer" title="Envoyer" disabled><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg></button>
         </div>
-      </div>
+      </section>
     </div>
+  </div>
 
-    <div class="club-panel" id="club-joueurs" hidden>
-      <div class="card">
-        <h2>Joueurs en ligne <span class="small" id="playersCount"></span></h2>
-        <div class="list players" id="playersList" data-empty="Personne en ligne pour le moment."></div>
+  <div class="club" id="club-joueurs" hidden>
+    <h2>Joueurs en ligne</h2>
+    <div class="list players" id="playersList"></div>
+    <div class="empty" id="playersEmpty" hidden>
+      <span class="empty-ring" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+      <div>
+        <h3>Tu es seul en ligne pour l’instant.</h3>
+        <p>La liste se met à jour d’elle-même. Pour jouer maintenant, crée un défi et envoie le lien à un ami : il joue même sans compte.</p>
+        <p class="empty-actions"><a class="btn primary" href="#/jouer/en-ligne">Créer un défi</a><a href="#/jouer/ordinateur">Jouer contre l’ordinateur</a></p>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ================= TOURNOIS (#/tournois, #/tournoi/<id>) ================= -->
-<div class="view" id="view-tournois" data-title="Tournois" data-nav="club">
-  <div class="stack">
-    <div class="card" id="tournListCard">
-      <h2>Tournois</h2>
-      <p class="small" id="tournLoginHint" style="display:none">Connecte-toi pour t'inscrire à un tournoi.</p>
-      <div class="list" id="tournList" data-empty="Aucun tournoi pour le moment."></div>
+<!-- ================= CLUB : tournois (#/tournois, #/tournoi/<id>) ================= -->
+<div class="view" id="view-tournois" data-title="Tournois" data-nav="club" data-club="tournois">
+  <div class="club" id="tournListCard">
+    <h2>Tournois</h2>
+    <p class="club-intro">En ligne, entre inscrits à l’e-mail confirmé : toutes rondes, système suisse ou élimination directe.</p>
+    <div class="list" id="tournList"></div>
+    <div class="empty" id="tournEmpty" hidden>
+      <span class="empty-ring" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>
+      <div>
+        <h3>Aucun tournoi annoncé pour l’instant.</h3>
+        <p>Chacun s’annonce ici dès sa création. Pour t’inscrire le jour venu : un compte gratuit, puis l’e-mail confirmé.</p>
+        <p class="empty-actions"><a class="btn primary" href="#/jouer/en-ligne">Jouer en ligne en attendant</a></p>
+      </div>
     </div>
-    <div class="card" id="tournDetailCard" style="display:none">
-      <a class="back-link" href="#/tournois">← Tous les tournois</a>
-      <div id="tournDetail"></div>
-    </div>
+  </div>
+  <div class="club" id="tournDetailCard" hidden>
+    <a class="back-link" href="#/tournois">← Tous les tournois</a>
+    <div id="tournDetail"></div>
   </div>
 </div>
 
@@ -728,9 +779,10 @@
           <li><strong>Problème du jour</strong> : une position à résoudre, la même pour tous.</li>
           <li><strong>Apprendre</strong> : l'Académie, des leçons pas à pas (cours, parties de maîtres commentées,
             pièges d'ouverture), réservées aux comptes inscrits.</li>
-          <li><strong>Club</strong> : les salons de discussion, tes messages privés et les joueurs en ligne.</li>
-          <li><strong>Plus</strong> (les trois points, en haut à droite) : les parties en cours et tes parties
-            terminées, les tournois, le classement, l'aide, et les réglages (alerte, sons, thème nuit).</li>
+          <li><strong>Club</strong> : les joueurs en ligne, les parties en cours et tes parties terminées, le
+            classement, les salons de discussion, tes messages privés et les tournois.</li>
+          <li><strong>Plus</strong> (les trois points, en haut à droite) : l'aide et les réglages (alerte, sons,
+            thème nuit).</li>
           <li><strong>Ton compte</strong>, en haut à droite : un clic sur ton avatar ouvre <strong>Mon
             profil</strong> (ton Elo, ton bilan et tes dernières parties), la <strong>Déconnexion</strong> et, pour l'administration du
             club, l'<strong>Administration</strong>. Juste avant, le nombre de joueurs en ligne mène à leur
@@ -784,7 +836,7 @@
           quitter la partie : elle continue, ta pendule aussi, et tu la retrouves dans « Reprendre », sur
           <strong>Jouer</strong>.</p>
         <h3>Regarder et revoir</h3>
-        <p><strong>Parties en cours</strong>, dans le menu <strong>Plus</strong>, liste les parties en cours : chacune s'ouvre en spectateur. Une
+        <p><strong>Club → Parties en cours</strong> : chacune s'ouvre en spectateur. Une
           partie terminée se revoit coup par coup : boutons ⏮ ◀ ▶ ⏭, flèches <kbd>←</kbd> <kbd>→</kbd> du clavier,
           ou clic sur un coup de la feuille de partie. Tes parties terminées sont listées sous les parties en
           cours, avec <strong>↺ Revoir</strong>.</p>
@@ -858,7 +910,7 @@
         </ul>
         <p>Une pastille sur l'onglet <strong>Club</strong> compte les messages arrivés au salon pendant que tu
           étais ailleurs, et tes messages privés non lus.</p>
-        <p>Un message fait 300 caractères au plus (240 pour un commentaire). Pour éviter les rafales, un compte
+        <p>Un message fait 500 caractères au plus (240 pour un commentaire). Pour éviter les rafales, un compte
           envoie au plus 8 messages en 20 secondes, tous fils confondus ; au-delà, patiente quelques secondes :
           ton texte reste dans le champ.</p>
         <p class="help-note">Les salons et les commentaires sont publics. Les messages privés ne sont lus que par

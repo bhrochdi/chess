@@ -170,7 +170,7 @@ tel quel. Aucune réponse 500.
 5. Nouvelle partie, puis **⚐ Abandonner** (confirmation).
    - Attendu : la partie est perdue pour celui qui abandonne, chez les deux
      joueurs.
-6. Un troisième compte : **Regarder** → « Parties en cours » → **Regarder**.
+6. Un troisième compte : **Club** → **Parties en cours** → **Regarder**.
    - Attendu : l'échiquier suit la partie ; « mode spectateur » ; aucun coup
      possible.
 7. **Commentaires en direct** : chacun écrit un message sous la partie.
@@ -187,7 +187,7 @@ tel quel. Aucune réponse 500.
     cliquer sur un coup de la feuille de partie.
     - Attendu : l'échiquier, les pièces prises et les pendules montrent la
       position après le coup choisi ; « Coup n (Blancs/Noirs) · k/N » suit.
-11. **Regarder** → **Mes parties terminées** (connecté) : une ligne par partie
+11. **Club** → **Parties en cours** → **Mes parties terminées** (connecté) : une ligne par partie
     en ligne terminée, la plus récente en haut ; **↺ Revoir** ouvre la
     relecture. Au-delà de 20 parties, **Parties plus anciennes** ajoute la
     page suivante.
@@ -224,7 +224,7 @@ tel quel. Aucune réponse 500.
    - Attendu : l'Elo en grand, « +14 à la dernière partie » (ou « −14 »), une courbe de 4 points (départ + 3 parties) ;
      survoler un point : « 1216 (+16) · date ».
 3. Une partie contre l'ordinateur ou avec un invité ne change pas la courbe.
-4. Menu **⋯** → **Classement**, puis cliquer sur l'autre joueur (sans compte aussi).
+4. **Club** → **Classement**, puis cliquer sur l'autre joueur (sans compte aussi).
    - Attendu : son profil (`#/joueur/<id>`) : Elo, courbe, bilan, dernières parties ; ni son e-mail, ni sa série.
    - **Le défier** → « Défie X. » → **Créer le défi** → **L'envoyer à X en message privé** : X reçoit le lien, qui
      ouvre le défi dans l'application.
@@ -269,12 +269,17 @@ tel quel. Aucune réponse 500.
 
 ## 4. Salons
 
+0. Sans compte, base vide : ouvrir les six rubriques du **Club** (joueurs en ligne, parties en cours, classement,
+   salons, messages, tournois).
+   - Attendu : la même barre partout, la rubrique affichée marquée ; chaque liste vide dit pourquoi et propose une
+     action (créer un défi, se connecter…). `#/regarder`, `#/classement` et `#/tournois` s'ouvrent aussi directement.
+   - Quitter le Club puis y revenir : la rubrique quittée en dernier se rouvre.
 1. **Alice** et **Bob** : **Club** → **Salons**, salon « Général ».
    - Attendu : un message d'Alice apparaît chez Bob en 3 s au plus.
 2. Bob sur **Jouer** pendant qu'Alice écrit.
    - Attendu : un badge de non-lus apparaît sur l'onglet **Club** ; dans le
-     Club, sur le sous-onglet **Salons**. Il disparaît à l'ouverture des Salons.
-3. Changer de salon dans le sélecteur.
+     Club, sur la rubrique **Salons**. Il disparaît à l'ouverture des Salons.
+3. Changer de salon dans la liste.
    - Attendu : le titre, la description et le fil suivent le salon choisi ; les
      messages d'un salon n'apparaissent pas dans un autre.
 4. Un message vide ou trop long est refusé (« Message vide. » ou « Message trop
@@ -286,8 +291,8 @@ tel quel. Aucune réponse 500.
 
 ## 5. Messages privés
 
-1. **Alice** : **Club** → **Messages** → saisir `Bob` → **＋**, écrire un message.
-   - Variante : **Club** → **Joueurs en ligne**, **Message** en face de Bob.
+1. **Alice** : **Club** → **Messages** → saisir `Bob` → **Ouvrir**, écrire un message.
+   - Variante : **Club** → **Joueurs en ligne**, **Écrire** en face de Bob ; **Défier** mène à la création d'un défi à son nom.
    - Attendu : l'adresse devient `#/club/messages/Bob`.
 2. **Bob** : **Club** → **Messages**.
    - Attendu : la conversation avec Alice, avec un badge de non-lus ; l'ouvrir
@@ -514,7 +519,7 @@ Chrome ou Edge, site en HTTPS (ou `localhost`).
 7. **Alice** ouvre une partie depuis **Jouer en ligne**, puis **← Retour**.
    - Attendu : retour à **Jouer en ligne**. Arrivée directement sur la partie
      (adresse collée), **← Retour** mène à **Jouer**.
-8. **Club**, sous-onglet **Messages** avec une conversation ouverte, puis
+8. **Club**, rubrique **Messages** avec une conversation ouverte, puis
    **Jouer**, puis l'onglet **Club**.
    - Attendu : le Club rouvre la même conversation.
 

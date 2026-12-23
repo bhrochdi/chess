@@ -10,8 +10,8 @@ const DEFAULT_PATH = '/jouer';
 const HOME_TITLE = document.title;
 
 let currentView = null;
-let clubTab = 'salons';     // sous-onglet de la vue Club (modifié par views/club.js)
-/* Vrai si la vue Club affiche le sous-onglet tab. Ici et non dans club.js : chargé avant les fichiers qui
+let clubTab = 'salons';     // rubrique de la vue Club (modifiée par views/club.js)
+/* Vrai si la vue Club affiche la rubrique tab. Ici et non dans club.js : chargé avant les fichiers qui
    l'appellent depuis une minuterie (salon.js, messages.js), il ne peut pas être « not defined ». */
 const inClub = tab => currentView === 'club' && clubTab === tab;
 let routedHash = null;      // fragment déjà affiché : Retour déclenche popstate puis hashchange, un seul compte
@@ -69,6 +69,20 @@ function setTitle(title) {
   document.title = title ? title + ' — Le Cercle' : HOME_TITLE;
 }
 
+/* Barre des six rubriques du Club. Trois sont dans la vue Club (salons, messages, joueurs), trois ont leur vue
+   (data-club). L'onglet Club ramène à celle quittée en dernier. */
+function renderClubNav(tab) {
+  $('clubNav').hidden = !tab;
+  if (!tab) return;
+  document.querySelectorAll('#clubNav a').forEach(a => {
+    const on = a.dataset.club === tab;
+    a.classList.toggle('active', on);
+    if (on) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+  rememberClubPath();
+}
+
 /* Affiche la vue v (élément #view-v) : sa section (data-nav) est marquée, son titre (data-title, ou title)
    donné à la page. */
 function showView(v, title) {
@@ -77,6 +91,7 @@ function showView(v, title) {
   currentView = v;
   document.querySelectorAll('.view').forEach(x => x.classList.toggle('active', x === el));
   setNavSection(el.dataset.nav || null);
+  renderClubNav(v === 'club' ? clubTab : el.dataset.club);
   setTitle(title === undefined ? el.dataset.title : title);
 }
 

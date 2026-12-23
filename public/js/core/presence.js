@@ -15,10 +15,10 @@ setInterval(() => {
   if (!document.hidden) onlinePlayers();
 }, 25000);
 
-/* Pseudos vus dans les 70 dernières secondes, triés par le serveur. */
+/* Joueurs { id, pseudo } vus dans les 70 dernières secondes, triés par le serveur. */
 async function onlinePlayers() {
   let players;
-  try { players = (await api('auth', 'online')).players.map(p => p.pseudo); } catch (e) { return []; }
+  try { players = (await api('auth', 'online')).players; } catch (e) { return []; }
   renderOnlineCount(players.length);
   return players;
 }

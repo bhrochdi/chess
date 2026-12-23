@@ -5,22 +5,35 @@
 let dmPeer = null;           // { id, pseudo }
 let dmLastId = null;         // dernier message affiché : null avant la première réponse, 0 pour une conversation vide
 let dmUnreadKnown = null;    // { userId, total } : non-lus au passage précédent ; une hausse sonne
-let dmUnread = 0;            // nombre affiché par la pastille du sous-onglet (0 si masquée)
+let dmUnread = 0;            // nombre affiché par la pastille de la rubrique (0 si masquée)
 
 const dmPath = peerPseudo => '/club/messages/' + encodeURIComponent(peerPseudo);
 
-/* Sous-onglet Messages du Club : la conversation avec peer ; sans peer, la conversation ouverte reste. */
+/* Rubrique Messages du Club : la conversation avec peer ; sans peer, la conversation ouverte reste. */
 function showMessages(peer) {
   if (peer && !(dmPeer && dmPeer.pseudo.toLowerCase() === peer.toLowerCase())) openThread(peer);
   else if (!peer && dmPeer) showDmRoute();
+  renderDmState();
   refreshThreads();
 }
 
-/* L'adresse, le sous-onglet Messages et l'onglet Club mènent à la conversation ouverte, avec le pseudo
+/* Ce que la rubrique montre : la connexion à un visiteur, une invitation à écrire tant qu'il n'y a pas de
+   conversation, sinon la liste et la conversation ouverte. */
+let dmThreadCount = null;    // null avant la première réponse
+function renderDmState() {
+  const talks = !!currentUser && (!!dmPeer || dmThreadCount > 0);
+  $('dmVisitor').hidden = !!currentUser;
+  $('dmNew').hidden = !currentUser;
+  $('dmEmpty').hidden = !currentUser || talks || dmThreadCount === null;
+  $('dmLayout').hidden = !talks;
+}
+$('dmLogin').addEventListener('click', () => openAuth('login', { kind: 'message' }));
+
+/* L'adresse, la rubrique Messages et l'onglet Club mènent à la conversation ouverte, avec le pseudo
    tel que le serveur l'écrit. */
 function showDmRoute() {
   const path = dmPeer ? dmPath(dmPeer.pseudo) : '/club/messages';
-  document.querySelector('.subnav a[data-club="messages"]').setAttribute('href', '#' + path);
+  document.querySelector('#clubNav a[data-club="messages"]').setAttribute('href', '#' + path);
   if (inClub('messages')) { setRoute(path); rememberClubPath(); }
 }
 
@@ -31,13 +44,15 @@ function resetMessages() {
   dmLastId = null;
   dmUnreadKnown = null;
   dmUnread = 0;
+  dmThreadCount = null;
   $('dmThreads').innerHTML = '';
   $('dmLog').innerHTML = '';
-  $('dmTitle').textContent = 'Sélectionne une conversation';
+  $('dmTitle').textContent = 'Choisis une conversation';
   $('dmInput').value = '';
   $('dmInput').disabled = true;
   $('dmSend').disabled = true;
   $('dmBadge').hidden = true;
+  renderDmState();
   showDmRoute();
   document.querySelector('.mainnav a[data-nav="club"]').setAttribute('href', '#/club');
   renderClubBadge();
@@ -50,6 +65,8 @@ async function refreshThreads() {
   if (!currentUser) return;
   if (dmUnreadKnown && dmUnreadKnown.userId === currentUser.id && data.unreadTotal > dmUnreadKnown.total) playSound('notify');
   dmUnreadKnown = { userId: currentUser.id, total: data.unreadTotal };
+  dmThreadCount = data.threads.length;
+  renderDmState();
   const box = $('dmThreads');
   box.innerHTML = '';
   for (const t of data.threads) {
@@ -81,6 +98,7 @@ async function openThread(peerPseudo) {
   }
   showDmRoute();
   dmLastId = null;
+  renderDmState();
   $('dmTitle').textContent = 'Conversation avec ' + dmPeer.pseudo;
   /* Le serveur refuse l'envoi à un invité (403) : le champ le dit au lieu d'attendre l'erreur. */
   const guest = !isRegistered();

@@ -132,8 +132,11 @@ déclarent les fichiers chargés avant lui.
   (`play.js` : accueil et parties en ligne à créer ou rejoindre ; `local.js` :
   contre l'ordinateur et à deux ; `online.js` : la page d'une partie),
   **Problème du jour** (`puzzle.js` : sur l'accueil et sur sa page, un seul état), **Apprendre** (`academy.js`) et **Club**
-  (`club.js` : sous-onglets et joueurs en ligne ; `salon.js`, `messages.js`),
-  `watch.js` : parties en cours et terminées ; `tournaments.js` ; `leaderboard.js`),
+  (`club.js` : joueurs en ligne ; `salon.js`, `messages.js` ; `watch.js` : parties en
+  cours et terminées ; `leaderboard.js` ; `tournaments.js`). Une seule barre, `#clubNav`,
+  mène aux six rubriques du Club ; `showView()` la montre sur les vues qui portent
+  `data-club`, et l'onglet Club ramène à la rubrique quittée en dernier. Une liste vide
+  y laisse la place à une phrase et une action (`.empty`),
   plus l'aide (`help.js`), le profil, le sien ou celui d'un autre joueur
   (`profile.js`) et l'administration, ouverte depuis ce menu (`admin.js`,
   `admin-rooms.js`, `admin-tournaments.js`, `admin-lessons.js` pour l'éditeur
@@ -160,9 +163,8 @@ d'onglet : elle est rangée sous Jouer quand on y joue, sous Club sinon, et
 « ← Retour » revient à la page d'où l'on vient (`goBack()`). Sous 1000 px, les
 quatre onglets passent dans une barre fixée en bas de l'écran : le même élément
 `nav`, autrement mis en page par la feuille de style, sans doublon pour les
-lecteurs d'écran. Le menu « Plus » (`#topMore`) porte le reste : parties en cours,
-tournois, classement, aide, et trois interrupteurs (`role="switch"`), alerte, sons
-et thème nuit. `core/menu.js` ouvre et ferme ce menu et celui du compte. Un
+lecteurs d'écran. Le menu « Plus » (`#topMore`) porte
+l'aide et trois interrupteurs (`role="switch"`), alerte, sons et thème nuit. `core/menu.js` ouvre et ferme ce menu et celui du compte. Un
 visiteur ne voit ni l'alerte ni le nombre de joueurs en ligne. Les pages publiques
 ont les quatre mêmes entrées (`PageLayout.php`). L'adresse ne porte que
 des identifiants publics, et le serveur décide toujours de ce qui s'affiche :

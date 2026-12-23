@@ -8,8 +8,8 @@ let tournSel = null;
 function showTournaments(id) {
   tournSel = id || null;
   showView('tournois');
-  $('tournListCard').style.display = tournSel ? 'none' : '';
-  $('tournDetailCard').style.display = 'none';
+  $('tournListCard').hidden = !!tournSel;
+  $('tournDetailCard').hidden = true;
   $('tournDetail').innerHTML = '';
   refreshTournois();
 }
@@ -18,7 +18,6 @@ defineRoute('tournoi', ([id]) => showTournaments(id));
 
 /* Relit la page affichée : la liste, ou le tournoi ouvert. */
 async function refreshTournois() {
-  $('tournLoginHint').style.display = currentUser ? 'none' : '';
   if (tournSel) { await renderTournDetail(); return; }
   let list;
   try { list = (await api('tournaments', 'list')).tournaments; } catch (e) { return; }
@@ -26,14 +25,15 @@ async function refreshTournois() {
   box.innerHTML = '';
   for (const t of list) {
     const item = document.createElement('div'); item.className = 'item';
-    item.innerHTML = '<span><strong>' + esc(t.name) + '</strong> <span class="small">· ' +
-      statutLabelTourn(t.status) + ' · ' + t.playerCount + ' inscrits · ' + tcLabelTourn(t.tc) + '</span></span>';
+    item.innerHTML = '<span><strong>' + esc(t.name) + '</strong> ' + statusChip(t.status) + '<br><span class="small">' + formatLabelTourn(t.format) + ' · ' +
+      tcLabelTourn(t.tc) + ' · ' + t.playerCount + (t.playerCount > 1 ? ' inscrits' : ' inscrit') + '</span></span>';
     const b = document.createElement('button');
     b.textContent = 'Voir';
     b.addEventListener('click', () => go('/tournoi/' + encodeURIComponent(t.id)));
     item.appendChild(b);
     box.appendChild(item);
   }
+  $('tournEmpty').hidden = list.length > 0;
 }
 
 async function renderTournDetail() {
@@ -48,14 +48,10 @@ async function renderTournDetail() {
   }
   if (tournSel !== id) return;      // un autre tournoi a été ouvert entre-temps
   if (currentView === 'tournois') setTitle(T.name);
-  card.style.display = ''; box.innerHTML = '';
+  card.hidden = false; box.innerHTML = '';
   box.appendChild(tournamentHeader(T));
-  const shareBox = document.createElement('div');
-  shareBox.style.margin = '8px 0';
-  renderShare(shareBox, { url: sharePageUrl('tournoi', T.id), text: 'Rejoins le tournoi « ' + T.name + ' » sur Le Cercle', label: 'Partager ce tournoi' });
-  box.appendChild(shareBox);
   if (T.status === 'inscriptions') {
-    const bar = document.createElement('div'); bar.className = 'toolbar'; bar.style.margin = '8px 0';
+    const bar = document.createElement('div'); bar.className = 'tourn-bar';
     if (!T.registrationOpen) {
       bar.innerHTML = '<span class="small">Les inscriptions sont fermées.</span>';
     } else {
@@ -68,13 +64,16 @@ async function renderTournDetail() {
     box.appendChild(bar);
   }
   if (T.myPairing && T.myPairing.gameId) {
-    const bar = document.createElement('div'); bar.style.margin = '8px 0';
+    const bar = document.createElement('div'); bar.className = 'tourn-bar';
     const b = document.createElement('button'); b.className = 'primary';
     b.textContent = 'Jouer ma partie (ronde ' + T.myPairing.round + ')';
     b.addEventListener('click', () => enterOnlineGame(T.myPairing.gameId));
     bar.appendChild(b);
     box.appendChild(bar);
   }
+  const shareBox = document.createElement('div');
+  renderShare(shareBox, { url: sharePageUrl('tournoi', T.id), text: 'Rejoins le tournoi « ' + T.name + ' » sur Le Cercle', label: 'Partager ce tournoi' });
+  box.appendChild(shareBox);
   renderTournamentBody(box, T, (round, p, row) => {
     if (!p.gameId) return;
     const b = document.createElement('button');
