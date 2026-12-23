@@ -266,7 +266,7 @@ function renderOnline() {
   } else {
     const turn = parseFen(OR.fen).turn;
     const colDot = turn === 'w' ? '#faf6ec' : '#1c1611';
-    const chk = OR.inCheck ? ' — <strong style="color:var(--check)">Échec !</strong>' : '';
+    const chk = OR.inCheck ? ' — <strong style="color:var(--lc-danger)">Échec !</strong>' : '';
     status = '<span class="turn-dot" style="background:' + colDot + '"></span>Au trait : <strong>' + esc(names[turn]) + '</strong>' +
       (OR.yourColor === turn ? ' (à toi !)' : '') + chk + (isPlayer ? '' : ' <span class="small">· mode spectateur</span>');
     if (OR.drawOffer && isPlayer && OR.drawOffer !== OR.yourColor) {

@@ -36,7 +36,6 @@
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/styles.css">
 <meta name="theme-color" content="#f8f3ed">
-<link rel="stylesheet" href="css/nocturne.css">
 <link rel="stylesheet" href="css/club.css">
 <!-- Thème clair ou sombre (theme.js) : appliqué ici, avant le premier affichage. -->
 <script src="js/theme.js"></script>
@@ -1271,7 +1270,7 @@
           <input type="text" id="admRoomDesc" maxlength="120" placeholder="Description (facultatif)" style="flex:2; min-width:200px">
           <button class="primary" id="admRoomCreate">＋ Créer le salon</button>
         </div>
-        <p class="small" id="admRoomMsg" style="color:var(--check); min-height:16px; margin-bottom:8px"></p>
+        <p class="small" id="admRoomMsg" style="color:var(--lc-danger); min-height:16px; margin-bottom:8px"></p>
         <div style="overflow-x:auto">
           <table class="admin-table">
             <thead><tr><th>Ordre</th><th>Nom</th><th>Description</th><th>État</th><th>Actions</th></tr></thead>
@@ -1309,7 +1308,7 @@
           <button class="primary" id="admTournCreate">＋ Créer</button>
         </div>
         <input type="text" id="admTournDesc" maxlength="140" placeholder="Description (facultatif)" style="width:100%; margin-bottom:8px">
-        <p class="small" id="admTournMsg" style="color:var(--check); min-height:16px; margin-bottom:8px"></p>
+        <p class="small" id="admTournMsg" style="color:var(--lc-danger); min-height:16px; margin-bottom:8px"></p>
         <div style="overflow-x:auto">
           <table class="admin-table">
             <thead><tr><th>Nom</th><th>Format</th><th>Statut</th><th>Inscrits</th><th>Actions</th></tr></thead>
