@@ -4,34 +4,64 @@
     "title": "Les règles des échecs expliquées simplement",
     "description": "Échiquier, mouvement des pièces, échec et mat, roque, prise en passant, promotion et parties nulles : toutes les règles des échecs pour débuter.",
     "published": "2026-12-09",
-    "lesson": "mat-du-couloir"
+    "lesson": "mat-du-couloir",
+    "en": {
+      "slug": "chess-rules-for-beginners",
+      "title": "The rules of chess, simply explained",
+      "description": "The board, how the pieces move, check and checkmate, castling, en passant, promotion and draws: all the rules of chess for beginners.",
+      "published": "2026-12-24"
+    }
   },
   {
     "slug": "ouvertures-pour-debutants",
     "title": "Les meilleures ouvertures d'échecs pour débutants",
     "description": "Quelles ouvertures jouer quand on débute aux échecs ? Principes à suivre, coups à connaître avec les Blancs et les Noirs, erreurs à éviter.",
     "published": "2026-12-09",
-    "lesson": "piege-de-legal"
+    "lesson": "piege-de-legal",
+    "en": {
+      "slug": "best-chess-openings-for-beginners",
+      "title": "The best chess openings for beginners",
+      "description": "Which chess openings should a beginner play? Principles to follow, moves to know with White and Black, and mistakes to avoid.",
+      "published": "2026-12-24"
+    }
   },
   {
     "slug": "mat-du-berger-et-comment-se-defendre",
     "title": "Le mat du berger et comment s'en défendre",
     "description": "Le mat du berger gagne en quatre coups contre un joueur distrait. Comment le jouer, comment le parer simplement et que faire après.",
     "published": "2026-12-09",
-    "lesson": "le-coup-du-berger"
+    "lesson": "le-coup-du-berger",
+    "en": {
+      "slug": "scholars-mate-and-how-to-stop-it",
+      "title": "The scholar’s mate and how to stop it",
+      "description": "The scholar’s mate wins in four moves against a careless player. How to play it, three simple ways to stop it, and what to do next.",
+      "published": "2026-12-24"
+    }
   },
   {
     "slug": "comment-progresser-aux-echecs",
     "title": "Comment progresser aux échecs : une méthode pas à pas",
     "description": "Tactique, finales, ouvertures, analyse de ses parties : une méthode simple et régulière pour progresser aux échecs quand on débute.",
     "published": "2026-12-09",
-    "lesson": "la-fourchette"
+    "lesson": "la-fourchette",
+    "en": {
+      "slug": "how-to-get-better-at-chess",
+      "title": "How to get better at chess: a step-by-step method",
+      "description": "Tactics, endgames, openings and analysing your games: a simple, steady method to get better at chess when you are starting out.",
+      "published": "2026-12-24"
+    }
   },
   {
     "slug": "finales-de-base-aux-echecs",
     "title": "Les finales de base aux échecs à connaître",
     "description": "Mat avec roi et dame, avec roi et tour, opposition, règle du carré, finales de pions : les finales indispensables pour transformer un avantage.",
     "published": "2026-12-09",
-    "lesson": "la-regle-du-carre"
+    "lesson": "la-regle-du-carre",
+    "en": {
+      "slug": "basic-chess-endgames",
+      "title": "Basic chess endgames you should know",
+      "description": "Mate with king and queen or king and rook, the opposition, the rule of the square, pawn endgames: the endgames that win games.",
+      "published": "2026-12-24"
+    }
   }
 ]

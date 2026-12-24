@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace LeCercle\Infra\Pages;
 
-/** Ce que les pages publiques lisent : des vues déjà prêtes, jamais d'écriture ni de donnée privée. */
+/** Ce que les pages publiques d'une langue lisent : des vues déjà prêtes, jamais d'écriture ni de donnée privée. */
 interface PublicData
 {
     /** @return list<array<string, mixed>> résumés de tournois (id, name, format, tc, status, playerCount, startedAt) */
@@ -27,10 +27,14 @@ interface PublicData
     /** @return list<array{q: string, a: string}> questions fréquentes de l'aide, réponses en texte brut */
     public function faq(): array;
 
-    /** @return list<array{slug: string, title: string, description: string, published: string, lesson: string|null}> articles du blog, du plus récent au plus ancien */
+    /**
+     * Articles du blog, du plus récent au plus ancien. `alternates` : le nom de l'article dans chaque langue où il existe.
+     *
+     * @return list<array{slug: string, title: string, description: string, published: string, lesson: string|null, alternates?: array<string, string>}>
+     */
     public function articles(): array;
 
-    /** @return array{slug: string, title: string, description: string, published: string, lesson: string|null, body: string}|null */
+    /** @return array{slug: string, title: string, description: string, published: string, lesson: string|null, alternates?: array<string, string>, body: string}|null */
     public function article(string $slug): ?array;
 
     /** @return array<string, mixed>|null une partie en ligne vue par un visiteur anonyme, ou null si elle n'existe pas ou n'est pas publique */

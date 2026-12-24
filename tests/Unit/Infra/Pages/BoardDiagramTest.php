@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LeCercle\Tests\Unit\Infra\Pages;
 
 use LeCercle\Infra\Pages\BoardDiagram;
+use LeCercle\Infra\Pages\Language;
 use PHPUnit\Framework\TestCase;
 
 final class BoardDiagramTest extends TestCase
@@ -24,6 +25,14 @@ final class BoardDiagramTest extends TestCase
             $svg,
         );
         self::assertNotFalse(simplexml_load_string($svg), 'SVG bien formé');
+    }
+
+    public function testTheBoardIsDescribedInEnglish(): void
+    {
+        self::assertStringContainsString(
+            'aria-label="Chessboard. White: king g1; rook b8; pawns f2, g2, h2. Black: king g8; pawns f7, g7, h7. Black to move."',
+            BoardDiagram::svg(self::MATE, lang: Language::English),
+        );
     }
 
     public function testBlackSideTurnsTheBoard(): void

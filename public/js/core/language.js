@@ -33,8 +33,10 @@ if (lang !== SOURCE_LANG) {
   }
   for (const [el, name, value] of attributes) el.setAttribute(name, tx(value));
   sentences.forEach(translateSentence);
-  /* Les pages publiques du serveur sont en français : l'application, elle, est traduite. */
-  document.querySelectorAll('[data-app-href]').forEach(a => { a.href = a.dataset.appHref; });
+  /* Une page publique du serveur : la même dans cette langue (data-en-href), sinon la vue de l'application, traduite. */
+  document.querySelectorAll('[data-app-href], [data-' + lang + '-href]').forEach(a => {
+    a.href = a.dataset[lang + 'Href'] || a.dataset.appHref;
+  });
 }
 document.documentElement.classList.remove('translating');
 

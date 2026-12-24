@@ -68,10 +68,10 @@ defineCatalog('en', {
   'Des cours, des parties de maîtres commentées et des pièges d’ouverture. Les leçons se suivent avec un compte gratuit.':
     'Courses, annotated master games and opening traps. Follow the lessons with a free account.',
   'Voir les leçons': 'See the lessons',
-  'Sur le blog': 'On the blog (in French)',
+  'Sur le blog': 'On the blog',
   'Les règles des échecs expliquées simplement': 'The rules of chess, simply explained',
   'Les meilleures ouvertures d’échecs pour débutants': 'The best chess openings for beginners',
-  'Le mat du berger et comment s’en défendre': 'Scholar’s mate and how to defend against it',
+  'Le mat du berger et comment s’en défendre': 'The scholar’s mate and how to stop it',
   'Problème du jour': 'Puzzle of the day',
   'Et maintenant ?': 'What next?',
   'Jouer une partie': 'Play a game',
@@ -544,7 +544,7 @@ defineCatalog('en', {
   '· <1>Contact</1> ·': '· <1>Contact</1> ·',
   'Pages publiques': 'Public pages',
   '<1>Blog</1> · <2>Leçons</2> · <3>Tournois</3> · <4>Aide</4>':
-    '<1>Blog (in French)</1> · <2>Lessons</2> · <3>Tournaments</3> · <4>Help</4>',
+    '<1>Blog</1> · <2>Lessons</2> · <3>Tournaments</3> · <4>Help</4>',
   'Gérer les cookies': 'Manage cookies',
   'Notification': 'Notification',
   'Fermer la notification': 'Close the notification',

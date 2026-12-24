@@ -4,27 +4,19 @@ declare(strict_types=1);
 
 namespace LeCercle\Infra\Pages;
 
-/** Plan du site (sitemap.xml) : l'accueil, les pages fixes, chaque tournoi et chaque leçon publiée. */
+/** Plan du site (sitemap.xml) : l'accueil, les pages fixes, chaque article, chaque tournoi et chaque leçon publiée, dans chaque langue. */
 final readonly class Sitemap
 {
-    private const FIXED = ['/', '/blog', '/tournoi', '/lecon', '/aide'];
+    private const FIXED = ['', 'blog', 'tournoi', 'lecon', 'aide'];
 
-    public function __construct(private PublicData $data, private SiteUrl $site) {}
+    /** @param PublicData|null $english données des pages anglaises ; null : pages françaises seulement */
+    public function __construct(private PublicData $data, private SiteUrl $site, private ?PublicData $english = null) {}
 
     public function xml(): string
     {
-        $urls = [];
-        foreach (self::FIXED as $path) {
-            $urls[] = [$path, null];
-        }
-        foreach ($this->data->articles() as $a) {
-            $urls[] = ['/blog/' . $a['slug'], (int) strtotime($a['published'])];
-        }
-        foreach ($this->data->tournaments() as $t) {
-            $urls[] = ['/tournoi/' . $t['id'], $t['startedAt'] === null ? null : intdiv((int) $t['startedAt'], 1000)];
-        }
-        foreach ($this->data->lessons() as $lesson) {
-            $urls[] = ['/lecon/' . $lesson['id'], null];
+        $urls = self::urls(Language::French, $this->data);
+        if ($this->english !== null) {
+            $urls = [...$urls, ...self::urls(Language::English, $this->english)];
         }
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
@@ -34,5 +26,29 @@ final readonly class Sitemap
         }
 
         return $xml . "</urlset>\n";
+    }
+
+    /** @return list<array{string, ?int}> adresse, date de dernière modification */
+    private static function urls(Language $lang, PublicData $data): array
+    {
+        $pages = array_map(static fn(string $page): array => [$page, null], self::FIXED);
+        foreach ($data->articles() as $a) {
+            $pages[] = ['blog/' . $a['slug'], (int) strtotime($a['published'] . ' UTC')];
+        }
+        foreach ($data->tournaments() as $t) {
+            $pages[] = ['tournoi/' . $t['id'], $t['startedAt'] === null ? null : intdiv((int) $t['startedAt'], 1000)];
+        }
+        foreach ($data->lessons() as $lesson) {
+            $pages[] = ['lecon/' . $lesson['id'], null];
+        }
+        $urls = [];
+        foreach ($pages as [$page, $modified]) {
+            $path = $lang->path($page);
+            if ($path !== null) {
+                $urls[] = [$path, $modified];
+            }
+        }
+
+        return $urls;
     }
 }

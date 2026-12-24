@@ -6,6 +6,8 @@ namespace LeCercle\Tests\Unit\Infra\Pages;
 
 use LeCercle\Infra\Pages\BlogLibrary;
 use LeCercle\Infra\Pages\BoardDiagram;
+use LeCercle\Infra\Pages\HelpFaq;
+use LeCercle\Infra\Pages\Language;
 use LeCercle\Infra\Pages\PublicSite;
 use LeCercle\Infra\Pages\Sitemap;
 use LeCercle\Infra\Pages\SiteUrl;
@@ -83,6 +85,8 @@ final class BlogTest extends TestCase
             self::assertSame('<p>ok</p>', $library->find('ok')['body'] ?? null);
             self::assertNull($library->find('sans-fichier'));
             self::assertSame([], (new BlogLibrary($dir . '/absent'))->articles());
+            self::assertSame([], (new BlogLibrary($dir, Language::English))->articles(), 'aucun article traduit');
+            self::assertSame(['fr' => 'ok'], $library->articles()[0]['alternates']);
         } finally {
             unlink($dir . '/ok.html');
             unlink($dir . '/catalogue.json');
@@ -137,6 +141,62 @@ final class BlogTest extends TestCase
                     self::assertContains($href, ['/lecon', '/tournoi', '/#/probleme', '/#/jouer/ordinateur', '/#/jouer/ordinateur/debutant', '/#/jouer/en-ligne', '/#/jouer/a-deux'], "$slug : lien $href");
                 }
             }
+        }
+    }
+
+    public function testEveryArticleHasItsEnglishTranslation(): void
+    {
+        $french = new BlogLibrary(self::DIR);
+        $english = new BlogLibrary(self::DIR, Language::English);
+        $slugs = array_column($english->articles(), 'slug');
+        self::assertCount(\count($french->articles()), $slugs);
+
+        foreach ($french->articles() as $meta) {
+            $slug = $meta['alternates']['en'] ?? '';
+            $original = $french->find($meta['slug']);
+            $article = $english->find($slug);
+            self::assertNotNull($original);
+            self::assertNotNull($article, $meta['slug'] . ' : article anglais');
+            self::assertSame($meta['alternates'], $article['alternates'], $slug);
+            self::assertNull($article['lesson'], "$slug : les leçons n'existent qu'en français");
+            self::assertGreaterThanOrEqual(800, str_word_count(strip_tags($article['body'])), $slug);
+            self::assertLessThanOrEqual(160, mb_strlen($article['description']), $slug);
+            self::assertGreaterThan(40, mb_strlen($article['description']), $slug);
+
+            // Mêmes échiquiers dans le même ordre, dessinés ; mêmes balises autorisées.
+            preg_match_all('/<figure[^>]*>/', $original['body'], $expected);
+            preg_match_all('/<figure[^>]*>/', $article['body'], $figures);
+            self::assertSame($expected[0], $figures[0], "$slug : échiquiers");
+            self::assertStringNotContainsString('data-fen', BoardDiagram::inArticle($article['body'], Language::English), $slug);
+            preg_match_all('/<(\w+)/', $article['body'], $tags);
+            self::assertSame([], array_diff(array_unique($tags[1]), ['p', 'h2', 'h3', 'ul', 'ol', 'li', 'strong', 'a', 'figure', 'figcaption']), "$slug : balise inattendue");
+            self::assertSame(0, preg_match('/\son\w+\s*=|javascript:/i', $article['body']), $slug);
+
+            // Notation anglaise, et liens vers des pages anglaises qui existent.
+            self::assertSame(0, preg_match('/\b[CFTD]x?[a-h][1-8]|«|»/u', strip_tags($article['body'])), "$slug : notation française");
+            preg_match_all('/href="([^"]*)"/', $article['body'], $links);
+            foreach ($links[1] as $href) {
+                if (preg_match('#\A/en/blog/([a-z0-9-]+)\z#', $href, $m) === 1) {
+                    self::assertContains($m[1], $slugs, "$slug : lien $href");
+                } else {
+                    self::assertContains($href, ['/en/tournament', '/?lang=en#/probleme', '/?lang=en#/jouer/ordinateur', '/?lang=en#/jouer/ordinateur/debutant', '/?lang=en#/jouer/en-ligne', '/?lang=en#/jouer/a-deux'], "$slug : lien $href");
+                }
+            }
+        }
+    }
+
+    /** L'accueil de l'application propose les mêmes articles dans les deux langues, sous leur titre exact. */
+    public function testTheApplicationLinksEachArticleInBothLanguages(): void
+    {
+        $html = (string) file_get_contents(self::DIR . '/../../public/index.html');
+        $titles = array_column((new BlogLibrary(self::DIR, Language::English))->articles(), 'title', 'slug');
+        $slugs = array_column((new BlogLibrary(self::DIR))->articles(), 'alternates', 'slug');
+        $words = HelpFaq::words((string) file_get_contents(self::DIR . '/../../public/js/i18n/en.js'));
+
+        self::assertSame(3, preg_match_all('#<a href="/blog/([a-z0-9-]+)" data-en-href="/en/blog/([a-z0-9-]+)">([^<]+) <svg#', $html, $links, PREG_SET_ORDER));
+        foreach ($links as [, $fr, $en, $title]) {
+            self::assertSame($slugs[$fr]['en'] ?? null, $en);
+            self::assertSame($titles[$en], $words[$title] ?? null);
         }
     }
 }

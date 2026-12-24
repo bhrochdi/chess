@@ -1,11 +1,12 @@
 'use strict';
 /* -------- Partage : WhatsApp, Facebook, X et copie du lien --------
-   On partage l'adresse d'une page publique du serveur (/partie/<id>, /tournoi/<id>) : c'est elle qui porte le titre
-   et l'image d'aperçu, que le fragment « #/ » de l'application ne peut pas porter. */
+   On partage l'adresse d'une page publique du serveur (/partie/<id>, /tournoi/<id>, et leurs adresses anglaises) :
+   c'est elle qui porte le titre et l'image d'aperçu, que le fragment « #/ » de l'application ne peut pas porter. */
 
 /* Adresse publique d'une partie ou d'un tournoi : « partie » ou « tournoi » et l'identifiant. */
 function sharePageUrl(kind, id) {
-  return location.origin + '/' + kind + '/' + encodeURIComponent(id);
+  const pages = langInfo().pages || {};
+  return location.origin + '/' + (pages[kind] || kind) + '/' + encodeURIComponent(id);
 }
 
 /* Les trois adresses de partage d'un lien accompagné d'un texte. */

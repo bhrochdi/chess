@@ -1,8 +1,9 @@
 # Langues
 
-L'application se lit en français ou en anglais. Le français est la langue d'écriture : `index.html`, les scripts et
+Le site se lit en français ou en anglais. Le français est la langue d'écriture : `index.html`, les scripts et
 les messages du serveur sont en français. Les autres langues sont des traductions appliquées par le navigateur au
-moment d'afficher. Ni l'API, ni la base, ni les règles du jeu ne connaissent la langue du lecteur.
+moment d'afficher. Ni l'API, ni la base, ni les règles du jeu ne connaissent la langue du lecteur. Seules les
+[pages publiques](pages-publiques.md) sont traduites par le serveur : elles ont une adresse par langue.
 
 ## Principe
 
@@ -52,6 +53,14 @@ Le serveur répond en français, quelle que soit la page. `api.js` passe `error`
 exact, puis les modèles à trous (`Étape {0} : {1}`). Un nouveau message d'exception visible par un joueur demande
 donc une ligne dans la seconde partie de chaque catalogue.
 
+## Pages publiques
+
+Le serveur suit la même règle : `Language::tx('Tournois')` (`src/Infra/Pages/Language.php`), avec le texte français pour
+clé et l'anglais dans `src/Infra/Pages/words/en.php`. `txn()` a les mêmes formes que dans le navigateur. La clé est
+écrite en toutes lettres : `LanguageTest` la lit dans le code et signale une traduction absente, sans usage, aux
+`{…}` différents, ou qui contient un caractère interdit. Les questions de l'aide passent par le catalogue de
+l'application. Adresses et liens entre les langues : [Pages publiques](pages-publiques.md#en-anglais).
+
 ## Contrôle
 
 `node tests/front/check-i18n.mjs`, lancé aussi par la CI (cible `jscheck`), échoue si :
@@ -66,9 +75,11 @@ proposition, partie, choix gardé, retour au français.
 ## Ajouter une langue
 
 1. Une ligne dans `LANGS` (`js/core/i18n.js`) : nom, réglage régional, séparateur décimal, lettres des pièces, phrase
-   de la proposition.
+   de la proposition, et `pages` si le serveur a des pages dans cette langue.
 2. `node tests/front/check-i18n.mjs --manquants <code>` écrit en JSON les textes à traduire.
 3. Le fichier `js/i18n/<code>.js`, sur le modèle de `en.js`. Le menu et le contrôle le prennent en compte d'eux-mêmes.
+4. Pour des pages publiques : un cas de `Language`, ses adresses, `words/<code>.php`, les articles et la règle d'adresse des
+   serveurs. Sans cette étape, les liens mènent à l'application traduite (`data-app-href`).
 
 Limites : `txn()` connaît deux formes, singulier et pluriel ; une langue qui en a davantage (russe, polonais, arabe)
 demanderait de l'étendre. Une langue écrite de droite à gauche demanderait aussi une feuille de style adaptée.
@@ -77,9 +88,8 @@ demanderait de l'étendre. Une langue écrite de droite à gauche demanderait au
 
 - l'administration (`view-admin`, `view-admin-lecon`, `js/views/admin*.js`, `js/core/admin-topics.js`), réservée à
   l'équipe du club ;
-- les leçons de l'Académie, écrites en base : la page le dit aux lecteurs d'une autre langue ;
-- les [pages publiques](pages-publiques.md) et le blog, rendus par le serveur, les balises de partage et le manifeste :
-  les liens du pied de page mènent à l'application traduite plutôt qu'à ces pages, sauf le blog ;
+- les leçons de l'Académie, écrites en base, et leurs pages publiques : la page le dit aux lecteurs d'une autre langue ;
+- les balises de partage de `/` et le manifeste ;
 - les e-mails, les noms de salons et ce qu'écrivent les joueurs.
 
 ---
