@@ -9,6 +9,7 @@ use LeCercle\Shared\Access;
 use LeCercle\Shared\AdminJournal;
 use LeCercle\Shared\Clock;
 use LeCercle\Shared\ConflictException;
+use LeCercle\Shared\JournalLine;
 use LeCercle\Shared\NotFoundException;
 use LeCercle\Shared\TransactionRunner;
 use LeCercle\Shared\ValidationException;
@@ -146,7 +147,7 @@ final class LessonEditor
             $now = $this->clock->now();
             $record = new LessonRecord($lesson, LessonStatus::Draft, $this->lessons->nextPosition($lesson->kind), $admin->id, $now, $now);
             $this->lessons->save($record);
-            $this->journal->record($admin->id, "Création de la leçon « {$lesson->title} »");
+            $this->journal->record($admin->id, JournalLine::of('Création de la leçon « {0} »', $lesson->title));
 
             return ['lesson' => $this->form->toArray($record), 'warnings' => $this->check->warnings($lesson)];
         });
@@ -167,7 +168,7 @@ final class LessonEditor
             $position = $lesson->kind === $old->lesson->kind ? $old->position : $this->lessons->nextPosition($lesson->kind);
             $record = new LessonRecord($lesson, $old->status, $position, $old->createdBy, $old->createdAt, $this->clock->now());
             $this->lessons->save($record);
-            $this->journal->record($admin->id, "Leçon « {$lesson->title} » modifiée");
+            $this->journal->record($admin->id, JournalLine::of('Leçon « {0} » modifiée', $lesson->title));
 
             return ['lesson' => $this->form->toArray($record), 'warnings' => $this->check->warnings($lesson)];
         });
@@ -183,8 +184,10 @@ final class LessonEditor
             $old = $this->record($id);
             $record = new LessonRecord($old->lesson, $new, $old->position, $old->createdBy, $old->createdAt, $this->clock->now());
             $this->lessons->save($record);
-            $verb = $new === LessonStatus::Published ? 'publiée' : 'dépubliée';
-            $this->journal->record($admin->id, "Leçon « {$old->lesson->title} » $verb");
+            $title = $old->lesson->title;
+            $this->journal->record($admin->id, $new === LessonStatus::Published
+                ? JournalLine::of('Leçon « {0} » publiée', $title)
+                : JournalLine::of('Leçon « {0} » dépubliée', $title));
 
             return $this->form->toArray($record);
         });
@@ -224,7 +227,7 @@ final class LessonEditor
                 throw new ConflictException('Dépublie la leçon avant de la supprimer.');
             }
             $this->lessons->delete($id);
-            $this->journal->record($admin->id, "Leçon « {$record->lesson->title} » supprimée");
+            $this->journal->record($admin->id, JournalLine::of('Leçon « {0} » supprimée', $record->lesson->title));
         });
     }
 

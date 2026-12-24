@@ -9,6 +9,7 @@ use LeCercle\Shared\AdminJournal;
 use LeCercle\Shared\Clock;
 use LeCercle\Shared\ConflictException;
 use LeCercle\Shared\ForbiddenException;
+use LeCercle\Shared\JournalLine;
 use LeCercle\Shared\NotFoundException;
 use LeCercle\Shared\Role;
 use LeCercle\Shared\TransactionRunner;
@@ -69,28 +70,28 @@ final class UserAdminService
                         throw new ForbiddenException(Access::ADMIN_ONLY);
                     }
                     $this->users->save($target->withSuspended(true));
-                    $action = 'Suspension de ' . $name;
+                    $action = JournalLine::of('Suspension de {0}', $name);
                     break;
                 case 'unban':
                     if (!$actor->isAdmin() && $target->role !== Role::User) {
                         throw new ForbiddenException(Access::ADMIN_ONLY);
                     }
                     $this->users->save($target->withSuspended(false));
-                    $action = 'Réactivation de ' . $name;
+                    $action = JournalLine::of('Réactivation de {0}', $name);
                     break;
                 case 'promote':
                     if ($target->provider === Provider::Guest) {
                         throw new ConflictException('Un compte invité ne peut pas devenir administrateur.');
                     }
                     $this->users->save($target->withRole(Role::Admin));
-                    $action = 'Rôle de ' . $name . ' → admin';
+                    $action = JournalLine::of('Rôle de {0} → {1}', $name, Role::Admin->value);
                     break;
                 case 'demote':
                     if ($target->role === Role::Admin && $this->users->countAdmins() <= 1) {
                         throw new ConflictException('Impossible de rétrograder le dernier administrateur.');
                     }
                     $this->users->save($target->withRole(Role::User));
-                    $action = 'Rôle de ' . $name . ' → user';
+                    $action = JournalLine::of('Rôle de {0} → {1}', $name, Role::User->value);
                     break;
                 case 'setRole':
                     $newRole = Role::tryFrom((string) $role) ?? throw new ValidationException('Rôle inconnu.');
@@ -101,14 +102,14 @@ final class UserAdminService
                         throw new ConflictException('Impossible de rétrograder le dernier administrateur.');
                     }
                     $this->users->save($target->withRole($newRole));
-                    $action = 'Rôle de ' . $name . ' → ' . $newRole->value;
+                    $action = JournalLine::of('Rôle de {0} → {1}', $name, $newRole->value);
                     break;
                 default:
                     if ($self) {
                         throw new ConflictException('Impossible de supprimer son propre compte.');
                     }
                     $this->users->delete($target->id);
-                    $action = 'Suppression du compte ' . $name;
+                    $action = JournalLine::of('Suppression du compte {0}', $name);
             }
 
             $this->journal->record($actor->id, $action);
@@ -141,7 +142,7 @@ final class UserAdminService
 
             $updated = $target->withIdentity($newPseudo, $newEmail)->withProfile($newBio, $newAvatar);
             $this->users->save($updated);
-            $this->journal->record($admin->id, 'Profil de ' . $name . ' modifié par un administrateur');
+            $this->journal->record($admin->id, JournalLine::of('Profil de {0} modifié par un administrateur', $name));
         });
     }
 
@@ -156,7 +157,7 @@ final class UserAdminService
             foreach ($ids as $id) {
                 $this->users->delete($id);
             }
-            $this->journal->record($admin->id, 'Purge de ' . \count($ids) . ' compte(s) invité(s) inactif(s)');
+            $this->journal->record($admin->id, JournalLine::of('Purge de {0} compte(s) invité(s) inactif(s)', \count($ids)));
 
             return \count($ids);
         });
