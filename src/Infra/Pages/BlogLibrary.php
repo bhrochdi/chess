@@ -7,7 +7,7 @@ namespace LeCercle\Infra\Pages;
 /**
  * Les articles du blog : `catalogue.json` (slug, titre, description, date, leçon liée facultative) et un fichier `<slug>.html` par article.
  * La clé `en` d'une entrée donne l'article en anglais, avec son propre slug et son fichier dans `en/` ; sans elle, il n'existe qu'en français.
- * Le HTML est écrit par l'équipe, dans le dépôt, jamais saisi par un visiteur : il est servi tel quel.
+ * La leçon liée est la même dans les deux langues. Le HTML est écrit par l'équipe, dans le dépôt, jamais saisi par un visiteur : il est servi tel quel.
  */
 final class BlogLibrary
 {
@@ -29,9 +29,10 @@ final class BlogLibrary
             if (!\is_array($row)) {
                 continue;
             }
+            $lesson = \is_string($row['lesson'] ?? null) ? $row['lesson'] : null;
             $versions = array_filter([
-                Language::French->value => $this->entry($row, Language::French),
-                Language::English->value => $this->entry($row[Language::English->value] ?? null, Language::English),
+                Language::French->value => $this->entry($row, Language::French, $lesson),
+                Language::English->value => $this->entry($row[Language::English->value] ?? null, Language::English, $lesson),
             ]);
             if (isset($versions[$this->lang->value])) {
                 $list[] = $versions[$this->lang->value] + ['alternates' => array_map(static fn(array $v): string => $v['slug'], $versions)];
@@ -57,7 +58,7 @@ final class BlogLibrary
     }
 
     /** @return array{slug: string, title: string, description: string, published: string, lesson: string|null}|null null si l'entrée est incomplète ou sans fichier */
-    private function entry(mixed $row, Language $lang): ?array
+    private function entry(mixed $row, Language $lang, ?string $lesson): ?array
     {
         if (!\is_array($row)) {
             return null;
@@ -72,9 +73,8 @@ final class BlogLibrary
             || !is_file($this->file($slug, $lang))) {
             return null;
         }
-        $lesson = $row['lesson'] ?? null;
 
-        return ['slug' => $slug, 'title' => $title, 'description' => $description, 'published' => $published, 'lesson' => \is_string($lesson) ? $lesson : null];
+        return ['slug' => $slug, 'title' => $title, 'description' => $description, 'published' => $published, 'lesson' => $lesson];
     }
 
     private function file(string $slug, Language $lang): string
