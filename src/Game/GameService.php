@@ -14,6 +14,7 @@ use LeCercle\Shared\AdminJournal;
 use LeCercle\Shared\Clock;
 use LeCercle\Shared\ConflictException;
 use LeCercle\Shared\ForbiddenException;
+use LeCercle\Shared\JournalLine;
 use LeCercle\Shared\Member;
 use LeCercle\Shared\Members;
 use LeCercle\Shared\Millis;
@@ -290,7 +291,7 @@ final class GameService
             $game->closeByAdmin($parsed, $this->clock->now());
             $this->games->save($game);
             $this->ended->gameFinished($game->id(), $parsed);
-            $this->journal->record($admin->id, 'Clôture administrative de la partie ' . $game->id());
+            $this->journal->record($admin->id, JournalLine::of('Clôture administrative de la partie {0}', $game->id()));
 
             return $game;
         });
@@ -304,7 +305,7 @@ final class GameService
         $this->transactions->run(function () use ($id, $admin): void {
             $game = $this->games->getForUpdate($id);
             $this->games->delete($game->id());
-            $this->journal->record($admin->id, 'Suppression de la partie ' . $game->id());
+            $this->journal->record($admin->id, JournalLine::of('Suppression de la partie {0}', $game->id()));
         });
     }
 
@@ -324,7 +325,7 @@ final class GameService
                 }
                 $this->games->delete($game->id);
             }
-            $this->journal->record($admin->id, 'Purge de ' . \count($finished) . ' partie(s) terminée(s)');
+            $this->journal->record($admin->id, JournalLine::of('Purge de {0} partie(s) terminée(s)', \count($finished)));
 
             return \count($finished);
         });

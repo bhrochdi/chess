@@ -23,7 +23,8 @@ sans argument ou avec `'now'`. Les services (`Game`, `Chat`, `Tournament`,
 | `Shared\ValidationException`, `NotFoundException`, `ForbiddenException`, `ConflictException` | Erreurs métier dont le message, en français, est montré à l'utilisateur. |
 | `Shared\Role`, `Member`, `Members`, `Infra\User\PdoMembers` | Rôle, compte (pseudo, suspendu, invité) et lecture des comptes par identifiant ou pseudo, sans casse. `findMany` résout plusieurs identifiants en une requête. |
 | `Shared\Access` | Acteur de la requête : `viewer()` (null si personne n'est connecté), `member()` (403 si non connecté ou suspendu), `admin()` (403 si non administrateur). |
-| `Shared\AdminJournal`, `Infra\Admin\PdoAdminJournal` | Une ligne dans `admin_log` par action d'administration, avec la phrase française affichée dans le journal. |
+| `Shared\AdminJournal`, `Infra\Admin\PdoAdminJournal` | Une ligne dans `admin_log` par action d'administration, avec sa phrase en français. |
+| `Shared\JournalLine` | Phrase du journal : texte en toutes lettres, `{0}`, `{1}`… pour les valeurs. La page s'en sert de clé pour la traduire ([Langues](langues.md#administration)). |
 | `Shared\Throttle`, `Infra\Db\PdoThrottle` | Limite de débit : `allow(clé, max, fenêtre, instant)` compte un événement, ou répond faux si `max` événements sont déjà comptés dans la fenêtre. Table `throttle_hits`, clés stockées sous leur empreinte SHA-256, lignes de plus de 24 h effacées à chaque écriture. L'événement est inscrit avant d'être compté, hors transaction : des requêtes simultanées ne dépassent pas la limite ensemble. Utilisé pour les créations de comptes, de parties, les messages et le formulaire de contact ; le service qui refuse lève `TooManyRequestsException`. |
 | `Shared\MemberRef` | Personne telle que l'API la renvoie, `{id, pseudo}` ; un compte supprimé devient `(compte supprimé)`. |
 | `Shared\Millis` | Conversion entre `DateTimeImmutable` et millisecondes depuis l'époque Unix. |

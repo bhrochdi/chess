@@ -115,6 +115,22 @@ final class LessonEditorTest extends TestCase
         self::assertSame([], $this->repo->records);
     }
 
+    public function testEachErrorHasItsOwnLine(): void
+    {
+        $input = self::input('Le coup Qh5');
+        $input['summary'] = 'Un mat par Bc4.';
+        try {
+            $this->editor->create($input);
+            self::fail('Refus attendu.');
+        } catch (ValidationException $e) {
+            self::assertSame([
+                'Titre : coup en notation anglaise (« Qh5 ») ; écris-le à la française (R, D, T, F, C).',
+                'Résumé : coup en notation anglaise (« Bc4 ») ; écris-le à la française (R, D, T, F, C).',
+            ], explode("\n", $e->getMessage()));
+        }
+        self::assertSame([], $this->journal->entries);
+    }
+
     public function testUpdateKeepsIdAndStatus(): void
     {
         $id = $this->editor->create(self::input())['lesson']['id'];

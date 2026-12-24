@@ -351,6 +351,21 @@ async function http() {
     && document.querySelector('#lessonEdSteps .lesson-step-caption').textContent === '', null, { timeout: T });
   await account('#menuAdmin', 'admin');
 
+  /* Le journal est en français dans la base : la page le traduit, comme les messages de l'éditeur. */
+  S('administration en anglais');
+  await page.goto(BASE_URL + '?lang=en#/admin/journal');
+  await waitText('#admLog', 'Room “Analyses” created');
+  await waitText('#admLog', 'Tournament “Tournoi fumée” created');
+  await until(page, () => document.title.startsWith('Log and maintenance'), null, { timeout: T });
+  await page.click('#admBack');
+  await waitText('#admTopics', 'Academy lessons');
+  await page.click('#admTopics a[href="#/admin/lecons"]');
+  await page.click('#admLessonNew');
+  await waitText('#lessonEdHeading', 'New lesson');
+  await waitText('#lessonEdMsgs', 'title missing.');
+  await page.goto(BASE_URL + '?lang=fr#/admin');
+  await waitText('#admTopics', 'Leçons de l\'Académie');
+
   S('tournois');
   await nav('tournois', 'tournois');
   await waitText('#tournList', 'Tournoi fumée');

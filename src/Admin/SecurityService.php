@@ -8,6 +8,7 @@ use LeCercle\Shared\Access;
 use LeCercle\Shared\AdminJournal;
 use LeCercle\Shared\Clock;
 use LeCercle\Shared\ConflictException;
+use LeCercle\Shared\JournalLine;
 use LeCercle\Shared\Members;
 use LeCercle\Shared\Millis;
 use LeCercle\Shared\NotFoundException;
@@ -76,7 +77,10 @@ final readonly class SecurityService
                 } else {
                     $this->store->unblock($key, $now);
                 }
-                $this->journal->record($admin->id, ($block ? 'Blocage 1 h' : 'Déblocage') . ' de la source ' . substr($source, 0, 10));
+                $short = substr($source, 0, 10);
+                $this->journal->record($admin->id, $block
+                    ? JournalLine::of('Blocage 1 h de la source {0}', $short)
+                    : JournalLine::of('Déblocage de la source {0}', $short));
 
                 return;
             }
@@ -93,7 +97,7 @@ final readonly class SecurityService
                 throw new ConflictException('Choisis un autre compte inscrit.');
             }
             $this->store->revoke($target->id);
-            $this->journal->record($admin->id, 'Fermeture des sessions de ' . $target->pseudo);
+            $this->journal->record($admin->id, JournalLine::of('Fermeture des sessions de {0}', $target->pseudo));
         });
     }
 

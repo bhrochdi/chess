@@ -21,7 +21,7 @@ const isLang = code => Object.prototype.hasOwnProperty.call(LANGS, code);
 
 let lang = SOURCE_LANG;
 let langWords = {};       // texte français → traduction : page et scripts
-let langServer = {};      // idem pour les messages d'erreur du serveur
+let langServer = {};      // idem pour les textes du serveur : erreurs, journal d'administration
 let serverPatterns = null;
 
 /* Appelée par js/i18n/<code>.js. */
@@ -55,12 +55,15 @@ function txn(n, one, many, ...args) {
   return tx(form, ...args).replaceAll('{n}', n);
 }
 
-/* Message d'erreur reçu du serveur, toujours en français : traduit tel quel, ou d'après un modèle à trous
-   (« Étape {0} : {1} »), dont chaque morceau peut lui-même être un message connu. */
+/* Texte reçu du serveur, toujours en français (message d'erreur, phrase du journal d'administration) : traduit tel
+   quel, ou d'après un modèle à trous (« Étape {0} : {1} »), dont chaque morceau peut lui-même être un texte connu.
+   Plusieurs modèles possibles : celui qui a le plus de texte à lui l'emporte. Plusieurs lignes : une à une. */
 function txServer(message) {
   if (hasWord(langServer, message)) return langServer[message];
+  if (message.includes('\n')) return message.split('\n').map(txServer).join('\n');
   if (!serverPatterns) {
-    serverPatterns = Object.keys(langServer).filter(key => key.includes('{0}')).map(key => ({
+    const own = key => key.replace(/\{\d+\}/g, '').length;
+    serverPatterns = Object.keys(langServer).filter(key => key.includes('{0}')).sort((a, b) => own(b) - own(a)).map(key => ({
       match: new RegExp('^' + key.split(/\{\d+\}/).map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('([\\s\\S]+?)') + '$'),
       text: langServer[key]
     }));

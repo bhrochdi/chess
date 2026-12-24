@@ -49,6 +49,15 @@ test('messages du serveur : exacts, à trous, emboîtés, ou laissés en frança
   });
 });
 
+test('plusieurs modèles possibles : le plus précis l’emporte ; plusieurs lignes : une à une', () => {
+  setLang('en');
+  defineCatalog('en', {}, { '{0} : {1}': '{0}: {1}', 'Étape {0}': 'Step {0}', 'Étape {0}, indice : {1}': 'Hint of step {0}: {1}', 'Coup illégal.': 'Illegal move.' });
+  try {
+    assertEqual(txServer('Étape 2, indice : Coup illégal.'), 'Hint of step 2: Illegal move.');
+    assertEqual(txServer('Étape 2 : Coup illégal.\nInconnu.'), 'Step 2: Illegal move.\nInconnu.');
+  } finally { setLang('fr'); }
+});
+
 test('un catalogue d’une autre langue est ignoré ; une langue inconnue ramène au français', () => {
   setLang('en');
   defineCatalog('fr', { a: 'b' }, {});

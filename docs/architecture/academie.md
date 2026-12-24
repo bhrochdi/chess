@@ -93,7 +93,7 @@ les échiquiers grisés, sans coup à jouer.
 |-----------------------------|-------|
 | Coup illégal ou inconnu | refus : « Étape N : coup « Xx » illégal ou inconnu. » |
 | Texte, titre ou résumé vide ; question sans coup accepté ou sans indice ; FEN invalide | refus |
-| Coup en notation anglaise dans un texte, un titre, un résumé ou un indice | refus, en nommant le coup |
+| Coup en notation anglaise dans un texte, un titre, un résumé ou un indice | refus, en nommant le coup ; une ligne par texte fautif |
 | Question dont la réponse mate, sans tous les mats en un coup dans `accept` | avertissement nommant le mat oublié |
 
 Tout enregistrement est contrôlé, brouillon compris : un brouillon reste

@@ -10,6 +10,7 @@ use LeCercle\Shared\AdminJournal;
 use LeCercle\Shared\Clock;
 use LeCercle\Shared\ConflictException;
 use LeCercle\Shared\ForbiddenException;
+use LeCercle\Shared\JournalLine;
 use LeCercle\Shared\Member;
 use LeCercle\Shared\MemberRef;
 use LeCercle\Shared\Members;
@@ -94,7 +95,7 @@ final class TournamentService
                 throw new ConflictException('Ce nom de tournoi est déjà pris.');
             }
             $this->tournaments->add($t);
-            $this->journal->record($admin->id, 'Création du tournoi « ' . $t->name() . ' »');
+            $this->journal->record($admin->id, JournalLine::of('Création du tournoi « {0} »', $t->name()));
 
             return $this->view($t, $admin);
         });
@@ -106,7 +107,9 @@ final class TournamentService
         return $this->administer($id, static function (Tournament $t) use ($open): string {
             $t->setRegistrationOpen($open);
 
-            return 'Tournoi « ' . $t->name() . ' » : inscriptions ' . ($open ? 'ouvertes' : 'fermées');
+            return $open
+                ? JournalLine::of('Tournoi « {0} » : inscriptions ouvertes', $t->name())
+                : JournalLine::of('Tournoi « {0} » : inscriptions fermées', $t->name());
         });
     }
 
@@ -121,7 +124,7 @@ final class TournamentService
             $t->start($pseudos, $this->clock->now());
             $this->createGames($t);
 
-            return 'Lancement du tournoi « ' . $t->name() . ' » (' . \count($t->players()) . ' joueurs)';
+            return JournalLine::of('Lancement du tournoi « {0} » ({1} joueurs)', $t->name(), \count($t->players()));
         });
     }
 
@@ -133,7 +136,11 @@ final class TournamentService
             $p = $t->setResult($round, $board, $parsed);
             $name = static fn(?string $playerId): string => $playerId === null ? '' : MemberRef::resolve($playerId, $members)->pseudo;
 
-            return 'Tournoi « ' . $t->name() . ' » : R' . $round . ' ' . $name($p->whiteId) . '–' . $name($p->blackId) . ' = ' . ($parsed->value ?? 'effacé');
+            $game = [$t->name(), $round, $name($p->whiteId), $name($p->blackId)];
+
+            return $parsed === null
+                ? JournalLine::of('Tournoi « {0} » : R{1} {2}–{3} = effacé', ...$game)
+                : JournalLine::of('Tournoi « {0} » : R{1} {2}–{3} = {4}', ...[...$game, $parsed->value]);
         });
     }
 
@@ -144,7 +151,7 @@ final class TournamentService
             $t->nextRound($force, $pseudos);
             $this->createGames($t);
 
-            return 'Tournoi « ' . $t->name() . ' » : passage à la ronde ' . $t->currentRound();
+            return JournalLine::of('Tournoi « {0} » : passage à la ronde {1}', $t->name(), $t->currentRound());
         });
     }
 
@@ -154,7 +161,7 @@ final class TournamentService
         return $this->administer($id, function (Tournament $t): string {
             $t->close($this->clock->now());
 
-            return 'Clôture du tournoi « ' . $t->name() . ' »';
+            return JournalLine::of('Clôture du tournoi « {0} »', $t->name());
         });
     }
 
@@ -175,7 +182,7 @@ final class TournamentService
         $this->transactions->run(function () use ($admin, $id): void {
             $t = $this->tournaments->getForUpdate($id);
             $this->tournaments->delete($t->id());
-            $this->journal->record($admin->id, 'Suppression du tournoi « ' . $t->name() . ' »');
+            $this->journal->record($admin->id, JournalLine::of('Suppression du tournoi « {0} »', $t->name()));
         });
     }
 

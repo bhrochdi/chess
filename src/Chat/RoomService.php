@@ -8,6 +8,7 @@ use LeCercle\Shared\Access;
 use LeCercle\Shared\AdminJournal;
 use LeCercle\Shared\Clock;
 use LeCercle\Shared\ConflictException;
+use LeCercle\Shared\JournalLine;
 use LeCercle\Shared\MemberRef;
 use LeCercle\Shared\Members;
 use LeCercle\Shared\NotFoundException;
@@ -120,7 +121,7 @@ final class RoomService
                 $this->clock->now(),
             );
             $this->rooms->add($room);
-            $this->journal->record($admin->id, "Création du salon « {$room->name} »");
+            $this->journal->record($admin->id, JournalLine::of('Création du salon « {0} »', $room->name));
 
             return $this->views->room($room);
         });
@@ -140,7 +141,7 @@ final class RoomService
             $this->assertNameFree($name, $room->id);
             $renamed = $room->renamed($name);
             $this->rooms->save($renamed);
-            $this->journal->record($admin->id, "Salon « {$room->name} » renommé « {$name} »");
+            $this->journal->record($admin->id, JournalLine::of('Salon « {0} » renommé « {1} »', $room->name, $name));
 
             return $this->views->room($renamed);
         });
@@ -169,7 +170,7 @@ final class RoomService
                         $this->rooms->save($candidate->withPosition($position));
                     }
                 }
-                $this->journal->record($admin->id, "Salon « {$room->name} » déplacé");
+                $this->journal->record($admin->id, JournalLine::of('Salon « {0} » déplacé', $room->name));
             }
 
             return $this->views->rooms($this->rooms->all());
@@ -191,7 +192,9 @@ final class RoomService
             }
             $updated = $room->withArchived($archived);
             $this->rooms->save($updated);
-            $this->journal->record($admin->id, ($archived ? 'Archivage' : 'Désarchivage') . " du salon « {$room->name} »");
+            $this->journal->record($admin->id, $archived
+                ? JournalLine::of('Archivage du salon « {0} »', $room->name)
+                : JournalLine::of('Désarchivage du salon « {0} »', $room->name));
 
             return $this->views->room($updated);
         });
@@ -206,7 +209,7 @@ final class RoomService
                 throw new ConflictException('Le salon « Général » ne peut pas être supprimé.');
             }
             $this->rooms->delete($room->id);
-            $this->journal->record($admin->id, "Suppression du salon « {$room->name} »");
+            $this->journal->record($admin->id, JournalLine::of('Suppression du salon « {0} »', $room->name));
         });
     }
 
@@ -219,7 +222,7 @@ final class RoomService
             $author = $this->members->find($message->authorId);
             $who = $author === null ? MemberRef::DELETED_PSEUDO : "({$author->pseudo})";
             $this->messages->delete($room->id, $message->id);
-            $this->journal->record($admin->id, "Suppression d’un message du salon « {$room->name} » {$who}");
+            $this->journal->record($admin->id, JournalLine::of('Suppression d’un message du salon « {0} » {1}', $room->name, $who));
         });
     }
 
@@ -229,7 +232,7 @@ final class RoomService
         $this->transactions->run(function () use ($admin, $roomId): void {
             $room = $this->room($roomId);
             $this->messages->clear($room->id);
-            $this->journal->record($admin->id, "Salon « {$room->name} » vidé");
+            $this->journal->record($admin->id, JournalLine::of('Salon « {0} » vidé', $room->name));
         });
     }
 

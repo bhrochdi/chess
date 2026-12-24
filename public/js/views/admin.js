@@ -63,8 +63,8 @@ async function refreshAdmin() {
       lastAction: journal.entries.length ? journal.entries[0].at : null });
     renderAdminTiles();
     $('admStats').innerHTML =
-      statCard(c.accounts, 'Comptes') + statCard(c.online, 'En ligne') + statCard(c.open, 'Défis ouverts') +
-      statCard(c.playing, 'En cours') + statCard(c.finished, 'Terminées') + statCard(c.roomMessages, 'Msgs salons');
+      statCard(c.accounts, tx('Comptes')) + statCard(c.online, tx('En ligne')) + statCard(c.open, tx('Défis ouverts')) +
+      statCard(c.playing, tx('En cours')) + statCard(c.finished, tx('Terminées')) + statCard(c.roomMessages, tx('Msgs salons'));
     renderAdminUsers(users.users);
     renderAdminGames(games.games);
     renderAdminRooms(rooms.rooms);
@@ -87,28 +87,28 @@ function renderAdminUsers(users) {
     const tr = document.createElement('tr');
     tr.innerHTML = '<td><strong>' + esc(u.pseudo) + '</strong>' +
       (u.role === 'admin' ? ' <span class="role-badge">ADMIN</span>' : '') +
-      (u.role === 'moderator' ? ' <span class="role-badge">MODÉRATEUR</span>' : '') +
-      (u.banned ? ' <span class="ban-badge">SUSPENDU</span>' : '') + '</td>' +
+      (u.role === 'moderator' ? ' <span class="role-badge">' + tx('MODÉRATEUR') + '</span>' : '') +
+      (u.banned ? ' <span class="ban-badge">' + tx('SUSPENDU') + '</span>' : '') + '</td>' +
       '<td class="small">' + esc(u.email || '—') + '</td>' +
       '<td class="small">' + esc(u.provider) + '</td>' +
       '<td class="small">' + u.stats.w + '/' + u.stats.l + '/' + u.stats.d + '</td>' +
       '<td class="small">' + u.rating + '</td>' +
-      '<td class="small">' + new Date(u.createdAt).toLocaleDateString('fr-FR') + '</td>';
+      '<td class="small">' + new Date(u.createdAt).toLocaleDateString(langInfo().locale) + '</td>';
     const td = document.createElement('td');
     td.className = 'actions';
     if (u.provider !== 'guest' && u.id !== currentUser.id) {
-      td.appendChild(adminBtn('Déconnecter', () => revokeSessions(u)));
+      td.appendChild(adminBtn(tx('Déconnecter'), () => revokeSessions(u)));
     }
-    td.appendChild(adminBtn(u.banned ? 'Réactiver' : 'Suspendre', () => adminApply(u.id, u.banned ? 'unban' : 'ban'), u.banned ? '' : 'danger'));
-    if (u.role === 'admin') td.appendChild(adminBtn('Rétrograder', () => adminApply(u.id, 'demote')));
+    td.appendChild(adminBtn(u.banned ? tx('Réactiver') : tx('Suspendre'), () => adminApply(u.id, u.banned ? 'unban' : 'ban'), u.banned ? '' : 'danger'));
+    if (u.role === 'admin') td.appendChild(adminBtn(tx('Rétrograder'), () => adminApply(u.id, 'demote')));
     else if (u.provider !== 'guest') {
-      td.appendChild(adminBtn('Promouvoir', () => adminApply(u.id, 'promote')));
+      td.appendChild(adminBtn(tx('Promouvoir'), () => adminApply(u.id, 'promote')));
       td.appendChild(u.role === 'moderator'
-        ? adminBtn('Retirer modérateur', () => adminApply(u.id, 'setRole', 'user'))
-        : adminBtn('Nommer modérateur', () => adminApply(u.id, 'setRole', 'moderator')));
+        ? adminBtn(tx('Retirer modérateur'), () => adminApply(u.id, 'setRole', 'user'))
+        : adminBtn(tx('Nommer modérateur'), () => adminApply(u.id, 'setRole', 'moderator')));
     }
-    if (u.provider !== 'guest') td.appendChild(adminBtn('Modifier', () => adminEditProfilePrompt(u)));
-    td.appendChild(adminBtn('Supprimer', () => adminDeleteUser(u), 'danger'));
+    if (u.provider !== 'guest') td.appendChild(adminBtn(tx('Modifier'), () => adminEditProfilePrompt(u)));
+    td.appendChild(adminBtn(tx('Supprimer'), () => adminDeleteUser(u), 'danger'));
     tr.appendChild(td);
     tb.appendChild(tr);
   }
@@ -128,13 +128,13 @@ async function adminApply(targetId, op, role) {
    une chaîne vide efface le champ (bio, avatar), le pseudo et l'e-mail restent inchangés si le champ est
    laissé tel quel. */
 async function adminEditProfilePrompt(u) {
-  const pseudo = window.prompt('Pseudo de ' + u.pseudo + ' :', u.pseudo);
+  const pseudo = window.prompt(tx('Pseudo de {0} :', u.pseudo), u.pseudo);
   if (pseudo === null) return;
-  const email = u.provider === 'local' ? window.prompt('E-mail :', u.email || '') : u.email;
+  const email = u.provider === 'local' ? window.prompt(tx('E-mail :'), u.email || '') : u.email;
   if (email === null) return;
-  const bio = window.prompt('Présentation (160 caractères maximum, vide pour l’effacer) :', u.bio || '');
+  const bio = window.prompt(tx('Présentation (160 caractères maximum, vide pour l’effacer) :'), u.bio || '');
   if (bio === null) return;
-  const avatarUrl = window.prompt('Adresse de l’avatar (http:// ou https://, vide pour l’effacer) :', u.avatarUrl || '');
+  const avatarUrl = window.prompt(tx('Adresse de l’avatar (http:// ou https://, vide pour l’effacer) :'), u.avatarUrl || '');
   if (avatarUrl === null) return;
   try {
     await api('auth', 'adminEditProfile', { targetId: u.id, pseudo, email, bio, avatarUrl });
@@ -146,7 +146,7 @@ async function adminEditProfilePrompt(u) {
 }
 
 async function adminDeleteUser(u) {
-  const ok = await askConfirm('Supprimer ' + u.pseudo + ' ?', 'Le compte sera supprimé définitivement.');
+  const ok = await askConfirm(tx('Supprimer {0} ?', u.pseudo), tx('Le compte sera supprimé définitivement.'));
   if (ok) adminApply(u.id, 'delete');
 }
 
@@ -154,19 +154,19 @@ async function adminDeleteUser(u) {
 function renderAdminGames(games) {
   const box = $('admGames');
   box.innerHTML = '';
-  const modes = { local: 'locale', ai: 'ordinateur', online: 'en ligne' };
+  const modes = { local: tx('locale'), ai: tx('ordinateur'), online: tx('en ligne') };
   for (const g of games) {
     const item = document.createElement('div');
     item.className = 'item';
-    const lbl = { open: 'ouverte', playing: 'en cours', finished: 'terminée' }[g.status] || g.status;
-    const who = s => s ? esc(s.pseudo) : (g.mode === 'ai' ? 'ordinateur' : '?');
+    const lbl = { open: tx('ouverte'), playing: tx('en cours'), finished: tx('terminée') }[g.status] || g.status;
+    const who = s => s ? esc(s.pseudo) : (g.mode === 'ai' ? modes.ai : '?');
     item.innerHTML = '<span class="small"><strong>' + who(g.white) + '</strong> vs <strong>' + who(g.black) +
       '</strong> — ' + modes[g.mode] + ', ' + lbl + (g.result ? ' · ' + g.result : '') + '</span>';
     const acts = document.createElement('span');
     acts.style.display = 'flex'; acts.style.gap = '5px';
-    if (g.mode === 'online') acts.appendChild(adminBtn('Voir', () => enterOnlineGame(g.id)));
-    if (g.status !== 'finished') acts.appendChild(adminBtn('Clore', () => adminCloseGame(g)));
-    acts.appendChild(adminBtn('Suppr.', () => adminDeleteGame(g), 'danger'));
+    if (g.mode === 'online') acts.appendChild(adminBtn(tx('Voir'), () => enterOnlineGame(g.id)));
+    if (g.status !== 'finished') acts.appendChild(adminBtn(tx('Clore'), () => adminCloseGame(g)));
+    acts.appendChild(adminBtn(tx('Suppr.'), () => adminDeleteGame(g), 'danger'));
     item.appendChild(acts);
     box.appendChild(item);
   }
@@ -178,38 +178,41 @@ async function gameAdmin(action, payload) {
 }
 
 async function adminCloseGame(g) {
-  const ok = await askConfirm('Clore la partie ?', 'Elle sera marquée terminée (décision administrative, nulle par défaut).');
+  const ok = await askConfirm(tx('Clore la partie ?'), tx('Elle sera marquée terminée (décision administrative, nulle par défaut).'));
   if (ok) gameAdmin('adminClose', { id: g.id });
 }
 
 async function adminDeleteGame(g) {
-  const ok = await askConfirm('Supprimer la partie ?', 'Ses coups et ses commentaires seront effacés ; elle ne comptera plus dans les statistiques.');
+  const ok = await askConfirm(tx('Supprimer la partie ?'), tx('Ses coups et ses commentaires seront effacés ; elle ne comptera plus dans les statistiques.'));
   if (ok) gameAdmin('adminDelete', { id: g.id });
 }
 
-/* -------- Journal -------- */
+/* -------- Journal : phrases enregistrées en français, traduites à l'affichage -------- */
 function renderAdminLog(entries) {
   const box = $('admLog');
   box.innerHTML = '';
   for (const e of entries) {
     const d = document.createElement('div');
     d.className = 'item';
-    d.innerHTML = '<span class="small"><strong>' + esc(e.actor.pseudo) + '</strong> · ' +
-      new Date(e.at).toLocaleString('fr-FR') + ' — ' + esc(e.action) + '</span>';
+    d.innerHTML = '<span class="small"><strong>' + esc(txServer(e.actor.pseudo)) + '</strong> · ' +
+      new Date(e.at).toLocaleString(langInfo().locale) + ' — ' + esc(txServer(e.action)) + '</span>';
     box.appendChild(d);
   }
 }
 
 /* -------- Maintenance -------- */
 $('admPurge').addEventListener('click', async () => {
-  const ok = await askConfirm('Purger les parties terminées ?', 'Leurs coups et leurs commentaires seront supprimés ; les statistiques des joueurs sont conservées.');
+  const ok = await askConfirm(tx('Purger les parties terminées ?'), tx('Leurs coups et leurs commentaires seront supprimés ; les statistiques des joueurs sont conservées.'));
   if (ok) gameAdmin('purge', {});
 });
 
 $('admPurgeGuests').addEventListener('click', async () => {
-  const ok = await askConfirm('Purger les invités inactifs ?', 'Les comptes invités sans activité depuis 30 jours seront supprimés ; leurs parties restent.');
+  const ok = await askConfirm(tx('Purger les invités inactifs ?'), tx('Les comptes invités sans activité depuis 30 jours seront supprimés ; leurs parties restent.'));
   if (!ok) return;
-  try { alert((await api('auth', 'purgeGuests')).deleted + ' compte(s) invité(s) supprimé(s).'); } catch (e) { alert(e.message); }
+  try {
+    const { deleted } = await api('auth', 'purgeGuests');
+    alert(txn(deleted, '{n} compte invité supprimé.', '{n} comptes invités supprimés.'));
+  } catch (e) { alert(e.message); }
   refreshAdmin();
 });
 

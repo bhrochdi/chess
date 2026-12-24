@@ -51,8 +51,29 @@ sanText('Nf3')                                     // Cf3 en français, Nf3 en a
 ## Messages du serveur
 
 Le serveur répond en français, quelle que soit la page. `api.js` passe `error` à `txServer()`, qui cherche le message
-exact, puis les modèles à trous (`Étape {0} : {1}`). Un nouveau message d'exception visible par un joueur demande
-donc une ligne dans la seconde partie de chaque catalogue.
+exact, puis les modèles à trous (`Étape {0} : {1}`). Un nouveau message d'exception visible sur une page demande donc
+une ligne dans la seconde partie de chaque catalogue.
+
+- Les morceaux s'emboîtent : ce qui remplit un trou est traduit à son tour (« Étape 3 : coup « Nf9 » illégal ou inconnu. »).
+- Plusieurs modèles possibles : celui qui a le plus de texte à lui l'emporte, quel que soit leur ordre dans le catalogue.
+- Un message de plusieurs lignes est traduit ligne par ligne.
+
+## Administration
+
+La page d'administration suit les mêmes règles, avec le même catalogue : elle se lit dans la langue du site.
+
+Le journal reste en français dans la base : la page traduit chaque phrase à l'affichage avec `txServer()`, lignes déjà
+enregistrées comprises. Un service écrit donc sa phrase en toutes lettres, avec des trous pour les valeurs :
+
+```php
+$this->journal->record($admin->id, JournalLine::of('Salon « {0} » renommé « {1} »', $room->name, $name));
+```
+
+Changer une phrase laisse les lignes déjà enregistrées sous l'ancienne forme : garder alors les deux dans le catalogue.
+Une phrase inconnue du catalogue s'affiche en français.
+
+Les noms de salons et de tournois, et les leçons ouvertes dans l'éditeur, s'affichent tels qu'ils sont écrits : l'éditeur
+modifie le texte français des leçons.
 
 ## Pages publiques
 
@@ -98,12 +119,15 @@ plus, ou si un coup, une case, un nombre ou une pièce diffère du français. Il
 
 `node tests/front/check-i18n.mjs`, lancé aussi par la CI (cible `jscheck`), échoue si :
 
-- un texte d'`index.html`, d'un appel `tx()` ou `txn()`, ou d'un message du serveur n'a pas de traduction ;
-- une traduction ne sert plus ;
+- un texte d'`index.html`, d'un appel `tx()` ou `txn()`, d'un message du serveur ou du journal n'a pas de traduction ;
+- une traduction de la page ne sert plus ;
+- une phrase du journal est assemblée à la main au lieu de passer par `JournalLine::of()` ;
 - les `{…}` ou les repères `<1>` diffèrent de ceux de la clé, ou un caractère interdit s'y trouve.
 
-`tests/front/unit/i18n.test.js` couvre les fonctions, et le scénario « anglais » de `tests/front/smoke.mjs` le parcours :
-proposition, partie, choix gardé, retour au français, puis une leçon, de sa page anglaise à l'Académie.
+`tests/front/unit/i18n.test.js` couvre les fonctions ; `admin-words.test.js`, avec le vrai catalogue, les phrases du journal
+et les messages emboîtés de l'éditeur de leçons. Dans `tests/front/smoke.mjs`, le scénario « anglais » parcourt la
+proposition, une partie, le choix gardé, le retour au français, puis une leçon, de sa page anglaise à l'Académie ;
+l'administration en anglais est une étape du scénario principal, qui a le compte administrateur.
 
 ## Ajouter une langue
 
@@ -122,8 +146,6 @@ demanderait de l'étendre. Une langue écrite de droite à gauche demanderait au
 
 ## Ce qui reste en français
 
-- l'administration (`view-admin`, `view-admin-lecon`, `js/views/admin*.js`, `js/core/admin-topics.js`), réservée à
-  l'équipe du club ;
 - une leçon écrite ou modifiée par l'administration, jusqu'à sa traduction ;
 - les balises de partage de `/` et le manifeste ;
 - l'e-mail du formulaire de contact, les noms de salons et ce qu'écrivent les joueurs.

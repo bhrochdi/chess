@@ -17,8 +17,8 @@ async function renderAdminTournois() {
       '<td class="small">' + statutLabelTourn(t.status) + '</td>' +
       '<td class="small">' + t.playerCount + '</td>';
     const td = document.createElement('td'); td.className = 'actions';
-    td.appendChild(adminBtn(admTournSel === t.id ? '✓ Géré' : 'Gérer', () => { admTournSel = t.id; renderAdminTournois(); }));
-    td.appendChild(adminBtn('Supprimer', () => supprimerTournoi(t), 'danger'));
+    td.appendChild(adminBtn(admTournSel === t.id ? tx('✓ Géré') : tx('Gérer'), () => { admTournSel = t.id; renderAdminTournois(); }));
+    td.appendChild(adminBtn(tx('Supprimer'), () => supprimerTournoi(t), 'danger'));
     tr.appendChild(td); tb.appendChild(tr);
   }
   await renderAdminTournDetail();
@@ -44,12 +44,12 @@ async function renderAdminTournDetail() {
   box.appendChild(tournamentHeader(T));
   const bar = document.createElement('div'); bar.className = 'toolbar'; bar.style.margin = '8px 0';
   if (T.status === 'inscriptions') {
-    bar.appendChild(adminBtn(T.registrationOpen ? 'Fermer les inscriptions' : 'Ouvrir les inscriptions',
+    bar.appendChild(adminBtn(T.registrationOpen ? tx('Fermer les inscriptions') : tx('Ouvrir les inscriptions'),
       () => tournamentAdmin('setRegistration', { id: T.id, open: !T.registrationOpen })));
-    bar.appendChild(adminBtn('Lancer le tournoi', () => tournamentAdmin('start', { id: T.id }), 'primary'));
+    bar.appendChild(adminBtn(tx('Lancer le tournoi'), () => tournamentAdmin('start', { id: T.id }), 'primary'));
   } else if (T.status === 'en-cours') {
-    if (T.canAdvance) bar.appendChild(adminBtn('Ronde suivante', () => rondeSuivante(T)));
-    bar.appendChild(adminBtn('Clore le tournoi', () => cloreTournoi(T), 'danger'));
+    if (T.canAdvance) bar.appendChild(adminBtn(tx('Ronde suivante'), () => rondeSuivante(T)));
+    bar.appendChild(adminBtn(tx('Clore le tournoi'), () => cloreTournoi(T), 'danger'));
   }
   box.appendChild(bar);
   renderTournamentBody(box, T, (round, p, row) => {
@@ -91,16 +91,16 @@ async function rondeSuivante(T) {
   const incomplete = !!current && current.pairings.some(p => p.white && p.black && !p.result);
   let force = false;
   if (incomplete && T.format === 'round-robin') {
-    force = await askConfirm('Ronde incomplète', 'Des résultats manquent à la ronde ' + T.currentRound + '. Passer quand même à la suivante ?');
+    force = await askConfirm(tx('Ronde incomplète'), tx('Des résultats manquent à la ronde {0}. Passer quand même à la suivante ?', T.currentRound));
     if (!force) return;
   }
   tournamentAdmin('nextRound', { id: T.id, force });
 }
 async function cloreTournoi(T) {
-  if (await askConfirm('Clore le tournoi ?', 'Le classement final sera figé.')) tournamentAdmin('close', { id: T.id });
+  if (await askConfirm(tx('Clore le tournoi ?'), tx('Le classement final sera figé.'))) tournamentAdmin('close', { id: T.id });
 }
 async function supprimerTournoi(t) {
-  const ok = await askConfirm('Supprimer le tournoi ?', 'Le tournoi « ' + t.name + ' » sera supprimé.');
+  const ok = await askConfirm(tx('Supprimer le tournoi ?'), tx('Le tournoi « {0} » sera supprimé.', t.name));
   if (!ok) return;
   if (admTournSel === t.id) admTournSel = null;
   tournamentAdmin('delete', { id: t.id });
