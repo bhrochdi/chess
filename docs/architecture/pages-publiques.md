@@ -47,7 +47,7 @@ données structurées.
 | `/partie/<id>` | `/en/game/<id>` |
 | `/aide` | `/en/help` |
 | `/og/<genre>/<id>.jpg` | `/og/en/<genre>/<id>.jpg` |
-| `/lecon`, `/lecon/<id>` | aucune : les leçons sont écrites en français, en base |
+| `/lecon`, `/lecon/<id>` | `/en/lesson`, `/en/lesson/<slug anglais>` |
 
 - **Une adresse par langue.** Un moteur de recherche n'indexe une traduction que si elle a la sienne : ni le choix
   gardé par le navigateur ni `?lang=en` ne comptent pour lui. Une adresse qui mélange les langues (`/en/tournoi`)
@@ -55,8 +55,11 @@ données structurées.
 - **Même code pour les deux langues.** `Language` donne l'adresse d'une page et ses textes ; `PublicSite` reçoit la
   langue à la construction. Le texte français sert de clé, comme dans l'application ([Langues](langues.md)).
 - **Pages jumelles.** Chacune annonce l'autre par `hreflang` et porte un lien vers elle, dans le menu « Plus » et en pied
-  de page. `x-default` est la page anglaise : c'est elle que reçoit le lecteur d'une troisième langue. Une leçon,
-  seulement française, n'annonce rien et son lien mène à `/en`.
+  de page. `x-default` est la page anglaise : c'est elle que reçoit le lecteur d'une troisième langue. Une leçon
+  pas encore traduite n'annonce rien et son lien mène à `/en`.
+- **Leçons** : `slug` et textes viennent de `src/Infra/Academy/words/en.php` ([Langues](langues.md#leçons-de-lacadémie)). Une
+  leçon sans traduction n'a pas de page anglaise ; si l'administration en modifie un texte, la page reste, avec ce texte en
+  français. **Continue the lesson** ouvre l'application par l'identifiant, le même dans les deux langues.
 - **Vers l'application**, une page anglaise passe par `/?lang=en#/…`, qui garde ce choix. Le lien « Français » de `/en`
   est `/?lang=fr` pour la même raison.
 - **Depuis l'application** en anglais, le partage donne l'adresse anglaise (`sharePageUrl`, d'après `LANGS`), et le pied de
@@ -159,11 +162,11 @@ chaque échiquier : une position mal écrite fait échouer les tests. Le serveur
 « : », « ; », « ? », « ! » et dans les guillemets.
 
 Après l'article, **Jouer au niveau Débutant** (`/#/jouer/ordinateur/debutant`) lance la partie sans autre clic. Le champ
-`lesson` du catalogue nomme la leçon qui reprend le sujet : elle est proposée à côté de l'article, et omise si elle
-n'est plus publiée.
+`lesson` du catalogue nomme la leçon qui reprend le sujet : elle est proposée à côté de l'article, dans sa langue, et omise
+si elle n'est plus publiée.
 
 **En anglais**, l'article a sa traduction dans `content/blog/en/<slug anglais>.html` et une clé `en` dans son entrée du
-catalogue (slug, titre, description, date) : mêmes échiquiers, notation anglaise, liens vers des pages anglaises. Sans
+catalogue (slug, titre, description, date) : mêmes échiquiers, mêmes leçons citées, notation anglaise, liens vers des pages anglaises. Sans
 cette clé, un article n'existe qu'en français ; `BlogTest` demande la traduction de chacun.
 
 Pour ajouter un article : écrire `content/blog/<slug>.html` et sa traduction, les ajouter au catalogue, lancer les tests.

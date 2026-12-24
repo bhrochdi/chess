@@ -55,6 +55,10 @@ rejoue les 31 leçons de la migration 602 : coups légaux, notation française
 dans les textes, tous les mats en un coup acceptés quand la réponse mate. Les
 textes et les faits historiques ne sont pas vérifiés.
 
+**En anglais.** `LessonLibrary::in('en')` donne les mêmes leçons, textes traduits (`src/Infra/Academy/TranslatedLessons.php`,
+`words/en.php`) ; `AcademyService::in()` en fait autant du service entier. Un texte modifié ou une leçon créée dans
+l'éditeur reste en français jusqu'à sa traduction, dans le dépôt : voir [Langues](langues.md#leçons-de-lacadémie).
+
 ### Éditeur des leçons
 
 La page **Administration** a une carte « Leçons de l'Académie » : les leçons
@@ -120,8 +124,8 @@ compte (« 1 / 10 terminée », ou « 10 leçons » sans compte inscrit). Une li
 porte le titre et, s'il y a lieu, « Terminée » ou « Étape 3 sur 5 ». Un genre
 sans leçon affiche « Aucune leçon pour l'instant. ».
 
-Pour un visiteur ou un invité, chaque ligne mène à la page publique de la leçon (`/lecon/<id>`), qui donne sa première
-étape ([Pages publiques](pages-publiques.md)). La leçon mise en avant propose **Lire la première étape** ; arrivé par
+Pour un visiteur ou un invité, chaque ligne mène à la page publique de la leçon (`/lecon/<id>`, ou `/en/lesson/<slug>` en
+anglais), qui donne sa première étape ([Pages publiques](pages-publiques.md)). La leçon mise en avant propose **Lire la première étape** ; arrivé par
 `#/lecon/<id>`, elle propose d'abord **Commencer avec un compte gratuit**.
 
 Sur grand écran, les trois listes sont côte à côte. Sur téléphone, trois liens
@@ -174,10 +178,12 @@ autres.
 Toutes les actions sont des `POST` JSON `{ "action": "…", … }`, réservées aux
 comptes inscrits, sauf `catalogue`, ouvert à tous ; les erreurs suivent le
 [tableau des contrats communs](infrastructure.md#contrats-communs-des-api).
+Celles qui renvoient des textes de leçon acceptent `lang`, la langue de la page (`fr`, `en`) ; sans lui, ou pour un code
+inconnu, les textes sont en français. Les messages d'erreur le sont toujours.
 
 | Action | Paramètres | Réponse |
 |--------|------------|---------|
-| `catalogue` | | `{ lessons }` : `{ id, kind, title, summary, steps, status, stepReached, fen, orientation }`, `status` = `nouveau`, `en-cours` ou `termine` (toujours `nouveau` pour un visiteur ou un invité) ; `fen` : la position de la première question (avant la réponse), ou de la dernière étape d'une leçon sans question, montrée quand la leçon est mise en avant |
+| `catalogue` | | `{ lessons }` : `{ id, slug, kind, title, summary, steps, status, stepReached, fen, orientation }`, `status` = `nouveau`, `en-cours` ou `termine` (toujours `nouveau` pour un visiteur ou un invité) ; `slug` : le nom de la page de la leçon dans la langue demandée, `null` en français (c'est `id`) et sans traduction ; `fen` : la position de la première question (avant la réponse), ou de la dernière étape d'une leçon sans question, montrée quand la leçon est mise en avant |
 | `summary` | | `{ summary }` : `{ finished, total }` |
 | `open` | `lessonId` | `{ step }` à l'étape la plus avancée |
 | `step` | `lessonId`, `index` | `{ step }` d'une étape débloquée |
@@ -207,8 +213,8 @@ Une étape est `{ lessonId, title, index, count, kind, text, fen, orientation,
 lastMove, inCheck, legalMoves, moves, solved, wrongAnswers, solutionAvailable,
 canAdvance, finished }`. `kind` vaut `explication` ou `question` ; `legalMoves`
 n'est rempli que pour une question ouverte ; `moves` donne en notation SAN anglaise
-les coups joués dans l'étape ; la vue les affiche en notation française
-(`sanFr`). Les champs `fen`, `lastMove`, `inCheck` et
+les coups joués dans l'étape ; la vue les affiche dans la notation de la langue
+(`sanText`). Les champs `fen`, `lastMove`, `inCheck` et
 `legalMoves` sont ceux d'une partie : la vue réutilise l'échiquier des parties
 (`ServerBoard`).
 

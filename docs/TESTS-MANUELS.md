@@ -715,15 +715,16 @@ des parties.
 4. **Sign in** avec un mauvais mot de passe.
    - Attendu : « Wrong username or password. »
 5. Parcourir **Help**, **Learn** et **Club**, sur ordinateur puis sur téléphone (390 × 844).
-   - Attendu : aucun texte français hors des leçons, du nom des salons et de ce
+   - Attendu : aucun texte français hors du nom des salons et de ce
      qu'écrivent les joueurs ; aucun texte coupé ni débordement.
 6. Fermer et rouvrir le navigateur, puis revenir au **Français**.
    - Attendu : l'anglais était gardé ; le site revient au français et le reste.
 7. Ouvrir `/tournoi`, puis **English** en bas de page ; de là, le logo, puis **Play now**.
    - Attendu : `/en/tournament`, puis l'accueil `/en`, puis une partie dans l'application en
      anglais. Dates du type « 9 December 2026 », aucun texte français.
-8. Sur une leçon (`/lecon/mat-du-couloir`), choisir **English**.
-   - Attendu : l'accueil anglais `/en` : les leçons n'existent qu'en français.
+8. Sur une leçon (`/lecon/mat-du-couloir`), choisir **English**, puis **Continue the lesson** et se connecter.
+   - Attendu : `/en/lesson/back-rank-mate`, puis la leçon dans l'application : textes, indice et
+     solution en anglais, coup écrit « Rb8# ». De retour au **Français**, la leçon est à la même étape.
 9. Sur un site qui envoie des e-mails, en anglais : créer un compte, puis **Sign in** → **Forgotten your
    password?**. Ouvrir chaque lien reçu dans un autre navigateur.
    - Attendu : deux messages en anglais ; le site s'ouvre en anglais, l'adresse est confirmée, puis le
