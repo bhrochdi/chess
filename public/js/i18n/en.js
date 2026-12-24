@@ -35,8 +35,8 @@ defineCatalog('en', {
   'Messages': 'Messages',
   'Tournois': 'Tournaments',
   'Commencer': 'Get started',
-  'Club d’échecs en ligne, gratuit': 'Online chess club, free',
-  'Joue aux échecs, tout de suite.': 'Play chess, right now.',
+  'Club d’échecs en ligne, gratuit': 'A free online chess club',
+  'Joue aux échecs, tout de suite.': 'Play chess right now.',
   'Une partie contre l’ordinateur en un clic, sans compte. Puis un problème chaque jour, des amis à défier et des leçons pour progresser.':
     'A game against the computer in one click, no account needed. Then a daily puzzle, friends to challenge and lessons to improve.',
   'Jouer maintenant': 'Play now',
@@ -59,14 +59,14 @@ defineCatalog('en', {
   'Contre l’ordinateur': 'Against the computer',
   'Trois niveaux, quatre cadences. À la fin, l’analyse de ta partie, avec un compte gratuit.':
     'Three levels, four time controls. Afterwards, an analysis of your game, with a free account.',
-  'Avec un ami, à distance': 'With a friend, remotely',
+  'Avec un ami, à distance': 'With a friend, online',
   'Crée un défi, envoie le lien par WhatsApp : ton ami joue même sans compte.':
     'Create a challenge and send the link on WhatsApp: your friend can play even without an account.',
   'À deux, sur cet écran': 'Two players, on this screen',
   'Chacun son tour, sur le même appareil.': 'Take turns on the same device.',
   'Progresse à ton rythme.': 'Improve at your own pace.',
   'Des cours, des parties de maîtres commentées et des pièges d’ouverture. Les leçons se suivent avec un compte gratuit.':
-    'Courses, annotated master games and opening traps. Follow the lessons with a free account.',
+    'The basics, annotated master games and opening traps. Take the lessons with a free account.',
   'Voir les leçons': 'See the lessons',
   'Sur le blog': 'On the blog',
   'Les règles des échecs expliquées simplement': 'The rules of chess, simply explained',
@@ -90,7 +90,7 @@ defineCatalog('en', {
   'https://…': 'https://…',
   'Enregistrer': 'Save',
   'Ton pseudo, ta présentation, ton classement et tes parties en ligne sont <1>visibles par tous</1>. Tes messages privés ne sont lus que par vous deux, mais ne sont pas chiffrés.':
-    'Your username, bio, rating and online games are <1>visible to everyone</1>. Your private messages are read only by the two of you, but they are not encrypted.',
+    'Your username, bio, rating and online games are <1>visible to everyone</1>. Only you and the person you’re writing to can read your private messages, but they are not encrypted.',
   'Classement Elo': 'Elo rating',
   'Défier un ami': 'Challenge a friend',
   'Bilan en ligne': 'Online record',
@@ -153,17 +153,17 @@ defineCatalog('en', {
   '15 min + 10 s': '15 min + 10 s',
   'Plus de réglages': 'More settings',
   'Échecs960 : les pièces de la première rangée sont tirées au sort, de quoi sortir des ouvertures apprises.':
-    'Chess960: the back-rank pieces are drawn at random, a way out of memorised openings.',
+    'Chess960: the back-rank pieces are drawn at random, a good way to escape memorised openings.',
   'Retourner l’échiquier': 'Flip the board',
   'Exporter le PGN': 'Export the PGN',
   'Lancer une nouvelle partie': 'Start a new game',
   'Continuer celle-ci': 'Continue this one',
-  'Feuille de partie': 'Score sheet',
+  'Feuille de partie': 'Scoresheet',
   'Partie': 'Game',
   'Chargement de la partie…': 'Loading the game…',
   'Partie introuvable': 'Game not found',
   'Elle a pu être supprimée, ou le défi retiré par son auteur. Vérifie l\'adresse, ou retrouve les <1>parties en cours</1>.':
-    'It may have been deleted, or the challenge withdrawn by its author. Check the address, or go back to the <1>live games</1>.',
+    'It may have been deleted, or the player who created the challenge may have withdrawn it. Check the address, or go back to the <1>live games</1>.',
   'Échiquier en ligne': 'Online board',
   'Retirer la proposition': 'Withdraw the offer',
   'Envoie le lien à ton ami.': 'Send the link to your friend.',
@@ -171,9 +171,9 @@ defineCatalog('en', {
   'WhatsApp': 'WhatsApp',
   'Copier le lien': 'Copy the link',
   'Garde cette page ouverte.': 'Keep this page open.',
-  'Me prévenir quand il joue': 'Tell me when they play',
+  'Me prévenir quand il joue': 'Tell me when they move',
   'Une alerte s’affiche quand ton ami rejoint la partie ou joue, tant que cette page reste ouverte.':
-    'An alert appears when your friend joins the game or plays, as long as this page stays open.',
+    'An alert appears when your friend joins the game or makes a move, as long as this page stays open.',
   'Relever le défi': 'Accept the challenge',
   'J’ai déjà un compte': 'I already have an account',
   '⚐ Abandonner': '⚐ Resign',
@@ -184,22 +184,22 @@ defineCatalog('en', {
   'Analyse': 'Analysis',
   'Analyse en cours': 'Analysis in progress',
   'Vois où une partie se gagne.': 'See where a game is won.',
-  'Aperçu sur un exemple': 'Preview on an example',
+  'Aperçu sur un exemple': 'Preview with a sample game',
   '<1>12. Fxb7</1> <2>?</2> meilleur coup : <3>12. O-O</3>':
     '<1>12. Bxb7</1> <2>?</2> best move: <3>12. O-O</3>',
   'L’ordinateur note chaque coup, montre le meilleur à la place de chaque erreur et trace la courbe de l’avantage.':
-    'The computer rates every move, shows the best one in place of each mistake and draws the advantage graph.',
+    'The computer rates every move, shows what it would have played instead of each mistake and plots the advantage graph.',
   'L’analyse demande un compte gratuit.': 'Analysis requires a free account.',
   'Créer mon compte gratuit': 'Create my free account',
   'Rejouer sans compte': 'Play again without an account',
   '<1>?!</1> imprécision': '<1>?!</1> inaccuracy',
   '<1>?</1> erreur': '<1>?</1> mistake',
   '<1>??</1> gaffe': '<1>??</1> blunder',
-  'en haut : avantage aux Blancs': 'top: advantage to White',
+  'en haut : avantage aux Blancs': 'top: White is ahead',
   '◀ Coup annoté précédent': '◀ Previous annotated move',
   'Suivant ▶': 'Next ▶',
   'Avis rapide de l’ordinateur, à courte réflexion : une indication, pas un verdict.':
-    'A quick opinion from the computer, with little thinking time: a hint, not a verdict.',
+    'A quick opinion from the computer, with little thinking time: a guide, not a verdict.',
   'Position de départ': 'Starting position',
   'Coup précédent': 'Previous move',
   'Coup précédent (←)': 'Previous move (←)',
@@ -235,7 +235,7 @@ defineCatalog('en', {
   'Écrire dans le salon': 'Write in the room',
   '500 caractères au plus.': '500 characters maximum.',
   'Lus par vous deux seulement, mais pas chiffrés : n’y écris rien de secret.':
-    'Read only by the two of you, but not encrypted: don’t write anything secret here.',
+    'Only the two of you can read them, but they aren’t encrypted: don’t write anything secret here.',
   'Connecte-toi pour lire tes messages.': 'Sign in to read your messages.',
   'Un compte gratuit suffit pour écrire aux autres joueurs du club.':
     'A free account is all you need to write to the club’s other players.',
@@ -255,10 +255,10 @@ defineCatalog('en', {
     'The list updates by itself. To play now, create a challenge and send the link to a friend: they can play even without an account.',
   'Jouer contre l’ordinateur': 'Play against the computer',
   'En ligne, entre inscrits à l’e-mail confirmé : toutes rondes, système suisse ou élimination directe.':
-    'Online, between registered players with a confirmed email: round-robin, Swiss system or knockout.',
+    'Online, for registered players with a confirmed email address: round-robin, Swiss system or knockout.',
   'Aucun tournoi annoncé pour l’instant.': 'No tournaments announced yet.',
   'Chacun s’annonce ici dès sa création. Pour t’inscrire le jour venu : un compte gratuit, puis l’e-mail confirmé.':
-    'Each one is announced here as soon as it is created. To enter when the day comes: a free account, then a confirmed email.',
+    'Each one is announced here as soon as it’s created. To enter when the day comes, you’ll need a free account and a confirmed email address.',
   'Jouer en ligne en attendant': 'Play online in the meantime',
   '← Tous les tournois': '← All tournaments',
   'Sommaire de l\'aide': 'Help contents',
@@ -274,34 +274,34 @@ defineCatalog('en', {
   '<1>Invité</1> : « Jouer maintenant », sur l\'accueil. Un clic lance une partie contre l\'ordinateur ; tu peux aussi relever un défi et discuter dans les salons, sous un nom du type <2>Invite_3fa9c2d1</2>. Pour choisir ce nom : bouton <3>Connexion</3>, en haut à droite, écris-le dans le premier champ, puis « Continuer sans compte ».':
     '<1>Guest</1>: “Play now”, on the home page. One click starts a game against the computer; you can also accept a challenge and chat in the rooms, under a name like <2>Invite_3fa9c2d1</2>. To choose that name: press <3>Sign in</3>, at the top right, type it in the first field, then “Continue without an account”.',
   '<1>Compte inscrit</1> : un pseudo (2 à 16 caractères : lettres, chiffres, - et _), une adresse e-mail et un mot de passe de 6 caractères au moins. Il ouvre les tournois et les messages privés, et garde le bilan de tes parties en ligne. Si une action demandait un compte (relever un défi, garder ta série, ouvrir une leçon…), elle reprend dès que tu es dans ton compte. Tu te connectes ensuite avec ton pseudo ou ton e-mail.':
-    '<1>Registered account</1>: a username (2 to 16 characters: letters, digits, - and _), an email address and a password of at least 6 characters. It opens tournaments and private messages, and keeps the record of your online games. If something you were doing needed an account (accepting a challenge, keeping your streak, opening a lesson…), it resumes as soon as you’re signed in. You then sign in with your username or your email.',
+    '<1>Registered account</1>: a username (2 to 16 characters: letters, digits, - and _), an email address and a password of at least 6 characters. It unlocks tournaments and private messages, and keeps a record of your online games. If something you were doing needed an account (accepting a challenge, keeping your streak, opening a lesson…), it resumes as soon as you’re signed in. After that, sign in with your username or your email.',
   'Un invité qui se déconnecte ne peut plus retrouver son compte. Pour garder tes parties d\'une visite à l\'autre, crée un compte inscrit.':
     'A guest who signs out can’t get their account back. To keep your games from one visit to the next, create a registered account.',
   'Se repérer': 'Finding your way around',
   '<1>Jouer</1> : l\'accueil du site. Tes parties à reprendre, puis trois façons de jouer : contre l\'ordinateur, à deux sur cet écran, ou en ligne.':
-    '<1>Play</1>: the home page. Your games to resume, then three ways to play: against the computer, two players on this screen, or online.',
+    '<1>Play</1>: the home page. Your unfinished games, then three ways to play: against the computer, two players on this screen, or online.',
   '<1>Problème du jour</1> : une position à résoudre, la même pour tous, nouvelle chaque nuit. Avec un compte inscrit, chaque jour résolu allonge ta série.':
     '<1>Puzzle of the day</1>: a position to solve, the same for everyone, new every night. With a registered account, each day you solve it extends your streak.',
   '<1>Apprendre</1> : l\'Académie, des leçons pas à pas (cours, parties de maîtres commentées, pièges d\'ouverture). La première étape de chaque leçon est ouverte à tous ; la suite demande un compte inscrit, qui garde ta progression.':
-    '<1>Learn</1>: the Academy, step-by-step lessons (courses, annotated master games, opening traps). The first step of every lesson is open to all; the rest needs a registered account, which keeps your progress.',
+    '<1>Learn</1>: the Academy, step-by-step lessons (the basics, annotated master games, opening traps). The first step of every lesson is open to all; the rest needs a registered account, which saves your progress.',
   '<1>Club</1> : les joueurs en ligne, les parties en cours et tes parties terminées, le classement, les salons de discussion, tes messages privés et les tournois.':
     '<1>Club</1>: players online, live games and your finished games, the ranking, the chat rooms, your private messages and the tournaments.',
   '<1>Plus</1> (les trois points, en haut à droite) : l\'aide et les réglages (alerte, sons, thème nuit, langue).':
     '<1>More</1> (the three dots, at the top right): help and settings (alert, sounds, dark theme, language).',
   '<1>Ton compte</1>, en haut à droite : un clic sur ton avatar ouvre <2>Mon profil</2> (ton Elo, ton bilan et tes dernières parties), la <3>Déconnexion</3> et, pour l\'administration du club, l\'<4>Administration</4>. Juste avant, le nombre de joueurs en ligne mène à leur liste.':
-    '<1>Your account</1>, at the top right: clicking your avatar opens <2>My profile</2> (your Elo, your record and your latest games), <3>Sign out</3> and, for the club’s administrators, <4>Administration</4>. Just before it, the number of players online leads to their list.',
+    '<1>Your account</1>, at the top right: click your avatar for <2>My profile</2> (your Elo, your record and your latest games), <3>Sign out</3> and, for the club’s administrators, <4>Administration</4>. Just before it, the number of players online takes you to the full list.',
   'Chaque page a son adresse : les boutons Retour et Suivant du navigateur passent de l\'une à l\'autre, et une page rechargée reste la même. Inutile d\'ailleurs de recharger : l\'affichage se met à jour tout seul, toutes les quelques secondes.':
     'Every page has its own address: the browser’s Back and Forward buttons move between them, and a reloaded page stays the same. There’s no need to reload anyway: the display updates by itself every few seconds.',
   'Déplacer une pièce': 'Moving a piece',
   'Clique sur une de tes pièces : un point marque chaque case où elle peut aller, un anneau chaque pièce qu\'elle peut prendre. Clique ensuite sur la case d\'arrivée. Pour une promotion, choisis la nouvelle pièce dans la fenêtre qui s\'ouvre. Au clavier, <1>Tab</1> parcourt les cases, <2>Entrée</2> ou <3>Espace</3> choisit.':
     'Click one of your pieces: a dot marks each square it can go to, a ring each piece it can capture. Then click the destination square. To promote, choose the new piece in the window that opens. On the keyboard, <1>Tab</1> moves through the squares, <2>Enter</2> or <3>Space</3> selects.',
-  'Contre l\'ordinateur ou à deux': 'Against the computer or two players',
+  'Contre l\'ordinateur ou à deux': 'Against the computer or with two players',
   'Dans <1>Jouer</1>, choisis <2>Contre l\'ordinateur</2> ou <3>À deux, sur cet écran</3> : la partie est prête, joue. La ligne sous le statut dit ce qui est réglé ; le bouton <4>Réglages</4> change le niveau de l\'ordinateur (<5>Débutant</5>, <6>Club</6> ou <7>Maître</7>), ta couleur (<8>Blancs</8>, <9>Noirs</9> ou <10>Au hasard</10> ; avec les Noirs, l\'ordinateur joue le premier coup) et la cadence. Ces choix valent pour la partie suivante : celle en cours continue, jusqu\'à ce que tu cliques sur <11>Lancer une nouvelle partie</11>.':
     'In <1>Play</1>, choose <2>Against the computer</2> or <3>Two players, on this screen</3>: the game is ready, just play. The line under the status shows the current settings; the <4>Settings</4> button changes the computer’s level (<5>Beginner</5>, <6>Club</6> or <7>Master</7>), your colour (<8>White</8>, <9>Black</9> or <10>Random</10>; if you take Black, the computer moves first) and the time control. These choices apply to the next game: the current one continues until you click <11>Start a new game</11>.',
   '<1>Annuler mon coup</1> reprend le dernier coup ; contre l\'ordinateur, sa réponse est retirée avec.':
     '<1>Take back my move</1> undoes the last move; against the computer, its reply is undone too.',
   '<1>Abandonner</1> (contre l\'ordinateur seulement, après confirmation) termine la partie perdue, sans passer par le mat ; elle ne compte pas au classement.':
-    '<1>Resign</1> (against the computer only, after confirmation) ends the game as a loss without waiting for mate; it doesn’t count for the ranking.',
+    '<1>Resign</1> (against the computer only, after confirmation) ends the game as a loss without waiting for mate; it doesn’t affect your rating.',
   'Dans <1>Réglages</1>, <2>Plus de réglages</2> : la variante Échecs960, <3>Retourner l\'échiquier</3> et <4>Exporter le PGN</4>, lisible par tout logiciel d\'échecs.':
     'In <1>Settings</1>, <2>More settings</2>: the Chess960 variant, <3>Flip the board</3> and <4>Export the PGN</4>, readable by any chess software.',
   '<1>Échecs960</1> : les pièces de la première rangée sont tirées au sort, les mêmes pour les deux camps. Les règles ne changent pas ; pour roquer, joue ton roi sur ta tour.':
@@ -310,9 +310,9 @@ defineCatalog('en', {
     'The server keeps the game: after a reload, or from another device signed in to the same account, you find it where you left it. Each of the two pages resumes its own latest game.',
   'Comprendre ses erreurs': 'Understanding your mistakes',
   'Une partie finie contre l\'ordinateur ou en ligne propose <1>Analyser la partie</1> : l\'ordinateur note chaque coup, montre le meilleur à la place de chaque erreur et trace la courbe de l\'avantage. Il faut un compte inscrit, et une partie de 40 coups au plus.':
-    'A finished game against the computer or online offers <1>Analyse the game</1>: the computer rates every move, shows the best one in place of each mistake and draws the advantage graph. You need a registered account, and a game of 40 moves at most.',
+    'A finished game against the computer or online offers <1>Analyse the game</1>: the computer rates every move, shows what it would have played instead of each mistake and plots the advantage graph. You need a registered account, and a game of 40 moves at most.',
   'Dans <1>Jouer</1>, choisis <2>Avec un ami, à distance</2>, puis une cadence et ta couleur (Blancs, Noirs ou au hasard), et <3>Créer le défi</3>.':
-    'In <1>Play</1>, choose <2>With a friend, remotely</2>, then a time control and your colour (White, Black or random), and <3>Create the challenge</3>.',
+    'In <1>Play</1>, choose <2>With a friend, online</2>, then a time control and your colour (White, Black or random), and <3>Create the challenge</3>.',
   'Envoie le lien à ton ami, par WhatsApp ou en le copiant : il joue même sans compte, et la pendule ne part que lorsqu\'il rejoint la partie. Ton défi apparaît aussi chez les autres joueurs, dans « Défis ouverts ». Tant que personne ne l\'a rejoint, tu peux le retirer avec <1>Annuler le défi</1>.':
     'Send the link to your friend, on WhatsApp or by copying it: they can play even without an account, and the clock only starts when they join the game. Your challenge also appears to other players, under “Open challenges”. Until someone joins, you can withdraw it with <1>Cancel the challenge</1>.',
   'Pour relever le défi d\'un autre joueur, clique sur <1>Rejoindre</1> : la partie commence aussitôt, pendule comprise.':
@@ -322,14 +322,14 @@ defineCatalog('en', {
   'À la fin, <1>Proposer une revanche</1> garde la cadence et inverse les couleurs. Elle commence dès que ton adversaire accepte, pendule comprise.':
     'At the end, <1>Offer a rematch</1> keeps the time control and swaps the colours. It starts as soon as your opponent accepts, clock included.',
   'Pour ne pas surveiller la page, allume <1>Alerte « à ton tour »</1> dans le menu <2>Plus</2> : une notification s\'affiche quand ton adversaire a joué ou rejoint ta partie, tant que la page de la partie reste ouverte, même derrière une autre.':
-    'To avoid watching the page, turn on <1>“Your turn” alert</1> in the <2>More</2> menu: a notification appears when your opponent has moved or joined your game, as long as the game’s page stays open, even behind another one.',
+    'So you don’t have to watch the page, turn on <1>“Your turn” alert</1> in the <2>More</2> menu: a notification appears when your opponent has moved or joined your game, as long as the game’s page stays open, even behind another one.',
   'Regarder et revoir': 'Watching and replaying',
   '<1>Club → Parties en cours</1> : chacune s\'ouvre en spectateur. Une partie terminée se revoit coup par coup : boutons ⏮ ◀ ▶ ⏭, flèches <2>←</2> <3>→</3> du clavier, ou clic sur un coup de la feuille de partie. Tes parties terminées sont listées sous les parties en cours, avec <4>↺ Revoir</4>.':
-    '<1>Club → Live games</1>: each one opens as a spectator. A finished game can be replayed move by move: buttons ⏮ ◀ ▶ ⏭, the <2>←</2> <3>→</3> keys, or a click on a move in the score sheet. Your finished games are listed below the live ones, with <4>↺ Replay</4>.',
+    '<1>Club → Live games</1>: each one opens in spectator mode. A finished game can be replayed move by move: buttons ⏮ ◀ ▶ ⏭, the <2>←</2> <3>→</3> keys, or a click on a move in the scoresheet. Your finished games are listed below the live ones, with <4>↺ Replay</4>.',
   'Chaque compte inscrit a un <1>classement Elo</1>, visible sur <2>Ton compte → Mon profil</2> et dans <3>Club → Classement</3>, qui liste les 50 meilleurs comptes du club ; touche un nom pour ouvrir son profil et le défier. Il démarre à <4>1200</4> et évolue à la fin de chaque partie <5>en ligne</5> entre deux comptes inscrits : le gagnant en gagne, le perdant en perd, d\'autant plus que l\'écart entre les deux classements était grand ; une nulle entre classements égaux ne change rien.':
-    'Every registered account has an <1>Elo rating</1>, shown in <2>Your account → My profile</2> and in <3>Club → Ranking</3>, which lists the club’s 50 best accounts; tap a name to open that profile and send a challenge. It starts at <4>1200</4> and changes after every <5>online</5> game between two registered accounts: the winner gains points, the loser loses some. Beating a much higher-rated player earns more; a draw between equal ratings changes nothing.',
+    'Every registered account has an <1>Elo rating</1>, shown in <2>Your account → My profile</2> and in <3>Club → Ranking</3>, which lists the club’s top 50 players; tap a name to open that profile and send a challenge. It starts at <4>1200</4> and changes after every <5>online</5> game between two registered accounts: the winner gains points, the loser loses some. Beating a much higher-rated player earns more; a draw between equal ratings changes nothing.',
   'Les parties jouées en invité, en local ou contre l\'ordinateur ne comptent pour aucun classement.':
-    'Games played as a guest, locally or against the computer never count for the rating.',
+    'Games played as a guest, locally or against the computer never count towards your rating.',
   'Le Cercle applique les règles officielles du jeu, roque, prise en passant et promotion compris. Le serveur vérifie chaque coup : l\'échiquier ne propose jamais un coup illégal, et la fin de partie est constatée automatiquement.':
     'Le Cercle applies the official rules of the game, including castling, en passant and promotion. The server checks every move: the board never offers an illegal one, and the end of the game is detected automatically.',
   'Fins de partie': 'How games end',
@@ -346,13 +346,13 @@ defineCatalog('en', {
     '50 moves by each side without a capture or a pawn move: draw.',
   'Matériel insuffisant': 'Insufficient material',
   'Il ne reste plus de quoi mater (roi contre roi, roi et fou contre roi…) : nulle.':
-    'There isn’t enough left to give mate (king against king, king and bishop against king…): draw.',
+    'There aren’t enough pieces left to give mate (king against king, king and bishop against king…): draw.',
   'Temps écoulé': 'Time’s up',
   'La pendule d\'un joueur arrive à zéro : il perd au temps.':
     'A player’s clock reaches zero: they lose on time.',
   'Abandon, nulle par accord': 'Resignation, draw by agreement',
   'Décidés par les joueurs d\'une partie en ligne.': 'Decided by the players of an online game.',
-  'Lire la feuille de partie': 'Reading the score sheet',
+  'Lire la feuille de partie': 'Reading the scoresheet',
   'Les coups sont écrits en notation algébrique française : <1>R</1> roi, <2>D</2> dame, <3>T</3> tour, <4>F</4> fou, <5>C</5> cavalier ; le pion n\'a pas de lettre. « x » marque une prise, « + » un échec, « # » le mat, « O-O » et « O-O-O » le petit et le grand roque. Ainsi <6>Cxe5+</6> : le cavalier prend en e5 et donne échec. Le fichier PGN, lui, suit la notation internationale (K, Q, R, B, N).':
     'Moves are written in English algebraic notation: <1>K</1> king, <2>Q</2> queen, <3>R</3> rook, <4>B</4> bishop, <5>N</5> knight; the pawn has no letter. “x” marks a capture, “+” a check, “#” mate, “O-O” and “O-O-O” kingside and queenside castling. So <6>Nxe5+</6> means: the knight captures on e5 and gives check. The PGN file uses the same letters.',
   'Une cadence s\'écrit « minutes + secondes ». En <1>3+2</1>, chaque joueur dispose de 3 minutes, et gagne 2 secondes après chacun de ses coups : c\'est l\'incrément.':
@@ -368,7 +368,7 @@ defineCatalog('en', {
   '10 s': '10 s',
   'illimité': 'unlimited',
   'La pendule est tenue par le serveur, pas par ton navigateur : fermer la page ne l\'arrête pas. En ligne, elle démarre dès que l\'adversaire rejoint le défi ; en tournoi, au premier coup des Blancs ; en partie locale, au premier coup. Sous 10 secondes, un signal sonore te prévient.':
-    'The server keeps the clock, not your browser: closing the page doesn’t stop it. Online, it starts as soon as the opponent joins the challenge; in a tournament, on White’s first move; in a local game, on the first move. Below 10 seconds, a sound warns you.',
+    'The clock runs on the server, not in your browser: closing the page doesn’t stop it. Online, it starts as soon as your opponent accepts the challenge; in a tournament, on White’s first move; in a local game, on the first move. Below 10 seconds, a sound warns you.',
   '<1>Club → Salons</1> : les discussions publiques, par thème (« Général » et ceux qu\'ouvre l\'administration du club). Choisis le salon dans la liste, en haut.':
     '<1>Club → Rooms</1>: public discussions, by topic (“Général” and the ones the club’s administrators open). Choose the room from the list at the top.',
   '<1>Club → Messages</1> : les conversations privées. Saisis un pseudo, puis <2>＋</2> ; ou, dans <3>Club → Joueurs en ligne</3>, clique sur <4>Message</4> en face d\'un joueur.':
@@ -378,29 +378,29 @@ defineCatalog('en', {
   'Une pastille sur l\'onglet <1>Club</1> compte les messages arrivés au salon pendant que tu étais ailleurs, et tes messages privés non lus.':
     'A badge on the <1>Club</1> tab counts the messages posted in the room while you were elsewhere, and your unread private messages.',
   'Un message fait 500 caractères au plus (240 pour un commentaire). Pour éviter les rafales, un compte envoie au plus 8 messages en 20 secondes, tous fils confondus ; au-delà, patiente quelques secondes : ton texte reste dans le champ.':
-    'A message is 500 characters at most (240 for a comment). To prevent flooding, an account can send at most 8 messages in 20 seconds, everywhere combined; beyond that, wait a few seconds: your text stays in the field.',
+    'A message is 500 characters at most (240 for a comment). To prevent flooding, an account can send at most 8 messages in 20 seconds, across all conversations; if you reach the limit, wait a few seconds: your text stays in the field.',
   'Les salons et les commentaires sont publics. Les messages privés ne sont lus que par leurs deux correspondants, mais ils ne sont pas chiffrés : n\'y mets rien de sensible.':
     'Rooms and comments are public. Private messages are read only by the two people involved, but they are not encrypted: don’t put anything sensitive in them.',
   'L\'administration du club organise les tournois ; tout joueur inscrit peut y participer, mais pas un compte invité.':
     'The club’s administrators run the tournaments; any registered player can take part, but not a guest account.',
   'Dans <1>Club → Tournois</1>, ouvre un tournoi (<2>Voir</2>), puis <3>M\'inscrire</3>. Tant que les inscriptions sont ouvertes, tu peux aussi te désinscrire.':
-    'In <1>Club → Tournaments</1>, open a tournament (<2>View</2>), then <3>Enter</3>. While registration is open, you can also withdraw.',
+    'In <1>Club → Tournaments</1>, open a tournament (<2>View</2>), then <3>Join</3>. While registration is open, you can also withdraw.',
   'Au lancement, chaque rencontre reçoit sa partie en ligne : <1>Jouer ma partie (ronde N)</1> t\'y emmène. La pendule ne part qu\'au premier coup des Blancs ; rien ne presse si ton adversaire n\'est pas encore là.':
     'At the start, each pairing gets its online game: <1>Play my game (round N)</1> takes you there. The clock only starts on White’s first move; there’s no rush if your opponent isn’t there yet.',
   'À la fin de la partie, le résultat s\'inscrit tout seul dans la grille et au classement.':
-    'At the end of the game, the result goes into the table and the standings by itself.',
+    'When the game ends, the result goes into the table and the standings automatically.',
   'Formats': 'Formats',
   'Round-robin': 'Round-robin',
   'Chacun rencontre tous les autres. Idéal pour un petit groupe.':
     'Everyone plays everyone else. Ideal for a small group.',
   'Élimination directe': 'Knockout',
   'Le perdant de chaque match sort ; une nulle doit être départagée avant la ronde suivante.':
-    'The loser of each match is out; a draw must be settled before the next round.',
+    'The loser of each match is out; a drawn match must be decided before the next round.',
   'Système suisse': 'Swiss system',
   'Un nombre de rondes fixé d\'avance ; à chaque ronde, tu affrontes un joueur au score proche, jamais deux fois le même. Personne n\'est éliminé.':
     'A number of rounds set in advance; in each round you face a player with a similar score, never the same one twice. Nobody is eliminated.',
   'Classement : 1 point la victoire, ½ la nulle, 0 la défaite ; à égalité de points, le plus de victoires passe devant. Un joueur sans adversaire pour une ronde (exempt) marque 1 point.':
-    'Standings: 1 point for a win, ½ for a draw, 0 for a loss; if points are equal, the player with more wins comes first. A player without an opponent for a round (a bye) scores 1 point.',
+    'Standings: 1 point for a win, ½ for a draw, 0 for a loss; if points are level, the player with more wins comes first. A player without an opponent for a round (a bye) scores 1 point.',
   'Quelques sons discrets accompagnent le jeu. Ils sont produits par ton navigateur :':
     'A few discreet sounds accompany the game. Your browser produces them:',
   'un claquement à chaque coup, plus appuyé pour une prise, avec une note pour un échec, un roque ou une promotion ;':
@@ -412,7 +412,7 @@ defineCatalog('en', {
   'une notification pour un nouveau message privé ou une proposition de nulle.':
     'a notification for a new private message or a draw offer.',
   'L\'interrupteur <1>Sons</1>, dans le menu <2>Plus</2>, coupe ou rétablit les sons ; ce choix est gardé dans ce navigateur. Les navigateurs n\'autorisent le son qu\'après une première action sur la page : tant que tu n\'as rien cliqué, le site reste muet.':
-    'The <1>Sounds</1> switch, in the <2>More</2> menu, turns the sounds off or on; this choice is kept in this browser. Browsers only allow sound after a first action on the page: until you click something, the site stays silent.',
+    'The <1>Sounds</1> switch, in the <2>More</2> menu, turns the sounds off or on; this browser remembers your choice. Browsers only allow sound after your first action on the page: until you click something, the site stays silent.',
   'Rechercher dans les questions fréquentes': 'Search the frequently asked questions',
   'Rechercher une question…': 'Search for a question…',
   'Aucune question ne correspond. Essaie un autre mot.': 'No matching question. Try another word.',
@@ -425,7 +425,7 @@ defineCatalog('en', {
     'No. Signing up creates a new account; games played as a guest stay with the guest. And a guest who signs out can’t get back to their account.',
   'J\'ai oublié mon mot de passe.': 'I’ve forgotten my password.',
   'Dans la fenêtre <1>Connexion</1>, choisis « Mot de passe oublié ? » et écris ton pseudo ou ton adresse. Un lien t\'arrive par e-mail : il sert une seule fois, pendant une heure, à choisir un nouveau mot de passe. Tes autres appareils sont alors déconnectés. Rien reçu ? Regarde dans les courriers indésirables, puis vérifie que c\'est bien l\'adresse de ton inscription.':
-    'In the <1>Sign in</1> window, choose “Forgotten your password?” and type your username or your address. A link arrives by email: it works once, for one hour, to choose a new password. Your other devices are then signed out. Nothing received? Look in your spam folder, then check that it’s the address you signed up with.',
+    'In the <1>Sign in</1> window, choose “Forgotten your password?” and type your username or your address. We’ll email you a link: use it once, within one hour, to choose a new password. Your other devices are then signed out. Nothing arrived? Look in your spam folder, then check that it’s the address you signed up with.',
   '« Trop de tentatives de connexion » : que faire ?': '“Too many sign-in attempts”: what should I do?',
   'Après 5 mots de passe erronés sur un compte (ou 20 depuis la même connexion) en 15 minutes, la connexion est bloquée, même avec le bon mot de passe. Attends un quart d\'heure, ou choisis un nouveau mot de passe avec « Mot de passe oublié ? ».':
     'After 5 wrong passwords on one account (or 20 from the same connection) in 15 minutes, signing in is blocked, even with the right password. Wait a quarter of an hour, or choose a new password with “Forgotten your password?”.',
@@ -436,25 +436,25 @@ defineCatalog('en', {
   'Comment montrer une partie ou un tournoi à quelqu\'un ?':
     'How do I show a game or a tournament to someone?',
   'Envoie-lui l\'adresse de la page : chaque partie en ligne (<1>#/partie/…</1>) et chaque tournoi (<2>#/tournoi/…</2>) a la sienne. Une partie en cours s\'ouvre en spectateur pour qui n\'y joue pas ; une partie terminée, en relecture.':
-    'Send them the page’s address: every online game (<1>#/partie/…</1>) and every tournament (<2>#/tournoi/…</2>) has its own. A game in progress opens as a spectator for anyone not playing in it; a finished game, as a replay.',
+    'Send them the page’s address: every online game (<1>#/partie/…</1>) and every tournament (<2>#/tournoi/…</2>) has its own. A game in progress opens in spectator mode for anyone not playing in it; a finished game opens as a replay.',
   'Mon adversaire ne joue plus.': 'My opponent has stopped playing.',
   'Avec une pendule, patiente : quand son temps est écoulé, la victoire t\'est donnée automatiquement, même s\'il a fermé sa page. Sans pendule, rien ne force la fin : propose la nulle, abandonne, ou demande à l\'administration du club de clore la partie.':
-    'With a clock, wait: when their time runs out, you’re given the win automatically, even if they’ve closed the page. Without a clock, nothing forces the end: offer a draw, resign, or ask the club’s administrators to close the game.',
+    'With a clock, wait: when their time runs out, you’re given the win automatically, even if they’ve closed the page. Without a clock, nothing forces the game to end: offer a draw, resign, or ask the club’s administrators to close the game.',
   'Puis-je annuler un coup en ligne ?': 'Can I take back a move online?',
   'Non. <1>Annuler mon coup</1> n\'existe qu\'à deux sur le même écran et contre l\'ordinateur.':
     'No. <1>Take back my move</1> only exists for two players on the same screen and against the computer.',
   'Comment savoir que c\'est à moi de jouer ?': 'How do I know when it’s my turn?',
   'Allume <1>Alerte « à ton tour »</1>, dans le menu <2>Plus</2> ou sur ton défi en attente. Ton navigateur t\'avertit quand ton adversaire a joué, tant que la page de la partie reste ouverte, même derrière une autre. Page fermée, plus d\'alerte.':
-    'Turn on <1>“Your turn” alert</1>, in the <2>More</2> menu or on your waiting challenge. Your browser tells you when your opponent has moved, as long as the game’s page stays open, even behind another one. Page closed, no more alerts.',
+    'Turn on <1>“Your turn” alert</1>, in the <2>More</2> menu or on your waiting challenge. Your browser tells you when your opponent has moved, as long as the game’s page stays open, even behind another one. Once the page is closed, the alerts stop.',
   'Comment rejouer contre le même adversaire ?': 'How do I play the same opponent again?',
   'Sur la partie en ligne finie, clique sur <1>Proposer une revanche</1> : même cadence, couleurs inversées. Elle commence dès qu\'il l\'accepte, sur cette même page. Tu peux retirer ta proposition tant qu\'il n\'a pas répondu.':
     'On the finished online game, click <1>Offer a rematch</1>: same time control, colours swapped. It starts as soon as they accept, on that same page. You can withdraw your offer until they answer.',
   'Que sont les Échecs960 ?': 'What is Chess960?',
   'Les échecs habituels, avec les pièces de la première rangée tirées au sort parmi 960 positions, les mêmes pour les deux camps : les ouvertures apprises par cœur n\'y servent plus. Pour roquer, joue ton roi sur ta tour. Choisis la variante dans <1>Plus de réglages</1>, avant de créer un défi ou de lancer une partie.':
-    'Ordinary chess, with the back-rank pieces drawn at random from 960 positions, the same for both sides: openings learnt by heart are no use. To castle, move your king onto your rook. Choose the variant in <1>More settings</1>, before creating a challenge or starting a game.',
-  'Pourquoi l\'ordinateur met-il du temps à répondre ?': 'Why does the computer take time to answer?',
+    'Ordinary chess, with the back-rank pieces drawn at random from 960 positions, the same for both sides: openings learnt by heart are no use here. To castle, move your king onto your rook. Choose the variant in <1>More settings</1>, before creating a challenge or starting a game.',
+  'Pourquoi l\'ordinateur met-il du temps à répondre ?': 'Why does the computer take a while to move?',
   'Il réfléchit sur le serveur. Les niveaux Débutant et Club répondent presque aussitôt ; Maître calcule plus loin et peut prendre quelques secondes. Son temps de réflexion est décompté de sa pendule.':
-    'It thinks on the server. The Beginner and Club levels answer almost at once; Master looks further ahead and can take a few seconds. Its thinking time comes off its own clock.',
+    'It thinks on the server. The Beginner and Club levels move almost at once; Master looks further ahead and can take a few seconds. Its thinking time comes off its own clock.',
   'Un coup est refusé : « La partie a avancé : recharge-la. »':
     'A move is refused: “The game has moved on: reload it.”',
   'Ton écran avait un temps de retard, par exemple parce que ton adversaire venait de jouer. L\'échiquier se remet à jour tout seul : rejoue ton coup sur la position affichée.':
@@ -465,7 +465,7 @@ defineCatalog('en', {
     'The record on your profile (wins, draws, losses) only counts finished online games against other players, tournaments included. Local games and games against the computer are for practice.',
   '« Tu as créé trop de défis » : pourquoi ?': '“You’ve created too many challenges”: why?',
   'Un compte crée au plus 5 défis en ligne par tranche de 10 minutes (et 30 parties locales ou contre l\'ordinateur). Annuler un défi ne rend pas de place : patiente quelques minutes.':
-    'An account can create at most 5 online challenges per 10 minutes (and 30 games locally or against the computer). Cancelling a challenge doesn’t free a slot: wait a few minutes.',
+    'An account can create at most 5 online challenges in any 10 minutes (and 30 local games or games against the computer). Cancelling a challenge doesn’t free up a slot: wait a few minutes.',
   '« Tu envoies des messages trop vite » : pourquoi ?': '“You’re sending messages too fast”: why?',
   'Un compte envoie au plus 8 messages en 20 secondes, salons, messages privés et commentaires confondus. Ton texte reste dans le champ : renvoie-le après quelques secondes.':
     'An account can send at most 8 messages in 20 seconds, counting rooms, private messages and comments together. Your text stays in the field: send it again after a few seconds.',
@@ -474,30 +474,30 @@ defineCatalog('en', {
     'Rooms and comments: everyone, even without an account. Private messages: only you and the person you’re writing to; they are not encrypted, so avoid putting sensitive information in them.',
   'Pourquoi ne puis-je pas m\'inscrire à un tournoi ?': 'Why can’t I enter a tournament?',
   'Il faut un compte inscrit (un invité ne peut pas), et que les inscriptions du tournoi soient encore ouvertes. Une fois le tournoi lancé, la liste des joueurs est figée.':
-    'You need a registered account (a guest can’t enter), and registration for the tournament must still be open. Once the tournament has started, the list of players is fixed.',
+    'You need a registered account (a guest can’t enter), and registration for the tournament must still be open. Once the tournament has started, the list of players is final.',
   'Je n\'entends aucun son.': 'I can’t hear any sound.',
   'Vérifie que <1>Sons</1> est allumé dans le menu <2>Plus</2>, en haut à droite, le volume de ton appareil, et que l\'onglet n\'est pas en sourdine. Clique une fois dans la page : les navigateurs bloquent le son tant qu\'on n\'a rien touché.':
     'Check that <1>Sounds</1> is on in the <2>More</2> menu, at the top right, that your device’s volume is up, and that the tab isn’t muted. Click once on the page: browsers block sound until you’ve touched something.',
   'Puis-je jouer sur téléphone ou tablette ?': 'Can I play on a phone or tablet?',
   'Oui : le site s\'adapte à la largeur de l\'écran, et un toucher remplace le clic. Sur un téléphone, les quatre entrées (Jouer, Problème, Apprendre, Club) passent dans une barre en bas de l\'écran, à portée du pouce ; ton compte et le menu <1>Plus</1> restent en haut.':
-    'Yes: the site adapts to the width of the screen, and a tap replaces the click. On a phone, the four entries (Play, Puzzle, Learn, Club) move to a bar at the bottom of the screen, within reach of your thumb; your account and the <1>More</1> menu stay at the top.',
+    'Yes: the site adapts to the width of the screen, and you tap instead of clicking. On a phone, the four main tabs (Play, Puzzle, Learn, Club) move to a bar at the bottom of the screen, within reach of your thumb; your account and the <1>More</1> menu stay at the top.',
   'Comment installer Le Cercle sur mon téléphone ?': 'How do I install Le Cercle on my phone?',
   'Avec Chrome ou Edge, ouvre le menu du navigateur et choisis d\'installer l\'application ; le site te le propose aussi après une partie finie ou un problème résolu. Sur iPhone et iPad, dans Safari : <1>Partager</1>, puis « Sur l\'écran d\'accueil ». Le Cercle s\'ouvre alors sans barre d\'adresse ; il lui faut toujours une connexion à Internet.':
     'With Chrome or Edge, open the browser’s menu and choose to install the app; the site also offers it after a finished game or a solved puzzle. On iPhone and iPad, in Safari: <1>Share</1>, then “Add to Home Screen”. Le Cercle then opens without an address bar; it still needs an internet connection.',
   'Comment savoir où je me suis trompé ?': 'How do I find out where I went wrong?',
   'Une fois la partie finie, clique sur <1>Analyser la partie</1> : l\'ordinateur note chaque coup et montre le meilleur à la place de chaque erreur. L\'analyse demande un compte inscrit, et une partie de 40 coups au plus. Tu retrouves tes parties en ligne dans <2>Mon profil</2>.':
-    'Once the game is over, click <1>Analyse the game</1>: the computer rates every move and shows the best one in place of each mistake. Analysis needs a registered account, and a game of 40 moves at most. You’ll find your online games in <2>My profile</2>.',
+    'Once the game is over, click <1>Analyse the game</1>: the computer rates every move and shows what it would have played instead of each mistake. Analysis needs a registered account, and a game of 40 moves at most. You’ll find your online games in <2>My profile</2>.',
   'Comment analyser une partie dans un autre logiciel ?': 'How do I analyse a game in other software?',
   'Exporte-la : <1>⤓ Export PGN</1> à côté d\'une partie en ligne ; <2>Exporter le PGN</2> dans <3>Réglages</3>, puis <4>Plus de réglages</4>, contre l\'ordinateur ou à deux. Le fichier <5>.pgn</5> s\'ouvre dans les logiciels et les sites d\'analyse.':
     'Export it: <1>⤓ Export PGN</1> next to an online game; <2>Export the PGN</2> in <3>Settings</3>, then <4>More settings</4>, against the computer or with two players. The <5>.pgn</5> file opens in analysis software and websites.',
   'Comment devient-on administrateur ?': 'How does someone become an administrator?',
   'Le premier compte inscrit sur la plateforme l\'est d\'office ; ensuite, seul un administrateur peut en nommer un autre. L\'administration s\'ouvre par le menu du compte, en haut à droite.':
-    'The first account registered on the platform is one automatically; after that, only an administrator can appoint another. Administration opens from the account menu, at the top right.',
+    'The first account registered on the platform becomes one automatically; after that, only an administrator can appoint another. Administration opens from the account menu, at the top right.',
   'Pas de réponse ici ? <1>Écris-nous</1>.': 'No answer here? <1>Write to us</1>.',
   'Contact': 'Contact',
   'Nous contacter': 'Contact us',
   'Une question, un problème, une idée de tournoi ? Écris-nous : la réponse arrive à l\'adresse e-mail que tu indiques. Tu peux aussi écrire directement à <1>contact@le-cercle.space</1>.':
-    'A question, a problem, an idea for a tournament? Write to us: the reply goes to the email address you give. You can also write directly to <1>contact@le-cercle.space</1>.',
+    'A question, a problem, an idea for a tournament? Write to us: we’ll reply to the email address you give. You can also write directly to <1>contact@le-cercle.space</1>.',
   'Nom ou pseudo': 'Name or username',
   'Adresse e-mail': 'Email address',
   'toi@exemple.com': 'you@example.com',
@@ -511,17 +511,17 @@ defineCatalog('en', {
   'Message': 'Message',
   'Site web': 'Website',
   'Ton nom et ton adresse servent seulement à te répondre : le message part par e-mail et n\'est pas gardé sur le site.':
-    'Your name and address are used only to answer you: the message goes by email and is not kept on the site.',
+    'Your name and address are only used to reply to you: the message is sent by email and is not kept on the site.',
   'L’Académie : <1>des</1> leçons pas à pas.': 'The Academy: <1>our</1> step-by-step lessons.',
   'On lit une position, puis on joue le coup sur l’échiquier. Cours, parties de maîtres commentées, pièges d’ouverture.':
-    'Read a position, then play the move on the board. Courses, annotated master games, opening traps.',
+    'Read a position, then play the move on the board. Basics, annotated master games, opening traps.',
   'Chargement des leçons…': 'Loading the lessons…',
   'Certaines leçons ne sont pas encore traduites : elles restent en français.':
     'Some lessons have not been translated yet: they are still in French.',
   'Commencer avec un compte gratuit': 'Start with a free account',
   'Commencer la leçon': 'Start the lesson',
   'Genre de leçon': 'Type of lesson',
-  'Cours': 'Courses',
+  'Cours': 'Basics',
   'Parties': 'Games',
   'Pièges': 'Traps',
   'Parties de maîtres': 'Master games',
@@ -535,7 +535,7 @@ defineCatalog('en', {
   'Toutes les leçons': 'All lessons',
   'Tes cookies, ton choix': 'Your cookies, your choice',
   'Un cookie de session te garde connecté. La mesure d’audience attend ton accord.':
-    'A session cookie keeps you signed in. Audience measurement waits for your consent.',
+    'A session cookie keeps you signed in. Audience measurement only starts with your consent.',
   'Détails': 'Details',
   'Avec ton accord, Le Cercle compte les visites par taille d’écran. Un témoin de 30 minutes limite les doubles comptages. Ton choix est mémorisé 180 jours. Tu peux le modifier en bas de page, et jouer sans rien accepter.':
     'With your consent, Le Cercle counts visits by screen size. A 30-minute marker limits double counting. Your choice is remembered for 180 days. You can change it at the bottom of the page, and play without accepting anything.',
@@ -557,7 +557,7 @@ defineCatalog('en', {
   '2 à 16 lettres, chiffres, - ou _. Visible des autres joueurs.':
     '2 to 16 letters, digits, - or _. Visible to other players.',
   'Un lien de confirmation y part ; il ouvre les tournois et les messages privés.':
-    'A confirmation link is sent there; it opens tournaments and private messages.',
+    'We’ll send a confirmation link there; it unlocks tournaments and private messages.',
   'Mot de passe': 'Password',
   '6 caractères au moins.': 'At least 6 characters.',
   'Se connecter': 'Sign in',
@@ -592,13 +592,13 @@ defineCatalog('en', {
   'Revenir à la connexion': 'Back to sign in',
   'Demander un autre lien': 'Ask for another link',
   'Si un compte correspond, un lien part à son adresse e-mail. Il sert une fois, pendant une heure. Rien reçu ? Regarde dans les courriers indésirables.':
-    'If an account matches, a link is on its way to its email address. It works once, for one hour. Nothing received? Look in your spam folder.',
+    'If an account matches, a link is on its way to its email address. It works once, for one hour. Nothing arrived? Look in your spam folder.',
   'Mot de passe changé. Tes autres appareils sont déconnectés.':
     'Password changed. Your other devices are signed out.',
   'Un e-mail de confirmation a été envoyé à {0}. Ouvre le lien qu’il contient pour écrire en privé et t’inscrire aux tournois.':
     'A confirmation email has been sent to {0}. Open the link in it to send private messages and enter tournaments.',
   'E-mail envoyé à {0}. Pense à regarder dans les courriers indésirables.':
-    'Email sent to {0}. Remember to look in your spam folder.',
+    'Email sent to {0}. Check your spam folder too.',
   'L’e-mail n’a pas pu être envoyé pour le moment. Réessaie dans quelques minutes.':
     'The email couldn’t be sent just now. Try again in a few minutes.',
   'Adresse e-mail confirmée. Merci !': 'Email address confirmed. Thank you!',
@@ -683,42 +683,42 @@ defineCatalog('en', {
   'Contre {0}, en {n} coup.': 'Against {0}, in {n} move.',
   'Contre {0}, en {n} coups.': 'Against {0}, in {n} moves.',
   'Contre {0}.': 'Against {0}.',
-  'tu rejoins le défi de {0}': 'you join {0}’s challenge',
-  'tu rejoins la partie': 'you join the game',
+  'tu rejoins le défi de {0}': 'you’ll join {0}’s challenge',
+  'tu rejoins la partie': 'you’ll join the game',
   'ton défi est créé, avec les réglages que tu as choisis':
-    'your challenge is created, with the settings you chose',
-  'ton message part dans le salon': 'your message goes to the room',
-  'ton commentaire part sous la partie': 'your comment goes under the game',
-  'tu retrouves ta conversation avec {0}': 'you return to your conversation with {0}',
-  'tu retrouves ta conversation': 'you return to your conversation',
+    'your challenge will be created with the settings you chose',
+  'ton message part dans le salon': 'your message will be posted in the room',
+  'ton commentaire part sous la partie': 'your comment will be posted under the game',
+  'tu retrouves ta conversation avec {0}': 'you’ll go back to your conversation with {0}',
+  'tu retrouves ta conversation': 'you’ll go back to your conversation',
   'Ton compte créé, ouvre le lien reçu par e-mail : il ouvre les messages privés.':
-    'Once your account is created, open the link you receive by email: it opens private messages.',
-  'ton inscription au tournoi « {0} » part': 'your entry in the tournament “{0}” is sent',
-  'ton inscription part': 'your entry is sent',
+    'Once your account is created, open the link you receive by email: it unlocks private messages.',
+  'ton inscription au tournoi « {0} » part': 'you’ll be entered in the tournament “{0}”',
+  'ton inscription part': 'you’ll be entered',
   'Ton compte créé, ouvre le lien reçu par e-mail : il ouvre les tournois.':
-    'Once your account is created, open the link you receive by email: it opens tournaments.',
-  'l’analyse de cette partie démarre': 'the analysis of this game starts',
+    'Once your account is created, open the link you receive by email: it unlocks tournaments.',
+  'l’analyse de cette partie démarre': 'the analysis of this game will start',
   'Garde ta série.': 'Keep your streak.',
   'le problème que tu viens de résoudre compte : ta série commence aujourd’hui':
-    'the puzzle you’ve just solved counts: your streak starts today',
+    'the puzzle you’ve just solved will count: your streak starts today',
   'Continue la leçon.': 'Continue the lesson.',
   'la leçon s’ouvre, et l’Académie garde ta progression':
-    'the lesson opens, and the Academy keeps your progress',
+    'the lesson will open, and the Academy will save your progress',
   'Ton compte analysera tes prochaines parties. Celle que tu viens de jouer reste au compte invité.':
     'Your account will analyse your next games. The one you’ve just played stays with the guest account.',
   'Écris ton pseudo ou ton adresse : un lien t’arrive par e-mail pour en choisir un nouveau.':
-    'Type your username or your address: a link arrives by email so you can choose a new one.',
+    'Type your username or your email address: we’ll send you a link to choose a new one.',
   'Choisis un nouveau mot de passe.': 'Choose a new password.',
   'Il te connecte ici et déconnecte tes autres appareils.':
     'It signs you in here and signs out your other devices.',
-  'Ton compte, gratuit.': 'Your account, free.',
+  'Ton compte, gratuit.': 'Your free account.',
   'Après la connexion, {0}.': 'Once you’re signed in, {0}.',
   'Ton compte créé, {0}.': 'Once your account is created, {0}.',
   'Leçon': 'Lesson',
-  'À reprendre': 'To resume',
+  'À reprendre': 'Pick up where you left off',
   'Continuer la leçon': 'Continue the lesson',
-  'Ensuite': 'Next',
-  'Pour commencer': 'To begin with',
+  'Ensuite': 'Up next',
+  'Pour commencer': 'Start here',
   'Terminée': 'Completed',
   'Étape {0} sur {1}': 'Step {0} of {1}',
   '{n} leçon': '{n} lesson',
@@ -769,7 +769,7 @@ defineCatalog('en', {
   'Résolu\u00a0! Mat en {0}.': 'Solved! Mate in {0}.',
   'Garde ta série : {0}.': 'Keep your streak: {0}.',
   'Pas encore gardée : avec un compte gratuit, ce jour comptera.':
-    'Not kept yet: with a free account, this day will count.',
+    'Not saved yet: with a free account, today will count.',
   'Avec un compte gratuit, chaque jour résolu s’ajoute à ta série.':
     'With a free account, each day you solve it extends your streak.',
   'Reviens demain pour la porter à {0} : le prochain problème arrive cette nuit.':
@@ -781,9 +781,9 @@ defineCatalog('en', {
   'Terminé': 'Finished',
   'Toutes rondes': 'Round-robin',
   'À chaque ronde, le vainqueur continue et le perdant quitte le tournoi.':
-    'In each round, the winner goes on and the loser leaves the tournament.',
+    'In each round, the winner advances and the loser is knocked out.',
   'À chaque ronde, tu affrontes le joueur le mieux classé que tu n’as pas encore rencontré. Un exempt marque un point.':
-    'In each round, you face the best-placed player you haven’t met yet. A bye scores one point.',
+    'In each round, you face the highest-placed player you haven’t played yet. A bye scores one point.',
   'Chacun rencontre tous les autres, une fois.': 'Everyone plays everyone else once.',
   '{0} sur {1}': '{0} of {1}',
   'Format': 'Format',
@@ -815,16 +815,16 @@ defineCatalog('en', {
   'Tour noire': 'Black rook',
   'Dame noire': 'Black queen',
   'Roi noir': 'Black king',
-  '{0} leçon terminée sur {1}': '{0} lesson completed out of {1}',
-  '{0} leçons terminées sur {1}': '{0} lessons completed out of {1}',
+  '{0} leçon terminée sur {1}': '{0} of {1} lessons completed',
+  '{0} leçons terminées sur {1}': '{0} of {1} lessons completed',
   'Aucune leçon terminée.': 'No lessons completed.',
-  'Ta progression : {n} leçon terminée sur {0}.': 'Your progress: {n} lesson completed out of {0}.',
-  'Ta progression : {n} leçons terminées sur {0}.': 'Your progress: {n} lessons completed out of {0}.',
+  'Ta progression : {n} leçon terminée sur {0}.': 'Your progress: {n} of {0} lessons completed.',
+  'Ta progression : {n} leçons terminées sur {0}.': 'Your progress: {n} of {0} lessons completed.',
   'Ta progression s’enregistre à chaque étape : tu peux quitter une leçon et la reprendre plus tard.':
     'Your progress is saved at every step: you can leave a lesson and pick it up later.',
   'La première étape de chaque leçon est ouverte à tous. La suite se joue avec un compte gratuit, qui garde ta progression.':
-    'The first step of every lesson is open to all. The rest needs a free account, which keeps your progress.',
-  'Un compte invité ne la garderait pas.': 'A guest account wouldn’t keep it.',
+    'The first step of every lesson is open to all. The rest needs a free account, which saves your progress.',
+  'Un compte invité ne la garderait pas.': 'A guest account wouldn’t save it.',
   'Ouvrir la leçon': 'Open the lesson',
   'Aucune leçon pour l’instant.': 'No lessons yet.',
   '{n} étape': '{n} step',
@@ -855,7 +855,7 @@ defineCatalog('en', {
   'Annuler le coup': 'Take back the move',
   'Préparation de la partie…': 'Preparing the game…',
   'Prêt à jouer ?': 'Ready to play?',
-  'Prêt à jouer ? Aucun compte à créer.': 'Ready to play? No account to create.',
+  'Prêt à jouer ? Aucun compte à créer.': 'Ready to play? No account needed.',
   'Échec !': 'Check!',
   'Trait aux Blancs.': 'White to move.',
   'Trait aux Noirs.': 'Black to move.',
@@ -876,13 +876,13 @@ defineCatalog('en', {
   'Je te défie aux échecs sur Le Cercle !': 'I challenge you to a game of chess on Le Cercle!',
   'Envoie le lien à {0}.': 'Send the link to {0}.',
   'Envoyé à {0}': 'Sent to {0}',
-  'L’envoyer à {0} en message privé': 'Send it to {0} in a private message',
+  'L’envoyer à {0} en message privé': 'Send it to {0} by private message',
   'La pendule part dès que ton ami rejoint la partie.':
     'The clock starts as soon as your friend joins the game.',
   'La partie commence dès que ton ami la rejoint.': 'The game starts as soon as your friend joins.',
   'Je te défie aux échecs, {0} : {1}': 'I challenge you to a game of chess, {0}: {1}',
   'Défi en attente': 'Challenge pending',
-  '{0} contre {1}': '{0} against {1}',
+  '{0} contre {1}': '{0} vs {1}',
   'En attente de ton ami…': 'Waiting for your friend…',
   '{0} t’attend. La partie commence dès que tu relèves le défi.':
     '{0} is waiting for you. The game starts as soon as you accept the challenge.',
@@ -895,12 +895,12 @@ defineCatalog('en', {
   'Coup {0} ({1})': 'Move {0} ({1})',
   'Analyse indisponible pour le moment.': 'Analysis unavailable for now.',
   'Analyse en cours : l’ordinateur relit les {0} demi-coups. Quelques secondes.':
-    'Analysis in progress: the computer is going through the {0} half-moves. A few seconds.',
+    'Analysis in progress: the computer is going through the {0} half-moves. This takes a few seconds.',
   'Analyse indisponible : cette partie compte {0} demi-coups, l’analyse en lit {1} au plus. Revois-la coup par coup, ou exporte-la en PGN.':
-    'Analysis unavailable: this game has {0} half-moves, and the analysis reads {1} at most. Replay it move by move, or export it as PGN.',
+    'Analysis unavailable: this game has {0} half-moves, and analysis is limited to {1}. Replay it move by move, or export it as PGN.',
   '{0} : rien à signaler.': '{0}: nothing to report.',
   'Choisis un coup annoté, dans la courbe ou la feuille, pour lire l’avis de l’ordinateur.':
-    'Choose an annotated move, on the graph or the score sheet, to read the computer’s opinion.',
+    'Choose an annotated move, on the graph or the scoresheet, to read the computer’s opinion.',
   'Perte de {0} pions selon l’ordinateur.': 'A loss of {0} pawns, according to the computer.',
   'Perte de {0} pion selon l’ordinateur.': 'A loss of {0} pawns, according to the computer.',
   'Meilleur coup : {0}, la flèche verte sur l’échiquier.': 'Best move: {0}, the green arrow on the board.',
@@ -910,7 +910,7 @@ defineCatalog('en', {
   'Écart moyen': 'Average loss',
   '{0} pion': '{0} pawns',
   'Ton compte créé, l’analyse de cette partie démarre.':
-    'Once your account is created, the analysis of this game starts.',
+    'Once your account is created, the analysis of this game will start.',
   'Cette partie reste au compte invité : ton compte analysera tes prochaines parties.':
     'This game stays with the guest account: your account will analyse your next games.',
   'Tes prochaines parties pourront être analysées.': 'Your next games can be analysed.',
@@ -966,8 +966,8 @@ defineCatalog('en', {
   'Aucune partie en ligne terminée pour l’instant.': 'No finished online games yet.',
   'Pas de série en cours': 'No current streak',
   'meilleure : {0}': 'best: {0}',
-  'Résoudre celui d’aujourd’hui': 'Solve today’s',
-  'Connecté : {0}': 'Signed in: {0}',
+  'Résoudre celui d’aujourd’hui': 'Solve today’s puzzle',
+  'Connecté : {0}': 'Signed in as {0}',
   'Invité : {0}': 'Guest: {0}',
   'crée un compte pour garder tes parties et gagner un Elo':
     'create an account to keep your games and earn an Elo rating',
@@ -977,7 +977,7 @@ defineCatalog('en', {
   'Tu l’as déjà résolu aujourd’hui.': 'You’ve already solved it today.',
   'À toi : touche une pièce blanche.': 'Your turn: tap a white piece.',
   'À toi : touche une pièce noire.': 'Your turn: tap a black piece.',
-  '{0} de série': '{0} streak',
+  '{0} de série': 'Streak: {0}',
   'résolu': 'solved',
   'aujourd’hui, à résoudre': 'today, to be solved',
   'Ta série': 'Your streak',
@@ -986,7 +986,7 @@ defineCatalog('en', {
     'Not quite: the opponent gets away. The position is back, keep looking.',
   'Bien vu !': 'Well spotted!',
   'Bien vu ! {0} ont répondu : mate en un coup.': 'Well spotted! {0} replied: now mate in one.',
-  'Compte ouvert : le problème d’aujourd’hui compte.': 'Account open: today’s puzzle counts.',
+  'Compte ouvert : le problème d’aujourd’hui compte.': 'Account created: today’s puzzle counts.',
   'Solution : {0}': 'Solution: {0}',
   'Salon': 'Room',
   'Écrire dans {0}…': 'Write in {0}…',
@@ -996,11 +996,11 @@ defineCatalog('en', {
   'Voir': 'View',
   'Les inscriptions sont fermées.': 'Registration is closed.',
   'Me désinscrire': 'Withdraw',
-  'M\'inscrire': 'Enter',
+  'M\'inscrire': 'Join',
   'Jouer ma partie (ronde {0})': 'Play my game (round {0})',
   'Rejoins le tournoi « {0} » sur Le Cercle': 'Join the tournament “{0}” on Le Cercle',
   'Partager ce tournoi': 'Share this tournament',
-  'Suivre': 'Follow',
+  'Suivre': 'Watch',
   /* Administration (#/admin). */
   'Accès réservé aux administrateurs. Connecte-toi avec un compte disposant du rôle <1>admin</1> — le premier compte créé sur la plateforme reçoit ce rôle automatiquement.':
     'Administrators only. Sign in with an account that has the <1>admin</1> role — the first account created on the platform gets it automatically.',
@@ -1038,7 +1038,7 @@ defineCatalog('en', {
   'Toutes les sources': 'All sources',
   'À examiner': 'To review',
   'Blocages manuels': 'Manual blocks',
-  'Aucune source pour ce filtre.': 'No source for this filter.',
+  'Aucune source pour ce filtre.': 'No sources match this filter.',
   'Un blocage manuel empêche les nouvelles connexions et créations de comptes depuis le même réseau pendant 1 h. Pour fermer une session existante, utilise « Déconnecter » dans Utilisateurs.':
     'A manual block stops new sign-ins and new accounts from the same network for 1 hour. To end an existing session, use “Sign out” under Users.',
   'Audience avec accord': 'Audience, with consent',
@@ -1051,7 +1051,7 @@ defineCatalog('en', {
   'Sources · 24 h': 'Sources · 24 h',
   'Blocages manuels actifs': 'Active manual blocks',
   'Les 30 sources les plus actives et tous les blocages en cours. À examiner dès {0} échecs en 24 h. Limite automatique de {1} échecs par source en 15 min.':
-    'The 30 most active sources and every current block. To review from {0} failures in 24 h. Automatic limit of {1} failures per source in 15 min.',
+    'The 30 most active sources and every current block. Marked “To review” from {0} failures in 24 h. Automatic limit: {1} failures per source in 15 min.',
   'Source {0}': 'Source {0}',
   'ton réseau': 'your network',
   '{0} en 15 min · {1} en 24 h': '{0} in 15 min · {1} in 24 h',
@@ -1090,11 +1090,11 @@ defineCatalog('en', {
   'Nommer modérateur': 'Make moderator',
   'Modifier': 'Edit',
   'Supprimer': 'Delete',
-  'Pseudo de {0} :': 'Username of {0}:',
+  'Pseudo de {0} :': 'Username for {0}:',
   'E-mail :': 'Email:',
-  'Présentation (160 caractères maximum, vide pour l’effacer) :': 'Bio (160 characters maximum, empty to clear it):',
+  'Présentation (160 caractères maximum, vide pour l’effacer) :': 'Bio (160 characters maximum, leave empty to clear it):',
   'Adresse de l’avatar (http:// ou https://, vide pour l’effacer) :':
-    'Avatar address (http:// or https://, empty to clear it):',
+    'Avatar address (http:// or https://, leave empty to clear it):',
   'Supprimer {0} ?': 'Delete {0}?',
   'Le compte sera supprimé définitivement.': 'The account will be permanently deleted.',
   'locale': 'local',
@@ -1150,7 +1150,7 @@ defineCatalog('en', {
   'Clore le tournoi': 'Close the tournament',
   'Ronde incomplète': 'Incomplete round',
   'Des résultats manquent à la ronde {0}. Passer quand même à la suivante ?':
-    'Some results are missing in round {0}. Move on to the next one anyway?',
+    'Some results are missing for round {0}. Move on to the next one anyway?',
   'Clore le tournoi ?': 'Close the tournament?',
   'Le classement final sera figé.': 'The final standings will be frozen.',
   'Supprimer le tournoi ?': 'Delete the tournament?',
@@ -1179,12 +1179,12 @@ defineCatalog('en', {
   'Texte': 'Text',
   'Coups joués en début d\'étape, en notation anglaise (1.e4 e5 2.Nf3)':
     'Moves played at the start of the step, in English notation (1.e4 e5 2.Nf3)',
-  'Coups acceptés, le premier sert à la suite (Qh5 Bc4)': 'Accepted moves, the first one is played on (Qh5 Bc4)',
+  'Coups acceptés, le premier sert à la suite (Qh5 Bc4)': 'Accepted moves; the lesson continues with the first one (Qh5 Bc4)',
   'Réponse de l\'adversaire, facultative (Nc6)': 'The opponent’s reply, optional (Nc6)',
   'Retirer': 'Remove',
   'Dépublier': 'Unpublish',
   'Publier': 'Publish',
-  'Jouer : coups de l\'étape': 'Play: moves of the step',
+  'Jouer : coups de l\'étape': 'Play: the step’s moves',
   'Jouer : coups acceptés': 'Play: accepted moves',
   'Jouer : réponse de l\'adversaire': 'Play: the opponent’s reply',
   'Leçon enregistrée.': 'Lesson saved.',
@@ -1209,7 +1209,7 @@ defineCatalog('en', {
   'Trouve d\'abord le coup.': 'Find the move first.',
   'Coup illégal.': 'Illegal move.',
   'La solution s\'affiche après trois essais.': 'The solution appears after three attempts.',
-  'Crée un compte pour suivre l\'Académie.': 'Create an account to follow the Academy.',
+  'Crée un compte pour suivre l\'Académie.': 'Create an account to take the Academy’s lessons.',
   'Leçon introuvable.': 'Lesson not found.',
   'Joueur introuvable.': 'Player not found.',
   'Crée un compte pour écrire en privé.': 'Create an account to send private messages.',
@@ -1242,10 +1242,10 @@ defineCatalog('en', {
   'Ce n’est pas ton tour.': 'It’s not your turn.',
   'Seul un défi qui attend encore un adversaire peut être annulé.':
     'Only a challenge still waiting for an opponent can be cancelled.',
-  'Seul l’auteur du défi peut l’annuler.': 'Only the challenge’s author can cancel it.',
+  'Seul l’auteur du défi peut l’annuler.': 'Only the player who created the challenge can cancel it.',
   'Cette partie a déjà commencé.': 'This game has already started.',
   'Cette revanche est réservée à l’adversaire de la partie.':
-    'This rematch is reserved for the opponent from the game.',
+    'Only the opponent from the original game can accept this rematch.',
   'Aucune proposition de nulle à accepter.': 'There’s no draw offer to accept.',
   'La partie est déjà terminée.': 'The game is already over.',
   'Annulation réservée aux parties locales.': 'Taking back moves is only possible in local games.',
@@ -1259,7 +1259,7 @@ defineCatalog('en', {
   'Mode de partie inconnu.': 'Unknown game mode.',
   'Niveau inconnu.': 'Unknown level.',
   'Les échecs960 se jouent contre l’ordinateur ou en ligne.':
-    'Chess960 is played against the computer or online.',
+    'Chess960 is available against the computer or online.',
   'Variante inconnue.': 'Unknown variant.',
   'Tu as créé trop de défis. Patiente quelques minutes.':
     'You’ve created too many challenges. Wait a few minutes.',
@@ -1277,14 +1277,14 @@ defineCatalog('en', {
   'Le type application/json est requis.': 'The application/json type is required.',
   'Requête trop volumineuse.': 'Request too large.',
   'Corps JSON invalide.': 'Invalid JSON body.',
-  'Paramètre « {0} » manquant ou invalide.': 'Parameter “{0}” missing or invalid.',
+  'Paramètre « {0} » manquant ou invalide.': 'Missing or invalid parameter “{0}”.',
   'Connexion requise.': 'Sign-in required.',
   'Compte introuvable.': 'Account not found.',
   'Tournoi introuvable.': 'Tournament not found.',
   'Ce nom de tournoi est déjà pris.': 'This tournament name is already taken.',
   'Ce pseudo est déjà pris.': 'This username is already taken.',
-  'Un compte existe déjà avec cet e-mail.': 'An account already exists with this email.',
-  'Inscription simultanée, réessaie.': 'Simultaneous registration, try again.',
+  'Un compte existe déjà avec cet e-mail.': 'An account with this email already exists.',
+  'Inscription simultanée, réessaie.': 'Two people signed up at the same moment. Try again.',
   'Trop de coups pour ce problème.': 'Too many moves for this puzzle.',
   'Le problème a changé : recharge la page.': 'The puzzle has changed: reload the page.',
   'Compte suspendu par l’administration.': 'Account suspended by the administrators.',
@@ -1320,7 +1320,7 @@ defineCatalog('en', {
   'Un autre tournoi est déjà en cours (un seul à la fois).':
     'Another tournament is already in progress (one at a time).',
   'Un compte invité ne peut pas s\'inscrire à un tournoi.': 'A guest account can’t enter a tournament.',
-  'Lien de confirmation invalide ou expiré.': 'Confirmation link invalid or expired.',
+  'Lien de confirmation invalide ou expiré.': 'Invalid or expired confirmation link.',
   'Ton adresse e-mail est déjà confirmée.': 'Your email address is already confirmed.',
   'Trop de demandes de confirmation. Réessaie plus tard.':
     'Too many confirmation requests. Try again later.',
@@ -1334,7 +1334,7 @@ defineCatalog('en', {
   'Un administrateur existe déjà.': 'An administrator already exists.',
   'Accès temporairement limité depuis cette connexion.': 'Access temporarily limited from this connection.',
   'Ce site n’envoie pas d’e-mail. Écris à l’équipe par la page Contact.':
-    'This site doesn’t send email. Write to the team from the Contact page.',
+    'This site doesn’t send email. Write to the team through the Contact page.',
   'Écris ton pseudo ou ton adresse e-mail.': 'Type your username or your email address.',
   'Ce lien ne marche plus : il sert une seule fois, pendant une heure.':
     'This link no longer works: it can be used once, for one hour.',
@@ -1354,7 +1354,7 @@ defineCatalog('en', {
   'Tu crées des parties trop vite. Patiente quelques minutes.': 'You’re creating games too fast. Wait a few minutes.',
   'Requête invalide.': 'Invalid request.',
   'Erreur interne du serveur.': 'Internal server error.',
-  'Des résultats manquent à la ronde {0}.': 'Some results are missing in round {0}.',
+  'Des résultats manquent à la ronde {0}.': 'Some results are missing for round {0}.',
   'Trop de comptes invités créés depuis cette connexion. Réessaie plus tard.':
     'Too many guest accounts created from this connection. Try again later.',
   'Trop d’inscriptions depuis cette connexion. Réessaie plus tard.': 'Too many sign-ups from this connection. Try again later.',
