@@ -2,11 +2,11 @@
 sitemap=$(curl -s -D - "$base/sitemap.xml" | tr -d '\r')
 grep -qi '^HTTP/[0-9.]* 200' <<<"$sitemap" || fail "GET /sitemap.xml : statut inattendu"
 grep -qi '^Content-Type: application/xml' <<<"$sitemap" || fail "GET /sitemap.xml : Content-Type inattendu"
-for path in / /blog /blog/regles-des-echecs /tournoi /lecon /aide /lecon/mat-du-couloir; do
+for path in / /blog /blog/regles-des-echecs /tournoi /lecon /aide /lecon/mat-du-couloir /confidentialite /conditions; do
     grep -q "<loc>[^<]*$path</loc>" <<<"$sitemap" || fail "GET /sitemap.xml : $path absent"
 done
 
-for path in /blog /blog/regles-des-echecs /tournoi /lecon /aide /lecon/mat-du-couloir; do
+for path in /blog /blog/regles-des-echecs /tournoi /lecon /aide /lecon/mat-du-couloir /confidentialite /conditions; do
     page=$(curl -s -D - "$base$path" | tr -d '\r')
     grep -qi '^HTTP/[0-9.]* 200' <<<"$page" || { fail "GET $path : statut inattendu"; continue; }
     grep -q '<title>[^<]\+ — Le Cercle</title>' <<<"$page" || fail "GET $path : titre absent"
@@ -31,7 +31,7 @@ help_page=$(curl -s "$base/aide")
 grep -q '"@type":"FAQPage"' <<<"$help_page" || fail "GET /aide : données FAQPage absentes"
 
 # Les mêmes pages en anglais, sous /en : leur langue, leur jumelle française, l'application ouverte en anglais.
-for path in /en /en/blog /en/blog/chess-rules-for-beginners /en/tournament /en/lesson /en/lesson/back-rank-mate /en/help; do
+for path in /en /en/blog /en/blog/chess-rules-for-beginners /en/tournament /en/lesson /en/lesson/back-rank-mate /en/help /en/privacy /en/terms; do
     grep -q "<loc>[^<]*$path</loc>" <<<"$sitemap" || fail "GET /sitemap.xml : $path absent"
     page=$(curl -s -D - "$base$path" | tr -d '\r')
     grep -qi '^HTTP/[0-9.]* 200' <<<"$page" || { fail "GET $path : statut inattendu"; continue; }
@@ -53,7 +53,7 @@ grep -q 'hreflang="en" href="[^"]*/en/lesson/back-rank-mate"' <<<"$french_lesson
 english_help=$(curl -s "$base/en/help")
 grep -q '"@type":"FAQPage"' <<<"$english_help" || fail "GET /en/help : données FAQPage absentes"
 grep -q 'Do I need an account to play' <<<"$english_help" || fail "GET /en/help : questions non traduites"
-for path in /en/tournoi /en/lecon /en/lesson/absent /en/lesson/mat-du-couloir /lecon/back-rank-mate /en/blog/absent /en/tournament/t000000000000 /en/blog/regles-des-echecs /encore; do
+for path in /en/confidentialite /confidentialite/absent /en/tournoi /en/lecon /en/lesson/absent /en/lesson/mat-du-couloir /lecon/back-rank-mate /en/blog/absent /en/tournament/t000000000000 /en/blog/regles-des-echecs /encore; do
     expect_status 404 GET "$path"
 done
 

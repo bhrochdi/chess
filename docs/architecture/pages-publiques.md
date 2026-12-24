@@ -23,6 +23,7 @@ m'inscris » mène à `/#/tournoi/<id>`).
 | `/lecon` | liste des leçons publiées | `LessonLibrary::all()` |
 | `/lecon/<id>` | titre, genre, résumé et première étape avec son échiquier ; données `LearningResource` | `LessonLibrary`, `LessonFrames::shownFen()` |
 | `/aide` | questions fréquentes ; données `FAQPage` | `public/index.html` (`HelpFaq`) |
+| `/confidentialite`, `/conditions` | politique de confidentialité, conditions d'utilisation (avec contact et hébergeur) | `content/legal/<langue>/<page>.html` |
 | `/en`, `/en/…` | les mêmes pages en anglais, avec un accueil (voir « En anglais ») | les mêmes |
 | `/sitemap.xml` | accueil, pages fixes, chaque tournoi, chaque article, chaque leçon publiée, dans les deux langues | tout ce qui précède |
 
@@ -37,6 +38,17 @@ première étape est une question, la page la pose sans donner la réponse. **Co
 qu'une fois, dans `index.html` : `HelpFaq` les lit pour la page et pour les
 données structurées.
 
+## Confidentialité et conditions d'utilisation
+
+Deux textes écrits par l'équipe, liés au pied de chaque page publique et de l'application. Ils décrivent **ce que le code
+fait** : une donnée enregistrée, un cookie, une durée ou un service extérieur qui change se corrige aussi ici, dans la même
+pull request.
+
+- Un fichier par langue, `content/legal/fr/` et `content/legal/en/`, avec les mêmes parties dans le même ordre
+  (`LegalPagesTest` compare les deux).
+- La date affichée est `PublicSite::LEGAL_UPDATED` : à changer avec le texte.
+- Un changement important est annoncé sur le site avant de s'appliquer : la page le promet.
+
 ## En anglais
 
 | Français | Anglais |
@@ -46,6 +58,7 @@ données structurées.
 | `/tournoi`, `/tournoi/<id>` | `/en/tournament`, `/en/tournament/<id>` |
 | `/partie/<id>` | `/en/game/<id>` |
 | `/aide` | `/en/help` |
+| `/confidentialite`, `/conditions` | `/en/privacy`, `/en/terms` |
 | `/og/<genre>/<id>.jpg` | `/og/en/<genre>/<id>.jpg` |
 | `/lecon`, `/lecon/<id>` | `/en/lesson`, `/en/lesson/<slug anglais>` |
 

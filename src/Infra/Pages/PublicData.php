@@ -42,6 +42,9 @@ interface PublicData
     /** @return array{slug: string, title: string, description: string, published: string, lesson: string|null, alternates?: array<string, string>, body: string}|null */
     public function article(string $slug): ?array;
 
+    /** @return string|null texte (HTML) de la politique de confidentialité ou des conditions d'utilisation, `confidentialite` ou `conditions` */
+    public function legal(string $page): ?string;
+
     /** @return array<string, mixed>|null une partie en ligne vue par un visiteur anonyme, ou null si elle n'existe pas ou n'est pas publique */
     public function game(string $id): ?array;
 }

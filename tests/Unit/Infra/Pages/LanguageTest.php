@@ -17,6 +17,7 @@ final class LanguageTest extends TestCase
         foreach ([
             '' => '/en', 'blog' => '/en/blog', 'blog/chess-rules' => '/en/blog/chess-rules', 'tournoi' => '/en/tournament',
             'tournoi/t1' => '/en/tournament/t1', 'partie/g1' => '/en/game/g1', 'lecon' => '/en/lesson', 'lecon/fork' => '/en/lesson/fork', 'aide' => '/en/help',
+            'confidentialite' => '/en/privacy', 'conditions' => '/en/terms',
         ] as $page => $path) {
             self::assertSame($path, Language::English->path($page));
             self::assertSame([Language::English, $page], Language::ofRoute(ltrim($path, '/')));

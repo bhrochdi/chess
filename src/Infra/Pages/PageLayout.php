@@ -108,7 +108,7 @@ final readonly class PageLayout
             <script src="/js/analytics.js" defer></script>
             <footer class="site-foot">
               <p>{$t('Le Cercle, club d’échecs en ligne : jouer contre l’ordinateur, à deux ou en ligne, tournois et leçons. Sans inscription pour jouer.')}</p>
-              <ul class="site-langs">{$languageLinks}</ul>
+              <ul class="site-links"><li><a href="{$lang->path('confidentialite')}">{$t('Confidentialité')}</a></li><li><a href="{$lang->path('conditions')}">{$t('Conditions d’utilisation')}</a></li>{$languageLinks}</ul>
             </footer>
             </body>
             </html>

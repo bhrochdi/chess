@@ -170,6 +170,16 @@ return [
         => 'You play on Le Cercle in your browser, with nothing to install and no need to sign up. Here are the answers to the most common questions.',
     'Ouvrir l’aide complète' => 'Open the full help page',
 
+    // Confidentialité et conditions d'utilisation
+    'Confidentialité' => 'Privacy',
+    'Politique de confidentialité' => 'Privacy policy',
+    'Conditions d’utilisation' => 'Terms of use',
+    'Dernière mise à jour : {0}' => 'Last updated: {0}',
+    'Quelles données Le Cercle garde, à quoi elles servent, pendant combien de temps, et comment les consulter ou les faire effacer.'
+        => 'What data Le Cercle keeps, what it is used for, for how long, and how to see it or have it erased.',
+    'Les règles du Cercle, club d’échecs en ligne gratuit : compte, fair-play, messages, modération, contact et hébergeur.'
+        => 'The rules of Le Cercle, a free online chess club: account, fair play, messages, moderation, contact and host.',
+
     // Partage
     'Partager sur {0}' => 'Share on {0}',
     'Lien copié' => 'Link copied',

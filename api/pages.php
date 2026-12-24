@@ -16,8 +16,8 @@ use LeCercle\Infra\Pages\ShareCard;
 use LeCercle\Infra\Pages\Sitemap;
 use LeCercle\Infra\Pages\SiteUrl;
 
-// Pages publiques (tournois, leçons, aide) et plan du site, en lecture seule. Apache y mène les adresses
-// /tournoi, /lecon, /aide, leurs versions anglaises sous /en et /sitemap.xml (AliasMatch dans le vhost, réécriture sur OVH : voir README), la page
+// Pages publiques (tournois, leçons, aide, confidentialité, conditions) et plan du site, en lecture seule. Apache y mène les adresses
+// /tournoi, /lecon, /aide, /confidentialite, /conditions, leurs versions anglaises sous /en et /sitemap.xml (AliasMatch dans le vhost, réécriture sur OVH : voir README), la page
 // se déduit de l'adresse demandée ; l'application, elle, reste servie par public/index.html.
 ini_set('display_errors', '0');
 header_remove('X-Powered-By');
@@ -55,6 +55,7 @@ try {
         new BlogLibrary(__DIR__ . '/../content/blog', $lang),
         $lang === Language::French ? null : __DIR__ . '/../public/js/i18n/' . $lang->value . '.js',
         $lang,
+        __DIR__ . '/../content/legal',
     );
     $route = trim((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH), '/');
 
