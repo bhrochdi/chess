@@ -690,8 +690,8 @@ return [
             'Ton fou b4 attaque la dame d2.' => 'Your bishop on b4 attacks the queen on d2.',
             'À toi : récupère le fou d8.' => 'Your turn: win back the bishop on d8.',
             'Ton roi peut prendre.' => 'Your king can take it.',
-            'Le compte est fait : les Noirs ont donné une dame et un pion, ils ont pris une dame et un fou. Ils ont une pièce de plus. Le clouage du fou g5 n\'était que relatif : le cavalier pouvait bouger, au prix de la dame. À retenir : avant d\'exploiter un clouage, vérifie ce que gagne la pièce clouée en bougeant.' =>
-                'Add it up: Black gave up a queen and a pawn, and took a queen and a bishop. Black is a piece up. The pin by the bishop on g5 was only relative: the knight could move, at the cost of the queen. Remember: before you exploit a pin, check what the pinned piece gains by moving.',
+            'Le compte est fait : les Noirs ont donné une dame, un fou et deux pions ; ils ont pris une dame, un fou, un cavalier et un pion. Ils ont gagné un cavalier contre un pion. Le clouage du fou g5 n\'était que relatif : le cavalier pouvait bouger, au prix de la dame. À retenir : avant d\'exploiter un clouage, vérifie ce que gagne la pièce clouée en bougeant.' =>
+                'Add it up: Black gave up a queen, a bishop and two pawns, and took a queen, a bishop, a knight and a pawn. Black has won a knight for a pawn. The pin by the bishop on g5 was only relative: the knight could move, at the cost of the queen. Remember: before you exploit a pin, check what the pinned piece gains by moving.',
         ],
     ],
     'piege-de-l-arche-de-noe' => [
