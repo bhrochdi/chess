@@ -9,7 +9,7 @@ let scenario = '';
 let step = '';
 
 const browser = await chromium.launch({ args: ['--no-sandbox'] });
-const context = await browser.newContext();
+const context = await browser.newContext({ locale: 'fr-FR' });
 let page = null;
 
 function record(kind, msg) {
@@ -465,7 +465,7 @@ async function http() {
 async function firstClick() {
   scenario = 'premier clic';
   const origin = new URL(BASE_URL).origin;
-  const visitor = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const visitor = await browser.newContext({ locale: 'fr-FR', viewport: { width: 390, height: 844 } });
   await refuseAudience(visitor);
   page = await visitor.newPage();
   collect(page, origin);
@@ -530,7 +530,7 @@ async function firstClick() {
 async function resume() {
   scenario = 'reprise';
   const origin = new URL(BASE_URL).origin;
-  const visitor = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const visitor = await browser.newContext({ locale: 'fr-FR', viewport: { width: 390, height: 844 } });
   await refuseAudience(visitor);
   page = await visitor.newPage();
   collect(page, origin);
@@ -557,7 +557,7 @@ async function resume() {
 
   S('défi par un lien');
   const game = await page.evaluate(async () => (await api('games', 'create', { mode: 'online', tc: null, color: 'w' })).game.id);
-  const friendContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const friendContext = await browser.newContext({ locale: 'fr-FR', viewport: { width: 390, height: 844 } });
   await refuseAudience(friendContext);
   const friend = await friendContext.newPage();
   collect(friend, origin);
@@ -574,7 +574,7 @@ async function resume() {
 async function dailyPuzzle() {
   scenario = 'probleme';
   const origin = new URL(BASE_URL).origin;
-  const visitor = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const visitor = await browser.newContext({ locale: 'fr-FR', viewport: { width: 390, height: 844 } });
   await refuseAudience(visitor);
   page = await visitor.newPage();
   collect(page, origin);
@@ -635,7 +635,7 @@ async function dailyPuzzle() {
 async function duel() {
   scenario = 'duel';
   const origin = new URL(BASE_URL).origin;
-  const other = await browser.newContext();
+  const other = await browser.newContext({ locale: 'fr-FR' });
   await refuseAudience(other);
   const pageA = await newPage(origin);
   const pageB = await other.newPage();
@@ -773,7 +773,7 @@ async function duel() {
   await B.text('#dmLog', 'bien joué');
 
   S('tournoi : partie liée et résultat reporté');
-  const third = await browser.newContext();
+  const third = await browser.newContext({ locale: 'fr-FR' });
   await refuseAudience(third);
   const pageR = await third.newPage();
   collect(pageR, origin);
@@ -816,7 +816,52 @@ async function duel() {
   await other.close();
 }
 
-for (const run of [firstClick, http, resume, dailyPuzzle, duel]) {
+/* Un navigateur en anglais arrive sur la page française, qui lui propose l'anglais : la page, une partie et ses coups
+   suivent, le choix reste, et le menu « Plus » ramène au français. */
+async function english() {
+  scenario = 'anglais';
+  const origin = new URL(BASE_URL).origin;
+  const visitor = await browser.newContext({ locale: 'en-GB', viewport: { width: 390, height: 844 } });
+  await refuseAudience(visitor);
+  page = await visitor.newPage();
+  collect(page, origin);
+
+  S('proposition à l’arrivée');
+  await page.goto(BASE_URL + '#/jouer');
+  await wait('#langBanner', { state: 'visible' });
+  if (await page.evaluate(() => document.documentElement.lang) !== 'fr') throw new Error('le français est servi par défaut');
+  await page.click('#langBannerYes');
+  await until(page, () => document.documentElement.lang === 'en' && document.title.includes('Online chess club'), null, { timeout: T });
+  await waitText('#welcomeTitle', 'Play chess');
+  const shown = await page.evaluate(() => ({ search: location.search, hash: location.hash, wide: document.documentElement.scrollWidth,
+    banner: !document.querySelector('#langBanner').hidden, visible: getComputedStyle(document.body).visibility }));
+  if (shown.search || shown.hash !== '#/jouer' || shown.wide > 390 || shown.banner || shown.visible !== 'visible') {
+    throw new Error('même adresse, page visible et sans débordement attendues : ' + JSON.stringify(shown));
+  }
+
+  S('une partie : textes et notation');
+  await page.click('#btnPlayNow');
+  await waitText('#localStatus', 'White');
+  await page.click('#localBoard [aria-label^="g1"]');
+  await page.click('#localBoard [aria-label^="f3"]');
+  await waitText('#localMoves', 'Nf3');
+  await until(page,
+    () => [...document.querySelectorAll('#localMoves .ply')].filter((s) => s.textContent.trim()).length === 2,
+    null, { timeout: T });
+
+  S('choix gardé, puis retour au français');
+  await page.goto(BASE_URL + '#/jouer');
+  await page.reload();
+  await waitText('#resumeKicker', 'Welcome back');
+  await page.click('#moreBtn');
+  await page.click('#langChoice [lang=fr]');
+  await until(page, () => document.documentElement.lang === 'fr', null, { timeout: T });
+  await waitText('#resumeKicker', 'Bon retour');
+  if (await page.isVisible('#langBanner')) throw new Error('le choix fait, la proposition ne revient pas');
+  await visitor.close();
+}
+
+for (const run of [firstClick, english, http, resume, dailyPuzzle, duel]) {
   const before = errors.length;
   try { await run(); }
   catch (e) { record('exception', String(e.message || e)); }

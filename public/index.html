@@ -39,7 +39,9 @@
 <link rel="stylesheet" href="css/club.css">
 <!-- Thème clair ou sombre (theme.js) : appliqué ici, avant le premier affichage. -->
 <script src="js/theme.js"></script>
+<!-- Langue du site (lang.js) : choisie ici ; hors du français, son catalogue js/i18n/<code>.js est chargé aussitôt. -->
 <script src="js/core/i18n.js"></script>
+<script src="js/lang.js"></script>
 </head>
 <body>
 <noscript><p class="card">Le Cercle est un club d’échecs en ligne. Active JavaScript pour jouer, suivre les parties en direct et participer aux tournois.</p></noscript>
@@ -83,9 +85,19 @@
       <button type="button" class="menu-item" id="btnTurnAlert" data-turn-alert role="switch" aria-checked="false" hidden><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Alerte « à ton tour »<span class="switch" aria-hidden="true"></span></button>
       <button type="button" class="menu-item" id="btnSound" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>Sons<span class="switch" aria-hidden="true"></span></button>
       <button type="button" class="menu-item" id="btnTheme" role="switch" aria-checked="false"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>Thème nuit<span class="switch" aria-hidden="true"></span></button>
+      <!-- Une langue par bouton, remplies par core/language.js -->
+      <div class="menu-sep" role="separator"></div>
+      <div class="menu-lang" id="langChoice" role="group" aria-label="Langue du site"></div>
     </div>
   </div>
 </header>
+
+<!-- Site proposé dans la langue du navigateur (core/language.js), tant que rien n'est choisi. -->
+<div class="email-banner" id="langBanner" role="status" hidden>
+  <span id="langBannerText"></span>
+  <button type="button" id="langBannerYes"></button>
+  <button type="button" id="langBannerNo"></button>
+</div>
 
 <!-- Adresse e-mail à confirmer (auth.js) : visible tant que le lien reçu par e-mail n'a pas été ouvert. -->
 <div class="email-banner" id="emailBanner" role="status" hidden>
@@ -785,7 +797,7 @@
           <li><strong>Club</strong> : les joueurs en ligne, les parties en cours et tes parties terminées, le
             classement, les salons de discussion, tes messages privés et les tournois.</li>
           <li><strong>Plus</strong> (les trois points, en haut à droite) : l'aide et les réglages (alerte, sons,
-            thème nuit).</li>
+            thème nuit, langue).</li>
           <li><strong>Ton compte</strong>, en haut à droite : un clic sur ton avatar ouvre <strong>Mon
             profil</strong> (ton Elo, ton bilan et tes dernières parties), la <strong>Déconnexion</strong> et, pour l'administration du
             club, l'<strong>Administration</strong>. Juste avant, le nombre de joueurs en ligne mène à leur
@@ -1133,6 +1145,7 @@
       </div>
       <p class="acad-note" id="acadNote" role="note">Chargement des leçons…</p>
     </div>
+    <p class="small only-translated">Les leçons sont écrites en français.</p>
     <p class="acad-error" id="acadError" role="alert"></p>
     <section class="acad-featured" id="acadFeatured" aria-labelledby="acadFeaturedTitle" hidden>
       <div aria-hidden="true"><div id="acadFeaturedBoard"></div></div>
@@ -1403,7 +1416,7 @@
     <button id="cookieYes" type="button">Accepter</button>
   </div>
 </aside>
-<footer class="privacy-footer"><nav aria-label="Pages publiques"><a class="link-btn" href="/blog">Blog</a> · <a class="link-btn" href="/lecon">Leçons</a> · <a class="link-btn" href="/tournoi">Tournois</a> · <a class="link-btn" href="/aide">Aide</a></nav> · <a class="link-btn" href="#/contact">Contact</a> · <button type="button" class="link-btn" id="cookieEdit">Gérer les cookies</button></footer>
+<footer class="privacy-footer"><nav aria-label="Pages publiques"><a class="link-btn" href="/blog">Blog</a> · <a class="link-btn" href="/lecon" data-app-href="#/academie">Leçons</a> · <a class="link-btn" href="/tournoi" data-app-href="#/tournois">Tournois</a> · <a class="link-btn" href="/aide" data-app-href="#/aide">Aide</a></nav> · <a class="link-btn" href="#/contact">Contact</a> · <button type="button" class="link-btn" id="cookieEdit">Gérer les cookies</button></footer>
 <aside class="club-notice" id="clubNotice" aria-label="Notification" hidden>
   <span id="clubNoticeText" role="status"></span>
   <button id="clubNoticeClose" type="button" aria-label="Fermer la notification">×</button>
@@ -1489,6 +1502,7 @@
 ============================================================ -->
 <!-- Noyau partagé -->
 <script src="js/core/util.js"></script>
+<script src="js/core/language.js"></script>
 <script src="js/core/modals.js"></script>
 <script src="js/core/share.js"></script>
 <script src="js/core/api.js"></script>
