@@ -10,6 +10,7 @@ winpath() { if command -v cygpath >/dev/null; then cygpath -m "$1"; else printf 
 apache=${APACHE:-$(command -v apache2 || command -v httpd)} || { echo "Apache introuvable : définir APACHE." >&2; exit 1; }
 modules=${APACHE_MODULES:-/usr/lib/apache2/modules}
 port=${PORT:-8399}
+secure_port=$((port + 1))
 work=$(mktemp -d)
 server=
 trap '[[ -z $server ]] || kill "$server" 2>/dev/null; wait 2>/dev/null; rm -rf "$work"' EXIT
@@ -24,6 +25,14 @@ echo script >"$site/public/js/app.js"
 echo pages >"$site/api/pages.php"
 echo secret >"$site/src/Classe.php"
 echo 'text/html html' >"$work/mime.types"
+mkdir -p "$site/public/.well-known"
+echo preuve >"$site/public/.well-known/preuve"
+# Cet Apache n'a pas de certificat : une copie du site, sans le passage en HTTPS, montre
+# ce que devient une requête arrivée en HTTPS (règles relues après chaque passage interne).
+https_site="$work/https"
+cp -r "$site" "$https_site"
+awk '/^# HTTPS obligatoire/ { skip = 1 } /^$/ { skip = 0 } !skip' "$htaccess" >"$https_site/.htaccess"
+cmp -s "$htaccess" "$https_site/.htaccess" && { echo "Bloc « HTTPS obligatoire » introuvable." >&2; exit 1; }
 
 {
     # mod_mime est nécessaire : sans lui, Apache pour Windows plante en servant l'accueil.
@@ -34,14 +43,20 @@ echo 'text/html html' >"$work/mime.types"
 ServerRoot "$(winpath "$work")"
 ServerName localhost
 Listen 127.0.0.1:$port
+Listen 127.0.0.1:$secure_port
 TypesConfig "$(winpath "$work")/mime.types"
 PidFile "$(winpath "$work")/httpd.pid"
 ErrorLog "$(winpath "$work")/error.log"
 DocumentRoot "$(winpath "$site")"
-<Directory "$(winpath "$site")">
+# Page d'erreur de cPanel, cherchée par un passage interne.
+ErrorDocument 404 /404.shtml
+<Directory "$(winpath "$work")">
     AllowOverride All
     Require all granted
 </Directory>
+<VirtualHost 127.0.0.1:$secure_port>
+    DocumentRoot "$(winpath "$https_site")"
+</VirtualHost>
 CONF
 } >"$work/httpd.conf"
 "$apache" -DFOREGROUND -f "$(winpath "$work/httpd.conf")" >"$work/sortie.log" 2>&1 &
@@ -57,27 +72,29 @@ if [[ -z $ready ]]; then
     exit 1
 fi
 
-# check <hôte> <adresse> <statut> <renvoi ou contenu attendu ; vide : pas contrôlé>
+# check <hôte> <adresse> <statut> <renvoi ou contenu attendu ; vide : pas contrôlé> [port]
 check() {
     local got
-    got=$(curl -s -m 10 -o "$work/corps" -w '%{http_code} %{redirect_url}' -H "Host: $1" "http://127.0.0.1:$port$2")
+    got=$(curl -s -m 10 -o "$work/corps" -w '%{http_code} %{redirect_url}' -H "Host: $1" "http://127.0.0.1:${5:-$port}$2")
     [[ $3 == 200 ]] && got="${got%% *} $(cat "$work/corps")"
     [[ -z $4 ]] && got=${got%% *}
     [[ $got == "$3${4:+ $4}" ]] || { echo "ÉCHEC : $1$2 donne « $got » au lieu de « $3${4:+ $4} »"; failures=$((failures + 1)); }
 }
-# stays <adresse> : reste sur www (servie, ou seulement passée en HTTPS)
-stays() {
-    local got
-    got=$(curl -s -m 10 -o /dev/null -w '%{http_code} %{redirect_url}' -H 'Host: www.le-cercle.space' "http://127.0.0.1:$port$1")
-    [[ $got != 000* && $got != *//le-cercle.space* ]] || { echo "ÉCHEC : www$1 donne « $got »"; failures=$((failures + 1)); }
-}
+# secure <adresse> <statut> <renvoi ou contenu> : www, requête arrivée en HTTPS
+secure() { check www.le-cercle.space "$1" "$2" "$3" "$secure_port"; }
 
 check www.le-cercle.space / 301 https://le-cercle.space/
 check WWW.Le-Cercle.space /en/lesson/pin 301 https://le-cercle.space/en/lesson/pin
 check www.le-cercle.space '/?lang=en&confirmer=abc' 301 'https://le-cercle.space/?lang=en&confirmer=abc'
 check www.le-cercle.space /js/app.js 301 https://le-cercle.space/js/app.js
-stays /api/pages.php
-stays /.well-known/acme-challenge/jeton
+secure / 301 https://le-cercle.space/
+secure '/en/lesson/pin?x=1' 301 'https://le-cercle.space/en/lesson/pin?x=1'
+secure /inconnu 301 https://le-cercle.space/inconnu
+# Les deux exceptions restent sur www, que le fichier existe ou non.
+secure /api/pages.php 200 pages
+secure /api/absent.php 404 ''
+secure /.well-known/preuve 200 preuve
+secure /.well-known/acme-challenge/jeton 404 ''
 check le-cercle.space /en 301 https://le-cercle.space/en   # HTTP vers HTTPS
 
 # Une autre adresse est servie telle quelle. Avec son port : sans lui, Apache se dit sur le port 80 (règle HTTPS d'OVH).

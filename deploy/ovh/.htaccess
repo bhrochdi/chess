@@ -12,6 +12,9 @@ RewriteBase /
 # Une seule adresse : www.le-cercle.space mène à le-cercle.space, en une étape même depuis HTTP.
 # Deux exceptions : /.well-known/ (validation du certificat) et /api/, car un POST redirigé
 # deviendrait un GET : une page déjà ouverte en www marche jusqu'à son prochain chargement.
+# Seule la requête du navigateur compte : après un passage interne, l'adresse est /public/….
+RewriteCond %{ENV:REDIRECT_STATUS} ^$
+RewriteCond %{IS_SUBREQ} false
 RewriteCond %{HTTP_HOST} ^www\.le-cercle\.space$ [NC]
 RewriteCond %{REQUEST_URI} !^/(api|\.well-known)/
 RewriteRule ^ https://le-cercle.space%{REQUEST_URI} [R=301,L]
