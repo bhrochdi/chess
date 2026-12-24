@@ -100,6 +100,23 @@ final class SeedLessonsTest extends TestCase
         }
     }
 
+    /** Le décompte écrit à la fin du piège de l'éléphant est celui de la partie jouée (migration 711). */
+    public function testTheElephantTrapCountsEveryCapture(): void
+    {
+        $lesson = SeedLessons::library()->find('piege-de-l-elephant');
+        self::assertNotNull($lesson);
+        self::assertCount(7, $lesson->steps);
+        $end = LessonFrames::standard()->of($lesson)[6]->shownFen;
+        $lost = static fn(string $piece): int => substr_count(explode(' ', $lesson->fen)[0], $piece) - substr_count(explode(' ', $end)[0], $piece);
+
+        self::assertSame(['q' => 1, 'b' => 1, 'n' => 0, 'r' => 0, 'p' => 2], array_combine($black = ['q', 'b', 'n', 'r', 'p'], array_map($lost, $black)));
+        self::assertSame(['Q' => 1, 'B' => 1, 'N' => 1, 'R' => 0, 'P' => 1], array_combine($white = ['Q', 'B', 'N', 'R', 'P'], array_map($lost, $white)));
+        self::assertStringContainsString(
+            'les Noirs ont donné une dame, un fou et deux pions ; ils ont pris une dame, un fou, un cavalier et un pion.',
+            $lesson->steps[6]->text,
+        );
+    }
+
     /** Les deux moteurs reçoivent les mêmes lignes ; seul l'en-tête diffère. */
     public function testBothSeedFilesHaveTheSameInserts(): void
     {
@@ -110,5 +127,12 @@ final class SeedLessonsTest extends TestCase
 
         self::assertNotEmpty($inserts('migrations'));
         self::assertSame($inserts('migrations'), $inserts('migrations-sqlite'));
+
+        $statements = static fn(string $dir): array => array_values(array_filter(
+            file(Driver::Mysql->migrationsDirectory() . "/../$dir/711-lecon-piege-elephant.sql", FILE_IGNORE_NEW_LINES) ?: [],
+            static fn(string $line): bool => !str_starts_with($line, '--'),
+        ));
+        self::assertNotEmpty($statements('migrations'));
+        self::assertSame($statements('migrations'), $statements('migrations-sqlite'));
     }
 }
