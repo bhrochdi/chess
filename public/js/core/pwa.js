@@ -39,22 +39,23 @@ async function toggleTurnAlert() {
   }
   try { localStorage.setItem(TURN_ALERT_KEY, on ? 'off' : 'on'); } catch (e) { /* choix non gardé */ }
   renderTurnAlertButton();
-  if (turnAlertsOn()) notifyClub('Alerte activée : une notification s’affiche quand c’est à toi de jouer, tant que cet onglet reste ouvert.');
+  if (turnAlertsOn()) notifyClub(tx('Alerte activée : une notification s’affiche quand c’est à toi de jouer, tant que cet onglet reste ouvert.'));
 }
 turnAlertButtons.forEach(b => b.addEventListener('click', toggleTurnAlert));
 
 /* Appelée à chaque nouvel état de la partie affichée. Sans effet si l'onglet est visible : le son suffit. */
 function notifyTurn(before, after) {
   if (!shouldNotifyTurn(before, after)) return;
-  notifyPlayer(after.id, 'À toi de jouer', opponentName(after) + (before.status === 'open' ? ' a rejoint ta partie.' : ' a joué.') + ' C’est à toi.');
+  notifyPlayer(after.id, tx('À toi de jouer'), before.status === 'open'
+    ? tx('{0} a rejoint ta partie. C’est à toi.', opponentName(after)) : tx('{0} a joué. C’est à toi.', opponentName(after)));
 }
 
 /* La revanche proposée vient d'être acceptée : sa pendule tourne. */
 function notifyRematch(game) {
-  notifyPlayer(game.rematch.id, 'La revanche commence', opponentName(game) + ' a accepté ta revanche.');
+  notifyPlayer(game.rematch.id, tx('La revanche commence'), tx('{0} a accepté ta revanche.', opponentName(game)));
 }
 
-const opponentName = game => ((game.yourColor === 'w' ? game.black : game.white) || { pseudo: 'Ton adversaire' }).pseudo;
+const opponentName = game => ((game.yourColor === 'w' ? game.black : game.white) || { pseudo: tx('Ton adversaire') }).pseudo;
 
 function notifyPlayer(gameId, title, body) {
   if (!document.hidden || !turnAlertsOn()) return;

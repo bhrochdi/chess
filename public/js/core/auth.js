@@ -36,7 +36,7 @@ function refreshProfileUI() {
     }
     clearSecurity();
   }
-  const role = admin ? ' <span class="role-badge">ADMIN</span>' : moderator ? ' <span class="role-badge">MODÉRATEUR</span>' : '';
+  const role = admin ? ' <span class="role-badge">ADMIN</span>' : moderator ? ' <span class="role-badge">' + tx('MODÉRATEUR') + '</span>' : '';
   $('btnLogoutAll').hidden = !registered;
   $('topUser').hidden = !currentUser;
   $('btnAuth').hidden = !!currentUser;
@@ -46,7 +46,7 @@ function refreshProfileUI() {
     $('topAvatar').textContent = initialsOf(pseudo);
     $('topPseudo').textContent = pseudo;
     $('menuName').textContent = pseudo;
-    $('menuSub').innerHTML = (registered ? esc(currentUser.email || '') : 'Invité') + role;
+    $('menuSub').innerHTML = (registered ? esc(currentUser.email || '') : tx('Invité')) + role;
     $('menuAdmin').hidden = !admin;
     $('menuRegister').hidden = registered;
   } else {
@@ -63,7 +63,7 @@ function refreshProfileUI() {
    reprend l'action ensuite. */
 function requirePseudo(intent) {
   if (!currentUser) { openAuth('login', intent); return false; }
-  if (currentUser.banned) { notifyClub('Ton compte est suspendu par l’administration.'); return false; }
+  if (currentUser.banned) { notifyClub(tx('Ton compte est suspendu par l’administration.')); return false; }
   return true;
 }
 
@@ -101,14 +101,14 @@ function setAuthMode(m) {
   $('fPass').hidden = forgot;
   $('fEmail').hidden = $('authPseudoHint').hidden = !register;
   $('authPassHint').hidden = login;
-  $('authPseudoLabel').textContent = register ? 'Pseudo' : 'Pseudo ou e-mail';
-  $('authPassLabel').textContent = reset ? 'Nouveau mot de passe' : 'Mot de passe';
-  $('authSubmit').textContent = register ? 'Créer mon compte' : forgot ? 'Recevoir le lien' : reset ? 'Enregistrer et me connecter' : 'Se connecter';
+  $('authPseudoLabel').textContent = register ? tx('Pseudo') : tx('Pseudo ou e-mail');
+  $('authPassLabel').textContent = reset ? tx('Nouveau mot de passe') : tx('Mot de passe');
+  $('authSubmit').textContent = register ? tx('Créer mon compte') : forgot ? tx('Recevoir le lien') : reset ? tx('Enregistrer et me connecter') : tx('Se connecter');
   $('tabLogin').hidden = login || reset;
-  $('tabLogin').textContent = forgot ? 'Revenir à la connexion' : 'J’ai déjà un compte';
+  $('tabLogin').textContent = forgot ? tx('Revenir à la connexion') : tx('J’ai déjà un compte');
   $('tabRegister').hidden = !login;
   $('authForgot').hidden = register || forgot;
-  $('authForgot').textContent = reset ? 'Demander un autre lien' : 'Mot de passe oublié ?';
+  $('authForgot').textContent = reset ? tx('Demander un autre lien') : tx('Mot de passe oublié ?');
   /* Déjà invité, ou action réservée aux inscrits : entrer en invité ne mènerait à rien. */
   $('authGuest').hidden = forgot || reset || !!currentUser || !guestIsEnough(pendingIntent);
   $('authMsg').textContent = '';
@@ -150,12 +150,12 @@ async function authSubmitAction() {
     if (authMode === 'forgot') {
       await api('auth', 'requestPasswordReset', { identifiant: $('authPseudo').value.trim() });
       /* Le serveur ne dit pas si le compte existe : la phrase non plus. */
-      msg.textContent = 'Si un compte correspond, un lien part à son adresse e-mail. Il sert une fois, pendant une heure. Rien reçu ? Regarde dans les courriers indésirables.';
+      msg.textContent = tx('Si un compte correspond, un lien part à son adresse e-mail. Il sert une fois, pendant une heure. Rien reçu ? Regarde dans les courriers indésirables.');
       return;
     }
     if (authMode === 'reset') {
       finishLogin((await api('auth', 'resetPassword', { token: resetToken, password: pass })).user);
-      notifyClub('Mot de passe changé. Tes autres appareils sont déconnectés.');
+      notifyClub(tx('Mot de passe changé. Tes autres appareils sont déconnectés.'));
       return;
     }
     const r = authMode === 'register'
@@ -163,7 +163,7 @@ async function authSubmitAction() {
       : await api('auth', 'login', { identifiant: $('authPseudo').value.trim(), password: pass });
     finishLogin(r.user);
     if (authMode === 'register' && r.user.emailPending) {
-      $('emailBannerText').textContent = 'Un e-mail de confirmation a été envoyé à ' + r.user.email + '. Ouvre le lien qu’il contient pour écrire en privé et t’inscrire aux tournois.';
+      $('emailBannerText').textContent = tx('Un e-mail de confirmation a été envoyé à {0}. Ouvre le lien qu’il contient pour écrire en privé et t’inscrire aux tournois.', r.user.email);
     }
   } catch (e) {
     msg.textContent = e.message;
@@ -208,8 +208,8 @@ $('emailResend').addEventListener('click', async () => {
   try {
     const r = await api('auth', 'resendConfirmation');
     text.textContent = r.sent
-      ? 'E-mail envoyé à ' + currentUser.email + '. Pense à regarder dans les courriers indésirables.'
-      : 'L’e-mail n’a pas pu être envoyé pour le moment. Réessaie dans quelques minutes.';
+      ? tx('E-mail envoyé à {0}. Pense à regarder dans les courriers indésirables.', currentUser.email)
+      : tx('L’e-mail n’a pas pu être envoyé pour le moment. Réessaie dans quelques minutes.');
   } catch (e) {
     text.textContent = e.message;
     /* Déjà confirmée (dans un autre onglet) : le serveur est la référence, on relit le compte. */
@@ -231,7 +231,7 @@ async function confirmEmailFromLink() {
   try {
     await api('auth', 'confirmEmail', { token });
     await loadSession();   /* ce navigateur est peut-être connecté au même compte : le bandeau disparaît */
-    notifyClub('Adresse e-mail confirmée. Merci !');
+    notifyClub(tx('Adresse e-mail confirmée. Merci !'));
   } catch (e) {
     notifyClub(e.message);
   }
@@ -239,13 +239,13 @@ async function confirmEmailFromLink() {
 
 /* -------- Déconnexion -------- */
 $('btnLogout').addEventListener('click', async () => {
-  try { await api('auth', 'logout'); } catch (e) { notifyClub('Déconnexion non confirmée. Réessaie.'); return; }
+  try { await api('auth', 'logout'); } catch (e) { notifyClub(tx('Déconnexion non confirmée. Réessaie.')); return; }
   finishLogout();
 });
 
 $('btnLogoutAll').addEventListener('click', async () => {
   closeAccountMenu();
-  if (!await askConfirm('Déconnecter tous mes appareils ?', 'Tu devras te reconnecter sur chaque appareil, celui-ci compris.')) return;
+  if (!await askConfirm(tx('Déconnecter tous mes appareils ?'), tx('Tu devras te reconnecter sur chaque appareil, celui-ci compris.'))) return;
   try { await api('security', 'logoutAll'); } catch (e) { notifyClub(e.message); return; }
   finishLogout();
 });

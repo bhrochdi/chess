@@ -8,6 +8,7 @@
 let AS = null;              // étape affichée, telle que le serveur la décrit
 let academyBusy = false;    // requête en cours : une seule à la fois, l'échiquier attend
 let acadFeedback = '';
+let acadRight = false;      // acadFeedback salue une bonne réponse
 let acadHintText = '';
 let acadLessons = null;     // dernier catalogue reçu pour le compte affiché
 let acadKind = null;        // genre de l'adresse : la liste ouverte sur téléphone
@@ -62,7 +63,7 @@ function forgetPreviousAccount() {
   acadOwner = id;
   AS = null; acadLessons = null; acadKind = null; acadWanted = null; acadFeedback = ''; acadHintText = '';
   $('acadFeatured').hidden = true;
-  $('acadNote').textContent = 'Chargement des leçons…';
+  $('acadNote').textContent = tx('Chargement des leçons…');
   delete $('acadGroups').dataset.kind;          // les listes attendent le catalogue du nouveau compte
   if (currentView !== 'academie') return false;
   route(true);
@@ -79,8 +80,8 @@ async function refreshAcademySummary() {
     $('profileAcademyBar').style.flexGrow = s.finished;
     $('profileAcademyRest').style.flexGrow = Math.max(0, s.total - s.finished);
     $('profileAcademyText').innerHTML = s.finished
-      ? '<strong>' + s.finished + '</strong> ' + (s.finished > 1 ? 'leçons terminées' : 'leçon terminée') + ' sur ' + s.total
-      : 'Aucune leçon terminée. <a href="#/academie">Voir les leçons</a>';
+      ? txn(s.finished, '{0} leçon terminée sur {1}', '{0} leçons terminées sur {1}', '<strong>' + s.finished + '</strong>', s.total)
+      : tx('Aucune leçon terminée.') + ' <a href="#/academie">' + tx('Voir les leçons') + '</a>';
     el.hidden = false;
   } catch (e) { el.hidden = true; }
 }
@@ -115,11 +116,11 @@ function renderCatalogue() {
   const done = acadLessons.filter(l => l.status === 'termine').length;
   $('acadTotal').textContent = acadLessons.length;
   $('acadNote').textContent = member
-    ? (done ? 'Ta progression : ' + done + (done > 1 ? ' leçons terminées' : ' leçon terminée') + ' sur ' + acadLessons.length + '.'
-      : 'Ta progression s’enregistre à chaque étape : tu peux quitter une leçon et la reprendre plus tard.')
-    : 'La première étape de chaque leçon est ouverte à tous. La suite se joue avec un compte gratuit, qui garde ta progression.'
-      + (currentUser ? ' Un compte invité ne la garderait pas.' : '');
-  renderFeatured(wanted ? { lesson: wanted, why: '', action: 'Ouvrir la leçon' } : suggestedLesson(acadLessons), member);
+    ? (done ? txn(done, 'Ta progression : {n} leçon terminée sur {0}.', 'Ta progression : {n} leçons terminées sur {0}.', acadLessons.length)
+      : tx('Ta progression s’enregistre à chaque étape : tu peux quitter une leçon et la reprendre plus tard.'))
+    : tx('La première étape de chaque leçon est ouverte à tous. La suite se joue avec un compte gratuit, qui garde ta progression.')
+      + (currentUser ? ' ' + tx('Un compte invité ne la garderait pas.') : '');
+  renderFeatured(wanted ? { lesson: wanted, why: '', action: tx('Ouvrir la leçon') } : suggestedLesson(acadLessons), member);
   const shown = acadKind || LESSON_KINDS[0].id;
   $('acadGroups').dataset.kind = shown;
   for (const k of LESSON_KINDS) {
@@ -129,7 +130,7 @@ function renderCatalogue() {
     if (k.id === shown) tab.setAttribute('aria-current', 'true'); else tab.removeAttribute('aria-current');
     const col = document.querySelector('#acadGroups [data-kind="' + k.id + '"]');
     col.querySelector('.acad-count').textContent = kindCount(acadLessons, k.id, member);
-    const rows = mine.map(l => lessonRow(l, member)).join('') || '<li class="small">Aucune leçon pour l’instant.</li>';
+    const rows = mine.map(l => lessonRow(l, member)).join('') || '<li class="small">' + tx('Aucune leçon pour l’instant.') + '</li>';
     const list = col.querySelector('ol');
     if (list.dataset.rows !== rows) { list.innerHTML = rows; list.dataset.rows = rows; }   // inchangée : le focus reste sur sa ligne
   }
@@ -154,10 +155,10 @@ function renderFeatured(pick, member) {
   $('acadFeaturedWhy').textContent = [pick.why, kindLabel(l.kind)].filter(Boolean).join(' · ');
   $('acadFeaturedTitle').textContent = l.title;
   $('acadFeaturedText').textContent = l.summary;
-  $('acadFeaturedSteps').textContent = lessonState(l) || l.steps + ' étapes';
+  $('acadFeaturedSteps').textContent = lessonState(l) || txn(l.steps, '{n} étape', '{n} étapes');
   /* Sans compte, à l'adresse d'une leçon : le compte d'abord, la première étape en second. */
   const invited = !member && l.id === acadWanted;
-  $('acadFeaturedLink').textContent = invited ? 'Lire la première étape' : pick.action;
+  $('acadFeaturedLink').textContent = invited ? tx('Lire la première étape') : pick.action;
   $('acadFeaturedLink').href = lessonHref(l, member);
   $('acadFeaturedLink').classList.toggle('primary', !invited);
   $('acadLogin').hidden = !invited;
@@ -169,6 +170,7 @@ async function academyRequest(action, payload = {}, lessonId = AS && AS.lessonId
   if (academyBusy || !lessonId) return;
   academyBusy = true;
   acadFeedback = '';
+  acadRight = false;
   try {
     const body = await api('academy', action, Object.assign({ lessonId }, payload));
     if (action === 'hint') {
@@ -177,7 +179,8 @@ async function academyRequest(action, payload = {}, lessonId = AS && AS.lessonId
       const wasFinished = !!AS && AS.finished;
       if (!AS || body.step.index !== AS.index) acadHintText = '';
       if (action === 'answer') {
-        acadFeedback = body.correct ? 'Bravo, c\'est le bon coup !' : 'Ce n\'est pas le coup attendu.';
+        acadRight = body.correct;
+        acadFeedback = acadRight ? tx('Bravo, c\'est le bon coup !') : tx('Ce n\'est pas le coup attendu.');
       }
       AS = body.step;
       if (AS.finished && !wasFinished) refreshAcademySummary();
@@ -217,26 +220,26 @@ function renderLesson() {
   const place = acadLessons && lessonPlace(acadLessons, s.lessonId);
   const question = s.kind === 'question' && !s.solved;
   const last = s.index === s.count - 1;
-  $('acadPlace').textContent = place ? place.text : 'Académie';
+  $('acadPlace').textContent = place ? place.text : tx('Académie');
   $('acadTitle').textContent = s.title;
   $('acadBar').innerHTML = Array.from({ length: s.count }, (_, i) =>
     '<li' + (i < s.index || s.finished ? ' class="done"' : i === s.index ? ' class="now"' : '') + '></li>').join('');
-  $('acadStep').textContent = 'Étape ' + (s.index + 1) + ' sur ' + s.count + (s.finished ? ' · leçon terminée' : '');
+  $('acadStep').textContent = tx('Étape {0} sur {1}', s.index + 1, s.count) + (s.finished ? ' · ' + tx('leçon terminée') : '');
   $('acadText').textContent = s.text;
   $('acadText').classList.toggle('ask', question);
-  $('acadMoves').textContent = s.moves.map(sanFr).join(' ');
-  $('acadHintText').textContent = acadHintText ? 'Indice : ' + acadHintText : '';
+  $('acadMoves').textContent = s.moves.map(sanText).join(' ');
+  $('acadHintText').textContent = acadHintText ? tx('Indice : {0}', acadHintText) : '';
   $('acadHintText').hidden = !acadHintText;
-  $('acadFeedback').textContent = acadFeedback || (question ? 'Joue ton coup sur l’échiquier.' : '');
-  $('acadFeedback').classList.toggle('ok', /^Bravo/.test(acadFeedback));
-  $('acadFeedback').classList.toggle('ko', !!acadFeedback && !/^Bravo/.test(acadFeedback));
+  $('acadFeedback').textContent = acadFeedback || (question ? tx('Joue ton coup sur l’échiquier.') : '');
+  $('acadFeedback').classList.toggle('ok', !!acadFeedback && acadRight);
+  $('acadFeedback').classList.toggle('ko', !!acadFeedback && !acadRight);
   /* Un seul bouton principal : l'étape suivante, puis, la leçon terminée, la leçon suivante. */
-  $('acadNext').textContent = s.canAdvance && last ? 'Terminer la leçon' : 'Étape suivante';
+  $('acadNext').textContent = s.canAdvance && last ? tx('Terminer la leçon') : tx('Étape suivante');
   $('acadNext').hidden = !(s.canAdvance || (!last && !question));
   const follow = s.finished && last ? place && place.next : null;
   $('acadNextLesson').hidden = !follow;
   if (follow) {
-    $('acadNextLesson').textContent = 'Leçon suivante : ' + follow.title;
+    $('acadNextLesson').textContent = tx('Leçon suivante : {0}', follow.title);
     $('acadNextLesson').href = '#/lecon/' + encodeURIComponent(follow.id);
   }
   $('acadPrev').hidden = s.index === 0;

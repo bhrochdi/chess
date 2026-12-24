@@ -11,37 +11,39 @@
 /* what : ce qui se passe une fois le compte ouvert. title : le titre à la création du compte.
    needs : 'member', un compte inscrit ; 'confirmed', un compte inscrit à l'adresse confirmée ; sinon un invité suffit. */
 const INTENTS = {
-  join: { what: i => 'tu rejoins ' + (i.name ? 'le défi de ' + i.name : 'la partie') },
-  create: { what: () => 'ton défi est créé, avec les réglages que tu as choisis' },
-  chat: { what: () => 'ton message part dans le salon' },
-  comment: { what: () => 'ton commentaire part sous la partie' },
-  message: { needs: 'confirmed', what: i => 'tu retrouves ta conversation' + (i.name ? ' avec ' + i.name : ''), locked: 'ouvre les messages privés' },
-  tournament: { needs: 'confirmed', what: i => 'ton inscription' + (i.name ? ' au tournoi « ' + i.name + ' »' : '') + ' part', locked: 'ouvre les tournois' },
-  analysis: { needs: 'member', what: () => 'l’analyse de cette partie démarre' },
-  puzzle: { needs: 'member', title: 'Garde ta série.', what: () => 'le problème que tu viens de résoudre compte : ta série commence aujourd’hui' },
-  lesson: { needs: 'member', title: 'Continue la leçon.', what: () => 'la leçon s’ouvre, et l’Académie garde ta progression' },
+  join: { what: i => (i.name ? tx('tu rejoins le défi de {0}', i.name) : tx('tu rejoins la partie')) },
+  create: { what: () => tx('ton défi est créé, avec les réglages que tu as choisis') },
+  chat: { what: () => tx('ton message part dans le salon') },
+  comment: { what: () => tx('ton commentaire part sous la partie') },
+  message: { needs: 'confirmed', what: i => (i.name ? tx('tu retrouves ta conversation avec {0}', i.name) : tx('tu retrouves ta conversation')),
+    locked: tx('Ton compte créé, ouvre le lien reçu par e-mail : il ouvre les messages privés.') },
+  tournament: { needs: 'confirmed', what: i => (i.name ? tx('ton inscription au tournoi « {0} » part', i.name) : tx('ton inscription part')),
+    locked: tx('Ton compte créé, ouvre le lien reçu par e-mail : il ouvre les tournois.') },
+  analysis: { needs: 'member', what: () => tx('l’analyse de cette partie démarre') },
+  puzzle: { needs: 'member', title: tx('Garde ta série.'), what: () => tx('le problème que tu viens de résoudre compte : ta série commence aujourd’hui') },
+  lesson: { needs: 'member', title: tx('Continue la leçon.'), what: () => tx('la leçon s’ouvre, et l’Académie garde ta progression') },
   /* Partie d'un invité contre l'ordinateur : elle n'appartient qu'à lui, le nouveau compte ne peut pas la lire. */
-  guestAnalysis: { needs: 'member', text: 'Ton compte analysera tes prochaines parties. Celle que tu viens de jouer reste au compte invité.' }
+  guestAnalysis: { needs: 'member', text: tx('Ton compte analysera tes prochaines parties. Celle que tu viens de jouer reste au compte invité.') }
 };
 
 /* Mot de passe oublié : demander le lien, puis choisir le nouveau mot de passe avec celui reçu par e-mail. */
 const PASSWORD_WORDS = {
-  forgot: { title: 'Mot de passe oublié ?', reason: 'Écris ton pseudo ou ton adresse : un lien t’arrive par e-mail pour en choisir un nouveau.' },
-  reset: { title: 'Choisis un nouveau mot de passe.', reason: 'Il te connecte ici et déconnecte tes autres appareils.' }
+  forgot: { title: tx('Mot de passe oublié ?'), reason: tx('Écris ton pseudo ou ton adresse : un lien t’arrive par e-mail pour en choisir un nouveau.') },
+  reset: { title: tx('Choisis un nouveau mot de passe.'), reason: tx('Il te connecte ici et déconnecte tes autres appareils.') }
 };
 
 /* Textes de la fenêtre. mode : 'login', 'register', 'forgot' ou 'reset' ; intent peut être nul (bouton « Connexion »). */
 function authWords(mode, intent) {
   if (PASSWORD_WORDS[mode]) return PASSWORD_WORDS[mode];
   const known = intent && INTENTS[intent.kind];
-  const title = mode === 'login' ? 'Bon retour au Cercle.' : (known && known.title) || 'Ton compte, gratuit.';
+  const title = mode === 'login' ? tx('Bon retour au Cercle.') : (known && known.title) || tx('Ton compte, gratuit.');
   if (!known) return { title, reason: '' };
   if (known.text) return { title, reason: known.text };
   /* Un compte neuf attend sa confirmation : l'action ne peut pas suivre aussitôt, le texte ne le promet pas. */
   if (mode === 'register' && known.needs === 'confirmed') {
-    return { title, reason: 'Ton compte créé, ouvre le lien reçu par e-mail : il ' + known.locked + '.' };
+    return { title, reason: known.locked };
   }
-  return { title, reason: (mode === 'login' ? 'Après la connexion, ' : 'Ton compte créé, ') + known.what(intent) + '.' };
+  return { title, reason: mode === 'login' ? tx('Après la connexion, {0}.', known.what(intent)) : tx('Ton compte créé, {0}.', known.what(intent)) };
 }
 
 /* Un compte invité suffit-il à cette action ? Sans intention, oui : on peut toujours entrer en invité. */

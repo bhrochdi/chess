@@ -4,15 +4,13 @@
 const $ = id => document.getElementById(id);
 const GLYPH = { w: { K:'♔', Q:'♕', R:'♖', B:'♗', N:'♘', P:'♙' }, b: { K:'♚', Q:'♛', R:'♜', B:'♝', N:'♟'.replace('♟','♞'), P:'♟' } };
 GLYPH.b.N = '♞';
-const EN2FR = { K:'R', Q:'D', R:'T', B:'F', N:'C' };
-const sanFr = san => san.replace(/[KQRBN]/g, ch => EN2FR[ch]);
 const esc = t => { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; };
-const fmtTime = ts => new Date(ts).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' });
+const fmtTime = ts => new Date(ts).toLocaleTimeString(langInfo().locale, { hour:'2-digit', minute:'2-digit' });
 const fmtClock = sec => {
   if (sec == null) return '—';
   if (sec > 0 && sec < 10) {
     const tenths = Math.ceil(sec * 10);
-    return '0:' + String(Math.floor(tenths / 10)).padStart(2, '0') + ',' + tenths % 10;
+    return '0:' + String(Math.floor(tenths / 10)).padStart(2, '0') + langInfo().decimal + tenths % 10;
   }
   sec = Math.max(0, Math.ceil(sec));
   const m = Math.floor(sec / 60), s = sec % 60;
@@ -57,7 +55,11 @@ const PIECE_SHAPES = {
     <path d="M24 24C20.5 20 20.5 16 22 13.5C23 12.2 25 12.2 26 13.5C27.5 16 27.5 20 24 24Z"/>` + PIECE_BASE + `
     <path class="piece-svg-detail" d="M15 24.5C20.5 22.8 27.5 22.8 33 24.5M17.5 29H30.5M18.5 33H29.5"/>`,
 };
-const PIECE_NAMES = { P: 'Pion', N: 'Cavalier', B: 'Fou', R: 'Tour', Q: 'Dame', K: 'Roi' };
+const PIECE_NAMES = { P: tx('Pion'), N: tx('Cavalier'), B: tx('Fou'), R: tx('Tour'), Q: tx('Dame'), K: tx('Roi') };
+const PIECE_LABELS = {
+  w: { P: tx('Pion blanc'), N: tx('Cavalier blanc'), B: tx('Fou blanc'), R: tx('Tour blanche'), Q: tx('Dame blanche'), K: tx('Roi blanc') },
+  b: { P: tx('Pion noir'), N: tx('Cavalier noir'), B: tx('Fou noir'), R: tx('Tour noire'), Q: tx('Dame noire'), K: tx('Roi noir') }
+};
 const pieceTemplates = new Map();
 
 /* Symbole d'une pièce : texte Unicode, ou dessin SVG pour celles de PIECE_SHAPES. Le SVG garde le
@@ -73,9 +75,7 @@ function pieceSymbol(color, type) {
   svg.setAttribute('viewBox', '0 0 48 48');
   svg.setAttribute('class', color === 'w' ? 'piece-svg piece-svg-white' : 'piece-svg');
   svg.setAttribute('role', 'img');
-  const feminine = type === 'Q' || type === 'R';
-  svg.setAttribute('aria-label', PIECE_NAMES[type] + (color === 'w'
-    ? (feminine ? ' blanche' : ' blanc') : (feminine ? ' noire' : ' noir')));
+  svg.setAttribute('aria-label', PIECE_LABELS[color][type]);
   svg.innerHTML = '<desc></desc>' + shape.replace(/>\s+</g, '><');
   svg.firstElementChild.textContent = glyph;
   pieceTemplates.set(glyph, svg);

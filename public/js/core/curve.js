@@ -61,14 +61,14 @@ function ratingChartSvg(history, W, H) {
   const last = m.points[m.points.length - 1];
   const dots = m.points.map((p, i) => {
     const sign = p.delta > 0 ? '+' : '';
-    const when = p.at ? ' · ' + new Date(p.at).toLocaleDateString('fr-FR') : '';
-    const text = i === 0 ? 'Départ : ' + p.rating : p.rating + ' (' + sign + p.delta + ')' + when;
+    const when = p.at ? ' · ' + new Date(p.at).toLocaleDateString(langInfo().locale) : '';
+    const text = i === 0 ? tx('Départ : {0}', p.rating) : p.rating + ' (' + sign + p.delta + ')' + when;
     const cls = 'elo-dot' + (p === last ? ' last' : p.delta > 0 ? ' up' : p.delta < 0 ? ' down' : '');
     return '<circle class="' + cls + '" cx="' + p.x + '" cy="' + p.y + '" r="5"><title>' + esc(text) + '</title></circle>';
   }).join('');
   const grid = m.ticks.map(t => '<line class="elo-grid" x1="44" x2="' + (W - 12) + '" y1="' + t.y + '" y2="' + t.y + '"/>' +
     '<text class="elo-axis" x="36" y="' + (t.y + 4) + '" text-anchor="end">' + t.value + '</text>').join('');
-  return '<svg class="elo-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Courbe du classement Elo : de '
-    + history.start + ' à ' + last.rating + ' en ' + history.points.length + (history.points.length > 1 ? ' parties' : ' partie') + '">'
+  return '<svg class="elo-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="'
+    + txn(history.points.length, 'Courbe du classement Elo : de {0} à {1} en {n} partie', 'Courbe du classement Elo : de {0} à {1} en {n} parties', history.start, last.rating) + '">'
     + grid + '<path class="elo-area" d="' + m.area + '"/><polyline class="elo-line" points="' + m.line + '"/>' + dots + '</svg>';
 }

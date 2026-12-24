@@ -26,9 +26,9 @@ async function onlinePlayers() {
 function renderOnlineCount(n) {
   $('topOnline').hidden = !currentUser;      // un visiteur n'a que faire d'un compteur
   $('topOnlineCount').textContent = n;
-  $('topOnline').title = n + (n > 1 ? ' joueurs en ligne' : ' joueur en ligne');
+  $('topOnline').title = txn(n, '{n} joueur en ligne', '{n} joueurs en ligne');
   /* À côté des défis ouverts : y a-t-il quelqu'un pour en relever un ? */
   const others = n - (currentUser ? 1 : 0);
-  $('lobbyOnline').textContent = others > 1 ? others + ' autres joueurs sont en ligne.' : others === 1 ? 'Un autre joueur est en ligne.' : 'Personne d’autre n’est en ligne en ce moment.';
+  $('lobbyOnline').textContent = others > 0 ? txn(others, 'Un autre joueur est en ligne.', '{n} autres joueurs sont en ligne.') : tx('Personne d’autre n’est en ligne en ce moment.');
   $('lobbyOnline').classList.toggle('someone', others > 0);
 }

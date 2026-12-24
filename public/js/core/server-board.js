@@ -126,7 +126,7 @@ function ServerBoard(boardEl, opts) {
       sq.tabIndex = i === tabSquare ? 0 : -1;
       sq.setAttribute('role', 'button');
       const p = pos.board[r][c];
-      sq.setAttribute('aria-label', nameOf(r, c) + (p ? ', ' + PIECE_NAMES[p.t] + ', ' + (p.col === 'w' ? 'blancs' : 'noirs') : ', case vide'));
+      sq.setAttribute('aria-label', nameOf(r, c) + ', ' + (p ? PIECE_NAMES[p.t] + ', ' + (p.col === 'w' ? tx('blancs') : tx('noirs')) : tx('case vide')));
       if (p) {
         sq.appendChild(pieceEl(p));
         sq.classList.add(p.col === 'w' ? 'piece-w' : 'piece-b');
@@ -216,7 +216,7 @@ function renderServerMoves(el, game, onPick) {
       const ply = document.createElement('span');
       ply.className = 'ply';
       const san = game.moves[i + j];
-      ply.textContent = san ? sanFr(san) : '';
+      ply.textContent = san ? sanText(san) : '';
       if (san && marks[i + j]) {
         const mark = document.createElement('span');
         mark.className = 'mk ' + ANALYSIS_MARK_CLASS[marks[i + j]];
@@ -291,7 +291,7 @@ function renderServerClocks(el, game, names, receivedAt, flipped) {
 /* Fin de partie, écrite dans la ligne d'état du panneau : l'échiquier et la dernière position restent en vue. */
 function endStatusHtml(game) {
   const e = endHeadline(game);
-  return '<span class="kicker end-kicker">Partie terminée</span>' +
+  return '<span class="kicker end-kicker">' + tx('Partie terminée') + '</span>' +
     '<strong class="end-title" data-outcome="' + e.outcome + '">' + esc(e.title) + '</strong> ' +
     '<span class="end-detail">' + esc(e.detail) + '</span>';
 }

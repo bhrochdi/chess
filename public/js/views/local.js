@@ -15,8 +15,8 @@ let localKind = 'ai';       // sorte de partie de la page : 'ai' (ordinateur) ou
 let localLoading = null;    // sorte de partie en cours de reprise : une seule demande à la fois
 let localCreating = 0;      // créations de partie en cours
 const LOCAL_PAGES = {
-  ai: { path: '/jouer/ordinateur', title: 'Contre l’ordinateur' },
-  local: { path: '/jouer/a-deux', title: 'À deux, sur cet écran' }
+  ai: { path: '/jouer/ordinateur', title: tx('Contre l’ordinateur') },
+  local: { path: '/jouer/a-deux', title: tx('À deux, sur cet écran') }
 };
 
 const localBoard = ServerBoard($('localBoard'), {
@@ -61,7 +61,7 @@ async function localRequest(action, payload = {}) {
     adopt((await api('games', action, Object.assign({ id: LG.id }, payload))).game);
   } catch (e) {
     if (e.status === 409) { try { adopt((await api('games', 'get', { id: LG.id })).game); } catch (_) { /* reste affichée */ } }
-    if (e.status !== 409 || !/avancé/.test(e.message)) notifyClub(e.message);
+    if (e.status !== 409 || !/avancé/.test(e.source)) notifyClub(e.message);
   } finally {
     localBusy = false;
     renderLocal();
@@ -70,9 +70,9 @@ async function localRequest(action, payload = {}) {
 
 /* Noms des camps pour la pendule : l'ordinateur tient le camp opposé à celui du joueur. */
 function localSideNames(game) {
-  if (game.mode !== 'ai') return { w: 'Blancs', b: 'Noirs' };
-  const computer = 'Ordinateur · niveau ' + (AI_LEVEL_NAMES[game.level] || '?');
-  return game.yourColor === 'b' ? { w: computer, b: 'Toi · Noirs' } : { w: 'Toi · Blancs', b: computer };
+  if (game.mode !== 'ai') return { w: tx('Blancs'), b: tx('Noirs') };
+  const computer = tx('Ordinateur · niveau {0}', AI_LEVEL_NAMES[game.level] || '?');
+  return game.yourColor === 'b' ? { w: computer, b: tx('Toi · Noirs') } : { w: tx('Toi · Blancs'), b: computer };
 }
 
 function renderLocal() {
@@ -90,10 +90,10 @@ function renderLocal() {
   $('localGuestNote').hidden = !(LG && LG.mode === 'ai' && LG.moves.length < 2 && currentUser && !isRegistered());
   // Rien à jouer : un seul bouton principal, commencer ou relancer.
   $('btnLocalAgain').hidden = preparing || (!!LG && !finished);
-  $('btnLocalAgain').textContent = LG ? 'Nouvelle partie' : 'Commencer la partie';
+  $('btnLocalAgain').textContent = LG ? tx('Nouvelle partie') : tx('Commencer la partie');
   $('btnLocalUndo').hidden = !LG || LG.moves.length === 0;
   $('btnLocalUndo').disabled = Boolean(localBusy);
-  $('localUndoLabel').textContent = LG && LG.mode === 'local' ? 'Annuler le coup' : 'Annuler mon coup';
+  $('localUndoLabel').textContent = LG && LG.mode === 'local' ? tx('Annuler le coup') : tx('Annuler mon coup');
   // Abandon : contre l'ordinateur seulement (à deux sur un écran, personne n'abandonne).
   $('btnLocalResign').hidden = !LG || LG.mode !== 'ai' || finished || LG.moves.length === 0;
   $('btnLocalResign').disabled = Boolean(localBusy);
@@ -104,12 +104,12 @@ function renderLocal() {
 }
 
 function localStatusHtml(preparing) {
-  if (!LG) return preparing ? 'Préparation de la partie…' : currentUser ? 'Prêt à jouer ?' : 'Prêt à jouer ? Aucun compte à créer.';
+  if (!LG) return preparing ? tx('Préparation de la partie…') : currentUser ? tx('Prêt à jouer ?') : tx('Prêt à jouer ? Aucun compte à créer.');
   if (LG.status === 'finished') return endStatusHtml(LG);
-  const check = LG.inCheck ? ' <strong class="in-check-text">Échec !</strong>' : '';
+  const check = LG.inCheck ? ' <strong class="in-check-text">' + tx('Échec !') + '</strong>' : '';
   const thinking = localBusy === 'move';
   if (LG.mode === 'ai') return '<strong>' + esc(aiStatusText(LG, thinking)) + '</strong>' + (thinking ? '' : check);
-  return '<strong>' + (LG.turn === 'w' ? 'Trait aux Blancs.' : 'Trait aux Noirs.') + '</strong>' + check;
+  return '<strong>' + (LG.turn === 'w' ? tx('Trait aux Blancs.') : tx('Trait aux Noirs.')) + '</strong>' + check;
 }
 
 async function localNew() {
@@ -206,8 +206,8 @@ const settingsBox = $('localSettings');
 function openLocalSettings() {
   const playing = !!LG && LG.status === 'playing';
   $('localSettingsNote').textContent = playing
-    ? 'Ils valent pour la prochaine partie. Celle-ci continue tant que tu ne relances pas.'
-    : 'Choisis, puis lance la partie.';
+    ? tx('Ils valent pour la prochaine partie. Celle-ci continue tant que tu ne relances pas.')
+    : tx('Choisis, puis lance la partie.');
   $('btnLocalKeep').hidden = !playing;
   $('btnLocalFlip').disabled = !LG;
   $('btnLocalPgn').disabled = !LG || !LG.moves.length;
@@ -243,7 +243,7 @@ $('btnLocalUndo').addEventListener('click', () => localRequest('undo'));
 $('btnLocalResign').addEventListener('click', async () => {
   if (!LG || LG.mode !== 'ai' || LG.status !== 'playing') return;
   const id = LG.id;
-  if (!await askConfirm('Abandonner ?', 'La partie sera perdue contre l’ordinateur.')) return;
+  if (!await askConfirm(tx('Abandonner ?'), tx('La partie sera perdue contre l’ordinateur.'))) return;
   if (LG && LG.id === id) localRequest('resign');   // sinon la partie a changé pendant la question
 });
 $('btnLocalPgn').addEventListener('click', async () => {

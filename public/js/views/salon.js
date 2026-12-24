@@ -28,9 +28,9 @@ function renderRooms(rooms) {
   }));
   if (focused) $('salonRooms').querySelector('[aria-current]')?.focus();
   const active = rooms.find(r => r.id === salonRoomId);
-  $('salonName').textContent = active ? active.name : 'Salon';
+  $('salonName').textContent = active ? active.name : tx('Salon');
   $('salonDesc').textContent = active ? active.description : '';
-  $('salonInput').placeholder = active ? 'Écrire dans ' + active.name + '…' : 'Écrire au salon…';
+  $('salonInput').placeholder = active ? tx('Écrire dans {0}…', active.name) : tx('Écrire au salon…');
 }
 
 async function refreshSalon() {

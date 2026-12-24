@@ -7,16 +7,16 @@
 const ANALYSIS_CAP = 1000;
 const ANALYSIS_MAX_PLIES = 80;   // au-delà, le serveur refuse l'analyse
 const ANALYSIS_MARK_CLASS = { '?!': 'inacc', '?': 'mist', '??': 'blun' };
-const ANALYSIS_MARK_NAME = { '?!': 'imprécision', '?': 'erreur', '??': 'gaffe' };
+const ANALYSIS_MARK_NAME = { '?!': tx('imprécision'), '?': tx('erreur'), '??': tx('gaffe') };
 
 /* Annotation de chaque demi-coup ('' si le coup est bon), alignée sur la feuille de partie. */
 function analysisMarks(analysis) {
   return analysis ? analysis.plies.map(p => p.mark || '') : [];
 }
 
-/* Centipions → pions, à la française : 320 → « 3,2 ». */
+/* Centipions → pions, avec la décimale de la langue : 320 → « 3,2 ». */
 function formatPawns(cp) {
-  return (Math.abs(cp) / 100).toFixed(1).replace('.', ',');
+  return (Math.abs(cp) / 100).toFixed(1).replace('.', langInfo().decimal);
 }
 
 /* Une note se lit comme une chance de gain : au-delà de quelques pions, l'échelle se resserre. */
@@ -41,12 +41,12 @@ function analysisChartSvg(analysis, width, height, { current = null, example = f
   const dots = m.dots.map(d => {
     const labelY = d.y < 26 ? d.y + 19 : d.y - 10;
     return '<g class="an-dot ' + ANALYSIS_MARK_CLASS[d.mark] + (d.ply === current ? ' on' : '') + '"' +
-      (example ? '' : ' data-ply="' + d.ply + '" tabindex="0" role="button" aria-label="Coup ' + d.ply + ', ' + ANALYSIS_MARK_NAME[d.mark] + '"') + '>' +
+      (example ? '' : ' data-ply="' + d.ply + '" tabindex="0" role="button" aria-label="' + tx('Coup {0}, {1}', d.ply, ANALYSIS_MARK_NAME[d.mark]) + '"') + '>' +
       '<circle cx="' + d.x + '" cy="' + d.y + '" r="' + (d.ply === current ? 6 : 4.5) + '"/>' +
       '<text x="' + Math.max(12, Math.min(width - 12, d.x)) + '" y="' + labelY + '" text-anchor="middle">' + d.mark + '</text></g>';
   }).join('');
   const here = current && m.points[current];
-  return '<svg viewBox="0 0 ' + width + ' ' + height + '" ' + (example ? 'role="img" aria-label="Exemple de courbe de l’avantage"' : 'role="group" aria-label="Courbe de l’avantage au fil de la partie"') + '>' +
+  return '<svg viewBox="0 0 ' + width + ' ' + height + '" ' + (example ? 'role="img" aria-label="' + tx('Exemple de courbe de l’avantage') : 'role="group" aria-label="' + tx('Courbe de l’avantage au fil de la partie')) + '">' +
     '<path class="an-white" d="' + m.white + '"/><path class="an-black" d="' + m.black + '"/>' +
     '<line class="an-mid" x1="0" x2="' + width + '" y1="' + m.mid + '" y2="' + m.mid + '"/>' +
     (here ? '<line class="an-here" x1="' + here.x + '" x2="' + here.x + '" y1="4" y2="' + (height - 4) + '"/>' : '') +
@@ -78,7 +78,7 @@ function boardHint(analysis, ply) {
 
 /* « 6. Cxe5 » pour les Blancs, « 5… Fh5 » pour les Noirs. */
 function plyLabel(ply, san) {
-  return Math.ceil(ply / 2) + (ply % 2 ? '. ' : '… ') + sanFr(san);
+  return Math.ceil(ply / 2) + (ply % 2 ? '. ' : '… ') + sanText(san);
 }
 
 /* Ce qu'on dit du coup affiché (rang ply, 1 = premier coup) ; null au départ. Un coup sans annotation n'a pas de « meilleur coup ». */
