@@ -236,7 +236,7 @@ final readonly class PublicSite
             $standings = '<h2>' . $tx('Classement') . '</h2><ol class="standing">';
             foreach ($t['standings'] as $row) {
                 $standings .= '<li><span>' . $e($this->playerName($row['player'])) . '</span><span class="pts">'
-                    . $e($tx('{0} pt', $this->points($row['points']))) . '</span></li>';
+                    . $e($this->lang->txn($row['points'], '{n} pt', '{n} pts')) . '</span></li>';
             }
             $standings .= '</ol>';
         }
@@ -634,12 +634,5 @@ final readonly class PublicSite
     private function players(int $n): string
     {
         return $this->lang->txn($n, '{n} joueur', '{n} joueurs');
-    }
-
-    private function points(float|int $points): string
-    {
-        $mark = $this->lang->decimal();
-
-        return rtrim(rtrim(number_format((float) $points, 1, $mark, ''), '0'), $mark);
     }
 }

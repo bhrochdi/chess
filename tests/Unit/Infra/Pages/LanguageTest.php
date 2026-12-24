@@ -56,6 +56,9 @@ final class LanguageTest extends TestCase
         self::assertSame('a {1} b', Language::French->tx('{0} {1} b', 'a', '{1}'), 'une valeur n’est pas relue comme un modèle');
         self::assertSame(['0 joueur', '1 joueur', '2 joueurs'], array_map(static fn(int $n): string => Language::French->txn($n, '{n} joueur', '{n} joueurs'), [0, 1, 2]));
         self::assertSame(['0 players', '1 player', '2 players'], array_map(static fn(int $n): string => Language::English->txn($n, '{n} joueur', '{n} joueurs'), [0, 1, 2]));
+        $points = static fn(Language $l): array => array_map(static fn(float $n): string => $l->txn($n, '{n} pt', '{n} pts'), [0.0, 0.5, 1.0, 1.5, 2.0]);
+        self::assertSame(['0 pt', '0,5 pt', '1 pt', '1,5 pt', '2 pts'], $points(Language::French));
+        self::assertSame(['0 pts', '0.5 pts', '1 pt', '1.5 pts', '2 pts'], $points(Language::English));
         self::assertSame('09/12/2026', Language::French->day(1_796_774_400));
         self::assertSame('9 December 2026', Language::English->day(1_796_774_400));
     }

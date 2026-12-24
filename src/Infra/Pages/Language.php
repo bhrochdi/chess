@@ -109,11 +109,11 @@ enum Language: string
     }
 
     /** Singulier ou pluriel ; {n} reçoit le nombre. Zéro est singulier en français, pluriel en anglais. */
-    public function txn(int $n, string $one, string $many): string
+    public function txn(int|float $n, string $one, string $many): string
     {
-        $single = $this === self::French ? $n < 2 : $n === 1;
+        $single = $this === self::French ? $n < 2 : (float) $n === 1.0;
 
-        return str_replace('{n}', (string) $n, $this->tx($single ? $one : $many));
+        return str_replace('{n}', str_replace('.', $this->decimal(), (string) $n), $this->tx($single ? $one : $many));
     }
 
     /** @return array<string, string> texte français → traduction */
