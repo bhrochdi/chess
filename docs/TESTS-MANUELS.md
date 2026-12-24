@@ -160,7 +160,7 @@ tel quel. Aucune réponse 500.
      a disparu des « Défis ouverts ». Recréer un défi pour la suite.
    - Dans « Défis ouverts », son propre défi porte aussi **✕ Annuler** ; celui
      des autres porte seulement **Rejoindre**.
-   - Sur **Jouer**, « Reprendre » liste « Ton défi », avec **Ouvrir**.
+   - En haut de **Jouer** : « Ton défi attend un adversaire. », avec **Ouvrir le défi**.
 2. **Bob** : **Jouer** → **Avec un ami, à distance** : la partie apparaît dans « Défis
    ouverts » → **Rejoindre**.
    - Attendu : les deux écrans passent en partie en cours en quelques secondes

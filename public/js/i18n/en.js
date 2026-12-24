@@ -317,8 +317,8 @@ defineCatalog('en', {
     'Send the link to your friend, on WhatsApp or by copying it: they can play even without an account, and the clock only starts when they join the game. Your challenge also appears to other players, under “Open challenges”. Until someone joins, you can withdraw it with <1>Cancel the challenge</1>.',
   'Pour relever le défi d\'un autre joueur, clique sur <1>Rejoindre</1> : la partie commence aussitôt, pendule comprise.':
     'To accept another player’s challenge, click <1>Join</1>: the game starts at once, clock included.',
-  'Pendant la partie : <1>½ Proposer nulle</1> (ton adversaire peut accepter), <2>⚐ Abandonner</2> (la partie est perdue), et les <3>commentaires en direct</3>, ouverts aux joueurs comme aux spectateurs. <4>← Retour</4> ramène à la page d\'où tu viens sans quitter la partie : elle continue, ta pendule aussi, et tu la retrouves dans « Reprendre », sur <5>Jouer</5>.':
-    'During the game: <1>½ Offer a draw</1> (your opponent can accept), <2>⚐ Resign</2> (the game is lost), and the <3>live comments</3>, open to players and spectators alike. <4>← Back</4> returns to the page you came from without leaving the game: it continues, and so does your clock; you’ll find it under “Resume”, in <5>Play</5>.',
+  'Pendant la partie : <1>½ Proposer nulle</1> (ton adversaire peut accepter), <2>⚐ Abandonner</2> (la partie est perdue), et les <3>commentaires en direct</3>, ouverts aux joueurs comme aux spectateurs. <4>← Retour</4> ramène à la page d\'où tu viens sans quitter la partie : elle continue, ta pendule aussi, et tu la retrouves en haut de la page <5>Jouer</5>.':
+    'During the game: <1>½ Offer a draw</1> (your opponent can accept), <2>⚐ Resign</2> (the game is lost), and the <3>live comments</3>, open to players and spectators alike. <4>← Back</4> returns to the page you came from without leaving the game: it continues, and so does your clock; you’ll find it at the top of the <5>Play</5> page.',
   'À la fin, <1>Proposer une revanche</1> garde la cadence et inverse les couleurs. Elle commence dès que ton adversaire accepte, pendule comprise.':
     'At the end, <1>Offer a rematch</1> keeps the time control and swaps the colours. It starts as soon as your opponent accepts, clock included.',
   'Pour ne pas surveiller la page, allume <1>Alerte « à ton tour »</1> dans le menu <2>Plus</2> : une notification s\'affiche quand ton adversaire a joué ou rejoint ta partie, tant que la page de la partie reste ouverte, même derrière une autre.':
@@ -371,7 +371,7 @@ defineCatalog('en', {
     'The clock runs on the server, not in your browser: closing the page doesn’t stop it. Online, it starts as soon as your opponent accepts the challenge; in a tournament, on White’s first move; in a local game, on the first move. Below 10 seconds, a sound warns you.',
   '<1>Club → Salons</1> : les discussions publiques, par thème (« Général » et ceux qu\'ouvre l\'administration du club). Choisis le salon dans la liste, en haut.':
     '<1>Club → Rooms</1>: public discussions, by topic (“Général” and the ones the club’s administrators open). Choose the room from the list at the top.',
-  '<1>Club → Messages</1> : les conversations privées. Saisis un pseudo, puis <2>＋</2> ; ou, dans <3>Club → Joueurs en ligne</3>, clique sur <4>Message</4> en face d\'un joueur.':
+  '<1>Club → Messages</1> : les conversations privées. Saisis un pseudo, puis <2>Ouvrir</2> ; ou, dans <3>Club → Joueurs en ligne</3>, clique sur <4>Écrire</4> en face d\'un joueur.':
     '<1>Club → Messages</1>: private conversations. Type a username, then <2>Open</2>; or, in <3>Club → Players online</3>, click <4>Message</4> next to a player.',
   '<1>Commentaires en direct</1> : sous chaque partie en ligne, pour les joueurs et les spectateurs.':
     '<1>Live comments</1>: below every online game, for players and spectators.',
@@ -431,8 +431,8 @@ defineCatalog('en', {
     'After 5 wrong passwords on one account (or 20 from the same connection) in 15 minutes, signing in is blocked, even with the right password. Wait a quarter of an hour, or choose a new password with “Forgotten your password?”.',
   'Que se passe-t-il si je ferme la page pendant une partie en ligne ?':
     'What happens if I close the page during an online game?',
-  'La partie continue sur le serveur, et ta pendule tourne. Pour revenir, ouvre <1>Jouer</1> : ta partie est en haut, dans « Reprendre ». Si ta pendule arrive à zéro entre-temps, la partie est perdue au temps.':
-    'The game continues on the server, and your clock keeps running. To come back, open <1>Play</1>: your game is at the top, under “Resume”. If your clock reaches zero in the meantime, the game is lost on time.',
+  'La partie continue sur le serveur, et ta pendule tourne. Pour revenir, ouvre <1>Jouer</1> : ta partie est en haut de la page. Si ta pendule arrive à zéro entre-temps, la partie est perdue au temps.':
+    'The game continues on the server, and your clock keeps running. To come back, open <1>Play</1>: your game is at the top of the page. If your clock reaches zero in the meantime, the game is lost on time.',
   'Comment montrer une partie ou un tournoi à quelqu\'un ?':
     'How do I show a game or a tournament to someone?',
   'Envoie-lui l\'adresse de la page : chaque partie en ligne (<1>#/partie/…</1>) et chaque tournoi (<2>#/tournoi/…</2>) a la sienne. Une partie en cours s\'ouvre en spectateur pour qui n\'y joue pas ; une partie terminée, en relecture.':
