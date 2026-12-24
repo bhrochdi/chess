@@ -11,6 +11,11 @@ new_session
 register_user
 expect_api 200 /api/academy.php '{"action":"catalogue"}' '"id":"mat-du-couloir"'
 expect_api 200 /api/academy.php '{"action":"summary"}' '"total":31'
+# La page annonce sa langue : mêmes leçons, textes traduits ; un code inconnu rend le français.
+expect_api 200 /api/academy.php '{"action":"catalogue","lang":"en"}' '"slug":"back-rank-mate"'
+expect_api 200 /api/academy.php '{"action":"open","lessonId":"mat-du-couloir","lang":"en"}' '"title":"The back-rank mate"'
+expect_api 200 /api/academy.php '{"action":"open","lessonId":"mat-du-couloir","lang":"xx"}' '"title":"Le mat du couloir"'
+expect_api 422 /api/academy.php '{"action":"open","lessonId":"mat-du-couloir","lang":1}' 'Paramètre « lang » manquant ou invalide.'
 expect_api 200 /api/academy.php '{"action":"open","lessonId":"mat-du-couloir"}' '"index":0'
 expect_api 422 /api/academy.php '{"action":"step","lessonId":"mat-du-couloir","index":4}' 'Étape non disponible.'
 expect_api 404 /api/academy.php '{"action":"open","lessonId":"absente"}' 'Leçon introuvable.'

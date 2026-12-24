@@ -48,3 +48,13 @@ test('place d’une leçon, et la suivante à faire', () => {
   assertEqual(lessonPlace(lessons, 'le-coup-du-berger').text, 'Pièges d’ouverture · leçon 2 sur 2');
   assertEqual(lessonPlace(lessons, 'brouillon'), null);
 });
+
+test('adresse d’une leçon : son étape pour un membre, sinon sa page publique dans la langue du site', () => {
+  const french = { id: 'mat-du-couloir', slug: null };
+  const english = { id: 'mat-du-couloir', slug: 'back-rank-mate' };
+  assertEqual([lessonHref(french, true), lessonHref(french, false)], ['#/lecon/mat-du-couloir', '/lecon/mat-du-couloir']);
+  setLang('en');
+  assertEqual([lessonHref(english, true), lessonHref(english, false)], ['#/lecon/mat-du-couloir', '/en/lesson/back-rank-mate']);
+  assertEqual(lessonHref(french, false), '/lecon/mat-du-couloir', 'leçon pas encore traduite');
+  setLang('fr');
+});

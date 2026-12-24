@@ -2,7 +2,7 @@
 /* ============================================================
    VUE ACADÉMIE — leçons pas à pas (api/academy.php) : le catalogue (#/academie, #/academie/<genre>), ouvert à tous,
    et une leçon (#/lecon/<id>), qui se suit avec un compte inscrit.
-   Le serveur tient les leçons, vérifie les réponses et la progression ;
+   Le serveur tient les leçons, dans la langue annoncée (lang), vérifie les réponses et la progression ;
    cette vue affiche l'étape reçue et envoie les intentions du membre.
 ============================================================ */
 let AS = null;              // étape affichée, telle que le serveur la décrit
@@ -89,7 +89,7 @@ async function refreshAcademySummary() {
 /* Catalogue du compte affiché ; une réponse arrivée après un changement de compte est ignorée. */
 async function loadLessons() {
   const owner = acadOwner;
-  const lessons = (await api('academy', 'catalogue')).lessons;
+  const lessons = (await api('academy', 'catalogue', { lang })).lessons;
   if (owner === acadOwner) acadLessons = lessons;
 }
 
@@ -115,6 +115,7 @@ function renderCatalogue() {
   if (wanted) setTitle(wanted.title);
   const done = acadLessons.filter(l => l.status === 'termine').length;
   $('acadTotal').textContent = acadLessons.length;
+  $('acadFrench').hidden = lang === SOURCE_LANG || acadLessons.every(l => l.slug);
   $('acadNote').textContent = member
     ? (done ? txn(done, 'Ta progression : {n} leçon terminée sur {0}.', 'Ta progression : {n} leçons terminées sur {0}.', acadLessons.length)
       : tx('Ta progression s’enregistre à chaque étape : tu peux quitter une leçon et la reprendre plus tard.'))
@@ -135,9 +136,6 @@ function renderCatalogue() {
     if (list.dataset.rows !== rows) { list.innerHTML = rows; list.dataset.rows = rows; }   // inchangée : le focus reste sur sa ligne
   }
 }
-
-/* Où mène une leçon : à son étape pour un membre ; sinon à sa page publique, qui montre la première. */
-const lessonHref = (l, member) => (member ? '#/lecon/' : '/lecon/') + encodeURIComponent(l.id);
 
 function lessonRow(l, member) {
   const state = lessonState(l);
@@ -172,7 +170,7 @@ async function academyRequest(action, payload = {}, lessonId = AS && AS.lessonId
   acadFeedback = '';
   acadRight = false;
   try {
-    const body = await api('academy', action, Object.assign({ lessonId }, payload));
+    const body = await api('academy', action, Object.assign({ lessonId, lang }, payload));
     if (action === 'hint') {
       acadHintText = body.hint;
     } else {
@@ -240,7 +238,7 @@ function renderLesson() {
   $('acadNextLesson').hidden = !follow;
   if (follow) {
     $('acadNextLesson').textContent = tx('Leçon suivante : {0}', follow.title);
-    $('acadNextLesson').href = '#/lecon/' + encodeURIComponent(follow.id);
+    $('acadNextLesson').href = lessonHref(follow, true);
   }
   $('acadPrev').hidden = s.index === 0;
   $('acadHint').hidden = !question;

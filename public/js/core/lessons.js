@@ -1,7 +1,8 @@
 'use strict';
 /* -------- Leçons de l'Académie, d'après le catalogue du serveur : genres, leçon à proposer, place d'une leçon --------
-   Une leçon : { id, kind, title, summary, steps, status, stepReached, fen, orientation }, dans l'ordre choisi par
-   l'administration. Rien ici ne dit si un membre peut l'ouvrir : le serveur en décide. */
+   Une leçon : { id, slug, kind, title, summary, steps, status, stepReached, fen, orientation }, dans l'ordre choisi par
+   l'administration ; slug : le nom de sa page dans la langue du site, null en français et sans traduction. Rien ici ne
+   dit si un membre peut l'ouvrir : le serveur en décide. */
 
 const LESSON_KINDS = [
   { id: 'cours', label: tx('Cours'), tab: tx('Cours') },
@@ -10,6 +11,14 @@ const LESSON_KINDS = [
 ];
 /* Proposée à qui n'a rien commencé : le mat que tout débutant rencontre. */
 const FIRST_LESSON = 'le-coup-du-berger';
+
+/* Où mène une leçon : à son étape pour un membre ; sinon à sa page publique, qui montre la première. Celle d'une leçon
+   pas encore traduite est la française. */
+function lessonHref(l, member) {
+  if (member) return '#/lecon/' + encodeURIComponent(l.id);
+  const translated = l.slug && (langInfo().pages || {}).lecon;
+  return translated ? '/' + translated + '/' + encodeURIComponent(l.slug) : '/lecon/' + encodeURIComponent(l.id);
+}
 
 const lessonsOf = (lessons, kind) => lessons.filter(l => l.kind === kind);
 const kindLabel = kind => (LESSON_KINDS.find(k => k.id === kind) || { label: tx('Leçon') }).label;

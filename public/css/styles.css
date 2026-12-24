@@ -142,8 +142,6 @@ header {
 .menu-lang button[aria-pressed="true"] { border-color: var(--lc-primary); background: var(--lc-select-pale); color: var(--lc-text-strong); }
 /* Page en cours de traduction (lang.js) : elle attend plutôt que de paraître un instant en français. */
 .translating body { visibility: hidden; }
-/* Dit à qui lit le site dans une autre langue ce qui n'existe qu'en français. */
-html[lang="fr"] .only-translated { display: none; }
 /* Interrupteur : dessin de l'état, porté par aria-checked du bouton qui le contient. */
 .switch {
   flex-shrink: 0; width: 40px; height: 24px; margin-left: auto; padding: 3px;
