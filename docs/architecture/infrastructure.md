@@ -18,7 +18,7 @@ sans argument ou avec `'now'`. Les services (`Game`, `Chat`, `Tournament`,
 | Classe | Responsabilité |
 |--------|----------------|
 | `Shared\Clock`, `Infra\SystemClock` | Heure courante, toujours en UTC. |
-| `Shared\CurrentUser`, `Shared\SessionLogin`, `Infra\Session\PhpSession` | Utilisateur connecté (`$_SESSION['user_id']`, comme `api/auth.php`), connexion et déconnexion. La lecture ne garde pas le verrou de session. |
+| `Shared\CurrentUser`, `Shared\SessionLogin`, `Infra\Session\PhpSession` | Utilisateur connecté (`$_SESSION['user_id']`, comme `api/auth.php`), connexion et déconnexion. La lecture ne garde pas le verrou de session, n'envoie pas de cookie, et ne laisse aucun fichier pour une session inconnue. |
 | `Shared\TransactionRunner`, `Infra\Db\PdoTransactionRunner` | Exécute un travail dans une transaction : annulée et exception relancée en cas d'échec ; un appel imbriqué rejoint la transaction ouverte. |
 | `Shared\ValidationException`, `NotFoundException`, `ForbiddenException`, `ConflictException` | Erreurs métier dont le message, en français, est montré à l'utilisateur. |
 | `Shared\Role`, `Member`, `Members`, `Infra\User\PdoMembers` | Rôle, compte (pseudo, suspendu, invité) et lecture des comptes par identifiant ou pseudo, sans casse. `findMany` résout plusieurs identifiants en une requête. |

@@ -23,6 +23,20 @@ expect_api 400 /api/auth.php '{"action":"ssoLogin","provider":"google","email":"
 expect_api 400 /api/auth.php '{"action":"recordResult","gameId":"g1","outcome":"w"}' 'Action inconnue.'
 new_session
 
+# Une relecture partie avec l'ancien cookie et traitée après la connexion ne pose aucun cookie : il remplacerait celui
+# de la nouvelle session, et le joueur se retrouverait déconnecté.
+expect_api 200 /api/auth.php '{"action":"guest"}' '"provider":"guest"'
+old_jar=$(mktemp)
+cp "$jar" "$old_jar"
+register_user
+for late_call in '{"action":"me"}' '{"action":"heartbeat"}'; do
+    late_headers=$(curl -s -o /dev/null -D - -b "$old_jar" -H 'Content-Type: application/json' -H 'X-LC-Active: 1' --data-binary "$late_call" "$base/api/auth.php" | tr -d '\r')
+    grep -qi '^HTTP/' <<<"$late_headers" || fail "POST /api/auth.php $late_call, ancien cookie : pas de réponse"
+    grep -qi '^Set-Cookie:' <<<"$late_headers" && fail "POST /api/auth.php $late_call, ancien cookie : un cookie remplacerait la nouvelle session"
+done
+rm -f "$old_jar"
+expect_api 200 /api/auth.php '{"action":"me"}' "\"pseudo\":\"$user_pseudo\""
+
 # Purge des invités : réservée aux administrateurs.
 new_session
 expect_api 403 /api/auth.php '{"action":"purgeGuests"}' 'Connexion requise.'
