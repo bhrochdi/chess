@@ -2,8 +2,8 @@
 
 Le site se lit en français ou en anglais. Le français est la langue d'écriture : `index.html`, les scripts et
 les messages du serveur sont en français. Les autres langues sont des traductions appliquées par le navigateur au
-moment d'afficher. Ni l'API, ni la base, ni les règles du jeu ne connaissent la langue du lecteur. Seules les
-[pages publiques](pages-publiques.md) sont traduites par le serveur : elles ont une adresse par langue.
+moment d'afficher. Ni la base ni les règles du jeu ne connaissent la langue du lecteur. Le serveur ne traduit que les
+[pages publiques](pages-publiques.md), qui ont une adresse par langue, et les [e-mails aux joueurs](#e-mails).
 
 ## Principe
 
@@ -61,6 +61,20 @@ clé et l'anglais dans `src/Infra/Pages/words/en.php`. `txn()` a les mêmes form
 `{…}` différents, ou qui contient un caractère interdit. Les questions de l'aide passent par le catalogue de
 l'application. Adresses et liens entre les langues : [Pages publiques](pages-publiques.md#en-anglais).
 
+## E-mails
+
+Deux messages vont aux joueurs : la confirmation d'adresse et le mot de passe oublié. Chacun répond à une demande faite
+sur une page ouverte : le navigateur joint sa langue (`lang`) à `register`, `resendConfirmation` et
+`requestPasswordReset`. Rien n'est gardé en base. Les services de `User` passent ce code au port d'envoi sans
+l'interpréter ; `Language::ofCode()` le lit dans `Infra\Mail`, et un code inconnu ou absent donne le français.
+
+Les textes suivent la règle des pages publiques : `$language->tx('…')`, anglais dans `words/en.php`, contrôle par
+`LanguageTest`. Un paragraphe par appel ; le lien reste hors des textes. Il rouvre l'application dans la langue du
+message (`/?lang=en&confirmer=…`, `/?lang=en#/mot-de-passe/…`), même dans un autre navigateur.
+
+Le message du formulaire de contact est lu par l'équipe du club : il reste en français, avec le texte du visiteur tel
+qu'il l'a écrit.
+
 ## Contrôle
 
 `node tests/front/check-i18n.mjs`, lancé aussi par la CI (cible `jscheck`), échoue si :
@@ -78,8 +92,9 @@ proposition, partie, choix gardé, retour au français.
    de la proposition, et `pages` si le serveur a des pages dans cette langue.
 2. `node tests/front/check-i18n.mjs --manquants <code>` écrit en JSON les textes à traduire.
 3. Le fichier `js/i18n/<code>.js`, sur le modèle de `en.js`. Le menu et le contrôle le prennent en compte d'eux-mêmes.
-4. Pour des pages publiques : un cas de `Language`, ses adresses, `words/<code>.php`, les articles et la règle d'adresse des
-   serveurs. Sans cette étape, les liens mènent à l'application traduite (`data-app-href`).
+4. Pour des pages publiques et des e-mails : un cas de `Language`, ses adresses, `words/<code>.php`, les articles et la règle
+   d'adresse des serveurs. Sans cette étape, les liens mènent à l'application traduite (`data-app-href`) et les e-mails
+   partent en français.
 
 Limites : `txn()` connaît deux formes, singulier et pluriel ; une langue qui en a davantage (russe, polonais, arabe)
 demanderait de l'étendre. Une langue écrite de droite à gauche demanderait aussi une feuille de style adaptée.
@@ -90,7 +105,7 @@ demanderait de l'étendre. Une langue écrite de droite à gauche demanderait au
   l'équipe du club ;
 - les leçons de l'Académie, écrites en base, et leurs pages publiques : la page le dit aux lecteurs d'une autre langue ;
 - les balises de partage de `/` et le manifeste ;
-- les e-mails, les noms de salons et ce qu'écrivent les joueurs.
+- l'e-mail du formulaire de contact, les noms de salons et ce qu'écrivent les joueurs.
 
 ---
 

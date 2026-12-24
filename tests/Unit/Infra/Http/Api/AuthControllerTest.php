@@ -149,6 +149,25 @@ final class AuthControllerTest extends TestCase
         self::assertCount(2, $this->mailer->sent);
     }
 
+    public function testTheThreeActionsThatSendAMailPassTheLanguageOfThePage(): void
+    {
+        $this->call('{"action":"register","pseudo":"alice","email":"alice@x.fr","password":"secret1","lang":"en"}');
+        $this->call('{"action":"resendConfirmation","lang":"en"}');
+        $this->call('{"action":"requestPasswordReset","identifiant":"alice","lang":"en"}');
+        // Une page d'avant cette option n'annonce rien.
+        $this->call('{"action":"resendConfirmation"}');
+
+        self::assertSame(['en', 'en', 'en', ''], array_column($this->mailer->sent, 'lang'));
+    }
+
+    public function testALanguageThatIsNotATextIsRefused(): void
+    {
+        self::assertSame(422, $this->call('{"action":"requestPasswordReset","identifiant":"alice","lang":3}')[0]);
+        self::assertSame(422, $this->call('{"action":"register","pseudo":"alice","email":"alice@x.fr","password":"secret1","lang":["en"]}')[0]);
+        self::assertSame([], $this->mailer->sent);
+        self::assertNull($this->session->id());
+    }
+
     public function testPasswordResetAnswersTheSameWhetherTheAccountExists(): void
     {
         $this->register('alice');

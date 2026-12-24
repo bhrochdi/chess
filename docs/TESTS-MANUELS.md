@@ -724,3 +724,7 @@ des parties.
      anglais. Dates du type « 9 December 2026 », aucun texte français.
 8. Sur une leçon (`/lecon/mat-du-couloir`), choisir **English**.
    - Attendu : l'accueil anglais `/en` : les leçons n'existent qu'en français.
+9. Sur un site qui envoie des e-mails, en anglais : créer un compte, puis **Sign in** → **Forgotten your
+   password?**. Ouvrir chaque lien reçu dans un autre navigateur.
+   - Attendu : deux messages en anglais ; le site s'ouvre en anglais, l'adresse est confirmée, puis le
+     nouveau mot de passe connecte. En français, les deux messages et leurs liens sont en français.

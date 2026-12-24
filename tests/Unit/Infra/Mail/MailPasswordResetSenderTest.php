@@ -27,19 +27,37 @@ final class MailPasswordResetSenderTest extends TestCase
 
     public function testTheTokenTravelsInTheFragmentOfTheLink(): void
     {
-        self::assertTrue($this->sender()->send('alice@x.fr', 'alice', self::TOKEN));
+        self::assertTrue($this->sender()->send('alice@x.fr', 'alice', self::TOKEN, 'fr'));
 
         self::assertSame('alice@x.fr', $this->sent[0]['to']);
         self::assertSame('Choisis un nouveau mot de passe · Le Cercle', base64_decode(substr($this->sent[0]['subject'], 10, -2), true));
-        self::assertStringContainsString('Bonjour alice,', $this->sent[0]['body']);
-        self::assertStringContainsString("\nhttps://le-cercle.space/#/mot-de-passe/" . self::TOKEN . "\n", $this->sent[0]['body']);
-        self::assertStringContainsString('une heure', $this->sent[0]['body']);
+        self::assertSame(
+            "Bonjour alice,\n\n"
+            . "Pour choisir un nouveau mot de passe, ouvre ce lien (valable une heure, une seule fois) :\n\n"
+            . 'https://le-cercle.space/#/mot-de-passe/' . self::TOKEN . "\n\n"
+            . "Si tu n'as rien demandé, ignore ce message : ton mot de passe ne change pas.\n",
+            $this->sent[0]['body'],
+        );
+    }
+
+    public function testInEnglishTheTokenStaysInTheFragment(): void
+    {
+        self::assertTrue($this->sender()->send('alice@x.fr', 'alice', self::TOKEN, 'en'));
+
+        self::assertSame('Choose a new password · Le Cercle', base64_decode(substr($this->sent[0]['subject'], 10, -2), true));
+        self::assertSame(
+            "Hello alice,\n\n"
+            . "To choose a new password, follow this link (valid for one hour, and only once):\n\n"
+            . 'https://le-cercle.space/?lang=en#/mot-de-passe/' . self::TOKEN . "\n\n"
+            . "If you didn’t ask for this, ignore this message: your password stays the same.\n",
+            $this->sent[0]['body'],
+        );
     }
 
     public function testAMalformedTokenOrAddressIsNeverSent(): void
     {
-        self::assertFalse($this->sender()->send('alice@x.fr', 'alice', "abc\r\nBcc: x"));
-        self::assertFalse($this->sender()->send('a,victime@y.fr', 'alice', self::TOKEN));
+        self::assertFalse($this->sender()->send('alice@x.fr', 'alice', "abc\r\nBcc: x", 'fr'));
+        self::assertFalse($this->sender()->send('a,victime@y.fr', 'alice', self::TOKEN, 'fr'));
         self::assertSame([], $this->sent);
     }
 }

@@ -69,6 +69,13 @@ final class PasswordResetServiceTest extends AuthServiceTestCase
         self::assertSame('alice', $this->mailer->sent[0]['pseudo']);
     }
 
+    public function testTheMailFollowsTheLanguageOfThePageThatAsksForIt(): void
+    {
+        $this->passwords->request('alice', self::ADDRESS, 'en');
+
+        self::assertSame('en', $this->mailer->sent[0]['lang']);
+    }
+
     public function testNothingTellsWhetherTheAccountExists(): void
     {
         $this->users->add(User::guest('g1', 'Invite_1', $this->clock->now()));
