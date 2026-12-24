@@ -934,7 +934,8 @@ async function english() {
   await visitor.close();
 }
 
-for (const run of [firstClick, english, http, resume, dailyPuzzle, duel]) {
+/* http avant tout scénario qui crée un compte : le premier compte inscrit devient administrateur, et http en a besoin. */
+for (const run of [firstClick, http, english, resume, dailyPuzzle, duel]) {
   const before = errors.length;
   try { await run(); }
   catch (e) { record('exception', String(e.message || e)); }
