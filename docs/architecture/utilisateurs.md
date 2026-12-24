@@ -73,7 +73,10 @@ Règles :
   par une vérification de hachage, pour que le temps de réponse ne révèle rien.
   La suspension n'est annoncée qu'après un mot de passe correct.
 - L'identifiant de session est régénéré à la connexion ; la déconnexion détruit
-  la session.
+  la session. Elles seules touchent au cookie : une lecture n'en envoie jamais.
+  Une relecture partie juste avant une connexion arrive en effet avec un
+  identifiant déjà détruit ; lui répondre par un nouveau cookie remplacerait
+  celui de la connexion, et le joueur se retrouverait déconnecté.
 - `list` est réservé aux administrateurs, car il donne les e-mails. Le public
   n'a besoin que de `online`.
 - Les conflits d'état d'`adminUpdate` répondent 409, les erreurs de saisie 422.

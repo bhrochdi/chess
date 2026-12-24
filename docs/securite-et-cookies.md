@@ -22,7 +22,7 @@ Le panneau présente les 30 sources les plus actives et tous les blocages manuel
 
 ## Sessions
 
-Le cookie de session PHP est nécessaire à la connexion. Il est inaccessible au JavaScript, limité au navigateur, marqué SameSite=Lax et Secure en HTTPS. L’identifiant change à la connexion. Les sessions expirent côté serveur après 30 minutes d’inactivité ou 12 heures au total. Les clics, frappes et défilements signalent uniquement une activité, sans transmettre le contenu des interactions. Le polling seul ne prolonge pas la connexion. La durée du stockage PHP de l’hébergeur peut raccourcir ces délais.
+Le cookie de session PHP est nécessaire à la connexion. Il est inaccessible au JavaScript, limité au navigateur, marqué SameSite=Lax et Secure en HTTPS. L’identifiant change à la connexion. Seules la connexion et la déconnexion modifient ce cookie. Les sessions expirent côté serveur après 30 minutes d’inactivité ou 12 heures au total. Les clics, frappes et défilements signalent uniquement une activité, sans transmettre le contenu des interactions. Le polling seul ne prolonge pas la connexion. La durée du stockage PHP de l’hébergeur peut raccourcir ces délais.
 
 Un compte inscrit peut choisir **Mon compte → Déconnecter tous mes appareils**. Un changement de rôle ou de suspension invalide aussi les anciennes sessions. Aucun identifiant de session n’est affiché dans le panneau. Une requête déjà en cours n’est pas annulée.
 
