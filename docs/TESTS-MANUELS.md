@@ -719,3 +719,8 @@ des parties.
      qu'écrivent les joueurs ; aucun texte coupé ni débordement.
 6. Fermer et rouvrir le navigateur, puis revenir au **Français**.
    - Attendu : l'anglais était gardé ; le site revient au français et le reste.
+7. Ouvrir `/tournoi`, puis **English** en bas de page ; de là, le logo, puis **Play now**.
+   - Attendu : `/en/tournament`, puis l'accueil `/en`, puis une partie dans l'application en
+     anglais. Dates du type « 9 December 2026 », aucun texte français.
+8. Sur une leçon (`/lecon/mat-du-couloir`), choisir **English**.
+   - Attendu : l'accueil anglais `/en` : les leçons n'existent qu'en français.

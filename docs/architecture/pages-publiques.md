@@ -23,7 +23,8 @@ m'inscris » mène à `/#/tournoi/<id>`).
 | `/lecon` | liste des leçons publiées | `LessonLibrary::all()` |
 | `/lecon/<id>` | titre, genre, résumé et première étape avec son échiquier ; données `LearningResource` | `LessonLibrary`, `LessonFrames::shownFen()` |
 | `/aide` | questions fréquentes ; données `FAQPage` | `public/index.html` (`HelpFaq`) |
-| `/sitemap.xml` | accueil, pages fixes, chaque tournoi, chaque leçon publiée | tout ce qui précède |
+| `/en`, `/en/…` | les mêmes pages en anglais, avec un accueil (voir « En anglais ») | les mêmes |
+| `/sitemap.xml` | accueil, pages fixes, chaque tournoi, chaque article, chaque leçon publiée, dans les deux langues | tout ce qui précède |
 
 Une adresse inconnue répond 404 avec une page `noindex`. Un tournoi absent, un
 identifiant mal formé (`/tournoi/a/b`, `/lecon/a b`) ou une leçon en brouillon
@@ -35,6 +36,35 @@ première étape est une question, la page la pose sans donner la réponse. **Co
 `/#/lecon/<id>/compte` : la fenêtre de compte pour un visiteur, la leçon pour un membre. Les questions de l'aide ne sont écrites
 qu'une fois, dans `index.html` : `HelpFaq` les lit pour la page et pour les
 données structurées.
+
+## En anglais
+
+| Français | Anglais |
+|----------|---------|
+| `/` (l'application) | `/en` (accueil rendu par le serveur) |
+| `/blog`, `/blog/<slug>` | `/en/blog`, `/en/blog/<slug anglais>` |
+| `/tournoi`, `/tournoi/<id>` | `/en/tournament`, `/en/tournament/<id>` |
+| `/partie/<id>` | `/en/game/<id>` |
+| `/aide` | `/en/help` |
+| `/og/<genre>/<id>.jpg` | `/og/en/<genre>/<id>.jpg` |
+| `/lecon`, `/lecon/<id>` | aucune : les leçons sont écrites en français, en base |
+
+- **Une adresse par langue.** Un moteur de recherche n'indexe une traduction que si elle a la sienne : ni le choix
+  gardé par le navigateur ni `?lang=en` ne comptent pour lui. Une adresse qui mélange les langues (`/en/tournoi`)
+  n'existe pas.
+- **Même code pour les deux langues.** `Language` donne l'adresse d'une page et ses textes ; `PublicSite` reçoit la
+  langue à la construction. Le texte français sert de clé, comme dans l'application ([Langues](langues.md)).
+- **Pages jumelles.** Chacune annonce l'autre par `hreflang` et porte un lien vers elle, dans le menu « Plus » et en pied
+  de page. `x-default` est la page anglaise : c'est elle que reçoit le lecteur d'une troisième langue. Une leçon,
+  seulement française, n'annonce rien et son lien mène à `/en`.
+- **Vers l'application**, une page anglaise passe par `/?lang=en#/…`, qui garde ce choix. Le lien « Français » de `/en`
+  est `/?lang=fr` pour la même raison.
+- **Depuis l'application** en anglais, le partage donne l'adresse anglaise (`sharePageUrl`, d'après `LANGS`), et le pied de
+  page mène aux pages anglaises (`data-en-href`).
+- **Image de partage** : l'image fixe du site porte un texte français. Les pages anglaises sans image propre ont donc
+  `/og/en/site/accueil.jpg`, écrite par `ShareCard`.
+- **Questions de l'aide** : aucune copie. `HelpFaq` relit `index.html` et traduit chaque phrase avec le catalogue de
+  l'application (`public/js/i18n/en.js`).
 
 ## Partage
 
@@ -132,8 +162,12 @@ Après l'article, **Jouer au niveau Débutant** (`/#/jouer/ordinateur/debutant`)
 `lesson` du catalogue nomme la leçon qui reprend le sujet : elle est proposée à côté de l'article, et omise si elle
 n'est plus publiée.
 
-Pour ajouter un article : écrire `content/blog/<slug>.html`, l'ajouter au catalogue, lancer les tests. Le
-sitemap le reprend seul. `content/blog/` et `content/share/` font partie du paquet OVH (`deploy/ovh/package.php`).
+**En anglais**, l'article a sa traduction dans `content/blog/en/<slug anglais>.html` et une clé `en` dans son entrée du
+catalogue (slug, titre, description, date) : mêmes échiquiers, notation anglaise, liens vers des pages anglaises. Sans
+cette clé, un article n'existe qu'en français ; `BlogTest` demande la traduction de chacun.
+
+Pour ajouter un article : écrire `content/blog/<slug>.html` et sa traduction, les ajouter au catalogue, lancer les tests.
+Le sitemap le reprend seul. `content/blog/` et `content/share/` font partie du paquet OVH (`deploy/ovh/package.php`).
 
 ## Mesure d'audience Plausible (désactivée)
 
@@ -152,8 +186,9 @@ requête, aucun cookie. L'activer suppose aussi d'élargir la CSP (`script-src` 
 - `PublicSite` : adresse → `Page` (titre, description, corps, données
   structurées). `PublicData` est la lecture dont il a besoin ; `LiveData` la
   fournit avec les services du site, comme un visiteur anonyme.
+- `Language` : adresses, textes, nombres et dates d'une langue ; les textes anglais sont dans `words/en.php`.
 - `PageLayout` : gabarit commun. Titre `… — Le Cercle`, description, `canonical`,
-  `hreflang="fr"`, Open Graph et Twitter, JSON-LD (échappé avec `JSON_HEX_TAG`,
+  `hreflang`, Open Graph et Twitter, JSON-LD (échappé avec `JSON_HEX_TAG`,
   qui interdit toute sortie du bloc). Tout texte venu des données passe par
   `PageLayout::e()`.
 - `BoardDiagram` : échiquier en SVG d'une page publique. Ses pièces sont celles de
@@ -186,5 +221,6 @@ adresses ci-dessus.
 
 ## Contrôles
 
-`tests/Unit/Infra/Pages/` (pages, échappement, plan du site, lecture de l'aide) et
+`tests/Unit/Infra/Pages/` (pages, échappement, plan du site, lecture de l'aide ; `EnglishPagesTest` refuse tout mot
+français sur une page anglaise, `LanguageTest` toute traduction absente ou sans usage) et
 `tests/http/smoke.d/800-pages-publiques.sh` (statuts, balises, absence de cookie).
