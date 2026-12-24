@@ -9,6 +9,13 @@ DirectoryIndex index.html
 RewriteEngine On
 RewriteBase /
 
+# Une seule adresse : www.le-cercle.space mène à le-cercle.space, en une étape même depuis HTTP.
+# Deux exceptions : /.well-known/ (validation du certificat) et /api/, car un POST redirigé
+# deviendrait un GET : une page déjà ouverte en www marche jusqu'à son prochain chargement.
+RewriteCond %{HTTP_HOST} ^www\.le-cercle\.space$ [NC]
+RewriteCond %{REQUEST_URI} !^/(api|\.well-known)/
+RewriteRule ^ https://le-cercle.space%{REQUEST_URI} [R=301,L]
+
 # HTTPS obligatoire (certificat SSL gratuit d'OVH, à activer avant l'envoi de
 # ce fichier) : derrière le répartiteur d'OVH, une requête reçue en HTTP arrive
 # sur le port 80. Motif ancré : « 80 » seul toucherait aussi 8080 ou 8099.

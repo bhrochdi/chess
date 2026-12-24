@@ -220,6 +220,9 @@ adresses ci-dessus.
 - **o2switch** : les mêmes règles, reprises de ce fichier par
   `deploy/ovh/package.php --cible=o2switch`.
 
+Sur les mutualisés, `www.le-cercle.space` renvoie (301) à la même adresse sur `le-cercle.space`, sauf `/api/` et
+`/.well-known/`. `tests/deploy/htaccess.sh` vérifie ces règles avec un vrai Apache.
+
 `robots.txt` reste un fichier statique ; il référence le sitemap.
 
 ## Contrôles
