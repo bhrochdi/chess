@@ -858,6 +858,22 @@ async function english() {
   await until(page, () => document.documentElement.lang === 'fr', null, { timeout: T });
   await waitText('#resumeKicker', 'Bon retour');
   if (await page.isVisible('#langBanner')) throw new Error('le choix fait, la proposition ne revient pas');
+
+  S('pages publiques : du français à l’anglais, puis l’application en anglais');
+  await page.click('.privacy-footer a[href="/blog"]');
+  await page.click('a[href="/blog/regles-des-echecs"]');
+  await page.click('.site-foot a[href="/en/blog/chess-rules-for-beginners"]');
+  await waitText('h1', 'The rules of chess');
+  const article = await page.evaluate(() => ({ lang: document.documentElement.lang, wide: document.documentElement.scrollWidth,
+    boards: document.querySelectorAll('.diagram svg.board').length }));
+  if (article.lang !== 'en' || article.wide > 390 || article.boards < 2) {
+    throw new Error('article anglais, sans débordement, avec ses échiquiers attendu : ' + JSON.stringify(article));
+  }
+  await page.click('.site-head .brand');
+  await waitText('h1', 'Play chess');
+  await page.click('.welcome .btn');
+  await waitText('#localMoves', 'Nf3');   // la partie commencée plus haut, reprise en anglais
+  if (await page.getAttribute('.privacy-footer a', 'href') !== '/en/blog') throw new Error('le pied de page mène au blog anglais');
   await visitor.close();
 }
 

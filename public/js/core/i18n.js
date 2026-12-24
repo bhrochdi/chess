@@ -7,10 +7,12 @@
    core/language.js. */
 
 /* pieces : lettres des pièces dans la notation affichée (le serveur envoie K, Q, R, B, N).
+   pages : adresses des pages publiques du serveur dans cette langue (src/Infra/Pages/Language.php) ; sans elles,
+   on partage la page française.
    offer : la proposition faite, dans sa langue, à qui arrive avec un navigateur réglé sur elle. */
 const LANGS = {
   fr: { name: 'Français', locale: 'fr-FR', decimal: ',', pieces: { K: 'R', Q: 'D', R: 'T', B: 'F', N: 'C' } },
-  en: { name: 'English', locale: 'en-GB', decimal: '.', pieces: {},
+  en: { name: 'English', locale: 'en-GB', decimal: '.', pieces: {}, pages: { partie: 'en/game', tournoi: 'en/tournament' },
     offer: { text: 'Le Cercle is also available in English.', yes: 'Switch to English', no: 'Stay in French' } }
 };
 const SOURCE_LANG = 'fr';

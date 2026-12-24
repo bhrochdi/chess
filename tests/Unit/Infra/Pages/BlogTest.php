@@ -6,6 +6,7 @@ namespace LeCercle\Tests\Unit\Infra\Pages;
 
 use LeCercle\Infra\Pages\BlogLibrary;
 use LeCercle\Infra\Pages\BoardDiagram;
+use LeCercle\Infra\Pages\HelpFaq;
 use LeCercle\Infra\Pages\Language;
 use LeCercle\Infra\Pages\PublicSite;
 use LeCercle\Infra\Pages\Sitemap;
@@ -181,6 +182,21 @@ final class BlogTest extends TestCase
                     self::assertContains($href, ['/en/tournament', '/?lang=en#/probleme', '/?lang=en#/jouer/ordinateur', '/?lang=en#/jouer/ordinateur/debutant', '/?lang=en#/jouer/en-ligne', '/?lang=en#/jouer/a-deux'], "$slug : lien $href");
                 }
             }
+        }
+    }
+
+    /** L'accueil de l'application propose les mêmes articles dans les deux langues, sous leur titre exact. */
+    public function testTheApplicationLinksEachArticleInBothLanguages(): void
+    {
+        $html = (string) file_get_contents(self::DIR . '/../../public/index.html');
+        $titles = array_column((new BlogLibrary(self::DIR, Language::English))->articles(), 'title', 'slug');
+        $slugs = array_column((new BlogLibrary(self::DIR))->articles(), 'alternates', 'slug');
+        $words = HelpFaq::words((string) file_get_contents(self::DIR . '/../../public/js/i18n/en.js'));
+
+        self::assertSame(3, preg_match_all('#<a href="/blog/([a-z0-9-]+)" data-en-href="/en/blog/([a-z0-9-]+)">([^<]+) <svg#', $html, $links, PREG_SET_ORDER));
+        foreach ($links as [, $fr, $en, $title]) {
+            self::assertSame($slugs[$fr]['en'] ?? null, $en);
+            self::assertSame($titles[$en], $words[$title] ?? null);
         }
     }
 }
