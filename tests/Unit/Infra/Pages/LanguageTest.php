@@ -16,7 +16,7 @@ final class LanguageTest extends TestCase
     {
         foreach ([
             '' => '/en', 'blog' => '/en/blog', 'blog/chess-rules' => '/en/blog/chess-rules', 'tournoi' => '/en/tournament',
-            'tournoi/t1' => '/en/tournament/t1', 'partie/g1' => '/en/game/g1', 'aide' => '/en/help',
+            'tournoi/t1' => '/en/tournament/t1', 'partie/g1' => '/en/game/g1', 'lecon' => '/en/lesson', 'lecon/fork' => '/en/lesson/fork', 'aide' => '/en/help',
         ] as $page => $path) {
             self::assertSame($path, Language::English->path($page));
             self::assertSame([Language::English, $page], Language::ofRoute(ltrim($path, '/')));
@@ -26,13 +26,12 @@ final class LanguageTest extends TestCase
 
     public function testAnAddressMixingLanguagesDoesNotExist(): void
     {
-        foreach (['en/tournoi', 'en/aide', 'en/partie/g1', 'en/lecon', 'en/lesson', 'en/en', 'en/'] as $route) {
+        foreach (['en/tournoi', 'en/aide', 'en/partie/g1', 'en/lecon', 'en/lecon/fork', 'en/en', 'en/'] as $route) {
             self::assertSame([Language::English, null], Language::ofRoute($route), $route);
         }
         // Un mot qui commence par « en » reste une adresse française (inconnue).
         self::assertSame([Language::French, 'encore'], Language::ofRoute('encore'));
-        self::assertNull(Language::English->path('lecon'));
-        self::assertNull(Language::English->path('lecon/le-clouage'));
+        self::assertNull(Language::English->path('encore'));
     }
 
     public function testTheApplicationOpensInTheLanguageOfThePage(): void

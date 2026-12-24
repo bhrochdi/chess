@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LeCercle\Tests\Unit\Infra\Pages;
 
+use LeCercle\Infra\Academy\TranslatedLessons;
 use LeCercle\Infra\Pages\BlogLibrary;
 use LeCercle\Infra\Pages\BoardDiagram;
 use LeCercle\Infra\Pages\HelpFaq;
@@ -150,6 +151,7 @@ final class BlogTest extends TestCase
         $english = new BlogLibrary(self::DIR, Language::English);
         $slugs = array_column($english->articles(), 'slug');
         self::assertCount(\count($french->articles()), $slugs);
+        $lessons = array_map(static fn(array $words): string => $words['slug'], TranslatedLessons::words('en') ?? []);
 
         foreach ($french->articles() as $meta) {
             $slug = $meta['alternates']['en'] ?? '';
@@ -158,7 +160,7 @@ final class BlogTest extends TestCase
             self::assertNotNull($original);
             self::assertNotNull($article, $meta['slug'] . ' : article anglais');
             self::assertSame($meta['alternates'], $article['alternates'], $slug);
-            self::assertNull($article['lesson'], "$slug : les leçons n'existent qu'en français");
+            self::assertSame($original['lesson'], $article['lesson'], "$slug : leçon liée");
             self::assertGreaterThanOrEqual(800, str_word_count(strip_tags($article['body'])), $slug);
             self::assertLessThanOrEqual(160, mb_strlen($article['description']), $slug);
             self::assertGreaterThan(40, mb_strlen($article['description']), $slug);
@@ -172,14 +174,21 @@ final class BlogTest extends TestCase
             self::assertSame([], array_diff(array_unique($tags[1]), ['p', 'h2', 'h3', 'ul', 'ol', 'li', 'strong', 'a', 'figure', 'figcaption']), "$slug : balise inattendue");
             self::assertSame(0, preg_match('/\son\w+\s*=|javascript:/i', $article['body']), $slug);
 
+            // Les mêmes leçons qu'en français, dans le même ordre.
+            preg_match_all('#/lecon/([a-z0-9-]+)#', $original['body'], $inFrench);
+            preg_match_all('#/en/lesson/([a-z0-9-]+)#', $article['body'], $inEnglish);
+            self::assertSame(array_map(static fn(string $id): string => $lessons[$id] ?? '', $inFrench[1]), $inEnglish[1], "$slug : leçons citées");
+
             // Notation anglaise, et liens vers des pages anglaises qui existent.
             self::assertSame(0, preg_match('/\b[CFTD]x?[a-h][1-8]|«|»/u', strip_tags($article['body'])), "$slug : notation française");
             preg_match_all('/href="([^"]*)"/', $article['body'], $links);
             foreach ($links[1] as $href) {
                 if (preg_match('#\A/en/blog/([a-z0-9-]+)\z#', $href, $m) === 1) {
                     self::assertContains($m[1], $slugs, "$slug : lien $href");
+                } elseif (preg_match('#\A/en/lesson/([a-z0-9-]+)\z#', $href, $m) === 1) {
+                    self::assertContains($m[1], $lessons, "$slug : leçon $href");
                 } else {
-                    self::assertContains($href, ['/en/tournament', '/?lang=en#/probleme', '/?lang=en#/jouer/ordinateur', '/?lang=en#/jouer/ordinateur/debutant', '/?lang=en#/jouer/en-ligne', '/?lang=en#/jouer/a-deux'], "$slug : lien $href");
+                    self::assertContains($href, ['/en/lesson', '/en/tournament', '/?lang=en#/probleme', '/?lang=en#/jouer/ordinateur', '/?lang=en#/jouer/ordinateur/debutant', '/?lang=en#/jouer/en-ligne', '/?lang=en#/jouer/a-deux'], "$slug : lien $href");
                 }
             }
         }

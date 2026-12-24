@@ -18,24 +18,24 @@ final class AcademyController
     public function routes(): ActionRouter
     {
         return new ActionRouter([
-            'catalogue' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok(['lessons' => $this->service->catalogue()]),
-            'summary' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok(['summary' => $this->service->summary()]),
-            'open' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok(['step' => $this->service->open($r->string('lessonId'))]),
-            'restart' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok(['step' => $this->service->restart($r->string('lessonId'))]),
+            'catalogue' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok(['lessons' => $this->in($r)->catalogue()]),
+            'summary' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok(['summary' => $this->in($r)->summary()]),
+            'open' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok(['step' => $this->in($r)->open($r->string('lessonId'))]),
+            'restart' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok(['step' => $this->in($r)->restart($r->string('lessonId'))]),
             'step' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok([
-                'step' => $this->service->step($r->string('lessonId'), $r->int('index')),
+                'step' => $this->in($r)->step($r->string('lessonId'), $r->int('index')),
             ]),
             'advance' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok([
-                'step' => $this->service->advance($r->string('lessonId'), $r->int('index')),
+                'step' => $this->in($r)->advance($r->string('lessonId'), $r->int('index')),
             ]),
-            'hint' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok($this->service->hint($r->string('lessonId'), $r->int('index'))),
+            'hint' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok($this->in($r)->hint($r->string('lessonId'), $r->int('index'))),
             'solution' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok([
-                'step' => $this->service->solution($r->string('lessonId'), $r->int('index')),
+                'step' => $this->in($r)->solution($r->string('lessonId'), $r->int('index')),
             ]),
             'answer' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok(
-                $this->service->answer($r->string('lessonId'), $r->int('index'), $r->string('uci')),
+                $this->in($r)->answer($r->string('lessonId'), $r->int('index'), $r->string('uci')),
             ),
-            // Administration des leçons.
+            // Administration des leçons, toujours en français.
             'adminList' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok(['lessons' => $this->editor->list()]),
             'adminGet' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok(['lesson' => $this->editor->get($r->string('lessonId'))]),
             'preview' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok(['preview' => $this->editor->preview($r->array('lesson'))]),
@@ -55,5 +55,11 @@ final class AcademyController
                 return JsonResponse::ok([]);
             },
         ]);
+    }
+
+    /** Le service dans la langue de la page, qu'elle annonce par `lang` ; en français sans elle. */
+    private function in(JsonRequest $r): AcademyService
+    {
+        return $this->service->in($r->optionalString('lang') ?? '');
     }
 }

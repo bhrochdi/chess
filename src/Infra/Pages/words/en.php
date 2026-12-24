@@ -24,7 +24,7 @@ return [
     'Club' => 'Club',
     'Plus : tournois, blog et aide' => 'More: tournaments, blog and help',
     'Le Cercle, club d’échecs en ligne : jouer contre l’ordinateur, à deux ou en ligne, tournois et leçons. Sans inscription pour jouer.'
-        => 'Le Cercle, an online chess club: play the computer, a friend beside you or someone online, and join tournaments. No sign-up needed to play.',
+        => 'Le Cercle, an online chess club: play the computer, a friend beside you or someone online, join tournaments and take lessons. No sign-up needed to play.',
 
     // Accueil
     'Club d’échecs en ligne, gratuit' => 'Online chess club, free',
@@ -99,15 +99,40 @@ return [
     'Le blog du Cercle : règles des échecs, ouvertures pour débutants, mat du berger, finales de base et conseils pour progresser.'
         => 'Le Cercle’s chess blog: the rules of chess, openings for beginners, the scholar’s mate, basic endgames and advice on getting better.',
     'Des guides clairs pour débuter aux échecs, comprendre les ouvertures et progresser, avec des liens vers les leçons et les parties.'
-        => 'Clear guides to start playing chess, understand openings and improve, with positions to look at and games to play.',
+        => 'Clear guides to start playing chess, understand openings and improve, with links to the lessons and games.',
     'À toi de jouer' => 'Your turn',
     'Mets ces idées en pratique contre l’ordinateur, au niveau Débutant : la partie commence tout de suite, sans compte ni inscription.'
         => 'Put these ideas into practice against the computer, at Beginner level: the game starts right away, with no account and no sign-up.',
     'Jouer au niveau Débutant' => 'Play at Beginner level',
-    'Résoudre le problème du jour' => 'Solve the puzzle of the day',
     'Voir les leçons' => 'See the lessons',
     'Publié le {0}' => 'Published on {0}',
     'Partager cet article' => 'Share this article',
+    'Leçon liée' => 'Related lesson',
+    'Ouvrir la leçon' => 'Open the lesson',
+
+    // Leçons (leurs propres textes sont dans src/Infra/Academy/words/)
+    'Académie d’échecs : leçons, parties de maîtres et pièges' => 'Chess Academy: lessons, master games and traps',
+    'L’Académie du Cercle : des leçons d’échecs pas à pas, des parties de maîtres commentées et des pièges d’ouverture à connaître.'
+        => 'The Academy at Le Cercle: step-by-step chess lessons, annotated master games and opening traps worth knowing.',
+    'L’Académie d’échecs' => 'The Chess Academy',
+    'Des leçons pas à pas, des parties de maîtres commentées et des pièges d’ouverture. La première étape de chaque leçon se lit sans compte ; la suite se joue sur l’échiquier avec un compte gratuit, qui garde ta progression.'
+        => 'Step-by-step lessons, annotated master games and opening traps. You can read the first step of every lesson without an account; the rest is played on the board with a free account, which keeps your progress.',
+    'Académie' => 'Academy',
+    'Cours' => 'Course',
+    'Partie de maître' => 'Master game',
+    'Piège d’ouverture' => 'Opening trap',
+    'Leçon' => 'Lesson',
+    '{0} {1} sur {2}' => '{0} {1} of {2}',
+    '{0} — leçon d’échecs' => '{0} — chess lesson',
+    'Étape 1 sur {0}, ouverte à tous' => 'Step 1 of {0}, open to all',
+    'Il reste {n} étape' => '{n} step left',
+    'Il reste {n} étapes' => '{n} steps left',
+    ', dont {n} coup à trouver toi-même' => ', including {n} move to find yourself',
+    ', dont {n} coups à trouver toi-même' => ', including {n} moves to find yourself',
+    'Elles se jouent sur l’échiquier, avec un compte gratuit qui garde ta progression.'
+        => 'The rest is played on the board, with a free account that keeps your progress.',
+    'Continuer la leçon' => 'Continue the lesson',
+    'Toutes les leçons' => 'All lessons',
 
     // Parties
     'Victoire des Blancs' => 'White wins',

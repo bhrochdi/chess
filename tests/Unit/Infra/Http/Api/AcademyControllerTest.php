@@ -91,6 +91,35 @@ final class AcademyControllerTest extends TestCase
         self::assertSame(0, $body['step']['index']);
     }
 
+    /** Chaque action de lecture suit la langue annoncée ; les messages d'erreur restent en français, traduits par la page. */
+    public function testLessonsInTheLanguageOfThePage(): void
+    {
+        $this->f->library->addTranslation('en', $this->f->english());
+        $texts = [];
+        foreach ([
+            ['open', []], ['advance', ['index' => 0]], ['step', ['index' => 0]],
+            ...array_fill(0, 3, ['answer', ['index' => 1, 'uci' => 'd2d4']]),
+            ['solution', ['index' => 1]], ['restart', []],
+        ] as [$action, $payload]) {
+            [$status, $body] = $this->call(json_encode(['action' => $action, 'lessonId' => 'deux', 'lang' => 'en'] + $payload, JSON_THROW_ON_ERROR));
+            self::assertSame(200, $status, $action);
+            $texts[$action] = $body['step']['title'] . ' / ' . $body['step']['text'];
+        }
+        self::assertSame([
+            'open' => 'Two steps / Opening', 'advance' => 'Two steps / Develop', 'step' => 'Two steps / Opening', 'answer' => 'Two steps / Develop',
+            'solution' => 'Two steps / Develop', 'restart' => 'Two steps / Opening',
+        ], $texts);
+
+        [, $body] = $this->call('{"action":"catalogue","lang":"en"}');
+        self::assertSame(['Two steps', 'two'], [$body['lessons'][0]['title'], $body['lessons'][0]['slug']]);
+        [, $body] = $this->call('{"action":"hint","lessonId":"promo","index":0,"lang":"en"}');
+        self::assertSame('Une dame', $body['hint'], 'leçon sans traduction');
+        [$status, $body] = $this->call('{"action":"open","lessonId":"absente","lang":"en"}');
+        self::assertSame([404, 'Leçon introuvable.'], [$status, $body['error']]);
+        [$status] = $this->call('{"action":"catalogue","lang":["en"]}');
+        self::assertSame(422, $status);
+    }
+
     public function testUnknownLessonIs404(): void
     {
         [$status, $body] = $this->call('{"action":"open","lessonId":"absente"}');

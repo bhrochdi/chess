@@ -900,10 +900,42 @@ async function english() {
   await page.click('.welcome .btn');
   await waitText('#localMoves', 'Nf3');   // la partie commencée plus haut, reprise en anglais
   if (await page.getAttribute('.privacy-footer a', 'href') !== '/en/blog') throw new Error('le pied de page mène au blog anglais');
+
+  S('leçon : de sa page anglaise à l’Académie en anglais');
+  await page.click('.privacy-footer a[href="/en/lesson"]');
+  await waitText('h1', 'The Chess Academy');
+  await page.click('a[href="/en/lesson/back-rank-mate"]');
+  await waitText('h1', 'The back-rank mate');
+  const lesson = await page.evaluate(() => ({ lang: document.documentElement.lang, wide: document.documentElement.scrollWidth,
+    text: document.querySelector('.lesson-step').textContent, twin: !!document.querySelector('.site-foot a[href="/lecon/mat-du-couloir"]') }));
+  if (lesson.lang !== 'en' || lesson.wide > 390 || !lesson.text.startsWith('Both kings') || !lesson.twin) {
+    throw new Error('leçon anglaise, sans débordement, liée à la française attendue : ' + JSON.stringify(lesson));
+  }
+  await page.click('.lesson .btn');
+  await waitText('#authTitle', 'Continue the lesson.');
+  if (await page.isVisible('#tabRegister')) await page.click('#tabRegister');
+  await page.fill('#authEmail', 'reader@example.test');
+  await page.fill('#authPseudo', 'Reader');
+  await page.fill('#authPass', 'reader-1234');
+  await page.click('#authSubmit');
+  await waitText('#acadText', 'Both kings');
+  for (const n of [2, 3, 4]) {
+    await page.click('#acadNext');
+    await waitText('#acadStep', 'Step ' + n + ' of 5');
+  }
+  await page.click('#acadHint');
+  await waitText('#acadHintText', 'its own pawns are in the way');
+  await page.click('#acadBoard [aria-label^="b1"]');
+  await page.click('#acadBoard [aria-label^="b8"]');
+  await waitText('#acadMoves', 'Rb8#');
+  await page.click('#acadBack');
+  await waitText('#acadGroups', 'The scholar’s mate');
+  if (await page.isVisible('#acadFrench')) throw new Error('toutes les leçons livrées sont traduites');
   await visitor.close();
 }
 
-for (const run of [firstClick, english, http, resume, dailyPuzzle, duel]) {
+/* http avant tout scénario qui crée un compte : le premier compte inscrit devient administrateur, et http en a besoin. */
+for (const run of [firstClick, http, english, resume, dailyPuzzle, duel]) {
   const before = errors.length;
   try { await run(); }
   catch (e) { record('exception', String(e.message || e)); }

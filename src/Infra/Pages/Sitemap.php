@@ -39,7 +39,7 @@ final readonly class Sitemap
             $pages[] = ['tournoi/' . $t['id'], $t['startedAt'] === null ? null : intdiv((int) $t['startedAt'], 1000)];
         }
         foreach ($data->lessons() as $lesson) {
-            $pages[] = ['lecon/' . $lesson['id'], null];
+            $pages[] = ['lecon/' . $lesson['slug'], null];
         }
         $urls = [];
         foreach ($pages as [$page, $modified]) {

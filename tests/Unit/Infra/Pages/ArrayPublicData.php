@@ -12,7 +12,7 @@ final class ArrayPublicData implements PublicData
     /**
      * @param list<array<string, mixed>> $tournaments
      * @param array<string, array<string, mixed>> $details
-     * @param list<array{id: string, kind: string, title: string, summary: string}> $lessons
+     * @param list<array{id: string, slug?: string, kind: string, title: string, summary: string, text?: string, steps?: int, questions?: int, alternates?: array<string, string>}> $lessons
      * @param list<array{q: string, a: string}> $faq
      * @param list<array{slug: string, title: string, description: string, published: string, lesson: string|null, body: string}> $articles
      * @param array<string, array<string, mixed>> $games
@@ -38,13 +38,13 @@ final class ArrayPublicData implements PublicData
 
     public function lessons(): array
     {
-        return $this->lessons;
+        return array_map(static fn(array $l): array => $l + ['slug' => $l['id']], $this->lessons);
     }
 
-    public function lesson(string $id): ?array
+    public function lesson(string $slug): ?array
     {
-        foreach ($this->lessons as $lesson) {
-            if ($lesson['id'] === $id) {
+        foreach ($this->lessons() as $lesson) {
+            if ($lesson['slug'] === $slug) {
                 return $lesson + [
                     'steps' => 5, 'questions' => 1, 'place' => 1, 'total' => 10, 'text' => 'Les deux rois sont abrités.',
                     'fen' => 'r5k1/5ppp/8/8/8/8/P4PPP/1R4K1 w - - 0 1', 'last' => null, 'orientation' => 'white',

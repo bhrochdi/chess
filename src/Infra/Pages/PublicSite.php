@@ -7,13 +7,11 @@ namespace LeCercle\Infra\Pages;
 /**
  * Les pages publiques, lisibles sans compte ni JavaScript : liste et fiche des tournois, leçons de l'Académie
  * (la première étape seulement : la suite reste réservée aux comptes), blog, aide et questions fréquentes.
- * Chaque page ouvre l'application à la même ressource, par son adresse en « #/ », et dans la même langue. Les leçons
- * n'existent qu'en français ; l'accueil n'est ici qu'en anglais, le français étant l'application elle-même.
+ * Chaque page ouvre l'application à la même ressource, par son adresse en « #/ », et dans la même langue. L'accueil
+ * n'est ici qu'en anglais, le français étant l'application elle-même.
  */
 final readonly class PublicSite
 {
-    private const KINDS = ['cours' => 'Cours', 'partie' => 'Partie de maître', 'piege' => 'Piège d’ouverture'];
-
     public function __construct(
         private PublicData $data,
         private SiteUrl $site,
@@ -107,6 +105,22 @@ final readonly class PublicSite
         return $paths;
     }
 
+    /**
+     * La même chose pour une page qui a un nom propre à chaque langue : article, leçon.
+     *
+     * @param array<string, string> $names code de langue → nom dans l'adresse
+     * @return array<string, string>
+     */
+    private static function named(string $section, array $names): array
+    {
+        $paths = [];
+        foreach ($names as $code => $name) {
+            $paths[$code] = (string) Language::from($code)->path("$section/$name");
+        }
+
+        return $paths;
+    }
+
     public function notFound(): Page
     {
         $title = $this->lang->tx('Page introuvable');
@@ -157,7 +171,8 @@ final readonly class PublicSite
             . $item((string) $this->lang->path('tournoi'), $tx('Tournois'), $tx('Toutes rondes, élimination directe ou système suisse, avec un compte gratuit.'))
             . $item((string) $this->lang->path('aide'), $tx('Aide'), $tx('Compte, pendule, règles et notation : les réponses aux questions fréquentes.'))
             . '</ul></section>'
-            . ($guides === '' ? '' : '<section><h2>' . $tx('Apprendre avec le blog') . '</h2><ul class="rows">' . $guides . '</ul></section>'),
+            . ($guides === '' ? '' : '<section><h2>' . $tx('Apprendre avec le blog') . '</h2><ul class="rows">' . $guides . '</ul>'
+                . '<p><a class="quiet" href="' . $this->lang->path('lecon') . '">' . $tx('Voir les leçons') . '</a></p></section>'),
             [['@context' => 'https://schema.org', '@type' => 'WebPage', 'name' => $tx('Jouer aux échecs en ligne, gratuitement'), 'description' => $description,
                 'inLanguage' => $this->lang->value, 'url' => $this->site->to($home),
                 'publisher' => ['@type' => 'Organization', 'name' => 'Le Cercle', 'url' => $this->site->to('/')]]],
@@ -248,57 +263,75 @@ final readonly class PublicSite
         );
     }
 
+    private function lessonKind(string $kind): string
+    {
+        return match ($kind) {
+            'cours' => $this->lang->tx('Cours'),
+            'partie' => $this->lang->tx('Partie de maître'),
+            'piege' => $this->lang->tx('Piège d’ouverture'),
+            default => $this->lang->tx('Leçon'),
+        };
+    }
+
     private function lessonList(): Page
     {
         $rows = '';
         foreach ($this->data->lessons() as $lesson) {
-            $rows .= '<li><a href="/lecon/' . PageLayout::e($lesson['id']) . '">' . PageLayout::e($lesson['title']) . '</a>'
-                . '<span class="meta">' . PageLayout::e(self::KINDS[$lesson['kind']] ?? $lesson['kind'])
-                . ' · ' . PageLayout::e($lesson['summary']) . '</span></li>';
+            $rows .= '<li><a href="' . PageLayout::e((string) $this->lang->path('lecon/' . $lesson['slug'])) . '">' . PageLayout::e($lesson['title']) . '</a>'
+                . '<span class="meta">' . $this->lessonKind($lesson['kind']) . ' · ' . PageLayout::e($lesson['summary']) . '</span></li>';
         }
+        $tx = $this->lang->tx(...);
 
         return new Page(
-            '/lecon',
-            'Académie d’échecs : leçons, parties de maîtres et pièges',
-            'L’Académie du Cercle : des leçons d’échecs pas à pas, des parties de maîtres commentées et des pièges d’ouverture à connaître.',
-            '<section class="card"><h1>L’Académie d’échecs</h1>'
-            . '<p>Des leçons pas à pas, des parties de maîtres commentées et des pièges d’ouverture. La première étape de chaque leçon se lit sans compte ; '
-            . 'la suite se joue sur l’échiquier avec un compte gratuit, qui garde ta progression.</p>'
-            . ($rows === '' ? '' : "<ul class=\"rows\">$rows</ul>") . '</section>',
+            (string) $this->lang->path('lecon'),
+            $tx('Académie d’échecs : leçons, parties de maîtres et pièges'),
+            $tx('L’Académie du Cercle : des leçons d’échecs pas à pas, des parties de maîtres commentées et des pièges d’ouverture à connaître.'),
+            '<section class="card"><h1>' . $tx('L’Académie d’échecs') . '</h1><p>'
+            . $tx('Des leçons pas à pas, des parties de maîtres commentées et des pièges d’ouverture. La première étape de chaque leçon se lit sans compte ; la suite se joue sur l’échiquier avec un compte gratuit, qui garde ta progression.')
+            . '</p>' . ($rows === '' ? '' : "<ul class=\"rows\">$rows</ul>") . '</section>',
+            image: $this->siteImage(),
+            lang: $this->lang,
+            alternates: self::alternates('lecon'),
         );
     }
 
     /** La première étape se lit ici, sans compte ; la suite se joue dans l'application. */
-    private function lesson(string $id): ?Page
+    private function lesson(string $slug): ?Page
     {
-        $lesson = $this->data->lesson($id);
+        $lesson = $this->data->lesson($slug);
         if ($lesson === null) {
             return null;
         }
         $e = PageLayout::e(...);
-        $kind = self::KINDS[$lesson['kind']] ?? 'Leçon';
-        $steps = $lesson['steps'];
-        $left = $steps - 1;
+        $tx = $this->lang->tx(...);
+        $path = (string) $this->lang->path('lecon/' . $slug);
+        $list = $this->lang->path('lecon');
+        $kind = $this->lessonKind($lesson['kind']);
+        $left = $lesson['steps'] - 1;
         $bar = '<li class="now"></li>' . str_repeat('<li></li>', $left);
-        $more = $left < 1 ? '' : '<p class="lesson-more">Il reste ' . $left . ($left > 1 ? ' étapes' : ' étape')
-            . ($lesson['questions'] < 1 ? '' : ', dont ' . $lesson['questions'] . ' coup' . ($lesson['questions'] > 1 ? 's' : '') . ' à trouver toi-même')
-            . '. Elles se jouent sur l’échiquier, avec un compte gratuit qui garde ta progression.</p>';
+        $remaining = $this->lang->txn($left, 'Il reste {n} étape', 'Il reste {n} étapes');
+        $toFind = $lesson['questions'] < 1 ? '' : $this->lang->txn($lesson['questions'], ', dont {n} coup à trouver toi-même', ', dont {n} coups à trouver toi-même');
+        $more = $left < 1 ? '' : '<p class="lesson-more">' . $remaining . $toFind . '. '
+            . $tx('Elles se jouent sur l’échiquier, avec un compte gratuit qui garde ta progression.') . '</p>';
 
         return new Page(
-            '/lecon/' . $id,
-            $lesson['title'] . ' — leçon d’échecs',
+            $path,
+            $tx('{0} — leçon d’échecs', $lesson['title']),
             $lesson['summary'],
-            '<article class="lesson"><div class="lesson-head"><p class="kicker"><a href="/lecon">Académie</a> · ' . $e($kind)
-            . ' ' . $lesson['place'] . ' sur ' . $lesson['total'] . '</p><h1>' . $e($lesson['title']) . '</h1>'
-            . '<ol class="lesson-bar" aria-hidden="true">' . $bar . '</ol><p class="meta">Étape 1 sur ' . $steps . ', ouverte à tous</p></div>'
-            . '<div class="lesson-board">' . BoardDiagram::svg($lesson['fen'], $lesson['last'], $lesson['orientation'] === 'black') . '</div>'
+            '<article class="lesson"><div class="lesson-head"><p class="kicker"><a href="' . $list . '">' . $tx('Académie') . '</a> · '
+            . $tx('{0} {1} sur {2}', $kind, $lesson['place'], $lesson['total']) . '</p><h1>' . $e($lesson['title']) . '</h1>'
+            . '<ol class="lesson-bar" aria-hidden="true">' . $bar . '</ol><p class="meta">' . $tx('Étape 1 sur {0}, ouverte à tous', $lesson['steps']) . '</p></div>'
+            . '<div class="lesson-board">' . BoardDiagram::svg($lesson['fen'], $lesson['last'], $lesson['orientation'] === 'black', $this->lang) . '</div>'
             . '<div class="lesson-text"><p class="lesson-step">' . $e($lesson['text']) . '</p><p class="lead">' . $e($lesson['summary']) . '</p>' . $more
-            . '<p class="actions"><a class="btn" href="/#/lecon/' . $e($id) . '/compte">Continuer la leçon</a>'
-            . '<a class="quiet" href="/lecon">Toutes les leçons</a></p></div></article>',
+            . '<p class="actions"><a class="btn" href="' . $e($this->lang->app('#/lecon/' . $lesson['id'] . '/compte')) . '">' . $tx('Continuer la leçon') . '</a>'
+            . '<a class="quiet" href="' . $list . '">' . $tx('Toutes les leçons') . '</a></p></div></article>',
             [['@context' => 'https://schema.org', '@type' => 'LearningResource', 'name' => $lesson['title'],
-                'description' => $lesson['summary'], 'inLanguage' => 'fr', 'url' => $this->site->to('/lecon/' . $id),
+                'description' => $lesson['summary'], 'inLanguage' => $this->lang->value, 'url' => $this->site->to($path),
                 'learningResourceType' => $kind, 'isAccessibleForFree' => true]],
             'article',
+            image: $this->siteImage(),
+            lang: $this->lang,
+            alternates: self::named('lecon', $lesson['alternates'] ?? []),
         );
     }
 
@@ -343,13 +376,7 @@ final readonly class PublicSite
         $cta = '<aside class="cta"><h2>' . $tx('À toi de jouer') . '</h2><p>'
             . $tx('Mets ces idées en pratique contre l’ordinateur, au niveau Débutant : la partie commence tout de suite, sans compte ni inscription.') . '</p>'
             . '<p class="actions"><a class="btn" href="' . $e($this->lang->app('#/jouer/ordinateur/debutant')) . '">' . $tx('Jouer au niveau Débutant') . '</a>'
-            . '<a class="quiet" href="' . $e($this->lang->path('lecon') ?? $this->lang->app('#/probleme')) . '">'
-            . ($this->lang->path('lecon') === null ? $tx('Résoudre le problème du jour') : $tx('Voir les leçons')) . '</a></p></aside>';
-        // Chaque langue a son propre nom d'article dans l'adresse.
-        $alternates = [];
-        foreach ($a['alternates'] ?? [] as $code => $other) {
-            $alternates[$code] = (string) Language::from($code)->path('blog/' . $other);
-        }
+            . '<a class="quiet" href="' . $this->lang->path('lecon') . '">' . $tx('Voir les leçons') . '</a></p></aside>';
         $body = $this->lang === Language::French ? self::typography($a['body']) : $a['body'];
 
         return new Page(
@@ -368,7 +395,7 @@ final readonly class PublicSite
             'article',
             image: $this->image('blog/' . $slug),
             lang: $this->lang,
-            alternates: $alternates,
+            alternates: self::named('blog', $a['alternates'] ?? []),
         );
     }
 
@@ -378,14 +405,14 @@ final readonly class PublicSite
         return str_replace([' :', ' ;', ' ?', ' !', ' »', '« '], ["\u{A0}:", "\u{A0};", "\u{A0}?", "\u{A0}!", "\u{A0}»", "«\u{A0}"], $html);
     }
 
-    /** La leçon qui reprend le sujet d'un article ; rien si elle n'est plus publiée. */
+    /** La leçon qui reprend le sujet d'un article ; rien si elle n'est plus publiée, ou pas traduite. */
     private function linkedLesson(?string $id): string
     {
         foreach ($id === null ? [] : $this->data->lessons() as $lesson) {
             if ($lesson['id'] === $id) {
-                return '<aside class="linked" aria-labelledby="linkedTitle"><p class="kicker">Leçon liée</p><h2 id="linkedTitle">'
+                return '<aside class="linked" aria-labelledby="linkedTitle"><p class="kicker">' . $this->lang->tx('Leçon liée') . '</p><h2 id="linkedTitle">'
                     . PageLayout::e($lesson['title']) . '</h2><p>' . PageLayout::e($lesson['summary']) . '</p>'
-                    . '<p><a class="btn alt" href="/lecon/' . PageLayout::e($id) . '">Ouvrir la leçon</a></p></aside>';
+                    . '<p><a class="btn alt" href="' . PageLayout::e((string) $this->lang->path('lecon/' . $lesson['slug'])) . '">' . $this->lang->tx('Ouvrir la leçon') . '</a></p></aside>';
             }
         }
 

@@ -14,7 +14,7 @@ enum Language: string
     case English = 'en';
 
     /** Premier segment des adresses anglaises, d'après le segment français. Une page absente d'ici n'existe qu'en français. */
-    private const ENGLISH_SEGMENTS = ['blog' => 'blog', 'tournoi' => 'tournament', 'partie' => 'game', 'aide' => 'help'];
+    private const ENGLISH_SEGMENTS = ['blog' => 'blog', 'tournoi' => 'tournament', 'partie' => 'game', 'lecon' => 'lesson', 'aide' => 'help'];
 
     /** Langue annoncée par le navigateur (« en ») ; le français pour un code inconnu ou absent. */
     public static function ofCode(string $code): self

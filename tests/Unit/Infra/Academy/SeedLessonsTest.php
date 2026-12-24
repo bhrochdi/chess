@@ -9,11 +9,8 @@ use LeCercle\Academy\LessonFrames;
 use LeCercle\Chess\AttackDetector;
 use LeCercle\Chess\MoveGenerator;
 use LeCercle\Chess\Position;
-use LeCercle\Infra\Academy\PdoLessons;
-use LeCercle\Infra\Db\DbConfig;
 use LeCercle\Infra\Db\Driver;
-use LeCercle\Infra\Db\Migrator;
-use LeCercle\Infra\Db\PdoFactory;
+use LeCercle\Tests\Support\SeedLessons;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,23 +31,10 @@ final class SeedLessonsTest extends TestCase
         'piege-siberien', 'piege-de-l-elephant', 'piege-de-l-arche-de-noe', 'piege-de-lasker', 'piege-de-l-englund',
     ];
 
-    /** @var list<Lesson>|null */
-    private static ?array $lessons = null;
-
     /** @return list<Lesson> */
     private static function lessons(): array
     {
-        if (self::$lessons === null) {
-            $path = sys_get_temp_dir() . '/academy_seed_test.sqlite';
-            if (is_file($path)) {
-                unlink($path);
-            }
-            $pdo = PdoFactory::create(DbConfig::sqlite($path));
-            (new Migrator($pdo, Driver::Sqlite->migrationsDirectory()))->migrate();
-            self::$lessons = (new PdoLessons($pdo))->all();
-        }
-
-        return self::$lessons;
+        return SeedLessons::library()->all();
     }
 
     public function testIdsMatchTheFormerCatalogue(): void
@@ -76,14 +60,7 @@ final class SeedLessonsTest extends TestCase
     public function testTextsUseFrenchNotation(): void
     {
         foreach (self::lessons() as $lesson) {
-            $texts = [$lesson->title, $lesson->summary];
-            foreach ($lesson->steps as $step) {
-                $texts[] = $step->text;
-                if ($step->find !== null) {
-                    $texts[] = $step->find->hint;
-                }
-            }
-            foreach ($texts as $text) {
+            foreach (SeedLessons::texts($lesson) as $text) {
                 self::assertDoesNotMatchRegularExpression(
                     '/(?<!\p{L})[KQBN]x?[a-h]?[1-8]?x?[a-h][1-8]|=[QBN]/u',
                     $text,

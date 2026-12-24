@@ -3,7 +3,8 @@
 Le site se lit en français ou en anglais. Le français est la langue d'écriture : `index.html`, les scripts et
 les messages du serveur sont en français. Les autres langues sont des traductions appliquées par le navigateur au
 moment d'afficher. Ni la base ni les règles du jeu ne connaissent la langue du lecteur. Le serveur ne traduit que les
-[pages publiques](pages-publiques.md), qui ont une adresse par langue, et les [e-mails aux joueurs](#e-mails).
+[pages publiques](pages-publiques.md), qui ont une adresse par langue, les [e-mails aux joueurs](#e-mails) et les
+[leçons de l'Académie](#leçons-de-lacadémie).
 
 ## Principe
 
@@ -75,6 +76,24 @@ message (`/?lang=en&confirmer=…`, `/?lang=en#/mot-de-passe/…`), même dans u
 Le message du formulaire de contact est lu par l'équipe du club : il reste en français, avec le texte du visiteur tel
 qu'il l'a écrit.
 
+## Leçons de l'Académie
+
+Les leçons sont en base, en français. `src/Infra/Academy/words/en.php` en donne l'anglais, leçon par leçon : `slug`, son nom
+dans l'adresse de sa page anglaise, et `texts`, chaque texte français (titre, résumé, étapes, indices) suivi de sa
+traduction. `TranslatedLessons` l'applique à la lecture ; les positions, les coups et la progression sont les mêmes.
+
+L'application joint sa langue (`lang`) aux actions de lecture de `api/academy.php` ; un code inconnu ou absent donne le
+français. Les pages publiques lisent les mêmes textes.
+
+- **Un texte modifié par l'administration** n'est plus dans le fichier : il s'affiche en français, les autres restant
+  traduits. Sa traduction est à refaire dans `words/en.php`.
+- **Une leçon créée par l'administration** est en français pour tous, et n'a pas de page anglaise. Le catalogue anglais le
+  dit alors en tête (`#acadFrench`). Pour la traduire, ajouter son identifiant, un `slug` et ses textes.
+- Un `slug` publié ne change plus : c'est une adresse connue des moteurs de recherche.
+
+`TranslatedLessonsTest` lit les leçons des migrations et échoue si un texte n'a pas de traduction, si une traduction ne sert
+plus, ou si un coup, une case, un nombre ou une pièce diffère du français. Il ne voit pas les leçons écrites en ligne.
+
 ## Contrôle
 
 `node tests/front/check-i18n.mjs`, lancé aussi par la CI (cible `jscheck`), échoue si :
@@ -84,7 +103,7 @@ qu'il l'a écrit.
 - les `{…}` ou les repères `<1>` diffèrent de ceux de la clé, ou un caractère interdit s'y trouve.
 
 `tests/front/unit/i18n.test.js` couvre les fonctions, et le scénario « anglais » de `tests/front/smoke.mjs` le parcours :
-proposition, partie, choix gardé, retour au français.
+proposition, partie, choix gardé, retour au français, puis une leçon, de sa page anglaise à l'Académie.
 
 ## Ajouter une langue
 
@@ -95,6 +114,8 @@ proposition, partie, choix gardé, retour au français.
 4. Pour des pages publiques et des e-mails : un cas de `Language`, ses adresses, `words/<code>.php`, les articles et la règle
    d'adresse des serveurs. Sans cette étape, les liens mènent à l'application traduite (`data-app-href`) et les e-mails
    partent en français.
+5. Pour les leçons : `src/Infra/Academy/words/<code>.php` et son code dans `TranslatedLessons`. Sans cette étape, elles
+   restent en français.
 
 Limites : `txn()` connaît deux formes, singulier et pluriel ; une langue qui en a davantage (russe, polonais, arabe)
 demanderait de l'étendre. Une langue écrite de droite à gauche demanderait aussi une feuille de style adaptée.
@@ -103,7 +124,7 @@ demanderait de l'étendre. Une langue écrite de droite à gauche demanderait au
 
 - l'administration (`view-admin`, `view-admin-lecon`, `js/views/admin*.js`, `js/core/admin-topics.js`), réservée à
   l'équipe du club ;
-- les leçons de l'Académie, écrites en base, et leurs pages publiques : la page le dit aux lecteurs d'une autre langue ;
+- une leçon écrite ou modifiée par l'administration, jusqu'à sa traduction ;
 - les balises de partage de `/` et le manifeste ;
 - l'e-mail du formulaire de contact, les noms de salons et ce qu'écrivent les joueurs.
 

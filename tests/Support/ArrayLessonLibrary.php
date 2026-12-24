@@ -26,6 +26,19 @@ final class ArrayLessonLibrary implements LessonLibrary
         $this->drafts[$lesson->id] = $lesson;
     }
 
+    /** @var array<string, LessonLibrary> par code de langue */
+    private array $translations = [];
+
+    public function addTranslation(string $lang, LessonLibrary $lessons): void
+    {
+        $this->translations[$lang] = $lessons;
+    }
+
+    public function in(string $lang): LessonLibrary
+    {
+        return $this->translations[$lang] ?? $this;
+    }
+
     public function all(): array
     {
         return $this->lessons;

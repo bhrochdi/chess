@@ -516,7 +516,8 @@ defineCatalog('en', {
   'On lit une position, puis on joue le coup sur l’échiquier. Cours, parties de maîtres commentées, pièges d’ouverture.':
     'Read a position, then play the move on the board. Courses, annotated master games, opening traps.',
   'Chargement des leçons…': 'Loading the lessons…',
-  'Les leçons sont écrites en français.': 'The lessons are in French for now.',
+  'Certaines leçons ne sont pas encore traduites : elles restent en français.':
+    'Some lessons have not been translated yet: they are still in French.',
   'Commencer avec un compte gratuit': 'Start with a free account',
   'Commencer la leçon': 'Start the lesson',
   'Genre de leçon': 'Type of lesson',

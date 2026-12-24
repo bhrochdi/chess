@@ -31,7 +31,7 @@ help_page=$(curl -s "$base/aide")
 grep -q '"@type":"FAQPage"' <<<"$help_page" || fail "GET /aide : données FAQPage absentes"
 
 # Les mêmes pages en anglais, sous /en : leur langue, leur jumelle française, l'application ouverte en anglais.
-for path in /en /en/blog /en/blog/chess-rules-for-beginners /en/tournament /en/help; do
+for path in /en /en/blog /en/blog/chess-rules-for-beginners /en/tournament /en/lesson /en/lesson/back-rank-mate /en/help; do
     grep -q "<loc>[^<]*$path</loc>" <<<"$sitemap" || fail "GET /sitemap.xml : $path absent"
     page=$(curl -s -D - "$base$path" | tr -d '\r')
     grep -qi '^HTTP/[0-9.]* 200' <<<"$page" || { fail "GET $path : statut inattendu"; continue; }
@@ -42,11 +42,17 @@ for path in /en /en/blog /en/blog/chess-rules-for-beginners /en/tournament /en/h
     grep -q 'href="/?lang=en#/' <<<"$page" || fail "GET $path : lien vers l'application en anglais absent"
     grep -qi '^Set-Cookie:' <<<"$page" && fail "GET $path : cookie posé par une page publique"
 done
+# Une leçon a son nom dans chaque langue ; l'application l'ouvre par son identifiant.
+english_lesson=$(curl -s "$base/en/lesson/back-rank-mate")
+grep -q '<h1>The back-rank mate</h1>' <<<"$english_lesson" || fail "GET /en/lesson/back-rank-mate : leçon non traduite"
+grep -q '<link rel="alternate" hreflang="fr" href="[^"]*/lecon/mat-du-couloir">' <<<"$english_lesson" || fail "GET /en/lesson/back-rank-mate : jumelle française absente"
+grep -q 'href="/?lang=en#/lecon/mat-du-couloir/compte"' <<<"$english_lesson" || fail "GET /en/lesson/back-rank-mate : suite de la leçon absente"
+curl -s "$base/lecon/mat-du-couloir" | grep -q 'hreflang="en" href="[^"]*/en/lesson/back-rank-mate"' || fail "GET /lecon/mat-du-couloir : jumelle anglaise absente"
 # La FAQ anglaise vient du catalogue de l'application : une traduction introuvable laisserait du français.
 english_help=$(curl -s "$base/en/help")
 grep -q '"@type":"FAQPage"' <<<"$english_help" || fail "GET /en/help : données FAQPage absentes"
 grep -q 'Do I need an account to play' <<<"$english_help" || fail "GET /en/help : questions non traduites"
-for path in /en/tournoi /en/lesson /en/blog/absent /en/tournament/t000000000000 /en/blog/regles-des-echecs /encore; do
+for path in /en/tournoi /en/lecon /en/lesson/absent /en/lesson/mat-du-couloir /lecon/back-rank-mate /en/blog/absent /en/tournament/t000000000000 /en/blog/regles-des-echecs /encore; do
     expect_status 404 GET "$path"
 done
 

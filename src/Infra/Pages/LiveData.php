@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LeCercle\Infra\Pages;
 
+use LeCercle\Academy\Lesson;
 use LeCercle\Academy\LessonFrames;
 use LeCercle\Academy\LessonLibrary;
 use LeCercle\Game\GameService;
@@ -12,7 +13,8 @@ use LeCercle\Tournament\TournamentService;
 
 /**
  * Données publiques lues par les services du site, comme le ferait un visiteur sans compte. `helpWordsFile` : catalogue
- * de l'application (public/js/i18n/<code>.js) qui traduit les questions de l'aide ; null en français.
+ * de l'application (public/js/i18n/<code>.js) qui traduit les questions de l'aide ; null en français. `lang` : langue
+ * dans laquelle les leçons sont lues.
  */
 final readonly class LiveData implements PublicData
 {
@@ -23,6 +25,7 @@ final readonly class LiveData implements PublicData
         private string $helpHtmlFile,
         private BlogLibrary $blog,
         private ?string $helpWordsFile = null,
+        private Language $lang = Language::French,
     ) {}
 
     public function tournaments(): array
@@ -41,25 +44,41 @@ final readonly class LiveData implements PublicData
 
     public function lessons(): array
     {
-        return array_map(static fn($lesson): array => [
+        return array_map(static fn(Lesson $lesson): array => [
             'id' => $lesson->id,
+            'slug' => $lesson->slug ?? $lesson->id,
             'kind' => $lesson->kind->value,
             'title' => $lesson->title,
             'summary' => $lesson->summary,
-        ], $this->lessons->all());
+        ], $this->translated());
     }
 
-    public function lesson(string $id): ?array
+    public function lesson(string $slug): ?array
     {
-        $lesson = $this->lessons->find($id);
+        $lessons = $this->translated();
+        $lesson = null;
+        foreach ($lessons as $one) {
+            if (($one->slug ?? $one->id) === $slug) {
+                $lesson = $one;
+            }
+        }
         if ($lesson === null) {
             return null;
         }
         $first = $lesson->steps[0];
-        $same = array_column(array_filter($this->lessons(), static fn(array $l): bool => $l['kind'] === $lesson->kind->value), 'id');
+        $same = array_column(array_filter($lessons, static fn(Lesson $l): bool => $l->kind === $lesson->kind), 'id');
+        $alternates = [Language::French->value => $lesson->id];
+        foreach (Language::cases() as $lang) {
+            $name = $this->lessons->in($lang->value)->find($lesson->id)?->slug;
+            if ($name !== null) {
+                $alternates[$lang->value] = $name;
+            }
+        }
 
         return [
             'id' => $lesson->id,
+            'slug' => $slug,
+            'alternates' => $alternates,
             'kind' => $lesson->kind->value,
             'title' => $lesson->title,
             'summary' => $lesson->summary,
@@ -72,6 +91,14 @@ final readonly class LiveData implements PublicData
             'last' => $first->play === [] ? null : $first->play[\count($first->play) - 1],
             'orientation' => $lesson->orientation,
         ];
+    }
+
+    /** @return list<Lesson> les leçons publiées dans cette langue : celles qui n'y sont pas traduites n'y ont pas de page */
+    private function translated(): array
+    {
+        $lessons = $this->lessons->in($this->lang->value)->all();
+
+        return $this->lang === Language::French ? $lessons : array_values(array_filter($lessons, static fn(Lesson $l): bool => $l->slug !== null));
     }
 
     public function faq(): array
