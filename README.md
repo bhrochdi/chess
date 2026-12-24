@@ -233,10 +233,13 @@ O2S_HOST=… O2S_USER=… O2S_PASS=… deploy/o2switch/deploy.sh public/index.ht
 `deploy.sh --essai` affiche la liste sans rien envoyer ; `O2S_MODE=ssh` passe
 par `ssh` et `tar` au lieu de FTPS. Avec un compte FTP dédié au site
 (`deploy@<domaine>`, dont la racine est le dossier du domaine), poser `O2S_DIR=.`.
-Une coupure pendant l'envoi est retentée ; un échec persistant arrête le script
-avec un code d'erreur. Le script n'envoie jamais `api/config.php` et
-ne supprime rien sur le serveur. Ce fichier se crée une fois, sur le serveur, à
-partir de `deploy/o2switch/config.o2switch.example.php` (hôte `localhost`).
+Chaque fichier part d'abord à côté de l'ancien, sous un nom provisoire
+(`.envoi-<nom>`) ; une fois tous arrivés, ils prennent leur place par renommage :
+le site ne sert jamais un fichier à moitié écrit. Une coupure est retentée ; un
+échec persistant arrête le script avec un code d'erreur et dit si le site a pu
+changer. Relancer la même commande reprend l'envoi. Le script n'envoie jamais
+`api/config.php` et ne supprime rien sur le serveur. Ce fichier se crée une fois,
+sur le serveur, à partir de `deploy/o2switch/config.o2switch.example.php` (hôte `localhost`).
 
 Sous MySQL, le site ne met pas son schéma à niveau de lui-même (contrairement à
 SQLite) : après l'envoi d'une nouvelle migration, lancer `php bin/migrate.php`
@@ -342,6 +345,7 @@ $D -e DB_DRIVER=sqlite composer test:integration   # mêmes tests sur SQLite, sa
 tests/http/smoke.sh http://localhost:8080   # contrôle HTTP de l'application démarrée
 node tests/front/unit/run.mjs               # calculs du front
 node tests/front/check-i18n.mjs             # chaque texte affiché a sa traduction
+tests/deploy/deploy.sh                      # script d'envoi o2switch, sur un serveur FTPS local (curl, python3, openssl)
 tests/front/smoke.sh                        # test de fumée navigateur (Playwright, pile Docker dédiée)
 ```
 

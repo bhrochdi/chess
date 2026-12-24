@@ -17,6 +17,11 @@
 #   O2S_MODE  ftp (défaut, FTPS sur le port 21) ou ssh (IP autorisée dans
 #             cPanel > Autorisation SSH, clé chargée dans l'agent ou ~/.ssh)
 #
+# L'envoi se fait en deux temps, pour ne jamais servir un fichier à moitié écrit :
+# tout part d'abord à côté, sous un nom provisoire (.envoi-<nom>), puis prend sa
+# place par renommage, d'un seul élan et dans l'ordre donné. Interrompu avant les
+# renommages, l'envoi n'a rien changé au site ; relancé, il réécrit les mêmes noms.
+#
 # Jamais envoyé : api/config.php (il vit sur le serveur). Le .htaccess racine
 # garde le bloc « cPanel-generated handler » que MultiPHP Manager y écrit (version
 # de PHP du domaine). Rien n'est supprimé sur le serveur : un fichier retiré du
@@ -51,6 +56,11 @@ for f in "${files[@]}"; do
     kept+=("$f")
 done
 files=("${kept[@]}")
+
+# Nom provisoire de chaque fichier, dans son dossier : un renommage ne change pas de disque. Le point le cache aux
+# glob() de PHP ; l'extension reste la bonne, donc le serveur ne montrerait pas la source d'un .php.
+temps=()
+for f in "${files[@]}"; do temps+=("${f%"${f##*/}"}.envoi-${f##*/}"); done
 
 echo "${#files[@]} fichier(s) vers ~/$dir ($mode)"
 if ((dry)); then printf '  %s\n' "${files[@]}"; exit 0; fi
@@ -92,23 +102,37 @@ for f in "${files[@]}"; do
 done
 local_of() { if [[ $1 == .htaccess && -n $staged_htaccess ]]; then printf '%s' "$staged_htaccess"; else printf '%s' "$build/$1"; fi; }
 
+untouched() { echo "Envoi interrompu : aucun fichier du site n'a changé." >&2; exit 1; }
+partial() { echo "Remplacement interrompu : des fichiers ont pu changer, d'autres non. Relancer la même commande." >&2; exit 1; }
+
 if [[ $mode == ftp ]]; then
     up="$tmp/upload.cfg"
     cp "$cfg" "$up"
     # Une coupure (connexion réinitialisée) est retentée ; un échec persistant arrête l'envoi
     # avec un code d'erreur, au lieu de passer en silence au fichier suivant.
     printf '%s\n' ftp-create-dirs 'retry = 3' retry-all-errors fail-early >> "$up"
-    for f in "${files[@]}"; do
-        echo "upload-file = $(esc "$(winpath "$(local_of "$f")")")"
-        echo "url = \"$base/$f\""
+    for i in "${!files[@]}"; do
+        echo "upload-file = $(esc "$(winpath "$(local_of "${files[i]}")")")"
+        echo "url = \"$base/${temps[i]}\""
     done >> "$up"
-    curl -K "$(winpath "$up")"
+    curl -K "$(winpath "$up")" || untouched
+
+    # Renommages sur une seule connexion ; « head » : aucune liste du dossier n'est demandée.
+    swap="$tmp/swap.cfg"
+    cp "$cfg" "$swap"
+    printf '%s\n' head 'retry = 3' retry-all-errors "url = \"$base/\"" >> "$swap"
+    for i in "${!files[@]}"; do
+        printf 'quote = "RNFR %s"\nquote = "RNTO %s"\n' "$dir/${temps[i]}" "$dir/${files[i]}"
+    done >> "$swap"
+    curl -K "$(winpath "$swap")" > /dev/null || partial
 else
-    others=()
-    for f in "${files[@]}"; do [[ $f == .htaccess ]] || others+=("$f"); done
-    if ((${#others[@]} > 0)); then
-        tar -C "$build" -cf - "${others[@]}" | ssh "$target" "mkdir -p ~/$dir && tar -xf - -C ~/$dir"
-    fi
-    if [[ -n $staged_htaccess ]]; then ssh "$target" "cat > ~/$dir/.htaccess" < "$staged_htaccess"; fi
+    stage="$tmp/stage"
+    for i in "${!files[@]}"; do
+        mkdir -p "$(dirname "$stage/${temps[i]}")"
+        cp "$(local_of "${files[i]}")" "$stage/${temps[i]}"
+    done
+    tar -C "$stage" -cf - "${temps[@]}" | ssh "$target" "mkdir -p ~/$dir && tar -xf - -C ~/$dir" || untouched
+    for i in "${!files[@]}"; do printf '%s %s\n' "${temps[i]}" "${files[i]}"; done \
+        | ssh "$target" "cd ~/$dir && while read -r t f; do mv -f \"\$t\" \"\$f\" || exit 1; done" || partial
 fi
 echo "Envoi terminé."
