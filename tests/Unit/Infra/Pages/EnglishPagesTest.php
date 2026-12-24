@@ -19,7 +19,7 @@ final class EnglishPagesTest extends TestCase
     private const ROOT = __DIR__ . '/../../../../';
 
     private const ARTICLE = [
-        'slug' => 'chess-rules', 'title' => 'The rules', 'description' => 'All of them.', 'published' => '2026-12-24', 'lesson' => null,
+        'slug' => 'chess-rules', 'title' => 'The rules', 'description' => 'All of them.', 'published' => '2026-12-24', 'lesson' => 'le-clouage',
         'alternates' => ['fr' => 'regles', 'en' => 'chess-rules'],
         'body' => '<p>Hello.</p><figure data-fen="4k3/4Q3/4K3/8/8/8/8/8 b - - 0 1"><figcaption>Mate: the end.</figcaption></figure>',
     ];
@@ -36,7 +36,12 @@ final class EnglishPagesTest extends TestCase
                 ['id' => 't3', 'name' => 'Old Open', 'format' => 'round-robin', 'tc' => null, 'status' => 'termine', 'playerCount' => 1, 'startedAt' => null],
             ],
             details: ['t1' => $running, 't2' => ['description' => ''] + $open, 't3' => ArrayPublicData::tournament1(['id' => 't3', 'name' => 'Old Open', 'description' => '', 'format' => 'elimination', 'status' => 'termine', 'finishedAt' => 1_765_100_000_000])],
-            lessons: [['id' => 'le-clouage', 'kind' => 'cours', 'title' => 'Le clouage', 'summary' => 'S']],
+            lessons: [
+                ['id' => 'le-clouage', 'slug' => 'pin', 'kind' => 'cours', 'title' => 'The pin', 'summary' => 'A pinned piece.', 'text' => 'Both kings are safe.', 'alternates' => ['fr' => 'le-clouage', 'en' => 'pin']],
+                ['id' => 'piege', 'slug' => 'trap', 'kind' => 'piege', 'title' => 'The trap', 'summary' => 'A trap.', 'text' => 'Look.', 'steps' => 2, 'questions' => 0],
+                ['id' => 'opera', 'slug' => 'opera', 'kind' => 'partie', 'title' => 'The game', 'summary' => 'A game.', 'text' => 'Look.', 'steps' => 3, 'questions' => 2],
+                ['id' => 'courte', 'slug' => 'short', 'kind' => 'autre', 'title' => 'Short', 'summary' => 'One step.', 'text' => 'Look.', 'steps' => 1, 'questions' => 0],
+            ],
             faq: [['q' => 'Do I need an account?', 'a' => 'No.']],
             articles: [self::ARTICLE],
             games: [
@@ -61,7 +66,7 @@ final class EnglishPagesTest extends TestCase
     public function testNoFrenchIsLeftOnAnyPage(): void
     {
         $site = self::site();
-        $routes = ['', 'blog', 'blog/chess-rules', 'tournoi', 'tournoi/t1', 'tournoi/t2', 'tournoi/t3', 'partie/g1', 'partie/g2', 'partie/g3', 'partie/g4', 'aide'];
+        $routes = ['', 'blog', 'blog/chess-rules', 'tournoi', 'tournoi/t1', 'tournoi/t2', 'tournoi/t3', 'partie/g1', 'partie/g2', 'partie/g3', 'partie/g4', 'lecon', 'lecon/pin', 'lecon/trap', 'lecon/opera', 'lecon/short', 'aide'];
         $pages = array_map(static fn(string $route): ?Page => $site->page($route), $routes);
         foreach ([...$pages, $site->notFound()] as $i => $page) {
             self::assertNotNull($page, $routes[$i] ?? '404');
@@ -78,7 +83,7 @@ final class EnglishPagesTest extends TestCase
     public function testBothLanguagesPointToEachOther(): void
     {
         $french = new PublicSite(self::data(), new SiteUrl('https://le-cercle.space'));
-        foreach (['tournoi' => 'tournament', 'tournoi/t1' => 'tournament/t1', 'aide' => 'help', 'blog' => 'blog'] as $fr => $en) {
+        foreach (['tournoi' => 'tournament', 'tournoi/t1' => 'tournament/t1', 'lecon' => 'lesson', 'aide' => 'help', 'blog' => 'blog'] as $fr => $en) {
             $tags = '<link rel="alternate" hreflang="fr" href="https://le-cercle.space/' . $fr . '">' . "\n"
                 . '<link rel="alternate" hreflang="en" href="https://le-cercle.space/en/' . $en . '">' . "\n"
                 . '<link rel="alternate" hreflang="x-default" href="https://le-cercle.space/en/' . $en . '">';
@@ -94,17 +99,43 @@ final class EnglishPagesTest extends TestCase
         self::assertStringContainsString('<a href="/blog/regles" lang="fr" hreflang="fr">Français</a>', self::render($article));
     }
 
+    /** Une leçon a son propre nom dans chaque langue ; l'application, elle, n'en connaît que l'identifiant. */
+    public function testALessonHasItsOwnNameInEachLanguage(): void
+    {
+        $lesson = self::site()->page('lecon/pin');
+        self::assertNotNull($lesson);
+        $html = self::render($lesson);
+
+        self::assertSame('/en/lesson/pin', $lesson->path);
+        self::assertSame('The pin — chess lesson', $lesson->title);
+        self::assertSame(['fr' => '/lecon/le-clouage', 'en' => '/en/lesson/pin'], $lesson->alternates);
+        self::assertStringContainsString('<a href="/lecon/le-clouage" lang="fr" hreflang="fr">Français</a>', $html);
+        self::assertStringContainsString('<a class="btn" href="/?lang=en#/lecon/le-clouage/compte">Continue the lesson</a>', $html);
+        self::assertStringContainsString('<a href="/en/lesson">Academy</a> · Course 1 of 10', $html);
+        self::assertStringContainsString('Step 1 of 5, open to all', $html);
+        self::assertStringContainsString('4 steps left, including 1 move to find yourself. The rest', $html);
+        self::assertSame(['The pin', 'en', 'https://le-cercle.space/en/lesson/pin', 'Course'], [
+            $lesson->jsonLd[0]['name'], $lesson->jsonLd[0]['inLanguage'], $lesson->jsonLd[0]['url'], $lesson->jsonLd[0]['learningResourceType'],
+        ]);
+        self::assertNull(self::site()->page('lecon/le-clouage'), 'nom français dans une adresse anglaise');
+        self::assertStringContainsString('1 step left. The rest', (string) self::site()->page('lecon/trap')?->bodyHtml);
+        self::assertStringNotContainsString('lesson-more', (string) self::site()->page('lecon/short')?->bodyHtml);
+
+        $article = self::site()->page('blog/chess-rules');
+        self::assertStringContainsString('<a class="btn alt" href="/en/lesson/pin">Open the lesson</a>', (string) $article?->bodyHtml);
+    }
+
+    /** Une leçon écrite par l'administration, pas encore traduite : sa page française n'annonce rien et mène à l'accueil anglais. */
     public function testAFrenchOnlyPageAnnouncesNoTranslation(): void
     {
-        $lesson = (new PublicSite(self::data(), new SiteUrl('https://le-cercle.space')))->page('lecon/le-clouage');
+        $data = new ArrayPublicData(lessons: [['id' => 'neuve', 'kind' => 'cours', 'title' => 'Neuve', 'summary' => 'S', 'alternates' => ['fr' => 'neuve']]]);
+        $lesson = (new PublicSite($data, new SiteUrl('https://le-cercle.space')))->page('lecon/neuve');
         self::assertNotNull($lesson);
         $html = self::render($lesson);
 
         self::assertStringNotContainsString('<link rel="alternate" hreflang="en"', $html);
         self::assertStringNotContainsString('x-default', $html);
         self::assertStringContainsString('<a href="/en" lang="en" hreflang="en">English</a>', $html);
-        self::assertNull(self::site()->page('lecon'));
-        self::assertNull(self::site()->page('lecon/le-clouage'));
     }
 
     public function testTheHomePageLeadsToTheApplicationInEnglish(): void
@@ -115,6 +146,7 @@ final class EnglishPagesTest extends TestCase
         self::assertTrue($home->indexable);
         self::assertStringContainsString('<a class="btn" href="/?lang=en#/jouer/ordinateur/debutant">', $home->bodyHtml);
         self::assertStringContainsString('<a href="/en/blog/chess-rules">The rules</a>', $home->bodyHtml);
+        self::assertStringContainsString('<a class="quiet" href="/en/lesson">See the lessons</a>', $home->bodyHtml);
         // La racine garde la dernière langue choisie : le lien vers le français la redemande.
         self::assertStringContainsString('<a href="/?lang=fr" lang="fr" hreflang="fr">Français</a>', self::render($home));
         self::assertNull((new PublicSite(self::data(), new SiteUrl('https://le-cercle.space')))->page(''), 'l’accueil français est l’application');
@@ -123,7 +155,7 @@ final class EnglishPagesTest extends TestCase
     public function testEveryLinkStaysInEnglish(): void
     {
         $site = self::site();
-        foreach (['', 'blog', 'blog/chess-rules', 'tournoi', 'tournoi/t1', 'partie/g4', 'aide'] as $route) {
+        foreach (['', 'blog', 'blog/chess-rules', 'tournoi', 'tournoi/t1', 'partie/g4', 'lecon', 'lecon/pin', 'aide'] as $route) {
             $page = $site->page($route);
             self::assertNotNull($page);
             preg_match_all('#<a [^>]*href="(/[^"]*)"(?! lang="fr")#', self::render($page), $links);
@@ -163,7 +195,7 @@ final class EnglishPagesTest extends TestCase
     public function testTheSitemapListsBothLanguages(): void
     {
         $xml = (new Sitemap(new ArrayPublicData(), new SiteUrl('https://le-cercle.space'), self::data()))->xml();
-        foreach (['/en', '/en/blog', '/en/tournament', '/en/help', '/en/tournament/t1', '/en/blog/chess-rules'] as $path) {
+        foreach (['/en', '/en/blog', '/en/tournament', '/en/help', '/en/tournament/t1', '/en/blog/chess-rules', '/en/lesson', '/en/lesson/pin'] as $path) {
             self::assertStringContainsString('<loc>https://le-cercle.space' . $path . '</loc>', $xml);
         }
         self::assertStringNotContainsString('/en/lecon', $xml);

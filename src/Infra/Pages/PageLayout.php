@@ -41,8 +41,7 @@ final readonly class PageLayout
         }
 
         $home = $lang->path('');
-        // Les leçons ne sont écrites qu'en français : ailleurs, « Apprendre » mène à l'Académie, qui le dit.
-        $learn = $lang->path('lecon') ?? $app('#/academie');
+        $learn = $lang->path('lecon');
         // Sur téléphone, il ne reste que le premier mot.
         $puzzle = strtr($t('Problème<1> du jour</1>'), ['&lt;1&gt;' => '<span class="nav-long">', '&lt;/1&gt;' => '</span>']);
 

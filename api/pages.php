@@ -54,6 +54,7 @@ try {
         __DIR__ . '/../public/index.html',
         new BlogLibrary(__DIR__ . '/../content/blog', $lang),
         $lang === Language::French ? null : __DIR__ . '/../public/js/i18n/' . $lang->value . '.js',
+        $lang,
     );
     $route = trim((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH), '/');
 

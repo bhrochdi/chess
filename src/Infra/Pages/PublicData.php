@@ -13,16 +13,21 @@ interface PublicData
     /** @return array<string, mixed>|null le tournoi vu par un visiteur anonyme, ou null s'il n'existe pas */
     public function tournament(string $id): ?array;
 
-    /** @return list<array{id: string, kind: string, title: string, summary: string}> leçons publiées */
+    /**
+     * Leçons publiées qui ont une page dans cette langue. `slug` : le nom de la leçon dans l'adresse de cette page, l'identifiant en français.
+     *
+     * @return list<array{id: string, slug: string, kind: string, title: string, summary: string}>
+     */
     public function lessons(): array;
 
     /**
      * Une leçon publiée et sa première étape, la seule lisible sans compte ; null si elle n'existe pas. `questions` :
-     * nombre de coups à trouver ; `place` et `total` : son rang dans son genre ; `last` : dernier coup joué (UCI).
+     * nombre de coups à trouver ; `place` et `total` : son rang dans son genre ; `last` : dernier coup joué (UCI) ;
+     * `alternates` : son nom dans chaque langue où elle a une page.
      *
-     * @return array{id: string, kind: string, title: string, summary: string, steps: int, questions: int, place: int, total: int, text: string, fen: string, last: string|null, orientation: string}|null
+     * @return array{id: string, slug: string, alternates?: array<string, string>, kind: string, title: string, summary: string, steps: int, questions: int, place: int, total: int, text: string, fen: string, last: string|null, orientation: string}|null
      */
-    public function lesson(string $id): ?array;
+    public function lesson(string $slug): ?array;
 
     /** @return list<array{q: string, a: string}> questions fréquentes de l'aide, réponses en texte brut */
     public function faq(): array;
