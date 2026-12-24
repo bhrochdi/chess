@@ -148,7 +148,7 @@ async function authSubmitAction() {
   const pass = $('authPass').value;
   try {
     if (authMode === 'forgot') {
-      await api('auth', 'requestPasswordReset', { identifiant: $('authPseudo').value.trim() });
+      await api('auth', 'requestPasswordReset', { identifiant: $('authPseudo').value.trim(), lang });
       /* Le serveur ne dit pas si le compte existe : la phrase non plus. */
       msg.textContent = tx('Si un compte correspond, un lien part à son adresse e-mail. Il sert une fois, pendant une heure. Rien reçu ? Regarde dans les courriers indésirables.');
       return;
@@ -159,7 +159,7 @@ async function authSubmitAction() {
       return;
     }
     const r = authMode === 'register'
-      ? await api('auth', 'register', { pseudo: $('authPseudo').value.trim(), email: $('authEmail').value.trim(), password: pass })
+      ? await api('auth', 'register', { pseudo: $('authPseudo').value.trim(), email: $('authEmail').value.trim(), password: pass, lang })
       : await api('auth', 'login', { identifiant: $('authPseudo').value.trim(), password: pass });
     finishLogin(r.user);
     if (authMode === 'register' && r.user.emailPending) {
@@ -206,7 +206,7 @@ $('emailResend').addEventListener('click', async () => {
   const text = $('emailBannerText');
   $('emailResend').disabled = true;
   try {
-    const r = await api('auth', 'resendConfirmation');
+    const r = await api('auth', 'resendConfirmation', { lang });
     text.textContent = r.sent
       ? tx('E-mail envoyé à {0}. Pense à regarder dans les courriers indésirables.', currentUser.email)
       : tx('L’e-mail n’a pas pu être envoyé pour le moment. Réessaie dans quelques minutes.');

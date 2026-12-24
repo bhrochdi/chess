@@ -851,6 +851,30 @@ async function english() {
     () => [...document.querySelectorAll('#localMoves .ply')].filter((s) => s.textContent.trim()).length === 2,
     null, { timeout: T });
 
+  /* Le serveur de test n'envoie pas d'e-mail : on lit ce que la page lui demande, puis on ouvre le lien reçu. */
+  S('e-mail demandé et lien reçu en anglais');
+  const asked = [];
+  await page.route('**/api/auth.php', (route) => {
+    const body = route.request().postDataJSON();
+    if (!['requestPasswordReset', 'confirmEmail'].includes(body.action)) return route.continue();
+    asked.push(body);
+    return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+  });
+  await page.goto(BASE_URL + '#/mot-de-passe');
+  await wait('#authOverlay.show');
+  await page.fill('#authPseudo', 'alice');
+  await page.click('#authSubmit');
+  await waitText('#authMsg', 'If an account matches');
+  if (asked[0]?.lang !== 'en') throw new Error('la page annonce sa langue : ' + JSON.stringify(asked));
+  await page.goto(BASE_URL + '?lang=en&confirmer=' + '0'.repeat(48));
+  await until(page, () => document.documentElement.lang === 'en' && location.search === '', null, { timeout: T });
+  await until(page, () => document.body.textContent.includes('Email address confirmed.'), null, { timeout: T });
+  if (asked[1]?.token !== '0'.repeat(48)) throw new Error('le jeton du lien part au serveur : ' + JSON.stringify(asked));
+  await page.goto(BASE_URL + '?lang=en#/mot-de-passe/' + '0'.repeat(48));
+  await waitText('#authTitle', 'Choose a new password.');
+  if (/lang=|0000/.test(page.url())) throw new Error('adresse nettoyée attendue : ' + page.url());
+  await page.unroute('**/api/auth.php');
+
   S('choix gardé, puis retour au français');
   await page.goto(BASE_URL + '#/jouer');
   await page.reload();
