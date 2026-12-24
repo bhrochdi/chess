@@ -75,7 +75,9 @@ permis), ou en UCI ; `MoveText` les convertit. Une pause de frappe de 600 ms
 envoie la leçon à `preview`, qui renvoie la position de chaque étape : un petit
 échiquier (`public/js/core/mini-board.js`) la dessine sous l'étape, et les
 erreurs et avertissements s'affichent au-dessus des boutons **Enregistrer**,
-**Publier** ou **Dépublier**, et **Tester la leçon**.
+**Publier** ou **Dépublier**, et **Tester la leçon**. « Leçon enregistrée. »,
+« Leçon publiée. » et « Leçon repassée en brouillon. » restent en tête de ces
+messages jusqu'à la modification suivante, même si un aperçu arrive après.
 
 Les coups se jouent aussi à la souris ou au clavier sur l'échiquier de
 l'étape. Il joue pour le dernier champ de coups touché dans cette étape, que

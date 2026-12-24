@@ -9,6 +9,8 @@ const PREVIEW_DELAY_MS = 600;
 let lessonEd = null;        // { id, status } de la leçon ouverte ; id null pour une nouvelle
 let previewTimer = null;
 let previewSeq = 0;         // seule la réponse au dernier aperçu demandé est dessinée
+let lessonEdits = 0;        // compte les modifications, pour savoir si la leçon a changé depuis l'enregistrement
+let lessonNote = null;      // « Leçon enregistrée. » : reste au-dessus des avertissements jusqu'à la modification suivante
 
 /* ---------- Liste, sur la page d'administration ---------- */
 
@@ -169,6 +171,13 @@ function showLessonMessages(errors, warnings) {
     warnings.map(m => '<li>' + esc(m) + '</li>').join('');
 }
 
+/* edits : nombre de modifications à l'envoi. Un aperçu encore en route redessine les messages : il garde la note,
+   sauf si la leçon a été modifiée entre-temps. */
+function noteLesson(note, warnings, edits) {
+  if (edits === lessonEdits) lessonNote = note;
+  showLessonMessages([], [note, ...warnings]);
+}
+
 function syncLessonButtons() {
   const saved = !!(lessonEd && lessonEd.id);
   $('lessonEdStatus').hidden = !saved;
@@ -176,8 +185,10 @@ function syncLessonButtons() {
   $('lessonEdStatus').textContent = lessonEd && lessonEd.status === 'published' ? tx('Dépublier') : tx('Publier');
 }
 
-/* Aperçu : envoyé après une pause de frappe, jamais à chaque touche. */
+/* À chaque modification. Aperçu : envoyé après une pause de frappe, jamais à chaque touche. */
 function schedulePreview(delay = PREVIEW_DELAY_MS) {
+  lessonEdits++;
+  lessonNote = null;
   clearTimeout(previewTimer);
   previewTimer = setTimeout(runPreview, delay);
 }
@@ -197,7 +208,7 @@ async function runPreview() {
     card._waiting = false;
     renderStepBoard(card);
   });
-  showLessonMessages(preview.errors.map(txServer), preview.warnings.map(txServer));
+  showLessonMessages(preview.errors.map(txServer), [...(lessonNote ? [lessonNote] : []), ...preview.warnings.map(txServer)]);
 }
 
 /* Champ de coups que l'échiquier d'une étape remplit : position jouée, coups légaux, écriture et légende. */
@@ -241,8 +252,9 @@ function renderStepBoard(card) {
   caption.textContent = target.caption;
 }
 
+/* « input » suffit, listes déroulantes comprises : « change » arrive en quittant le champ, donc aussi en cliquant sur
+   Enregistrer, sans rien de neuf à relire. */
 $('view-admin-lecon').addEventListener('input', () => schedulePreview());
-$('view-admin-lecon').addEventListener('change', () => schedulePreview());
 
 $('lessonEdAddStep').addEventListener('click', () => {
   const card = stepBlock({ type: 'explication' });
@@ -253,6 +265,7 @@ $('lessonEdAddStep').addEventListener('click', () => {
 });
 
 $('lessonEdSave').addEventListener('click', async () => {
+  const edits = lessonEdits;
   try {
     const lesson = collectLesson();
     const res = lessonEd.id
@@ -263,7 +276,7 @@ $('lessonEdSave').addEventListener('click', async () => {
     syncLessonButtons();
     setTitle(res.lesson.title);
     $('lessonEdHeading').textContent = res.lesson.title;
-    showLessonMessages([], [tx('Leçon enregistrée.'), ...res.warnings.map(txServer)]);
+    noteLesson(tx('Leçon enregistrée.'), res.warnings.map(txServer), edits);
     if (isNew) setRoute('/admin/lecon/' + encodeURIComponent(res.lesson.id));
   } catch (e) {
     showLessonMessages([e.message], []);
@@ -271,12 +284,13 @@ $('lessonEdSave').addEventListener('click', async () => {
 });
 
 $('lessonEdStatus').addEventListener('click', async () => {
+  const edits = lessonEdits;
   try {
     const next = lessonEd.status === 'published' ? 'draft' : 'published';
     const { lesson } = await api('academy', 'setStatus', { lessonId: lessonEd.id, status: next });
     lessonEd.status = lesson.status;
     syncLessonButtons();
-    showLessonMessages([], [lesson.status === 'published' ? tx('Leçon publiée.') : tx('Leçon repassée en brouillon.')]);
+    noteLesson(lesson.status === 'published' ? tx('Leçon publiée.') : tx('Leçon repassée en brouillon.'), [], edits);
   } catch (e) {
     showLessonMessages([e.message], []);
   }

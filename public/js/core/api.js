@@ -23,6 +23,17 @@ for (const event of ['pointerdown', 'keydown', 'wheel']) {
   window.addEventListener(event, () => { lcActivity = true; }, { passive: true, capture: true });
 }
 
+/* Un compte supprimé garde ses parties et ses messages sous un nom que le serveur donne en français
+   (Shared\MemberRef). Aucun joueur ne peut le porter : un pseudo n'a ni espace ni parenthèse. */
+const DELETED_PSEUDO = '(compte supprimé)';
+
+/* Traduit ce nom partout dans une réponse : les vues affichent `pseudo` tel quel. */
+function translateDeletedPseudo(value) {
+  if (value === null || typeof value !== 'object') return;
+  if (value.pseudo === DELETED_PSEUDO) value.pseudo = txServer(DELETED_PSEUDO);
+  Object.values(value).forEach(translateDeletedPseudo);
+}
+
 /* POST api/<resource>.php { action, ... } → corps de la réponse ; ApiError sinon. */
 async function api(resource, action, payload = {}) {
   const headers = { 'Content-Type': 'application/json' };
@@ -50,5 +61,6 @@ async function api(resource, action, payload = {}) {
     if (body && body.error) throw new ApiError(res.status, txServer(body.error), body.error);
     throw new ApiError(res.status, tx('Erreur du serveur ({0}).', res.status));
   }
+  if (lang !== SOURCE_LANG) translateDeletedPseudo(body);
   return body;
 }

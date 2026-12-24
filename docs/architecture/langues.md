@@ -58,6 +58,11 @@ une ligne dans la seconde partie de chaque catalogue.
 - Plusieurs modèles possibles : celui qui a le plus de texte à lui l'emporte, quel que soit leur ordre dans le catalogue.
 - Un message de plusieurs lignes est traduit ligne par ligne.
 
+**Compte supprimé.** Les réponses donnent ce joueur sous le nom « (compte supprimé) » (`Shared\MemberRef`). `api()` le
+traduit partout où il occupe un champ `pseudo` : une vue affiche `pseudo` tel quel, sans s'en occuper. Aucun joueur ne
+peut porter ce nom, un pseudo n'ayant ni espace ni parenthèse. Les pages publiques font de même
+(`PublicSite::playerName()`). Un fichier PGN garde le nom français.
+
 ## Administration
 
 La page d'administration suit les mêmes règles, avec le même catalogue : elle se lit dans la langue du site.

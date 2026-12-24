@@ -658,7 +658,8 @@ SELECT actor_id, action FROM admin_log ORDER BY id DESC LIMIT 10;
 6. Écrire « Cf3 » à la place, ajouter une étape Question (coup accepté `Nf3`,
    un indice), **Enregistrer**.
    - Attendu : la leçon est enregistrée en brouillon ; **Publier** et
-     **Tester la leçon** apparaissent.
+     **Tester la leçon** apparaissent. « Leçon enregistrée. » reste affiché
+     jusqu'à la modification suivante.
 7. **Tester la leçon**.
    - Attendu : la leçon s'ouvre comme pour un membre ; Bob ne la voit pas dans
      la liste des cours.

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace LeCercle\Infra\Pages;
 
+use LeCercle\Shared\MemberRef;
+
 /**
  * Les pages publiques, lisibles sans compte ni JavaScript : liste et fiche des tournois, leçons de l'Académie
  * (la première étape seulement : la suite reste réservée aux comptes), blog, aide et questions fréquentes.
@@ -233,7 +235,7 @@ final readonly class PublicSite
         if ($status !== 'inscriptions' && $t['standings'] !== []) {
             $standings = '<h2>' . $tx('Classement') . '</h2><ol class="standing">';
             foreach ($t['standings'] as $row) {
-                $standings .= '<li><span>' . $e((string) $row['player']['pseudo']) . '</span><span class="pts">'
+                $standings .= '<li><span>' . $e($this->playerName($row['player'])) . '</span><span class="pts">'
                     . $e($tx('{0} pt', $this->points($row['points']))) . '</span></li>';
             }
             $standings .= '</ol>';
@@ -452,11 +454,21 @@ final readonly class PublicSite
         };
     }
 
+    /**
+     * Un compte supprimé garde ses parties, sous un nom que les services donnent en français.
+     *
+     * @param array{id: string, pseudo: string} $player
+     */
+    private function playerName(array $player): string
+    {
+        return $player['pseudo'] === MemberRef::DELETED_PSEUDO ? $this->lang->tx('(compte supprimé)') : $player['pseudo'];
+    }
+
     /** @param array<string, mixed> $g */
     private function versus(array $g): string
     {
-        $white = $g['white']['pseudo'] ?? null;
-        $black = $g['black']['pseudo'] ?? null;
+        $white = $g['white'] === null ? null : $this->playerName($g['white']);
+        $black = $g['black'] === null ? null : $this->playerName($g['black']);
         if ($g['status'] === 'open') {
             return $this->lang->tx('{0} cherche un adversaire', $white ?? $black ?? $this->lang->tx('Un joueur'));
         }

@@ -349,6 +349,21 @@ async function http() {
   await page.click('#lessonEdSteps .lesson-step textarea');
   await until(page, () => !document.querySelector('#lessonEdSteps .lesson-step .board').classList.contains('playable')
     && document.querySelector('#lessonEdSteps .lesson-step-caption').textContent === '', null, { timeout: T });
+
+  S('éditeur de leçon : message d\'enregistrement');
+  await page.fill('#lessonEdTitle', 'Leçon fumée');
+  await page.fill('#lessonEdSummary', 'Un résumé.');
+  // Enregistrer aussitôt après la frappe : l'aperçu part ensuite, et ne doit pas effacer le message.
+  await page.fill('#lessonEdSteps .lesson-step textarea', 'Un texte.');
+  const drawn = page.waitForResponse((r) => r.url().includes('/api/academy.php') && (r.request().postData() || '').includes('"preview"'), { timeout: T });
+  await page.click('#lessonEdSave');
+  await waitText('#lessonEdMsgs', 'Leçon enregistrée.');
+  await (await drawn).finished();
+  await page.waitForTimeout(300);
+  await waitText('#lessonEdMsgs', 'Leçon enregistrée.');
+  // La modification suivante le retire : la leçon affichée n'est plus celle enregistrée.
+  await page.fill('#lessonEdSummary', 'Un autre résumé.');
+  await until(page, () => !document.querySelector('#lessonEdMsgs').textContent.includes('Leçon enregistrée.'), null, { timeout: T });
   await account('#menuAdmin', 'admin');
 
   /* Le journal est en français dans la base : la page le traduit, comme les messages de l'éditeur. */

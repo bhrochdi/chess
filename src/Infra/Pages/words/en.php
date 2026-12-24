@@ -144,6 +144,7 @@ return [
     '{0} cherche un adversaire' => '{0} is looking for an opponent',
     'Un joueur' => 'A player',
     '{0} contre {1}' => '{0} vs {1}',
+    '(compte supprimé)' => '(deleted account)',
     '{0} sur Le Cercle ({1}). Relève le défi en un clic, sans rien installer.' => '{0} on Le Cercle ({1}). Accept the challenge in one click, with nothing to install.',
     'Partie en direct sur Le Cercle : {0} ({1}). Suis-la coup par coup.' => 'Live game on Le Cercle: {0} ({1}). Follow it move by move.',
     '{0} ({1}) : {2}. Revois la partie coup par coup sur Le Cercle.' => '{0} ({1}): {2}. Replay the game move by move on Le Cercle.',
