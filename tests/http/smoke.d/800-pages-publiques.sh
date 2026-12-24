@@ -47,7 +47,8 @@ english_lesson=$(curl -s "$base/en/lesson/back-rank-mate")
 grep -q '<h1>The back-rank mate</h1>' <<<"$english_lesson" || fail "GET /en/lesson/back-rank-mate : leçon non traduite"
 grep -q '<link rel="alternate" hreflang="fr" href="[^"]*/lecon/mat-du-couloir">' <<<"$english_lesson" || fail "GET /en/lesson/back-rank-mate : jumelle française absente"
 grep -q 'href="/?lang=en#/lecon/mat-du-couloir/compte"' <<<"$english_lesson" || fail "GET /en/lesson/back-rank-mate : suite de la leçon absente"
-curl -s "$base/lecon/mat-du-couloir" | grep -q 'hreflang="en" href="[^"]*/en/lesson/back-rank-mate"' || fail "GET /lecon/mat-du-couloir : jumelle anglaise absente"
+french_lesson=$(curl -s "$base/lecon/mat-du-couloir")
+grep -q 'hreflang="en" href="[^"]*/en/lesson/back-rank-mate"' <<<"$french_lesson" || fail "GET /lecon/mat-du-couloir : jumelle anglaise absente"
 # La FAQ anglaise vient du catalogue de l'application : une traduction introuvable laisserait du français.
 english_help=$(curl -s "$base/en/help")
 grep -q '"@type":"FAQPage"' <<<"$english_help" || fail "GET /en/help : données FAQPage absentes"
