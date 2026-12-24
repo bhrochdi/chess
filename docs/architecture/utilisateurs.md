@@ -45,11 +45,11 @@ suivent le [tableau des contrats communs](infrastructure.md#contrats-communs-des
 
 | Action | Paramètres | Accès | Réponse |
 |--------|------------|-------|---------|
-| `register` | `pseudo`, `email`, `password` | visiteur | `{ user }` ; le premier compte inscrit devient administrateur ; un e-mail de confirmation part ; 429 après trop d'inscriptions (voir plus bas) |
+| `register` | `pseudo`, `email`, `password`, `lang?` | visiteur | `{ user }` ; le premier compte inscrit devient administrateur ; un e-mail de confirmation part ; 429 après trop d'inscriptions (voir plus bas) |
 | `confirmEmail` | `token` | tous, sans session | `{ confirmed: true }` ; 422 « Lien de confirmation invalide ou expiré. » |
-| `resendConfirmation` | | compte inscrit | `{ sent }` ; 409 si l'adresse est déjà confirmée, 429 après 3 envois dans l'heure |
+| `resendConfirmation` | `lang?` | compte inscrit | `{ sent }` ; 409 si l'adresse est déjà confirmée, 429 après 3 envois dans l'heure |
 | `login` | `identifiant` (pseudo ou e-mail), `password` | visiteur | `{ user }` ; 429 après trop d'échecs (voir plus bas) |
-| `requestPasswordReset` | `identifiant` (pseudo ou e-mail) | tous, sans session | `{}`, que le compte existe ou non ; 409 si le site n'envoie pas d'e-mail, 429 après 10 demandes dans l'heure depuis une adresse |
+| `requestPasswordReset` | `identifiant` (pseudo ou e-mail), `lang?` | tous, sans session | `{}`, que le compte existe ou non ; 409 si le site n'envoie pas d'e-mail, 429 après 10 demandes dans l'heure depuis une adresse |
 | `resetPassword` | `token`, `password` | tous, sans session | `{ user }`, connecté ; 422 si le lien est inconnu, déjà servi ou échu, 403 si le compte est suspendu |
 | `logout` | | tous | `{}` |
 | `me` | | tous | `{ user }`, `null` sans session |
@@ -65,6 +65,8 @@ suivent le [tableau des contrats communs](infrastructure.md#contrats-communs-des
 | `updateProfile` | `bio?`, `avatarUrl?` | tous (invité compris) | `{ user }` : met à jour son propre profil |
 | `leaderboard` | | tous | `{ users }` : les 50 meilleurs comptes par `rating` décroissant |
 | `ratingHistory` | `id` | tous | `{ history: { start, points: [{ game, rating, delta, at }] } }` : courbe Elo, 100 dernières parties classées, de la plus ancienne à la plus récente ; 404 si inconnu |
+
+`lang` est la langue de la page (`fr`, `en`), pour l'e-mail que l'action envoie : voir [Langues](langues.md#e-mails).
 
 Règles :
 
