@@ -22,7 +22,7 @@ return [
             'Le roi noir ne peut pas avancer : ses propres pions lui barrent la route.' =>
                 'The black king cannot move forward: its own pawns are in the way.',
             'Échec et mat : les pions f7, g7 et h7 enferment le roi, et rien ne peut s\'interposer. Pour s\'en prémunir, on ménage une case de fuite au bon moment (h6 ou g6 pour les Noirs) ou on garde une pièce sur la dernière rangée.' =>
-                'Checkmate: the pawns on f7, g7 and h7 shut the king in, and nothing can come in between. To guard against it, make an escape square at the right moment (h6 or g6 for Black) or keep a piece on the back rank.',
+                'Checkmate: the pawns on f7, g7 and h7 shut the king in, and nothing can block the check. To guard against it, make an escape square at the right moment (h6 or g6 for Black) or keep a piece on the back rank.',
         ],
     ],
     'la-fourchette' => [
@@ -30,7 +30,7 @@ return [
         'texts' => [
             'La fourchette' => 'The fork',
             'Une pièce qui en attaque deux à la fois gagne souvent du matériel. Le cavalier y excelle.' =>
-                'A piece that attacks two others at once often wins material. The knight is the best at it.',
+                'A piece that attacks two others at once often wins material. The knight excels at it.',
             'Une fourchette est une attaque simultanée contre deux pièces adverses. L\'adversaire ne peut en sauver qu\'une. Le cavalier est la pièce qui fait le plus souvent des fourchettes : ses attaques en L sont difficiles à voir venir.' =>
                 'A fork is an attack on two enemy pieces at the same time. Your opponent can only save one of them. The knight is the piece that forks most often: its L-shaped attacks are hard to see coming.',
             'Le cavalier b5 est à un saut de c7, case vide du camp noir. Depuis c7, il attaquerait le roi e8 et la tour a8.' =>
@@ -229,9 +229,9 @@ return [
             'Paris, 1858, dans une loge de l\'Opéra pendant une représentation. Paul Morphy, avec les Blancs, affronte deux amateurs qui jouent ensemble. Les Noirs choisissent la défense Philidor (2...d6), solide mais passive.' =>
                 'Paris, 1858, in a box at the Opera during a performance. Paul Morphy, playing White, faces two amateurs who are playing as a team. Black chooses the Philidor Defence (2...d6), solid but passive.',
             'Les Noirs clouent le cavalier, puis l\'échangent contre leur fou. Morphy reprend avec la dame : il a désormais deux fous et une dame active, et il est en avance de développement.' =>
-                'Black pins the knight, then gives up the bishop for it. Morphy takes back with the queen: he now has two bishops and an active queen, and he is ahead in development.',
+                'Black pins the knight, then gives up the bishop for it. Morphy recaptures with the queen: he now has two bishops and an active queen, and he is ahead in development.',
             'Le fou c4 et la dame f3 menacent le mat en f7. Les Noirs parent en plaçant leur cavalier en f6, qui bouche la colonne f.' =>
-                'The bishop on c4 and the queen on f3 threaten mate on f7. Black parries by putting the knight on f6, where it blocks the f-file.',
+                'The bishop on c4 and the queen on f3 threaten mate on f7. Black defends by putting the knight on f6, where it blocks the f-file.',
             'À toi : Morphy joue un coup de dame qui attaque deux points faibles à la fois. Lequel ?' =>
                 'Your turn: Morphy plays a queen move that attacks two weak points at once. Which one?',
             'La dame peut viser f7 et b7 en même temps.' => 'The queen can aim at f7 and b7 at the same time.',
@@ -241,7 +241,7 @@ return [
                 'Morphy sacrifices a knight to open lines towards the black king, still in the centre. The bishop gives check and pins the knight on d7.',
             'À toi : en un seul coup, les Blancs mettent leur roi à l\'abri et amènent une tour sur la colonne d ouverte.' =>
                 'Your turn: in a single move, White gets the king to safety and brings a rook to the open d-file.',
-            'Pense au roque, du côté de la dame.' => 'Think of castling, on the queen’s side.',
+            'Pense au roque, du côté de la dame.' => 'Think of castling queenside.',
             'La tour prend en d7, la seconde tour la remplace aussitôt, puis le fou élimine le défenseur. Chaque pièce blanche participe à l\'attaque.' =>
                 'The rook takes on d7, the second rook replaces it at once, then the bishop removes the defender. Every white piece joins the attack.',
             'À toi : un sacrifice de dame force le mat. Quel est-il ?' =>
@@ -390,7 +390,7 @@ return [
             'Les Noirs ont un cavalier de plus, mais la colonne d est ouverte devant leur roi. À toi : sacrifie ta dame.' =>
                 'Black is a knight up, but the d-file is open in front of the king. Your turn: sacrifice your queen.',
             'Ta dame d3 descend jusqu\'au bout de la colonne d.' => 'Your queen on d3 goes all the way down the d-file.',
-            'À toi : un échec double ; mat au coup suivant.' => 'Your turn: a double check; mate next move.',
+            'À toi : un échec double ; mat au coup suivant.' => 'Your turn: a double check, then mate on the next move.',
             'Le fou d2 s\'écarte et démasque la tour d1.' => 'The bishop on d2 steps aside and uncovers the rook on d1.',
             'À toi : mate en un coup.' => 'Your turn: mate in one move.',
             'Le fou retourne vers la colonne d.' => 'The bishop goes back towards the d-file.',
@@ -419,7 +419,7 @@ return [
             'Le roi noir est arrivé sur la première rangée. À toi : mate en un coup.' =>
                 'The black king has reached the first rank. Your turn: mate in one move.',
             'Ton propre roi peut donner le dernier échec, par une découverte.' =>
-                'Your own king can give the final check, by discovery.',
+                'Your own king can give the final check: a discovered check.',
             'Échec et mat. Lasker a joué 18.Rd2# ; le grand roque 18.O-O-O# matait aussi. Le roi noir a été mené de g8 jusqu\'en g1. À retenir : un échec double laisse au roi une seule réponse, bouger, et ouvre la voie à une poursuite.' =>
                 'Checkmate. Lasker played 18.Kd2#; castling queenside, 18.O-O-O#, was mate too. The black king was driven from g8 all the way to g1. Remember: a double check leaves the king only one answer, to move, and opens the way for a chase.',
         ],
@@ -449,9 +449,9 @@ return [
         'texts' => [
             'Botvinnik contre Capablanca' => 'Botvinnik vs Capablanca',
             'Pays-Bas, 1938 : Mikhaïl Botvinnik bat l\'ancien champion du monde par un sacrifice de fou, puis un pion qui avance jusqu\'à la promotion.' =>
-                'Netherlands, 1938: Mikhail Botvinnik beats the former world champion with a bishop sacrifice, then a pawn that advances to promotion.',
+                'The Netherlands, 1938: Mikhail Botvinnik beats the former world champion with a bishop sacrifice, then a pawn that advances to promotion.',
             'Tournoi AVRO, Pays-Bas, 1938. Mikhaïl Botvinnik, avec les Blancs, affronte José Raúl Capablanca. Défense nimzo-indienne : les Noirs donnent leur fou contre le cavalier c3 et doublent les pions blancs.' =>
-                'AVRO tournament, Netherlands, 1938. Mikhail Botvinnik, playing White, faces José Raúl Capablanca. Nimzo-Indian Defence: Black gives up a bishop for the knight on c3 and doubles White’s pawns.',
+                'AVRO tournament, the Netherlands, 1938. Mikhail Botvinnik, playing White, faces José Raúl Capablanca. Nimzo-Indian Defence: Black gives up a bishop for the knight on c3 and doubles White’s pawns.',
             'Les Noirs bloquent l\'aile dame avec 14...c4 et y envoient leurs pièces. Botvinnik, lui, prépare la poussée f3 et e4 au centre.' =>
                 'Black closes the queenside with 14...c4 and sends pieces there. Botvinnik, meanwhile, prepares the f3 and e4 push in the centre.',
             'Pendant que la dame noire ramasse le pion a4, les pions blancs avancent vers le roi noir.' =>
@@ -544,7 +544,7 @@ return [
             'Ta dame peut atteindre le roi blanc par la diagonale ouverte.' =>
                 'Your queen can reach the white king along the open diagonal.',
             'Échec et mat après deux coups seulement. Le roi blanc est enfermé par ses propres pièces, et rien ne peut s\'interposer sur g3. À retenir : en début de partie, évite d\'avancer les pions f et g devant ton roi.' =>
-                'Checkmate after only two moves. The white king is shut in by its own pieces, and nothing can come in between on g3. Remember: early in the game, avoid pushing the f- and g-pawns in front of your king.',
+                'Checkmate after only two moves. The white king is shut in by its own pieces, and nothing can block the check on g3. Remember: early in the game, avoid pushing the f- and g-pawns in front of your king.',
         ],
     ],
     'le-coup-du-berger' => [
@@ -558,7 +558,7 @@ return [
             'La dame rejoint l\'attaque en h5. Elle menace le pion e5, mais surtout f7, où elle viendrait soutenue par le fou.' =>
                 'The queen joins the attack on h5. It threatens the e5 pawn, but above all f7, where the bishop would back it up.',
             'Les Noirs veulent chasser la dame avec leur cavalier, sans voir la menace sur f7.' =>
-                'Black wants to chase the queen away with the knight, and misses the threat to f7.',
+                'Black wants to chase the queen away with the knight, and misses the threat on f7.',
             'À toi : mate en un coup.' => 'Your turn: mate in one move.',
             'La dame prend un pion défendu seulement par le roi.' =>
                 'The queen takes a pawn defended only by the king.',
@@ -594,9 +594,9 @@ return [
         'texts' => [
             'Le piège de Blackburne' => 'The Blackburne Trap',
             'Les Noirs abandonnent un pion e5 en apparence gratuit, et la gourmandise des Blancs finit en mat.' =>
-                'Black leaves an e5 pawn that looks free, and White’s greed ends in mate.',
+                'Black leaves a seemingly free pawn on e5, and White’s greed ends in mate.',
             'Tu joues les Noirs. Ce piège porte le nom de Joseph Blackburne, maître anglais du XIXe siècle, qui l\'aurait tendu à des amateurs en jouant pour un shilling. Après une partie italienne, tu places ton cavalier en d4, ce qui laisse le pion e5 sans défense.' =>
-                'You are playing Black. This trap is named after Joseph Blackburne, a 19th-century English master, who is said to have set it for amateurs when playing for a shilling. After an Italian Game, you put your knight on d4, which leaves the e5 pawn undefended.',
+                'You are playing Black. This trap is named after Joseph Blackburne, a 19th-century English master, who is said to have set it for amateurs when playing for a shilling. In an Italian Game, you put your knight on d4, which leaves the e5 pawn undefended.',
             'Les Blancs prennent le pion. Le cavalier e5 menace aussi f7.' =>
                 'White takes the pawn. The knight on e5 also threatens f7.',
             'À toi : un coup de dame attaque à la fois le cavalier e5 et le pion g2.' =>
@@ -613,9 +613,9 @@ return [
                 'The e4 pawn is no longer protected, and taking it puts the king in check.',
             'À toi : mate en un coup.' => 'Your turn: mate in one move.',
             'Ton cavalier d4 a une case qui donne échec et que rien ne contrôle.' =>
-                'Your knight on d4 has a square that gives check and that nothing controls.',
+                'Your knight on d4 can give check from a square that White does not control.',
             'Échec et mat : le fou e2 est cloué par ta dame, et le roi est entouré de ses propres pièces. Les Blancs devaient refuser le pion avec 4.Cxd4 ou 4.O-O. À retenir : un pion offert en début de partie cache souvent un piège.' =>
-                'Checkmate: the bishop on e2 is pinned by your queen, and the king is surrounded by its own pieces. White should have refused the pawn with 4.Nxd4 or 4.O-O. Remember: a pawn offered early in the game often hides a trap.',
+                'Checkmate: the bishop on e2 is pinned by your queen, and the king is surrounded by its own pieces. White should have declined the pawn with 4.Nxd4 or 4.O-O. Remember: a pawn offered early in the game often hides a trap.',
         ],
     ],
     'piege-de-la-canne-a-peche' => [
@@ -629,7 +629,7 @@ return [
             'Les Blancs chassent le cavalier avec 5.h3. Tu ne le retires pas : tu le soutiens avec ton pion h. C\'est l\'appât.' =>
                 'White challenges the knight with 5.h3. You do not move it away: you support it with your h-pawn. That is the bait.',
             'Les Blancs mordent à l\'hameçon : ils prennent le cavalier. Après la reprise, la colonne h est ouverte jusqu\'à ta tour h8. Les Blancs prennent ensuite le pion e5.' =>
-                'White swallows the hook and takes the knight. After you take back, the h-file is open all the way to your rook on h8. White then takes the e5 pawn.',
+                'White takes the bait and captures the knight. After you recapture, the h-file is open all the way to your rook on h8. White then takes the e5 pawn.',
             'À toi : place ta dame sur la colonne ouverte.' => 'Your turn: put your queen on the open file.',
             'Ta dame peut rejoindre la colonne h en une fois.' => 'Your queen can reach the h-file in one move.',
             'Les Blancs ont libéré la case f2 pour leur roi. À toi : referme la porte.' =>
@@ -678,7 +678,7 @@ return [
             'Les Blancs échangent au centre, puis prennent le pion d5 avec leur cavalier : ils comptent sur le clouage du cavalier f6.' =>
                 'White exchanges in the centre, then takes the d5 pawn with the knight, counting on the pin on the f6 knight.',
             'À toi : le cavalier f6 est-il vraiment cloué ? Reprends le cavalier blanc.' =>
-                'Your turn: is the knight on f6 really pinned? Take the white knight back.',
+                'Your turn: is the knight on f6 really pinned? Recapture the white knight.',
             'Si les Blancs prennent ta dame, tu auras une réponse.' =>
                 'If White takes your queen, you will have an answer.',
             'Les Blancs ont pris ta dame. À toi : un échec de fou les punit.' =>
@@ -703,7 +703,7 @@ return [
             'Tu joues les Noirs dans une partie espagnole. Tes pions a6 puis b5 repoussent le fou blanc jusqu\'en b3.' =>
                 'You are playing Black in a Ruy Lopez. Your pawns go to a6, then b5, and push the white bishop back to b3.',
             'Tu échanges au centre. Les Blancs reprennent le pion d4 avec leur dame, une erreur que ce piège va punir.' =>
-                'You exchange in the centre. White takes back the d4 pawn with the queen, a mistake this trap will punish.',
+                'You exchange in the centre. White recaptures the d4 pawn with the queen, a mistake this trap will punish.',
             'À toi : un coup de pion attaque la dame et prépare l\'enfermement du fou b3.' =>
                 'Your turn: a pawn move attacks the queen and prepares to shut in the bishop on b3.',
             'Ton pion c peut avancer de deux cases.' => 'Your c-pawn can advance two squares.',
@@ -733,7 +733,7 @@ return [
             'Une promotion en cavalier donne échec au roi e2.' =>
                 'Promoting to a knight gives check to the king on e2.',
             'La promotion en cavalier donne échec, et la dame blanche reste exposée. Si les Blancs reprennent avec 8.Txg1, le fou c8 donne échec en g4 et gagne la dame d1. Sinon, les Noirs gardent une pièce de plus. À retenir : la promotion ne se fait pas toujours en dame.' =>
-                'Promoting to a knight gives check, and the white queen is still exposed. If White takes back with 8.Rxg1, the bishop on c8 gives check on g4 and wins the queen on d1. Otherwise, Black stays a piece up. Remember: promotion does not always mean a queen.',
+                'Promoting to a knight gives check, and the white queen is still exposed. If White recaptures with 8.Rxg1, the bishop on c8 gives check on g4 and wins the queen on d1. Otherwise, Black stays a piece up. Remember: promotion does not always mean a queen.',
         ],
     ],
     'piege-de-l-englund' => [
