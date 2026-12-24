@@ -1441,6 +1441,12 @@
     <p class="auth-reason" id="authReason" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span id="authReasonText"></span></p>
 
+    <!-- Compte Google, si le serveur a des identifiants (js/core/auth.js) : api/google.php mène chez Google et en revient -->
+    <div class="auth-google" id="authGoogle" hidden>
+      <a id="btnGoogle" href="/api/google.php?debut=1"><img src="img/google.svg" alt="" width="20" height="20"> Continuer avec Google</a>
+      <p>ou</p>
+    </div>
+
     <!-- Un vrai formulaire : Entrée l'envoie, les gestionnaires de mots de passe le reconnaissent. Les erreurs
          viennent du serveur (novalidate). -->
     <form id="authForm" novalidate>

@@ -71,7 +71,7 @@ Modules serveur (classes, états, API, tables et règles) :
   hébergement PHP.
 - IA forte (Stockfish) : possible plus tard derrière la même interface
   `MoveChooser`.
-- Connexion par Google ou un autre fournisseur (OAuth).
+- Connexion par un autre fournisseur que Google.
 - Chiffrement des messages privés.
 
 ## Historique

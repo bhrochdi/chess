@@ -53,6 +53,22 @@ api /api/auth.php '{"action":"resendConfirmation"}'
 [[ "$status" == 409 || "$status" == 200 ]] || fail "POST /api/auth.php resendConfirmation : $status au lieu de 409 ou 200 ($body)"
 new_session
 
+# Connexion avec Google : sans identifiants (Docker), l'aller ramène à l'application, qui l'explique. Avec, il part
+# chez Google. Un retour que ce navigateur n'a pas commencé est refusé.
+google_location() { curl -s -o /dev/null -D - "$base/api/google.php$1" | tr -d '\r' | sed -n 's/^[Ll]ocation: //p'; }
+api /api/auth.php '{"action":"me"}'
+google_start=$(google_location '?debut=1')
+if [[ "$body" == *'"google":true'* ]]; then
+    [[ "$google_start" == https://accounts.google.com/*'scope=openid%20email'* ]] || fail "GET /api/google.php?debut=1 : renvoie vers « $google_start »"
+else
+    [[ "$body" == *'"google":false'* && "$google_start" == '/#/google/echec' ]] || fail "GET /api/google.php?debut=1 sans identifiants : « $google_start » ($body)"
+fi
+[[ "$(google_location '?code=x&state=y')" == '/#/google/echec' ]] || fail "GET /api/google.php?code=x&state=y : retour inconnu accepté"
+expect_status 405 POST /api/google.php '{}'
+expect_api 422 /api/auth.php '{"action":"googlePending","token":"000000000000000000000000000000000000000000000000"}' 'Cette connexion avec Google a expiré.'
+expect_api 422 /api/auth.php '{"action":"googleSignUp","token":"pas-un-jeton","pseudo":"ana"}' 'Cette connexion avec Google a expiré.'
+expect_api 422 /api/auth.php '{"action":"googleLink","token":"pas-un-jeton","password":"motdepasse-smoke"}' 'Cette connexion avec Google a expiré.'
+
 # Mot de passe oublié : la réponse ne dit pas si le compte existe. Sans service d'envoi (Docker), 409 pour tous.
 api /api/auth.php "{\"action\":\"requestPasswordReset\",\"identifiant\":\"$user_pseudo\"}"
 known_answer="$status $body"

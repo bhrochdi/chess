@@ -109,6 +109,21 @@ final class Infrastructure
         return \is_string($url) ? $url : null;
     }
 
+    /**
+     * Identifiants de la connexion avec Google : GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET dans l'environnement, ou
+     * « google_client_id » et « google_client_secret » dans api/config.php ; null s'il en manque un, et la connexion
+     * avec Google n'est alors pas proposée.
+     *
+     * @return array{id: string, secret: string}|null
+     */
+    public function google(): ?array
+    {
+        $id = getenv('GOOGLE_CLIENT_ID') ?: $this->configured('google_client_id');
+        $secret = getenv('GOOGLE_CLIENT_SECRET') ?: $this->configured('google_client_secret');
+
+        return \is_string($id) && $id !== '' && \is_string($secret) && $secret !== '' ? ['id' => $id, 'secret' => $secret] : null;
+    }
+
     private function configured(string $key): mixed
     {
         $data = $this->configFile !== null && is_file($this->configFile) ? require $this->configFile : null;

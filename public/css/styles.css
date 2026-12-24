@@ -527,6 +527,15 @@ button.modal-close:hover:not(:disabled) { background: var(--lc-creux); color: va
   font-size: 15px; line-height: 22px;
 }
 .auth-reason svg { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--lc-link); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Bouton de Google : ses couleurs et son logo sont imposés, dans les deux thèmes. */
+.auth-google a {
+  display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px;
+  border: 1px solid #747775; border-radius: var(--lc-r-xs); background: #fff; color: #1f1f1f;
+  font-size: 16px; font-weight: 600; text-decoration: none;
+}
+.auth-google a:hover { background: #f2f2f2; }
+.modal .auth-google p { display: flex; align-items: center; gap: 12px; margin: 14px 0; color: var(--lc-text-muted); }
+.auth-google p::before, .auth-google p::after { content: ""; flex: 1; height: 1px; background: var(--lc-border-strong); }
 .auth-modal label { display: block; margin-bottom: 6px; font-size: 15px; font-weight: 600; color: var(--lc-text-strong); }
 .modal .field-hint { margin: 6px 0 0; font-size: 13.5px; line-height: 1.4; color: var(--lc-text-muted); }
 .auth-modal #authSubmit { width: 100%; min-height: 48px; font-size: 16px; }

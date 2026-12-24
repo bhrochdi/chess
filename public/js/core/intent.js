@@ -32,9 +32,17 @@ const PASSWORD_WORDS = {
   reset: { title: tx('Choisis un nouveau mot de passe.'), reason: tx('Il te connecte ici et déconnecte tes autres appareils.') }
 };
 
-/* Textes de la fenêtre. mode : 'login', 'register', 'forgot' ou 'reset' ; intent peut être nul (bouton « Connexion »). */
-function authWords(mode, intent) {
+/* Retour de Google : il manque un pseudo pour créer le compte, ou le mot de passe du compte qui a déjà cette adresse. */
+const GOOGLE_WORDS = {
+  googleNew: email => ({ title: tx('Choisis ton pseudo.'), reason: tx('Dernière étape : ton compte sera créé avec l’adresse {0}.', email) }),
+  googleLink: email => ({ title: tx('Relie ton compte.'), reason: tx('Un compte existe déjà avec l’adresse {0}. Donne son mot de passe, une seule fois : Google suffira ensuite.', email) })
+};
+
+/* Textes de la fenêtre. mode : 'login', 'register', 'forgot', 'reset', 'googleNew' ou 'googleLink' ; intent peut être nul
+   (bouton « Connexion ») ; email : l'adresse donnée par Google. */
+function authWords(mode, intent, email = '') {
   if (PASSWORD_WORDS[mode]) return PASSWORD_WORDS[mode];
+  if (GOOGLE_WORDS[mode]) return GOOGLE_WORDS[mode](email);
   const known = intent && INTENTS[intent.kind];
   const title = mode === 'login' ? tx('Bon retour au Cercle.') : (known && known.title) || tx('Ton compte, gratuit.');
   if (!known) return { title, reason: '' };

@@ -6,6 +6,9 @@
 let pseudo = null;
 let currentUser = null;     // compte connecté tel que le serveur le décrit (invité compris)
 let authMode = 'login';     // 'login' | 'register' | 'forgot' (demander un lien) | 'reset' (lien reçu)
+                            // | 'googleNew' (choisir un pseudo) | 'googleLink' (donner le mot de passe du compte)
+let googleReady = false;    // le serveur propose la connexion avec Google (réponse de « me »)
+let googleHold = null;      // { token, email } : retour de Google à compléter ; oublié si la fenêtre se ferme
 let resetToken = null;      // jeton du lien « mot de passe oublié » ; oublié si la fenêtre se ferme
 let pendingIntent = null;   // action à reprendre une fois le compte ouvert (intent.js) ; oubliée si la fenêtre se ferme
 
@@ -87,30 +90,33 @@ function openAuth(mode = 'login', intent = null) {
     }
   }, 60);
 }
-const focusAuth = () => $(authMode === 'reset' ? 'authPass' : 'authPseudo').focus();
+const focusAuth = () => $(authMode === 'reset' || authMode === 'googleLink' ? 'authPass' : 'authPseudo').focus();
 
 function setAuthMode(m) {
   authMode = m;
   const register = m === 'register', login = m === 'login', forgot = m === 'forgot', reset = m === 'reset';
-  const words = authWords(m, pendingIntent);
+  const googleNew = m === 'googleNew', googleLink = m === 'googleLink';
+  const words = authWords(m, pendingIntent, googleHold ? googleHold.email : '');
   $('authTitle').textContent = words.title;
   $('authReason').hidden = !words.reason;
   $('authReasonText').textContent = words.reason;
-  $('authPass').autocomplete = login ? 'current-password' : 'new-password';
-  $('fPseudo').hidden = reset;
-  $('fPass').hidden = forgot;
-  $('fEmail').hidden = $('authPseudoHint').hidden = !register;
-  $('authPassHint').hidden = login;
-  $('authPseudoLabel').textContent = register ? tx('Pseudo') : tx('Pseudo ou e-mail');
+  $('authGoogle').hidden = !googleReady || !(login || register);
+  $('authPass').autocomplete = login || googleLink ? 'current-password' : 'new-password';
+  $('fPseudo').hidden = reset || googleLink;
+  $('fPass').hidden = forgot || googleNew;
+  $('fEmail').hidden = !register;
+  $('authPseudoHint').hidden = !(register || googleNew);
+  $('authPassHint').hidden = login || googleLink;
+  $('authPseudoLabel').textContent = register || googleNew ? tx('Pseudo') : tx('Pseudo ou e-mail');
   $('authPassLabel').textContent = reset ? tx('Nouveau mot de passe') : tx('Mot de passe');
-  $('authSubmit').textContent = register ? tx('Créer mon compte') : forgot ? tx('Recevoir le lien') : reset ? tx('Enregistrer et me connecter') : tx('Se connecter');
-  $('tabLogin').hidden = login || reset;
+  $('authSubmit').textContent = register || googleNew ? tx('Créer mon compte') : googleLink ? tx('Relier et me connecter') : forgot ? tx('Recevoir le lien') : reset ? tx('Enregistrer et me connecter') : tx('Se connecter');
+  $('tabLogin').hidden = login || reset || googleNew || googleLink;
   $('tabLogin').textContent = forgot ? tx('Revenir à la connexion') : tx('J’ai déjà un compte');
   $('tabRegister').hidden = !login;
-  $('authForgot').hidden = register || forgot;
+  $('authForgot').hidden = register || forgot || googleNew;
   $('authForgot').textContent = reset ? tx('Demander un autre lien') : tx('Mot de passe oublié ?');
   /* Déjà invité, ou action réservée aux inscrits : entrer en invité ne mènerait à rien. */
-  $('authGuest').hidden = forgot || reset || !!currentUser || !guestIsEnough(pendingIntent);
+  $('authGuest').hidden = !(login || register) || !!currentUser || !guestIsEnough(pendingIntent);
   $('authMsg').textContent = '';
 }
 /* D'un formulaire à l'autre, le bouton cliqué disparaît : le focus va au premier champ. */
@@ -123,7 +129,7 @@ $('profileAuth').addEventListener('click', () => openAuth(currentUser ? 'registe
 $('authClose').addEventListener('click', closeAuth);
 function closeAuth() {
   $('authOverlay').classList.remove('show');
-  pendingIntent = resetToken = null;
+  pendingIntent = resetToken = googleHold = null;
 }
 
 function finishLogin(user) {
@@ -158,6 +164,13 @@ async function authSubmitAction() {
       notifyClub(tx('Mot de passe changé. Tes autres appareils sont déconnectés.'));
       return;
     }
+    if (authMode === 'googleNew' || authMode === 'googleLink') {
+      const { token } = googleHold;
+      finishLogin((authMode === 'googleNew'
+        ? await api('auth', 'googleSignUp', { token, pseudo: $('authPseudo').value.trim() })
+        : await api('auth', 'googleLink', { token, password: pass })).user);
+      return;
+    }
     const r = authMode === 'register'
       ? await api('auth', 'register', { pseudo: $('authPseudo').value.trim(), email: $('authEmail').value.trim(), password: pass, lang })
       : await api('auth', 'login', { identifiant: $('authPseudo').value.trim(), password: pass });
@@ -177,6 +190,46 @@ defineRoute('mot-de-passe', ([token]) => {
   go(DEFAULT_PATH, true);
   openAuth(token ? 'reset' : 'forgot');
   resetToken = token || null;
+});
+
+/* -------- Compte Google : api/google.php mène chez Google, qui ramène à #/google/<issue> -------- */
+const GOOGLE_RETURN_KEY = 'lecercle.retour';   // page quittée, le temps de l'aller-retour (sessionStorage)
+
+$('btnGoogle').href = '/api/google.php?debut=1&lang=' + lang;
+$('btnGoogle').addEventListener('click', () => {
+  try { sessionStorage.setItem(GOOGLE_RETURN_KEY, location.hash.slice(1)); } catch (e) { /* retour à l'accueil */ }
+});
+
+function pageBeforeGoogle() {
+  let path = null;
+  try {
+    path = sessionStorage.getItem(GOOGLE_RETURN_KEY);
+    sessionStorage.removeItem(GOOGLE_RETURN_KEY);
+  } catch (e) { /* retour à l'accueil */ }
+  return path && routes.has(path.split('/')[1]) && !/^\/(google|mot-de-passe)/.test(path) ? path : DEFAULT_PATH;
+}
+
+const GOOGLE_NOTES = {
+  annule: tx('Connexion avec Google annulée.'),
+  suspendu: tx('Ton compte est suspendu par l’administration.'),
+  autre: tx('Ce compte est déjà relié à un autre compte Google.')
+};
+
+/* « ok » : connecté. Un jeton : il manque un pseudo ou un mot de passe. Sinon, ce qui a empêché la connexion. */
+defineRoute('google', async ([outcome]) => {
+  go(pageBeforeGoogle(), true);
+  if (outcome === 'ok') return;
+  if (!/^[0-9a-f]{48}$/.test(outcome || '')) {
+    notifyClub(GOOGLE_NOTES[outcome] || tx('La connexion avec Google n’a pas abouti. Réessaie, ou utilise ton mot de passe.'));
+    return;
+  }
+  try {
+    const { pending } = await api('auth', 'googlePending', { token: outcome });
+    googleHold = { token: outcome, email: pending.email };
+    openAuth(pending.exists ? 'googleLink' : 'googleNew');
+  } catch (e) {
+    notifyClub(e.message);
+  }
 });
 
 /* -------- Invité : un vrai compte serveur, sans e-mail ni mot de passe -------- */
@@ -264,6 +317,7 @@ function finishLogout() {
 async function loadSession() {
   try {
     const r = await api('auth', 'me');
+    googleReady = !!r.google;
     if (r.user) { currentUser = r.user; pseudo = r.user.pseudo; }
   } catch (e) { /* serveur injoignable : reste déconnecté */ }
   refreshProfileUI();

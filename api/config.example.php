@@ -23,6 +23,10 @@ return [
     'mail_confirmation' => false,
     // Adresse du site dans les liens des e-mails, si ce n'est ni https://le-cercle.space ni un poste local :
     // 'site_url' => 'https://club.exemple.fr',
+    // « Continuer avec Google » : identifiants d'un client OAuth « Application Web » (docs/architecture/utilisateurs.md).
+    // Sans eux, le bouton n'apparaît pas.
+    // 'google_client_id'     => '',
+    // 'google_client_secret' => '',
 ];
 
 /*

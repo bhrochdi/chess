@@ -27,6 +27,8 @@ final class AuthService
 
     public const TOO_MANY = 'Trop de tentatives de connexion. Réessaie dans quelques minutes.';
 
+    public const ADDRESS_BLOCKED = 'Accès temporairement limité depuis cette connexion.';
+
     /** Échecs tolérés dans la fenêtre, par identifiant puis par adresse du client. */
     private const MAX_PER_IDENTIFIER = 5;
 
@@ -380,7 +382,7 @@ final class AuthService
     private function checkAddress(string $address): void
     {
         if ($address !== '' && $this->attempts->blocked(LoginPolicy::addressKey($address), Millis::of($this->clock->now()))) {
-            throw new TooManyRequestsException('Accès temporairement limité depuis cette connexion.');
+            throw new TooManyRequestsException(self::ADDRESS_BLOCKED);
         }
     }
 

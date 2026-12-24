@@ -61,6 +61,8 @@ final class InitialSchemaTest extends DatabaseTestCase
             'game_comments' => 'id,game_id,author_id,body,created_at',
             'game_moves' => 'game_id,ply,uci,san,white_ms,black_ms,played_at',
             'games' => 'id,mode,status,owner_id,white_id,black_id,ai_level,tc_base,tc_inc,white_ms,black_ms,clock_running,clock_since,draw_offer,result,reason,created_at,updated_at,rematch_of,invited_id,start_fen',
+            'google_accounts' => 'google_id,user_id,linked_at',
+            'google_holds' => 'token_hash,google_id,email,expires_at',
             'login_attempts' => 'attempt_key,attempted_at',
             'password_resets' => 'token_hash,user_id,expires_at',
             'puzzle_solves' => 'user_id,day,solved_at',

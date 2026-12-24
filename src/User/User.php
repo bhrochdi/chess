@@ -40,6 +40,12 @@ final readonly class User
         return new self($id, $pseudo, $email, Provider::Local, $role, $passwordHash, false, $now, null, $emailConfirmed ? $now : null);
     }
 
+    /** Compte créé avec Google : aucun mot de passe, adresse déjà vérifiée. */
+    public static function withGoogle(string $id, string $pseudo, string $email, Role $role, \DateTimeImmutable $now): self
+    {
+        return new self($id, $pseudo, $email, Provider::Google, $role, null, false, $now, null, $now);
+    }
+
     public static function guest(string $id, string $pseudo, \DateTimeImmutable $now): self
     {
         return new self($id, $pseudo, null, Provider::Guest, Role::User, null, false, $now);

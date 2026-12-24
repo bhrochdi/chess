@@ -13,6 +13,7 @@ use LeCercle\Tests\Support\FixedGameStats;
 use LeCercle\Tests\Support\FakeSession;
 use LeCercle\Tests\Support\FixedClock;
 use LeCercle\Tests\Support\ImmediateTransactionRunner;
+use LeCercle\Tests\Support\InMemoryGoogleAccounts;
 use LeCercle\Tests\Support\InMemoryLoginAttempts;
 use LeCercle\Tests\Support\InMemoryThrottle;
 use LeCercle\Tests\Support\InMemoryUserRepository;
@@ -22,6 +23,8 @@ use LeCercle\Tests\Support\RecordingAdminJournal;
 use LeCercle\Tests\Support\RecordingConfirmationMailer;
 use LeCercle\Tests\Support\UserRepositoryMembers;
 use LeCercle\User\AuthService;
+use LeCercle\User\GoogleIdentity;
+use LeCercle\User\GoogleLogin;
 use LeCercle\User\PasswordResetService;
 use LeCercle\User\PresenceService;
 use LeCercle\User\UserAdminService;
@@ -37,6 +40,7 @@ final class AuthControllerTest extends TestCase
     private FakeSession $session;
     private RecordingAdminJournal $journal;
     private RecordingConfirmationMailer $mailer;
+    private GoogleLogin $google;
     private AuthController $controller;
     private string $json = '';
 
@@ -50,11 +54,15 @@ final class AuthControllerTest extends TestCase
         $clock = new FixedClock(new \DateTimeImmutable('2026-05-06 07:08:09', new \DateTimeZone('UTC')));
         $transactions = new ImmediateTransactionRunner();
         $views = new UserViews(new FixedGameStats());
+        $auth = new AuthService($this->users, new PlainPasswordHasher(), $this->session, $access, $clock, $transactions, $views, new InMemoryLoginAttempts(), new InMemoryThrottle(), new InMemoryEmailTokens(), $this->mailer);
+        $this->google = new GoogleLogin($this->users, new InMemoryGoogleAccounts(), $auth, $this->session, $clock, $transactions, $views, new InMemoryLoginAttempts(), new InMemoryThrottle());
         $this->controller = new AuthController(
-            new AuthService($this->users, new PlainPasswordHasher(), $this->session, $access, $clock, $transactions, $views, new InMemoryLoginAttempts(), new InMemoryThrottle(), new InMemoryEmailTokens(), $this->mailer),
+            $auth,
             new UserAdminService($this->users, $access, $this->journal, $transactions, $views, $clock),
             new PresenceService($this->users, $access, $clock),
             new PasswordResetService($this->users, new PlainPasswordHasher(), $this->session, $clock, $transactions, $views, new InMemoryLoginAttempts(), new InMemoryThrottle(), new InMemoryEmailTokens(), $this->mailer),
+            $this->google,
+            true,
             '203.0.113.9',
         );
     }
@@ -303,7 +311,7 @@ final class AuthControllerTest extends TestCase
         [$status] = $this->call('{"action":"me"}');
 
         self::assertSame(200, $status);
-        self::assertSame('{"ok":true,"user":null}', $this->json);
+        self::assertSame('{"ok":true,"user":null,"google":true}', $this->json);
     }
 
     public function testMeLoggedIn(): void
@@ -516,6 +524,42 @@ final class AuthControllerTest extends TestCase
 
         self::assertSame([400, ['ok' => false, 'error' => 'Action inconnue.']], $this->call('{"action":"ssoLogin","provider":"google","email":"a@b.fr","pseudo":"ab"}'));
         self::assertSame([400, ['ok' => false, 'error' => 'Action inconnue.']], $this->call('{"action":"recordResult","gameId":"g1","outcome":"w"}', $alice));
+    }
+
+    public function testGoogleSignUpAsksForThePseudoOnly(): void
+    {
+        $token = $this->google->enter(new GoogleIdentity('g1', 'ana@gmail.com', true));
+
+        self::assertSame([200, ['ok' => true, 'pending' => ['email' => 'ana@gmail.com', 'exists' => false]]], $this->call('{"action":"googlePending","token":"' . $token . '"}'));
+        [$status, $body] = $this->call('{"action":"googleSignUp","token":"' . $token . '","pseudo":"ana"}');
+
+        self::assertSame(200, $status, $this->json);
+        self::assertIsArray($body['user']);
+        self::assertSame(['ana', 'google', false], [$body['user']['pseudo'], $body['user']['provider'], $body['user']['emailPending']]);
+        self::assertSame($body['user']['id'], $this->session->id());
+    }
+
+    public function testGoogleLinkAsksForThePassword(): void
+    {
+        $alice = $this->register('alice');
+        $this->session->logOut();
+        $token = $this->google->enter(new GoogleIdentity('g1', 'alice@x.fr'));
+
+        self::assertSame(403, $this->call('{"action":"googleLink","token":"' . $token . '","password":"mauvais"}')[0]);
+        [$status, $body] = $this->call('{"action":"googleLink","token":"' . $token . '","password":"' . self::SECRET . '"}');
+
+        self::assertSame(200, $status, $this->json);
+        self::assertIsArray($body['user']);
+        self::assertSame($alice, $body['user']['id']);
+        $this->assertNoSecret();
+    }
+
+    public function testAnExpiredGoogleStepIsAnInputError(): void
+    {
+        $token = str_repeat('0', 48);
+        foreach (['"googlePending"', '"googleSignUp","pseudo":"ana"', '"googleLink","password":"secret1"'] as $action) {
+            self::assertSame([422, ['ok' => false, 'error' => GoogleLogin::EXPIRED]], $this->call('{"action":' . $action . ',"token":"' . $token . '"}'));
+        }
     }
 
     /** @return array{int, array<string, mixed>} */

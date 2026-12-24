@@ -17,6 +17,10 @@
 <p>Le site ouvre un compte invité : un pseudo, choisi par toi ou par le site, la date de création et celle de ta dernière activité. Tes parties et tes messages y sont rattachés.</p>
 <h3>Si tu crées un compte</h3>
 <p>Le site garde en plus ton adresse e-mail et une empreinte de ton mot de passe, qui ne permet pas de le lire. Ta présentation et l’adresse de ton image de profil sont facultatives.</p>
+<h3>Si tu te connectes avec Google</h3>
+<p>Nous demandons à Google deux choses seulement : ton identifiant Google et ton adresse e-mail. Ils servent à créer ton compte et à te reconnaître quand tu reviens. Nous ne demandons ni ton nom ni ta photo, et nous n’avons pas accès à ton mot de passe Google, à tes e-mails, à tes contacts ni à tes fichiers.</p>
+<p>Nous ne partageons pas les données reçues de Google : elles restent dans la base du site, chez notre hébergeur, jusqu’à la suppression de ton compte. Leur usage respecte les <a href="https://developers.google.com/terms/api-services-user-data-policy">règles de Google sur les données des utilisateurs</a>, y compris leurs exigences d’usage limité.</p>
+<p>Tu peux retirer l’accès du Cercle à tout moment depuis <a href="https://myaccount.google.com/connections">ton compte Google</a>. Cela ne supprime pas ton compte du Cercle : pour cela, écris-nous.</p>
 <h3>Quand tu joues et discutes</h3>
 <ul>
 <li>Tes parties : coups, temps, résultat et analyse.</li>
@@ -46,15 +50,17 @@
 <dt>Compte inscrit</dt><dd>jusqu’à sa suppression</dd>
 <dt>Compte invité</dt><dd>peut être supprimé après 30 jours sans activité</dd>
 <dt>Liens reçus par e-mail</dt><dd>48 heures pour confirmer une adresse, 1 heure pour changer de mot de passe</dd>
+<dt>Inscription avec Google non terminée</dt><dd>15 minutes pour la terminer ; effacée ensuite, au plus tard à la connexion Google suivante</dd>
 <dt>Tentatives comptées</dt><dd>environ 24 heures</dd>
 <dt>Mesure d’audience</dt><dd>environ 30 jours, en totaux sans identifiant</dd>
 <dt>Messages de contact</dt><dd>le temps de traiter ta demande</dd>
 </dl>
-<p>La suppression d’un compte efface aussitôt l’adresse e-mail, le mot de passe, le profil, le classement, les problèmes résolus et la progression dans les leçons. Les parties et les messages restent, sous le nom « (compte supprimé) », pour que l’historique des autres joueurs reste complet ; dis-nous si tu veux aussi effacer tes messages. Ton pseudo peut rester dans le journal d’administration, et une copie des données dans les sauvegardes pendant un temps limité.</p>
+<p>La suppression d’un compte efface aussitôt l’adresse e-mail, le mot de passe, l’identifiant Google, le profil, le classement, les problèmes résolus et la progression dans les leçons. Les parties et les messages restent, sous le nom « (compte supprimé) », pour que l’historique des autres joueurs reste complet ; dis-nous si tu veux aussi effacer tes messages. Ton pseudo peut rester dans le journal d’administration, et une copie des données dans les sauvegardes pendant un temps limité.</p>
 
 <h2>Cookies et réglages</h2>
 <dl class="facts">
 <dt>PHPSESSID</dt><dd>te garde connecté ; indispensable, il disparaît quand tu fermes le navigateur</dd>
+<dt>lc_google</dt><dd>protège la connexion avec Google ; il n’existe que si tu la choisis, pendant 10 minutes au plus</dd>
 <dt>lc_audience</dt><dd>retient ton choix sur la mesure d’audience pendant 180 jours</dd>
 <dt>lc_visit</dt><dd>évite de compter deux fois la même visite ; il dure 30 minutes et n’existe qu’avec ton accord</dd>
 </dl>
@@ -64,7 +70,7 @@
 <ul>
 <li><strong>o2switch</strong> (France) héberge le site et sa base de données, et envoie nos e-mails.</li>
 <li><strong>OVHcloud</strong> (France) gère le nom de domaine et la boîte contact@le-cercle.space.</li>
-<li><strong>Google</strong> fournit les polices de caractères. Ton navigateur les télécharge sur ses serveurs, qui reçoivent donc ton adresse IP. Google peut traiter cette adresse hors de l’Union européenne.</li>
+<li><strong>Google</strong> fournit les polices de caractères. Ton navigateur les télécharge sur ses serveurs, qui reçoivent donc ton adresse IP. Google peut traiter cette adresse hors de l’Union européenne. Si tu choisis « Continuer avec Google », tu passes aussi par sa page de connexion.</li>
 </ul>
 <p>Les boutons de partage WhatsApp, Facebook et X sont de simples liens : rien ne part tant que tu ne cliques pas. Nous transmettons des données à une autorité seulement si la loi nous y oblige.</p>
 

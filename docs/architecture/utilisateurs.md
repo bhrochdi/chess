@@ -5,6 +5,8 @@
 Des services qui n'utilisent que `Shared` et leur propre dossier. Le dépôt
 PDO est `src/Infra/User/PdoUserRepository.php`, le contrôleur
 `src/Infra/Http/Api/AuthController.php`, branché par `api/auth.php`.
+`Infra\User\UserServices` assemble les services pour `api/auth.php` et
+`api/google.php`.
 
 - `AuthService` : inscription, connexion, déconnexion, compte courant, comptes
   invités, prise du rôle d'administrateur par le premier compte, profil
@@ -12,6 +14,7 @@ PDO est `src/Infra/User/PdoUserRepository.php`, le contrôleur
   Elo](#classement-elo) et [Profil public](#profil-public)).
 - `PasswordResetService` : lien « mot de passe oublié » et nouveau mot de passe (voir [Mot de passe
   oublié](#mot-de-passe-oublié)).
+- `GoogleLogin` : connexion avec un compte Google (voir [Connexion avec Google](#connexion-avec-google)).
 - `UserAdminService` : liste des comptes et opérations d'administration.
 - `PresenceService` : battement de présence et liste des joueurs en ligne.
 - `RatingService` : mise à jour du classement Elo des deux comptes à la fin
@@ -35,6 +38,7 @@ La migration `400-presence.sql` ajoute `users.last_seen_at`.
 `703-classement-elo.sql` ajoute `users.rating` (1200 par défaut, indexé).
 `706-historique-elo.sql` ajoute la table `rating_history` (voir [Courbe Elo](#courbe-elo)).
 `710-mot-de-passe-oublie.sql` ajoute la table `password_resets`.
+`712-connexion-google.sql` ajoute les tables `google_accounts` et `google_holds`.
 `704-profil-public.sql` ajoute `users.bio` (160 caractères maximum) et
 `users.avatar_url` (255 caractères maximum), tous deux facultatifs.
 
@@ -51,8 +55,11 @@ suivent le [tableau des contrats communs](infrastructure.md#contrats-communs-des
 | `login` | `identifiant` (pseudo ou e-mail), `password` | visiteur | `{ user }` ; 429 après trop d'échecs (voir plus bas) |
 | `requestPasswordReset` | `identifiant` (pseudo ou e-mail), `lang?` | tous, sans session | `{}`, que le compte existe ou non ; 409 si le site n'envoie pas d'e-mail, 429 après 10 demandes dans l'heure depuis une adresse |
 | `resetPassword` | `token`, `password` | tous, sans session | `{ user }`, connecté ; 422 si le lien est inconnu, déjà servi ou échu, 403 si le compte est suspendu |
+| `googlePending` | `token` | tous, sans session | `{ pending: { email, exists } }` : ce qui manque à une connexion avec Google ; 422 si le jeton est inconnu ou échu |
+| `googleSignUp` | `token`, `pseudo` | tous, sans session | `{ user }`, compte créé et connecté ; mêmes limites que `register` |
+| `googleLink` | `token`, `password` | tous, sans session | `{ user }`, compte relié et connecté ; mêmes erreurs et limites que `login`, 409 s'il est déjà relié à un autre compte Google |
 | `logout` | | tous | `{}` |
-| `me` | | tous | `{ user }`, `null` sans session |
+| `me` | | tous | `{ user, google }` : `user` vaut `null` sans session, `google` dit si le site propose la connexion avec Google |
 | `guest` | `pseudo?` | visiteur | `{ user }` : compte invité ; 429 après trop de créations (voir plus bas) |
 | `claimAdmin` | | compte inscrit | `{ user }` ; 409 si un administrateur existe |
 | `list` | | admin | `{ users }` |
@@ -158,6 +165,44 @@ mot de passe. » ; le mot de passe enregistré, le navigateur est connecté. `#/
   `https://le-cercle.space` ; seul un poste de développement (`localhost`, `*.localhost`, `127.0.0.1`) garde son adresse.
   La confirmation d'adresse suit la même règle.
 - `MAIL_CONFIRMATION=off` vaut aussi ici : sans service d'envoi, la demande répond 409 et renvoie vers la page Contact.
+
+## Connexion avec Google
+
+« Continuer avec Google », en tête de la fenêtre de connexion, évite un mot de passe de plus. Le navigateur quitte la
+page pour `api/google.php?debut=1&lang=<langue>`, qui l'envoie chez Google ; Google le ramène à `api/google.php`, qui le
+renvoie à l'application, sur `#/google/<issue>`. C'est le seul point d'entrée en `GET` de l'API : on y navigue.
+
+| Situation au retour | Suite |
+|---------------------|-------|
+| Compte Google déjà relié | connexion, même si l'adresse a changé chez Google : son identifiant fait foi |
+| Adresse inconnue du club | un pseudo à choisir (`googleSignUp`) : compte sans mot de passe, adresse déjà confirmée |
+| Adresse d'un compte confirmé, boîte tenue par Google | les deux sont reliés sans rien demander |
+| Adresse d'un compte jamais confirmé, ou boîte d'un autre fournisseur | le mot de passe du compte, une seule fois (`googleLink`) |
+| Compte suspendu, ou relié à un autre compte Google | refus expliqué (`suspendu`, `autre`) |
+| Refus du joueur chez Google, panne, retour inattendu | `annule` ou `echec` : la page le dit, rien n'est créé |
+
+- **Pourquoi un mot de passe parfois** : une adresse jamais confirmée a pu être inscrite au club par quelqu'un d'autre
+  que son titulaire, qui garderait son mot de passe sur un compte devenu commun. Et Google vérifie une adresse d'un
+  autre fournisseur une fois, pas à chaque connexion : la boîte a pu changer de mains. Google tient la boîte si
+  l'adresse finit par `@gmail.com` ou si le jeton porte `hd` (organisation chez Google).
+- **Échange** (`Infra\User\GoogleClient`) : OpenID Connect, code d'autorisation et PKCE, portée `openid email` seulement
+  (ni nom ni photo). Le jeton d'identité est lu dans la réponse directe de Google, par une liaison TLS vérifiée ; son
+  émetteur, son destinataire, son échéance, sa demande d'origine et la vérification de l'adresse sont contrôlés.
+- **Cookie `lc_google`** : 10 minutes, `HttpOnly`, `SameSite=Lax`, limité à `/api/google.php`. Il lie le retour au
+  navigateur parti ; sans lui, un lien piégé connecterait un joueur au compte d'un autre.
+- **Étape en attente** (`google_holds`) : jeton de 192 bits, valable 15 minutes, à usage unique, dont seule l'empreinte
+  est en base. Il voyage dans le fragment de l'adresse, que le navigateur n'envoie à personne et que la page efface
+  aussitôt. Un pseudo pris ou un mauvais mot de passe ne le dépensent pas.
+- **Lien** (`google_accounts`) : un compte Google pour un compte du site, effacé avec lui.
+- **Un compte créé avec Google** (`provider = 'google'`) peut se donner un mot de passe par « Mot de passe oublié ? ».
+- **Limites** : 60 allers-retours par heure et par adresse du client ; une adresse bloquée par l'administration
+  n'entre pas.
+
+Mise en service : créer dans Google Cloud un client OAuth « Application Web », dont l'URI de redirection autorisé est
+`<adresse du site>/api/google.php`, puis donner `google_client_id` et `google_client_secret` dans `api/config.php`, ou
+`GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` dans l'environnement. Sans eux, le bouton n'apparaît pas. L'adresse du site
+vient de `SiteUrl::forMail()`, comme pour les liens des e-mails : la changer coupe la connexion tant qu'elle n'est pas
+déclarée chez Google.
 
 ## Invités
 
