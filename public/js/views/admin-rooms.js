@@ -76,7 +76,7 @@ async function renderAdminSalon() {
   for (const m of messages.slice(-30)) {
     const d = document.createElement('div');
     d.className = 'item';
-    d.innerHTML = '<span class="small"><strong>' + esc(txServer(m.author.pseudo)) + '</strong> · ' + fmtTime(m.createdAt) +
+    d.innerHTML = '<span class="small"><strong>' + esc(m.author.pseudo) + '</strong> · ' + fmtTime(m.createdAt) +
       ' — ' + esc(String(m.text).slice(0, 60)) + '</span>';
     d.appendChild(adminBtn('✕', () => roomAdmin('deleteMessage', { roomId: admModRoomId, messageId: m.id }), 'danger'));
     box.appendChild(d);

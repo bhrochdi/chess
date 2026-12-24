@@ -194,7 +194,7 @@ function renderAdminLog(entries) {
   for (const e of entries) {
     const d = document.createElement('div');
     d.className = 'item';
-    d.innerHTML = '<span class="small"><strong>' + esc(txServer(e.actor.pseudo)) + '</strong> · ' +
+    d.innerHTML = '<span class="small"><strong>' + esc(e.actor.pseudo) + '</strong> · ' +
       new Date(e.at).toLocaleString(langInfo().locale) + ' — ' + esc(txServer(e.action)) + '</span>';
     box.appendChild(d);
   }

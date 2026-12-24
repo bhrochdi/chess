@@ -11,6 +11,7 @@ use LeCercle\Infra\Pages\PageLayout;
 use LeCercle\Infra\Pages\PublicSite;
 use LeCercle\Infra\Pages\Sitemap;
 use LeCercle\Infra\Pages\SiteUrl;
+use LeCercle\Shared\MemberRef;
 use PHPUnit\Framework\TestCase;
 
 /** Les pages publiques sous /en : mêmes pages, textes anglais, et liens croisés avec le français. */
@@ -77,6 +78,25 @@ final class EnglishPagesTest extends TestCase
             $text = str_replace('Français', '', html_entity_decode($html));
             self::assertSame(0, preg_match_all('/[^\n]{0,30}[àâçéèêëîïôùûœ«»][^\n]{0,30}/iu', $text, $found), $page->path . ' : ' . implode(' | ', $found[0]));
             self::assertSame(0, preg_match_all('/\b(le|la|les|une|des|du|sur|avec|partie|joueurs?|tournois?)\b(?![^<]*Cercle)/iu', strip_tags($page->bodyHtml), $words), $page->path . ' : ' . implode(', ', $words[0]));
+        }
+    }
+
+    public function testADeletedAccountIsNamedInTheLanguageOfThePage(): void
+    {
+        $gone = ['id' => 'u9', 'pseudo' => MemberRef::DELETED_PSEUDO];
+        $data = new ArrayPublicData(
+            details: ['t1' => ArrayPublicData::tournament1(['standings' => [['player' => $gone, 'points' => 1.0, 'played' => 1, 'wins' => 1]]])],
+            games: ['g1' => ArrayPublicData::game1(['black' => $gone])],
+        );
+        foreach ([['(deleted account)', 'Alice vs (deleted account)', Language::English], ['(compte supprimé)', 'Alice contre (compte supprimé)', Language::French]] as [$name, $versus, $lang]) {
+            $site = new PublicSite($data, new SiteUrl('https://le-cercle.space'), true, $lang);
+            self::assertStringContainsString("<li><span>$name</span>", (string) $site->page('tournoi/t1')?->bodyHtml);
+            $game = $site->page('partie/g1');
+            self::assertNotNull($game);
+            self::assertStringContainsString("<h1>$versus</h1>", $game->bodyHtml);
+            self::assertStringContainsString($versus, $game->title);
+            self::assertStringContainsString($versus, $game->description);
+            self::assertSame($versus, $site->card('partie/g1')['title'] ?? null, 'image de partage');
         }
     }
 
