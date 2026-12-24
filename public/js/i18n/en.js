@@ -794,6 +794,7 @@ defineCatalog('en', {
   'Ronde {0}, en cours': 'Round {0}, in progress',
   'Ronde {0}': 'Round {0}',
   'exempt': 'bye',
+  'Classement du tournoi': 'Standings',
   'Joueurs inscrits': 'Registered players',
   'Aucun inscrit pour l’instant : sois le premier, puis partage la page.':
     'Nobody has entered yet: be the first, then share the page.',

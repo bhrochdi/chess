@@ -132,7 +132,7 @@ aide et e-mails compris :
 | suivre une partie | watch ; « spectator mode » | follow |
 | feuille de partie | scoresheet | move list |
 | classement Elo, classement du club | rating, ranking | |
-| classement d'un tournoi | standings (« Ranking » en titre dans l'application, qui n'a qu'une clé « Classement ») | |
+| classement d'un tournoi | standings | ranking |
 | cours (famille de leçons) | basics ; « Lesson 1 of 10 » pour une leçon | course |
 | ouvrir un droit (compte, e-mail confirmé) | unlock | open |
 | {0} contre {1} | {0} vs {1} | against (hors d'une phrase) |

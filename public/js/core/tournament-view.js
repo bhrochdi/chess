@@ -47,7 +47,7 @@ function renderTournamentBody(box, T, pairingActions) {
     return el;
   };
   if (T.standings.length && T.status !== 'inscriptions') {
-    section(tx('Classement'), '<table class="ranking"><thead><tr>' + [tx('Rang'), tx('Joueur'), tx('Points'), tx('Parties'), tx('Victoires')]
+    section(tx('Classement du tournoi'), '<table class="ranking"><thead><tr>' + [tx('Rang'), tx('Joueur'), tx('Points'), tx('Parties'), tx('Victoires')]
       .map(name => '<th scope="col">' + name + '</th>').join('') + '</tr></thead><tbody>' + T.standings.map((c, i) =>
       '<tr' + (meId && c.player.id === meId ? ' class="me"' : '') + '><td>' + (i + 1) + '</td><td>' + player(c.player) + '</td><td>' + c.points +
       '</td><td>' + c.played + '</td><td>' + c.wins + '</td></tr>').join('') + '</tbody></table>');
