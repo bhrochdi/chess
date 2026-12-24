@@ -47,7 +47,7 @@ final class MailPasswordResetSenderTest extends TestCase
         self::assertSame('Choose a new password · Le Cercle', base64_decode(substr($this->sent[0]['subject'], 10, -2), true));
         self::assertSame(
             "Hello alice,\n\n"
-            . "To choose a new password, follow this link (valid for one hour, and only once):\n\n"
+            . "To choose a new password, follow this link (valid for one hour, for one use only):\n\n"
             . 'https://le-cercle.space/?lang=en#/mot-de-passe/' . self::TOKEN . "\n\n"
             . "If you didn’t ask for this, ignore this message: your password stays the same.\n",
             $this->sent[0]['body'],

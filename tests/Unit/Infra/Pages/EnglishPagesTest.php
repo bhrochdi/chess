@@ -131,10 +131,10 @@ final class EnglishPagesTest extends TestCase
         self::assertSame(['fr' => '/lecon/le-clouage', 'en' => '/en/lesson/pin'], $lesson->alternates);
         self::assertStringContainsString('<a href="/lecon/le-clouage" lang="fr" hreflang="fr">Français</a>', $html);
         self::assertStringContainsString('<a class="btn" href="/?lang=en#/lecon/le-clouage/compte">Continue the lesson</a>', $html);
-        self::assertStringContainsString('<a href="/en/lesson">Academy</a> · Course 1 of 10', $html);
+        self::assertStringContainsString('<a href="/en/lesson">Academy</a> · Lesson 1 of 10', $html);
         self::assertStringContainsString('Step 1 of 5, open to all', $html);
         self::assertStringContainsString('4 steps left, including 1 move to find yourself. The rest', $html);
-        self::assertSame(['The pin', 'en', 'https://le-cercle.space/en/lesson/pin', 'Course'], [
+        self::assertSame(['The pin', 'en', 'https://le-cercle.space/en/lesson/pin', 'Lesson'], [
             $lesson->jsonLd[0]['name'], $lesson->jsonLd[0]['inLanguage'], $lesson->jsonLd[0]['url'], $lesson->jsonLd[0]['learningResourceType'],
         ]);
         self::assertNull(self::site()->page('lecon/le-clouage'), 'nom français dans une adresse anglaise');

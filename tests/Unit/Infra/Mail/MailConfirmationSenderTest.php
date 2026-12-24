@@ -49,7 +49,7 @@ final class MailConfirmationSenderTest extends TestCase
         self::assertSame('Confirm your email address · Le Cercle', base64_decode(substr($this->sent[0]['subject'], 10, -2), true));
         self::assertSame(
             "Hello alice,\n\n"
-            . "Welcome to Le Cercle! To confirm your email address and open private messages and tournaments, "
+            . "Welcome to Le Cercle! To confirm your email address and unlock private messages and tournaments, "
             . "follow this link (valid for 48 hours):\n\n"
             . 'https://le-cercle.space/?lang=en&confirmer=' . self::TOKEN . "\n\n"
             . "If you haven’t created an account on https://le-cercle.space, simply ignore this message.\n",
