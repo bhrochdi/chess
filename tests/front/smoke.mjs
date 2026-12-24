@@ -831,7 +831,9 @@ async function english() {
   await wait('#langBanner', { state: 'visible' });
   if (await page.evaluate(() => document.documentElement.lang) !== 'fr') throw new Error('le français est servi par défaut');
   await page.click('#langBannerYes');
-  await until(page, () => document.documentElement.lang === 'en' && document.title.includes('Online chess club'), null, { timeout: T });
+  /* Le titre est traduit avant la fin des scripts : un clic trop tôt tomberait sur un bouton pas encore branché. */
+  await until(page, () => document.documentElement.lang === 'en' && document.title.includes('Online chess club')
+    && document.readyState === 'complete', null, { timeout: T });
   await waitText('#welcomeTitle', 'Play chess');
   const shown = await page.evaluate(() => ({ search: location.search, hash: location.hash, wide: document.documentElement.scrollWidth,
     banner: !document.querySelector('#langBanner').hidden, visible: getComputedStyle(document.body).visibility }));
