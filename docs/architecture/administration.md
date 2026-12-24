@@ -35,6 +35,10 @@ son e-mail, sa présentation et son avatar (`adminEditProfile`). Ces actions
 restent réservées aux administrateurs côté serveur ; un modérateur n'a pas
 accès à la page `#/admin`, seules `ban`/`unban` lui sont ouvertes côté API.
 
+La page se lit dans la langue du site. Le journal est enregistré en français, une
+phrase par action écrite avec `Shared\JournalLine` ; la page la traduit à
+l'affichage ([Langues](langues.md#administration)).
+
 Ports : `JournalReader` et `DashboardCounts`, implémentés dans
 `src/Infra/Admin/`. Les écritures d'administration restent dans leur module
 (`Game`, `Chat`, `Tournament`, `User`, `Academy`), qui journalise lui-même :

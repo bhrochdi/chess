@@ -729,3 +729,8 @@ des parties.
    password?**. Ouvrir chaque lien reçu dans un autre navigateur.
    - Attendu : deux messages en anglais ; le site s'ouvre en anglais, l'adresse est confirmée, puis le
      nouveau mot de passe connecte. En français, les deux messages et leurs liens sont en français.
+10. En administrateur et en anglais : ouvrir chaque tuile de **Administration**, renommer un salon, puis lire
+    **Log and maintenance**. Dans **Academy lessons**, ouvrir **＋ New lesson** et écrire « Nf3 » dans le texte.
+    - Attendu : aucun texte français hors des noms de salons, de tournois et de leçons ; le journal dit
+      « Room “…” renamed “…” », anciennes lignes comprises ; l'éditeur répond en anglais. De retour au
+      **Français**, le journal est en français.
