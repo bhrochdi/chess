@@ -30,6 +30,26 @@ grep -q 'data-fen' <<<"$article_page" && fail "GET /blog/mat-du-berger-et-commen
 help_page=$(curl -s "$base/aide")
 grep -q '"@type":"FAQPage"' <<<"$help_page" || fail "GET /aide : données FAQPage absentes"
 
+# Les mêmes pages en anglais, sous /en : leur langue, leur jumelle française, l'application ouverte en anglais.
+for path in /en /en/blog /en/blog/chess-rules-for-beginners /en/tournament /en/help; do
+    grep -q "<loc>[^<]*$path</loc>" <<<"$sitemap" || fail "GET /sitemap.xml : $path absent"
+    page=$(curl -s -D - "$base$path" | tr -d '\r')
+    grep -qi '^HTTP/[0-9.]* 200' <<<"$page" || { fail "GET $path : statut inattendu"; continue; }
+    grep -q '<html lang="en"' <<<"$page" || fail "GET $path : page non déclarée en anglais"
+    grep -q "<link rel=\"canonical\" href=\"[^\"]*$path\">" <<<"$page" || fail "GET $path : canonical absent"
+    grep -q "<link rel=\"alternate\" hreflang=\"x-default\" href=\"[^\"]*$path\">" <<<"$page" || fail "GET $path : hreflang absent"
+    grep -q 'hreflang="fr">Français</a>' <<<"$page" || fail "GET $path : lien vers le français absent"
+    grep -q 'href="/?lang=en#/' <<<"$page" || fail "GET $path : lien vers l'application en anglais absent"
+    grep -qi '^Set-Cookie:' <<<"$page" && fail "GET $path : cookie posé par une page publique"
+done
+# La FAQ anglaise vient du catalogue de l'application : une traduction introuvable laisserait du français.
+english_help=$(curl -s "$base/en/help")
+grep -q '"@type":"FAQPage"' <<<"$english_help" || fail "GET /en/help : données FAQPage absentes"
+grep -q 'Do I need an account to play' <<<"$english_help" || fail "GET /en/help : questions non traduites"
+for path in /en/tournoi /en/lesson /en/blog/absent /en/tournament/t000000000000 /en/blog/regles-des-echecs /encore; do
+    expect_status 404 GET "$path"
+done
+
 # Thème : clair par défaut, le choix de l'application est repris par un script externe (la CSP interdit l'en ligne).
 grep -q '<script src="/js/theme.js"></script>' <<<"$help_page" || fail "GET /aide : theme.js absent"
 expect_status 200 GET /js/theme.js
@@ -59,5 +79,8 @@ if [[ "$og_path" == /og/* ]]; then
     grep -qi '^HTTP/[0-9.]* 200' <<<"$og_headers" || fail "GET $og_path : statut inattendu"
     grep -qi '^Content-Type: image/jpeg' <<<"$og_headers" || fail "GET $og_path : Content-Type inattendu"
 fi
+english_challenge=$(curl -s "$base/en/game/$challenge_id")
+grep -q "href=\"/?lang=en#/partie/$challenge_id\"" <<<"$english_challenge" || fail "GET /en/game/$challenge_id : lien vers la partie absent"
+grep -q 'name="robots" content="noindex' <<<"$english_challenge" || fail "GET /en/game/$challenge_id : la page d'une partie doit être noindex"
 expect_status 404 GET /partie/g000000000000
 expect_status 404 GET /og/partie/g000000000000.jpg
