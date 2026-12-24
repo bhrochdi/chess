@@ -242,7 +242,7 @@ final class LessonEditor
         $lesson = $this->form->toLesson($input, $id);
         $errors = $this->check->errors($lesson);
 
-        return $errors === [] ? $lesson : throw new ValidationException(implode(' ', $errors));
+        return $errors === [] ? $lesson : throw new ValidationException(implode("\n", $errors));
     }
 
     /** Identifiant tiré du titre, suivi de -2, -3… s'il est déjà pris. */

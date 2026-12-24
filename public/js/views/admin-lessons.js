@@ -163,7 +163,7 @@ function collectLesson() {
 
 function showLessonMessages(errors, warnings) {
   const ul = $('lessonEdMsgs');
-  ul.innerHTML = errors.map(m => '<li class="error">' + esc(m) + '</li>').join('') +
+  ul.innerHTML = errors.flatMap(m => m.split('\n')).map(m => '<li class="error">' + esc(m) + '</li>').join('') +
     warnings.map(m => '<li>' + esc(m) + '</li>').join('');
 }
 
