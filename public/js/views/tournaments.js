@@ -26,9 +26,9 @@ async function refreshTournois() {
   for (const t of list) {
     const item = document.createElement('div'); item.className = 'item';
     item.innerHTML = '<span><strong>' + esc(t.name) + '</strong> ' + statusChip(t.status) + '<br><span class="small">' + formatLabelTourn(t.format) + ' · ' +
-      tcLabelTourn(t.tc) + ' · ' + t.playerCount + (t.playerCount > 1 ? ' inscrits' : ' inscrit') + '</span></span>';
+      tcLabelTourn(t.tc) + ' · ' + txn(t.playerCount, '{n} inscrit', '{n} inscrits') + '</span></span>';
     const b = document.createElement('button');
-    b.textContent = 'Voir';
+    b.textContent = tx('Voir');
     b.addEventListener('click', () => go('/tournoi/' + encodeURIComponent(t.id)));
     item.appendChild(b);
     box.appendChild(item);
@@ -53,11 +53,11 @@ async function renderTournDetail() {
   if (T.status === 'inscriptions') {
     const bar = document.createElement('div'); bar.className = 'tourn-bar';
     if (!T.registrationOpen) {
-      bar.innerHTML = '<span class="small">Les inscriptions sont fermées.</span>';
+      bar.innerHTML = '<span class="small">' + tx('Les inscriptions sont fermées.') + '</span>';
     } else {
       const b = document.createElement('button');
       b.className = T.registered ? 'danger' : 'primary';
-      b.textContent = T.registered ? 'Me désinscrire' : "M'inscrire";
+      b.textContent = T.registered ? tx('Me désinscrire') : tx('M\'inscrire');
       b.addEventListener('click', () => tournamentRegistration(T.id, T.registered ? 'unregister' : 'register', T.name));
       bar.appendChild(b);
     }
@@ -66,18 +66,18 @@ async function renderTournDetail() {
   if (T.myPairing && T.myPairing.gameId) {
     const bar = document.createElement('div'); bar.className = 'tourn-bar';
     const b = document.createElement('button'); b.className = 'primary';
-    b.textContent = 'Jouer ma partie (ronde ' + T.myPairing.round + ')';
+    b.textContent = tx('Jouer ma partie (ronde {0})', T.myPairing.round);
     b.addEventListener('click', () => enterOnlineGame(T.myPairing.gameId));
     bar.appendChild(b);
     box.appendChild(bar);
   }
   const shareBox = document.createElement('div');
-  renderShare(shareBox, { url: sharePageUrl('tournoi', T.id), text: 'Rejoins le tournoi « ' + T.name + ' » sur Le Cercle', label: 'Partager ce tournoi' });
+  renderShare(shareBox, { url: sharePageUrl('tournoi', T.id), text: tx('Rejoins le tournoi « {0} » sur Le Cercle', T.name), label: tx('Partager ce tournoi') });
   box.appendChild(shareBox);
   renderTournamentBody(box, T, (round, p, row) => {
     if (!p.gameId) return;
     const b = document.createElement('button');
-    b.textContent = p.result ? 'Revoir' : 'Suivre';
+    b.textContent = p.result ? tx('Revoir') : tx('Suivre');
     b.addEventListener('click', () => enterOnlineGame(p.gameId));
     row.appendChild(b);
   });

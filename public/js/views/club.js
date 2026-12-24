@@ -5,7 +5,7 @@
    tient la pastille de l'onglet Club et la liste des joueurs en ligne. Les trois autres rubriques ont leur vue :
    watch.js, leaderboard.js, tournaments.js.
 ============================================================ */
-const CLUB_TABS = { salons: 'Salons', messages: 'Messages', joueurs: 'Joueurs en ligne' };
+const CLUB_TABS = { salons: tx('Salons'), messages: tx('Messages'), joueurs: tx('Joueurs en ligne') };
 /* clubTab et inClub (rubrique affichée) vivent dans core/navigation.js : salon.js et messages.js les lisent
    dans des minuteries, avant même que ce fichier, chargé après eux, soit exécuté. */
 
@@ -42,9 +42,9 @@ async function refreshPlayers() {
     const item = document.createElement('div');
     item.className = 'item';
     item.innerHTML = '<span><span class="dot"></span><a href="#' + playerPath(p.id) + '">' + esc(p.pseudo) + '</a>' +
-      (p.id === me ? ' <span class="small">(toi)</span>' : '') + '</span>' +
-      (p.id === me ? '' : '<span class="actions"><a class="btn" href="#/jouer/en-ligne/' + encodeURIComponent(p.pseudo) + '">Défier</a>' +
-        '<a class="btn" href="#' + dmPath(p.pseudo) + '">Écrire</a></span>');
+      (p.id === me ? ' <span class="small">' + tx('(toi)') + '</span>' : '') + '</span>' +
+      (p.id === me ? '' : '<span class="actions"><a class="btn" href="#/jouer/en-ligne/' + encodeURIComponent(p.pseudo) + '">' + tx('Défier') + '</a>' +
+        '<a class="btn" href="#' + dmPath(p.pseudo) + '">' + tx('Écrire') + '</a></span>');
     return item;
   }));
   $('playersEmpty').hidden = players.some(p => p.id !== me);

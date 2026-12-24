@@ -136,6 +136,14 @@ header {
 .menu-item.danger:hover:not(:disabled) { background: var(--lc-danger-pale); color: var(--lc-danger); }
 .menu-item.danger .ic { color: currentColor; }
 .menu-sep { height: 1px; margin: 6px 0; background: var(--lc-border); }
+/* Langue du site : un bouton par langue, celle de la page est marquée. */
+.menu-lang { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 6px 6px; }
+.menu-lang button { flex: 1; min-height: var(--lc-zone-tactile); padding: 0 12px; font-size: 13.5px; }
+.menu-lang button[aria-pressed="true"] { border-color: var(--lc-primary); background: var(--lc-select-pale); color: var(--lc-text-strong); }
+/* Page en cours de traduction (lang.js) : elle attend plutôt que de paraître un instant en français. */
+.translating body { visibility: hidden; }
+/* Dit à qui lit le site dans une autre langue ce qui n'existe qu'en français. */
+html[lang="fr"] .only-translated { display: none; }
 /* Interrupteur : dessin de l'état, porté par aria-checked du bouton qui le contient. */
 .switch {
   flex-shrink: 0; width: 40px; height: 24px; margin-left: auto; padding: 3px;

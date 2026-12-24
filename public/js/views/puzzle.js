@@ -60,8 +60,8 @@ function renderPuzzle() {
   const done = pzDone();
   const state = Object.assign({}, PZ, { solved: done });
   const each = (name, fn) => puzzleParts(name).forEach(fn);
-  each('mate', el => { el.textContent = 'mat en ' + PZ.mateIn; });
-  each('date', el => { el.textContent = new Date(PZ.day + 'T00:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' }); });
+  each('mate', el => { el.textContent = tx('mat en {0}', PZ.mateIn); });
+  each('date', el => { el.textContent = new Date(PZ.day + 'T00:00:00Z').toLocaleDateString(langInfo().locale, { day: 'numeric', month: 'long', timeZone: 'UTC' }); });
   each('title', el => { el.textContent = puzzleTitle(state, !!el.closest('#view-play')); });
   each('intro', el => { el.hidden = done; });
   each('account', el => { el.hidden = PZ.registered; });
@@ -70,8 +70,8 @@ function renderPuzzle() {
   each('next', el => { el.hidden = !done; el.classList.toggle('main', PZ.registered); });
   offerInstall($('puzzleInstall'), done);
   each('streak', el => { el.innerHTML = streakHtml(state); });
-  const { text, tone } = pzStatus || (done ? { text: pzMate ? 'Résolu : échec et mat.' : 'Tu l’as déjà résolu aujourd’hui.', tone: 'ok' }
-    : { text: 'À toi : touche une pièce ' + (PZ.side === 'w' ? 'blanche' : 'noire') + '.', tone: '' });
+  const { text, tone } = pzStatus || (done ? { text: pzMate ? tx('Résolu : échec et mat.') : tx('Tu l’as déjà résolu aujourd’hui.'), tone: 'ok' }
+    : { text: PZ.side === 'w' ? tx('À toi : touche une pièce blanche.') : tx('À toi : touche une pièce noire.'), tone: '' });
   each('status', el => {
     if (el.textContent !== text) el.textContent = text;
     el.classList.toggle('ok', tone === 'ok');
@@ -81,14 +81,17 @@ function renderPuzzle() {
   if (board) { board.clearSel(); board.render(); }
 }
 
+/* « 3 jours de série · meilleure : 5 », aussi sur le profil. */
+const streakCountHtml = ({ current, best }) => tx('{0} de série', '<strong>' + daysText(current) + '</strong>') + ' · ' + tx('meilleure : {0}', best);
+
 function streakHtml(state) {
   const days = streakWeek(state).map(d =>
     '<li class="' + (d.done ? 'done' : '') + (d.today ? ' today' : '') + '"><span aria-hidden="true">' + d.name[0].toUpperCase() + '</span>' +
-    '<span class="visually-hidden">' + d.name + (d.done ? ', résolu' : d.today ? ', aujourd’hui, à résoudre' : '') + '</span></li>').join('');
+    '<span class="visually-hidden">' + d.name + (d.done ? ', ' + tx('résolu') : d.today ? ', ' + tx('aujourd’hui, à résoudre') : '') + '</span></li>').join('');
   const count = state.registered && state.streak && state.streak.current
-    ? '<p class="pz-count"><strong>' + daysText(state.streak.current) + '</strong> de série · meilleure : ' + state.streak.best + '</p>'
-    : '<h3>Ta série</h3>';
-  return count + '<ol class="pz-week" aria-label="Cette semaine">' + days + '</ol><p class="small">' + esc(streakNote(state)) + '</p>';
+    ? '<p class="pz-count">' + streakCountHtml(state.streak) + '</p>'
+    : '<h3>' + tx('Ta série') + '</h3>';
+  return count + '<ol class="pz-week" aria-label="' + tx('Cette semaine') + '">' + days + '</ol><p class="small">' + esc(streakNote(state)) + '</p>';
 }
 
 /* Un coup du joueur : le serveur répond « wrong » (retour à la position de départ), « continue » (le coup, puis la
@@ -101,7 +104,7 @@ async function puzzleMove(uci) {
     const res = await api('puzzles', 'attempt', { day, moves });
     if (!PZ || PZ.day !== day) return;
     if (res.status === 'wrong') {
-      pzStatus = { text: 'Pas tout à fait : l’adversaire s’en sort. La position est revenue, cherche encore.', tone: 'bad' };
+      pzStatus = { text: tx('Pas tout à fait : l’adversaire s’en sort. La position est revenue, cherche encore.'), tone: 'bad' };
       pzMoves = [];
       pzShown = Object.assign({}, PZ.board, { hint: { square: uci.slice(2, 4), mark: '✕' } });
     } else {
@@ -109,12 +112,12 @@ async function puzzleMove(uci) {
       pzShown = res.shown[0];
       pzStatus = null;
       if (res.status === 'continue') {
-        pzStatus = { text: 'Bien vu !', tone: 'ok' };
+        pzStatus = { text: tx('Bien vu !'), tone: 'ok' };
         renderPuzzle();
         await new Promise(resolve => setTimeout(resolve, 650));
         if (!PZ || PZ.day !== day) return;
         pzShown = res.shown[1];
-        pzStatus = { text: 'Bien vu ! ' + (PZ.side === 'w' ? 'Les Noirs' : 'Les Blancs') + ' ont répondu : mate en un coup.', tone: 'ok' };
+        pzStatus = { text: tx('Bien vu ! {0} ont répondu : mate en un coup.', PZ.side === 'w' ? tx('Les Noirs') : tx('Les Blancs')), tone: 'ok' };
       } else {
         pzMate = true;
         PZ.solved = PZ.registered = res.registered;
@@ -138,7 +141,7 @@ puzzleParts('keep').forEach(button => button.addEventListener('click', () => {
 async function keepPuzzle(solved) {
   try {
     await api('puzzles', 'attempt', solved);
-    notifyClub('Compte ouvert : le problème d’aujourd’hui compte.');
+    notifyClub(tx('Compte ouvert : le problème d’aujourd’hui compte.'));
   } catch (e) { notifyClub(e.message); }
   if (puzzleBoards[currentView]) loadPuzzle();
 }
@@ -147,7 +150,7 @@ puzzleParts('solution').forEach(button => button.addEventListener('click', async
   if (!PZ) return;
   try {
     const { line } = await api('puzzles', 'solution', { day: PZ.day });
-    pzStatus = { text: 'Solution : ' + line.map(sanFr).join(' '), tone: '' };
+    pzStatus = { text: tx('Solution : {0}', line.map(sanText).join(' ')), tone: '' };
   } catch (e) {
     pzStatus = { text: e.message, tone: 'bad' };
   }

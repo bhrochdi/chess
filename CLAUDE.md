@@ -90,6 +90,9 @@ sans chargement de partie ni de messages.
   ni d'`eval` dans le front, que la CSP de la page bloquerait (un nouveau
   script va dans `public/js/` et dans `index.html`) ; `esc()` sur toute valeur
   insérée dans la page.
+- Langues : tout texte affiché passe par `tx()` ou `txn()`, le français servant de
+  clé, et a sa traduction dans chaque `public/js/i18n/<code>.js`, comme tout message
+  d'erreur du serveur visible par un joueur (`docs/architecture/langues.md`).
 - Moteur d'échecs (`src/Chess/`) : aucune modification sans tests de
   non-régression, perft compris.
 - Toute modification de comportement ou d'API met à jour ses tests et la page
@@ -112,6 +115,7 @@ composer test                 # tests unitaires PHPUnit
 composer test:slow            # IA niveau maître
 vendor/bin/phpstan analyse --memory-limit=1G
 node tests/front/unit/run.mjs # calculs du front
+node tests/front/check-i18n.mjs # chaque texte affiché a sa traduction
 php bin/migrate.php           # applique les migrations
 ```
 

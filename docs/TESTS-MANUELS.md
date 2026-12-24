@@ -701,3 +701,21 @@ des parties.
    - Attendu : le même anneau cobalt (bleu clair la nuit) sur chaque lien, bouton,
      champ et groupe de choix ; sur l'échiquier, un double cadre dans la case, qui
      reste visible sur le dernier coup et ne se confond pas avec la case choisie.
+
+## 17. Langues
+
+1. Dans un navigateur réglé en anglais (ou une fenêtre privée), ouvrir le site.
+   - Attendu : la page est en français ; un bandeau propose « Le Cercle is also available
+     in English ». **Stay in French** le ferme et il ne revient pas.
+2. Menu **Plus** → **English**.
+   - Attendu : la page se recharge à la même adresse, en anglais, sans passer par le
+     français ; le titre de l'onglet aussi.
+3. Jouer trois coups contre l'ordinateur, dont un cavalier, puis abandonner.
+   - Attendu : textes en anglais ; le coup s'écrit « Nf3 » et non « Cf3 ».
+4. **Sign in** avec un mauvais mot de passe.
+   - Attendu : « Wrong username or password. »
+5. Parcourir **Help**, **Learn** et **Club**, sur ordinateur puis sur téléphone (390 × 844).
+   - Attendu : aucun texte français hors des leçons, du nom des salons et de ce
+     qu'écrivent les joueurs ; aucun texte coupé ni débordement.
+6. Fermer et rouvrir le navigateur, puis revenir au **Français**.
+   - Attendu : l'anglais était gardé ; le site revient au français et le reste.

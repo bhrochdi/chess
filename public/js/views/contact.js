@@ -35,14 +35,14 @@ $('contactForm').addEventListener('submit', async e => {
   invalid.forEach(el => el.setAttribute('aria-invalid', 'true'));
   if (invalid.length) {
     $('contactError').textContent = invalid[0].id === 'contactEmail'
-      ? 'Adresse e-mail invalide.'
-      : 'Remplis chaque champ : nom (2 caractères au moins), e-mail, sujet et message (10 caractères au moins).';
+      ? tx('Adresse e-mail invalide.')
+      : tx('Remplis chaque champ : nom (2 caractères au moins), e-mail, sujet et message (10 caractères au moins).');
     invalid[0].focus();
     return;
   }
 
   button.disabled = true;
-  button.textContent = 'Envoi…';
+  button.textContent = tx('Envoi…');
   try {
     const res = await api('contact', 'send', {
       name: $('contactName').value,
@@ -55,14 +55,14 @@ $('contactForm').addEventListener('submit', async e => {
       $('contactTopic').value = '';
       $('contactMessage').value = '';
       updateContactCount();
-      $('contactDone').textContent = 'Merci, ton message est parti. On te répond à l’adresse indiquée.';
+      $('contactDone').textContent = tx('Merci, ton message est parti. On te répond à l’adresse indiquée.');
     } else {
-      $('contactError').textContent = 'Le message n’a pas pu partir. Écris-nous directement à contact@le-cercle.space.';
+      $('contactError').textContent = tx('Le message n’a pas pu partir. Écris-nous directement à contact@le-cercle.space.');
     }
   } catch (err) {
     $('contactError').textContent = err.message;
   } finally {
     button.disabled = false;
-    button.textContent = 'Envoyer';
+    button.textContent = tx('Envoyer');
   }
 });

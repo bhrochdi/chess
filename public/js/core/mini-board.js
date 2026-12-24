@@ -21,7 +21,7 @@ function renderMiniBoard(el, fen, flipped, lastMove, opts) {
 
   el.className = 'board mini' + (playable ? ' playable' : '');
   if (playable) el.removeAttribute('role'); else el.setAttribute('role', 'img');
-  el.setAttribute('aria-label', 'Position : ' + fen);
+  el.setAttribute('aria-label', tx('Position : {0}', fen));
 
   async function onSquare(name) {
     const hits = targets.filter(u => u.slice(2, 4) === name);

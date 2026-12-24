@@ -19,10 +19,10 @@ function shareLinkUrls(url, text) {
 
 /* Copie, et le dit sur le bouton pendant deux secondes. */
 async function copyLink(button, url) {
-  let shown = 'Copie impossible';
-  try { await navigator.clipboard.writeText(url); shown = 'Lien copié'; } catch (_) { /* presse-papiers refusé */ }
+  let shown = tx('Copie impossible');
+  try { await navigator.clipboard.writeText(url); shown = tx('Lien copié'); } catch (_) { /* presse-papiers refusé */ }
   button.textContent = shown;
-  setTimeout(() => { button.textContent = 'Copier le lien'; }, 2000);
+  setTimeout(() => { button.textContent = tx('Copier le lien'); }, 2000);
 }
 
 /* Remplit `box` avec la rangée de boutons ; remplace son contenu s'il y en avait une. */
@@ -35,12 +35,12 @@ function renderShare(box, { url, text, label }) {
   row.setAttribute('aria-label', label);
   row.innerHTML = '<span class="share-label">' + esc(label) + '</span>' +
     [['WhatsApp', urls.whatsapp], ['Facebook', urls.facebook], ['X', urls.x]].map(([name, href]) =>
-      '<a class="share-link" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" aria-label="Partager sur ' + name + '">' + name + '</a>'
+      '<a class="share-link" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" aria-label="' + tx('Partager sur {0}', name) + '">' + name + '</a>'
     ).join('');
   const copy = document.createElement('button');
   copy.type = 'button';
   copy.className = 'share-link';
-  copy.textContent = 'Copier le lien';
+  copy.textContent = tx('Copier le lien');
   copy.addEventListener('click', () => copyLink(copy, url));
   row.appendChild(copy);
   box.appendChild(row);

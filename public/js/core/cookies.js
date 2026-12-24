@@ -12,10 +12,10 @@
 
   function show() {
     box.hidden = false;
-    $('cookieLater').textContent = allowed === null ? 'Continuer sans choisir' : 'Fermer sans modifier';
+    $('cookieLater').textContent = allowed === null ? tx('Continuer sans choisir') : tx('Fermer sans modifier');
     $('cookieDetails').open = allowed !== null;
     status.textContent = allowed === null ? '' :
-      (allowed ? 'Mesure actuellement activée.' : 'Mesure actuellement désactivée.');
+      (allowed ? tx('Mesure actuellement activée.') : tx('Mesure actuellement désactivée.'));
   }
 
   async function count() {
@@ -31,15 +31,15 @@
       await api('cookies', 'choose', { allowed: value });
       allowed = (await api('cookies', 'status')).allowed;
       if (allowed !== value) {
-        status.textContent = 'Le navigateur n’a pas enregistré ton choix. Vérifie tes paramètres de cookies.';
+        status.textContent = tx('Le navigateur n’a pas enregistré ton choix. Vérifie tes paramètres de cookies.');
         return;
       }
       box.hidden = true;
-      edit.textContent = 'Gérer les cookies';
+      edit.textContent = tx('Gérer les cookies');
       edit.focus({ preventScroll: true });
       if (allowed) count();
     } catch {
-      status.textContent = 'Choix non enregistré. Réessaie ou vérifie ta connexion.';
+      status.textContent = tx('Choix non enregistré. Réessaie ou vérifie ta connexion.');
     } finally {
       yes.disabled = no.disabled = false;
     }

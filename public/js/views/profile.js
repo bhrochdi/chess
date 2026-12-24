@@ -22,10 +22,10 @@ defineRoute('profil', async () => {
 defineRoute('joueur', async ([id]) => {
   if (!id) { go('/classement', true); return; }
   if (currentUser && currentUser.id === id) { go('/profil', true); return; }
-  showView('profile', 'Joueur');
+  showView('profile', tx('Joueur'));
   setNavSection('club');
   const shown = profileShown = { id, own: false };
-  renderUnknown('Chargement…');
+  renderUnknown(tx('Chargement…'));
   try {
     const { user } = await api('auth', 'profile', { id });
     if (shown !== profileShown) return;
@@ -33,7 +33,7 @@ defineRoute('joueur', async ([id]) => {
     if (currentView === 'profile') setTitle(user.pseudo);
     loadPlayer(shown);
   } catch (e) {
-    if (shown === profileShown) renderUnknown(e.status === 404 ? 'Ce joueur n’existe pas.' : e.message);
+    if (shown === profileShown) renderUnknown(e.status === 404 ? tx('Ce joueur n’existe pas.') : e.message);
   }
 });
 
@@ -56,24 +56,24 @@ function profileHead(name, since, letters, avatarUrl) {
 }
 
 function renderVisitor() {
-  profileHead('Mon profil', 'Ton Elo, ta série et tes parties, au même endroit.', '');
+  profileHead(tx('Mon profil'), tx('Ton Elo, ta série et tes parties, au même endroit.'), '');
   $('profileActions').hidden = $('profileGrid').hidden = true;
 }
 
 /* Rien à montrer d'un autre joueur : pas encore, ou jamais. */
 function renderUnknown(text) {
-  profileHead('Joueur', text, '');
+  profileHead(tx('Joueur'), text, '');
   $('profileActions').hidden = $('profileGrid').hidden = true;
 }
 
 const roleBadge = user => user.role === 'admin' ? ' <span class="role-badge">ADMIN</span>'
-  : user.role === 'moderator' ? ' <span class="role-badge">MODÉRATEUR</span>' : '';
+  : user.role === 'moderator' ? ' <span class="role-badge">' + tx('MODÉRATEUR') + '</span>' : '';
 
 /* Ce que porte déjà le compte : nom, Elo, bilan. La courbe et les parties viennent ensuite (loadPlayer). */
 function renderPlayer(user) {
   const own = profileShown.own, guest = user.provider === 'guest';
   profileHead(esc(user.pseudo) + roleBadge(user),
-    (guest ? 'Invité' : memberSince(user.createdAt, Date.now())) + (user.bio ? ' · « ' + user.bio + ' »' : ''),
+    (guest ? tx('Invité') : memberSince(user.createdAt, Date.now())) + (user.bio ? ' · ' + tx('« {0} »', user.bio) : ''),
     initialsOf(user.pseudo), user.avatarUrl);
   $('profileActions').hidden = own;
   $('profileChallenge').href = '#/jouer/en-ligne/' + encodeURIComponent(user.pseudo);
@@ -82,7 +82,7 @@ function renderPlayer(user) {
   $('profileElo').hidden = $('profileStats').hidden = guest;
   $('profileRatingN').textContent = user.rating;
   const s = user.stats || { w: 0, l: 0, d: 0 };
-  for (const [key, one, many] of [['w', 'victoire', 'victoires'], ['d', 'nulle', 'nulles'], ['l', 'défaite', 'défaites']]) {
+  for (const [key, one, many] of [['w', tx('victoire'), tx('victoires')], ['d', tx('nulle'), tx('nulles')], ['l', tx('défaite'), tx('défaites')]]) {
     const n = $('stat' + key.toUpperCase());
     n.textContent = s[key];
     n.nextElementSibling.textContent = s[key] > 1 ? many : one;
@@ -110,11 +110,11 @@ function loadPlayer(shown) {
 
 function renderElo(history, own) {
   const change = lastEloChange(history), box = $('profileEloChart');
-  $('profileEloChange').textContent = change ? change.text : 'Elo de départ';
+  $('profileEloChange').textContent = change ? change.text : tx('Elo de départ');
   $('profileEloChange').className = change ? 'outcome ' + change.tone : '';
   if (!change) {
-    box.innerHTML = '<p class="pf-empty"><span>' + (own ? 'Ta courbe commence avec ta première partie en ligne contre un inscrit.'
-      : 'Pas encore de partie classée.') + '</span></p>';
+    box.innerHTML = '<p class="pf-empty"><span>' + (own ? tx('Ta courbe commence avec ta première partie en ligne contre un inscrit.')
+      : tx('Pas encore de partie classée.')) + '</span></p>';
     $('profileFirstGame').hidden = !own;
     return;
   }
@@ -124,29 +124,29 @@ function renderElo(history, own) {
   $('profileEloSpan').hidden = false;
   $('profileEloSpan').firstElementChild.textContent = span.from;
   $('profileEloSpan').lastElementChild.textContent = span.to;
-  $('profileEloNote').textContent = 'Parties en ligne entre inscrits, les 100 dernières au plus.';
+  $('profileEloNote').textContent = tx('Parties en ligne entre inscrits, les 100 dernières au plus.');
 }
 
 function renderLastGames(games, { id, own }) {
   $('profileGames').replaceChildren(...games.map(g => {
     const seen = gameSeenBy(g, id), li = document.createElement('li');
-    const name = seen.opponent ? seen.opponent.pseudo : 'un compte supprimé';
-    li.innerHTML = '<span class="outcome ' + seen.tone + '">' + seen.label + '</span><span>contre ' +
-      (seen.opponent ? '<a href="#' + playerPath(seen.opponent.id) + '">' + esc(name) + '</a>' : name) +
+    const name = seen.opponent ? seen.opponent.pseudo : tx('un compte supprimé');
+    li.innerHTML = '<span class="outcome ' + seen.tone + '">' + seen.label + '</span><span>' +
+      tx('contre {0}', seen.opponent ? '<a href="#' + playerPath(seen.opponent.id) + '">' + esc(name) + '</a>' : name) +
       ' <span class="small">· ' + tcText(g.tc) + variantTag(g) + '</span></span>' +
-      '<a class="pf-open" href="#/partie/' + encodeURIComponent(g.id) + '">' + (own ? 'Analyser' : 'Revoir') +
-      '<span class="visually-hidden"> la partie contre ' + esc(name) + '</span></a>';
+      '<a class="pf-open" href="#/partie/' + encodeURIComponent(g.id) + '">' + (own ? tx('Analyser') : tx('Revoir')) +
+      '<span class="visually-hidden"> ' + tx('la partie contre {0}', esc(name)) + '</span></a>';
     return li;
   }));
-  $('profileGamesNote').textContent = games.length ? '' : 'Aucune partie en ligne terminée pour l’instant.';
+  $('profileGamesNote').textContent = games.length ? '' : tx('Aucune partie en ligne terminée pour l’instant.');
   $('profileAllGames').hidden = !(own && games.length);
 }
 
 function renderOwnStreak({ streak, solved }) {
   if (!streak) return;
   $('profileStreak').hidden = false;
-  $('profileStreakText').innerHTML = (streak.current ? '<strong>' + daysText(streak.current) + '</strong> de série' : 'Pas de série en cours') +
-    (streak.best ? ' · meilleure : ' + streak.best : '') + (solved ? '' : '. <a href="#/probleme">Résoudre celui d’aujourd’hui</a>');
+  $('profileStreakText').innerHTML = (streak.current ? streakCountHtml(streak) : tx('Pas de série en cours') + (streak.best ? ' · ' + tx('meilleure : {0}', streak.best) : '')) +
+    (solved ? '' : '. <a href="#/probleme">' + tx('Résoudre celui d’aujourd’hui') + '</a>');
 }
 
 /* -------- Mon compte : qui est connecté, présentation et avatar (tout compte, invité compris) -------- */
@@ -155,14 +155,14 @@ $('menuRegister').addEventListener('click', () => openAuth('register'));
 function renderAccount() {
   const registered = isRegistered();
   $('profileAuth').hidden = registered;
-  $('profileAuth').textContent = currentUser ? 'Créer un compte' : 'Connexion / Créer un compte';
+  $('profileAuth').textContent = currentUser ? tx('Créer un compte') : tx('Connexion / Créer un compte');
   $('profileEdit').hidden = !currentUser;
   if (!currentUser) {
-    $('profileLine').textContent = 'Connecte-toi pour accéder aux fonctions en ligne.';
+    $('profileLine').textContent = tx('Connecte-toi pour accéder aux fonctions en ligne.');
     return;
   }
-  $('profileLine').innerHTML = (registered ? 'Connecté : ' : 'Invité : ') + '<strong>' + esc(pseudo) + '</strong>' + roleBadge(currentUser) +
-    ' <span class="small">(' + (registered ? esc(currentUser.email || '—') : 'crée un compte pour garder tes parties et gagner un Elo') + ')</span>';
+  $('profileLine').innerHTML = (registered ? tx('Connecté : {0}', '<strong>' + esc(pseudo) + '</strong>') : tx('Invité : {0}', '<strong>' + esc(pseudo) + '</strong>')) + roleBadge(currentUser) +
+    ' <span class="small">(' + (registered ? esc(currentUser.email || '—') : tx('crée un compte pour garder tes parties et gagner un Elo')) + ')</span>';
   $('profileBio').value = currentUser.bio || '';
   $('profileAvatarUrl').value = currentUser.avatarUrl || '';
   $('profileEditMsg').textContent = '';
@@ -177,7 +177,7 @@ $('profileEditSave').addEventListener('click', async () => {
       avatarUrl: $('profileAvatarUrl').value.trim(),
     });
     if (currentUser) { currentUser = user; refreshProfileUI(); }
-    msg.textContent = 'Profil mis à jour.';
+    msg.textContent = tx('Profil mis à jour.');
   } catch (e) {
     msg.textContent = e.message;
   }

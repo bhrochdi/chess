@@ -47,7 +47,7 @@ function resetMessages() {
   dmThreadCount = null;
   $('dmThreads').innerHTML = '';
   $('dmLog').innerHTML = '';
-  $('dmTitle').textContent = 'Choisis une conversation';
+  $('dmTitle').textContent = tx('Choisis une conversation');
   $('dmInput').value = '';
   $('dmInput').disabled = true;
   $('dmSend').disabled = true;
@@ -99,12 +99,12 @@ async function openThread(peerPseudo) {
   showDmRoute();
   dmLastId = null;
   renderDmState();
-  $('dmTitle').textContent = 'Conversation avec ' + dmPeer.pseudo;
+  $('dmTitle').textContent = tx('Conversation avec {0}', dmPeer.pseudo);
   /* Le serveur refuse l'envoi à un invité (403) : le champ le dit au lieu d'attendre l'erreur. */
   const guest = !isRegistered();
   $('dmInput').disabled = guest;
   $('dmSend').disabled = guest;
-  $('dmInput').placeholder = guest ? 'Crée un compte pour écrire en privé.' : 'Message privé…';
+  $('dmInput').placeholder = guest ? tx('Crée un compte pour écrire en privé.') : tx('Message privé…');
   await refreshDm();
   refreshThreads();
 }

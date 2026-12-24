@@ -2,10 +2,12 @@
 /* ===================== Client d'API =====================
    Toute requête au serveur passe par api(ressource, action, données). */
 
+/* message : pour le joueur, dans sa langue. source : le texte du serveur, à comparer dans le code. */
 class ApiError extends Error {
-  constructor(status, message) {
+  constructor(status, message, source = message) {
     super(message);
     this.status = status;
+    this.source = source;
   }
 }
 
@@ -39,13 +41,14 @@ async function api(resource, action, payload = {}) {
     });
   } catch (e) {
     if (pageLeaving) return new Promise(() => {});   // la page s'en va : rien à annoncer, rien à attendre
-    throw new ApiError(0, 'Serveur injoignable.');
+    throw new ApiError(0, tx('Serveur injoignable.'));
   }
   let body = null;
   try { body = await res.json(); } catch (e) { /* corps illisible */ }
   if (!res.ok || !body || body.ok !== true) {
     if (pageLeaving) return new Promise(() => {});   // réponse coupée pendant sa lecture
-    throw new ApiError(res.status, (body && body.error) || 'Erreur du serveur (' + res.status + ').');
+    if (body && body.error) throw new ApiError(res.status, txServer(body.error), body.error);
+    throw new ApiError(res.status, tx('Erreur du serveur ({0}).', res.status));
   }
   return body;
 }

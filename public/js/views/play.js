@@ -45,7 +45,7 @@ setInterval(() => { if (currentView === 'play' && !document.hidden) refreshResum
 function renderHome(game, others) {
   $('welcomeCard').hidden = !!game;
   $('resumeHero').hidden = !game;
-  $('welcomeKicker').textContent = currentUser ? 'Bon retour, ' + pseudo : 'Club d’échecs en ligne, gratuit';
+  $('welcomeKicker').textContent = currentUser ? tx('Bon retour, {0}', pseudo) : tx('Club d’échecs en ligne, gratuit');
   $('welcomeKicker').classList.toggle('named', !!currentUser);
   $('welcomeGuestNote').hidden = !!currentUser;
   const box = $('resumeList');
@@ -56,7 +56,7 @@ function renderHome(game, others) {
   $('heroArt').hidden = position;
   $('resumeBoard').hidden = !position;
   if (!game) return;
-  $('resumeKicker').textContent = 'Bon retour, ' + pseudo;
+  $('resumeKicker').textContent = tx('Bon retour, {0}', pseudo);
   const words = resumeWords(game);
   $('resumeTitle').textContent = words.title;
   $('resumeText').textContent = words.text;
@@ -66,28 +66,28 @@ function renderHome(game, others) {
   if (!position || board.dataset.position === game.id + game.version) return;
   board.dataset.position = game.id + game.version;
   renderMiniBoard(board, game.fen, game.yourColor === 'b', game.lastMove ? game.lastMove.from + game.lastMove.to : null);
-  board.setAttribute('aria-label', 'Position de la partie à reprendre');
+  board.setAttribute('aria-label', tx('Position de la partie à reprendre'));
 }
 
 /* Ce que l'accueil dit de la partie à reprendre, et où elle se reprend. */
 function resumeWords(game) {
-  const rhythm = (game.tc ? 'Cadence : ' + tcText(game.tc) : 'Sans pendule') + variantTag(game) + '.';
+  const rhythm = (game.tc ? tx('Cadence : {0}', tcText(game.tc)) : tx('Sans pendule')) + variantTag(game) + '.';
   if (game.mode === 'ai') {
-    return { title: 'Ta partie contre l’ordinateur t’attend.', text: 'Niveau ' + (AI_LEVEL_NAMES[game.level] || '?') + '. ' + rhythm,
-      button: 'Reprendre la partie', path: '/jouer/ordinateur' };
+    return { title: tx('Ta partie contre l’ordinateur t’attend.'), text: tx('Niveau {0}.', AI_LEVEL_NAMES[game.level] || '?') + ' ' + rhythm,
+      button: tx('Reprendre la partie'), path: '/jouer/ordinateur' };
   }
   if (game.mode === 'local') {
-    return { title: 'Ta partie à deux t’attend.', text: 'Sur cet écran. ' + rhythm, button: 'Reprendre la partie', path: '/jouer/a-deux' };
+    return { title: tx('Ta partie à deux t’attend.'), text: tx('Sur cet écran.') + ' ' + rhythm, button: tx('Reprendre la partie'), path: '/jouer/a-deux' };
   }
   const path = '/partie/' + encodeURIComponent(game.id);
   if (game.status === 'open') {
-    return { title: 'Ton défi attend un adversaire.', text: rhythm + ' Partage son lien : ton ami joue même sans compte.', button: 'Ouvrir le défi', path };
+    return { title: tx('Ton défi attend un adversaire.'), text: rhythm + ' ' + tx('Partage son lien : ton ami joue même sans compte.'), button: tx('Ouvrir le défi'), path };
   }
   const opponent = (game.yourColor === 'b' ? game.white : game.black);
   const name = opponent ? opponent.pseudo : '?';
   return game.turn === game.yourColor
-    ? { title: 'C’est à toi de jouer contre ' + name + '.', text: 'Partie en ligne. ' + rhythm + (game.tc && game.clock && game.clock.running ? ' Ta pendule tourne.' : ''), button: 'Reprendre la partie', path }
-    : { title: name + ' réfléchit à son coup.', text: 'Partie en ligne. ' + rhythm, button: 'Ouvrir la partie', path };
+    ? { title: tx('C’est à toi de jouer contre {0}.', name), text: tx('Partie en ligne.') + ' ' + rhythm + (game.tc && game.clock && game.clock.running ? ' ' + tx('Ta pendule tourne.') : ''), button: tx('Reprendre la partie'), path }
+    : { title: tx('{0} réfléchit à son coup.', name), text: tx('Partie en ligne.') + ' ' + rhythm, button: tx('Ouvrir la partie'), path };
 }
 
 /* Un visiteur qui choisit une partie sur cet écran devient invité au passage : elle est prête en arrivant. */
@@ -108,21 +108,21 @@ $('btnOtherGame').addEventListener('click', () => {
 
 function resumeItem(g) {
   const meId = currentUser ? currentUser.id : null;
-  let html, path, label = 'Reprendre';
+  let html, path, label = tx('Reprendre');
   if (g.mode === 'ai') {
-    html = '<strong>Contre l’ordinateur</strong> <span class="small">— niveau ' + esc(AI_LEVEL_NAMES[g.level] || '?') +
+    html = '<strong>' + tx('Contre l’ordinateur') + '</strong> <span class="small">— ' + tx('niveau {0}', esc(AI_LEVEL_NAMES[g.level] || '?')) +
       ', ' + tcText(g.tc) + variantTag(g) + '</span>';
     path = '/jouer/ordinateur';
   } else if (g.mode === 'local') {
-    html = '<strong>À deux, sur cet écran</strong> <span class="small">— ' + tcText(g.tc) + variantTag(g) + '</span>';
+    html = '<strong>' + tx('À deux, sur cet écran') + '</strong> <span class="small">— ' + tcText(g.tc) + variantTag(g) + '</span>';
     path = '/jouer/a-deux';
   } else if (g.status === 'open') {
-    html = '<strong>Ton défi</strong> <span class="small">— ' + tcText(g.tc) + variantTag(g) + ', en attente d’un adversaire</span>';
+    html = '<strong>' + tx('Ton défi') + '</strong> <span class="small">— ' + tcText(g.tc) + variantTag(g) + ', ' + tx('en attente d’un adversaire') + '</span>';
     path = '/partie/' + encodeURIComponent(g.id);
-    label = 'Ouvrir';
+    label = tx('Ouvrir');
   } else {
     const opponent = g.white && g.white.id === meId ? g.black : g.white;
-    html = 'Contre <strong>' + esc(opponent ? opponent.pseudo : '?') + '</strong> <span class="small">— ' + tcText(g.tc) + variantTag(g) + '</span>';
+    html = tx('Contre {0}', '<strong>' + esc(opponent ? opponent.pseudo : '?') + '</strong>') + ' <span class="small">— ' + tcText(g.tc) + variantTag(g) + '</span>';
     path = '/partie/' + encodeURIComponent(g.id);
   }
   const item = document.createElement('div');
@@ -153,7 +153,7 @@ async function refreshGames() {
       item.innerHTML = '<span><strong>' + esc(g.white.pseudo) + '</strong> vs <strong>' + esc(g.black.pseudo) +
         '</strong> <span class="small">— ' + tcText(g.tc) + variantTag(g) + '</span></span>';
       const b = document.createElement('button');
-      b.textContent = mine ? 'Reprendre' : 'Regarder';
+      b.textContent = mine ? tx('Reprendre') : tx('Regarder');
       b.addEventListener('click', () => enterOnlineGame(g.id));
       item.appendChild(b);
       live.appendChild(item);
@@ -171,17 +171,17 @@ function openGameItem(g, mine) {
   const b = document.createElement('button');
   if (!mine) {
     b.className = 'primary';
-    b.textContent = 'Rejoindre';
+    b.textContent = tx('Rejoindre');
     b.addEventListener('click', () => joinGame(g.id, creator));
     item.appendChild(b);
     return item;
   }
-  b.textContent = 'Reprendre';
+  b.textContent = tx('Reprendre');
   b.addEventListener('click', () => enterOnlineGame(g.id));
   const cancel = document.createElement('button');
   cancel.className = 'danger';
-  cancel.textContent = '✕ Annuler';
-  cancel.title = 'Retirer ce défi';
+  cancel.textContent = '✕ ' + tx('Annuler');
+  cancel.title = tx('Retirer ce défi');
   cancel.addEventListener('click', async () => { await cancelChallenge(g.id); refreshGames(); });
   const actions = document.createElement('span');
   actions.className = 'actions';
@@ -198,8 +198,8 @@ const challengeRivals = new Map();   // identifiant du défi → { name, sent }
 
 function nameRival(name) {
   lobbyRival = /^[A-Za-z0-9_-]{2,16}$/.test(name || '') ? name : null;
-  $('lobbyTitle').textContent = 'Défie ' + (lobbyRival || 'un ami') + '.';
-  $('lobbyNote').textContent = lobbyRival ? 'Tu recevras un lien à envoyer à ' + lobbyRival + '.' : 'Tu recevras un lien à envoyer. Ton ami joue même sans compte.';
+  $('lobbyTitle').textContent = lobbyRival ? tx('Défie {0}.', lobbyRival) : tx('Défie un ami.');
+  $('lobbyNote').textContent = lobbyRival ? tx('Tu recevras un lien à envoyer à {0}.', lobbyRival) : tx('Tu recevras un lien à envoyer. Ton ami joue même sans compte.');
 }
 
 $('btnCreateGame').addEventListener('click', () => {

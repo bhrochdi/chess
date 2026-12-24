@@ -29,15 +29,15 @@ function historyItem(g) {
   const meId = currentUser ? currentUser.id : null;
   const o = historyOutcome(g, meId);
   const opponent = g.white && g.white.id === meId ? g.black : g.white;
-  const color = g.white && g.white.id === meId ? 'Blancs' : 'Noirs';
-  const day = new Date(g.updatedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+  const color = g.white && g.white.id === meId ? tx('Blancs') : tx('Noirs');
+  const day = new Date(g.updatedAt).toLocaleDateString(langInfo().locale, { day: 'numeric', month: 'short', year: 'numeric' });
   const item = document.createElement('div');
   item.className = 'item';
-  item.innerHTML = '<span><span class="outcome ' + o.tone + '">' + o.label + '</span> contre <strong>' +
-    esc(opponent ? opponent.pseudo : '?') + '</strong> <span class="small">— ' + color + ', ' + esc(o.reason) +
+  item.innerHTML = '<span><span class="outcome ' + o.tone + '">' + o.label + '</span> ' +
+    tx('contre {0}', '<strong>' + esc(opponent ? opponent.pseudo : '?') + '</strong>') + ' <span class="small">— ' + color + ', ' + esc(o.reason) +
     (o.reason ? ', ' : '') + esc(g.result || '') + ' · ' + esc(day) + '</span></span>';
   const b = document.createElement('button');
-  b.textContent = '↺ Revoir';
+  b.textContent = '↺ ' + tx('Revoir');
   b.addEventListener('click', () => enterOnlineGame(g.id));
   item.appendChild(b);
   return item;

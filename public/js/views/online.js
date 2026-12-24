@@ -16,7 +16,7 @@ const stillOpen = page => !!page && page === onlinePage && page.viewer === viewe
 const isMyTurn = () => !!OR && OR.status === 'playing' && OR.legalMoves.length > 0;
 /* Contre l'ordinateur, le siège sans compte est l'ordinateur ; en ligne, c'est un siège encore libre. */
 const playerNames = () => {
-  const empty = OR.mode === 'ai' ? 'Ordinateur' : '— attente —';
+  const empty = OR.mode === 'ai' ? tx('Ordinateur') : tx('— attente —');
   return { w: OR.white ? OR.white.pseudo : empty, b: OR.black ? OR.black.pseudo : empty };
 };
 
@@ -78,7 +78,7 @@ async function onlineRequest(action, payload = {}) {
     if (e.status === 409) {
       try { adoptOnline(page, (await api('games', 'get', { id: page.id })).game); } catch (_) { /* prochain passage */ }
     }
-    if (stillOpen(page) && (e.status !== 409 || !/avancé/.test(e.message))) notifyClub(e.message);
+    if (stillOpen(page) && (e.status !== 409 || !/avancé/.test(e.source))) notifyClub(e.message);
   } finally {
     if (stillOpen(page)) {
       onlineBusy = false;
@@ -129,7 +129,7 @@ function closeOnlineGame(missing) {
   $('onlineGameUI').style.display = 'none';
   $('onlineLoading').hidden = true;
   $('onlineEmpty').style.display = missing ? '' : 'none';
-  if (missing && currentView === 'online') { setNavSection(null); setTitle('Partie introuvable'); }
+  if (missing && currentView === 'online') { setNavSection(null); setTitle(tx('Partie introuvable')); }
 }
 
 /* « ← Retour » : la page d'où l'on vient ; la partie continue sur le serveur, la pendule aussi. */
@@ -140,7 +140,7 @@ function leaveOnlineGame() {
 
 /* Retire un défi que personne n'a rejoint ; s'il vient d'être rejoint, le serveur refuse et la partie s'affiche. */
 async function cancelChallenge(id, page = null) {
-  if (!await askConfirm('Annuler le défi ?', 'Il disparaîtra de la liste des parties ouvertes.')) return false;
+  if (!await askConfirm(tx('Annuler le défi ?'), tx('Il disparaîtra de la liste des parties ouvertes.'))) return false;
   if (page && (!stillOpen(page) || currentView !== 'online')) return false;
   const watched = onlinePage?.id === id ? onlinePage : null;
   if (watched?.cancelling) return false;
@@ -201,8 +201,8 @@ function renderOnlineShare(waiting) {
   box.hidden = waiting;
   if (waiting || box.dataset.key === OR.id) return;
   box.dataset.key = OR.id;
-  box.innerHTML = '<h2>Partager la partie</h2><div id="onlineShareRow"></div>';
-  renderShare($('onlineShareRow'), { url: sharePageUrl('partie', OR.id), text: 'Une partie d’échecs sur Le Cercle', label: 'Partager la partie' });
+  box.innerHTML = '<h2>' + tx('Partager la partie') + '</h2><div id="onlineShareRow"></div>';
+  renderShare($('onlineShareRow'), { url: sharePageUrl('partie', OR.id), text: tx('Une partie d’échecs sur Le Cercle'), label: tx('Partager la partie') });
 }
 
 /* Défi en attente, vu par son auteur : deux façons d'envoyer le lien, et quand la partie commence. */
@@ -211,19 +211,19 @@ function renderWaiting(waiting) {
   $('onlineWait').hidden = !waiting;
   if (!waiting) return;
   const url = sharePageUrl('partie', OR.id);
-  $('waitKicker').textContent = 'Défi créé · ' + tcText(OR.tc) + variantTag(OR);
+  $('waitKicker').textContent = tx('Défi créé · {0}', tcText(OR.tc) + variantTag(OR));
   $('waitLink').value = url;
-  $('waitWhatsapp').href = shareLinkUrls(url, 'Je te défie aux échecs sur Le Cercle !').whatsapp;
+  $('waitWhatsapp').href = shareLinkUrls(url, tx('Je te défie aux échecs sur Le Cercle !')).whatsapp;
   /* Défi lancé depuis un profil : son joueur reçoit le lien en message privé, si l'auteur peut en écrire. */
   const rival = challengeRivals.get(OR.id), writes = !!rival && isRegistered() && !currentUser.emailPending;
-  $('waitTitle').textContent = 'Envoie le lien à ' + (rival ? rival.name : 'ton ami') + '.';
+  $('waitTitle').textContent = rival ? tx('Envoie le lien à {0}.', rival.name) : tx('Envoie le lien à ton ami.');
   $('waitMessage').hidden = !writes;
   $('waitWhatsapp').classList.toggle('primary', !writes);
   if (writes) {
     $('waitMessage').disabled = rival.sent;
-    $('waitMessage').textContent = rival.sent ? 'Envoyé à ' + rival.name : 'L’envoyer à ' + rival.name + ' en message privé';
+    $('waitMessage').textContent = rival.sent ? tx('Envoyé à {0}', rival.name) : tx('L’envoyer à {0} en message privé', rival.name);
   }
-  $('waitStart').textContent = OR.tc ? 'La pendule part dès que ton ami rejoint la partie.' : 'La partie commence dès que ton ami la rejoint.';
+  $('waitStart').textContent = OR.tc ? tx('La pendule part dès que ton ami rejoint la partie.') : tx('La partie commence dès que ton ami la rejoint.');
 }
 $('waitLink').addEventListener('focus', () => $('waitLink').select());
 $('waitCopy').addEventListener('click', () => copyLink($('waitCopy'), $('waitLink').value));
@@ -232,7 +232,7 @@ $('waitMessage').addEventListener('click', async () => {
   $('waitMessage').disabled = true;
   try {
     const { peer } = await api('direct-messages', 'open', { pseudo: rival.name });
-    await api('direct-messages', 'send', { peerId: peer.id, text: 'Je te défie aux échecs, ' + tcText(game.tc) + ' : ' + link });
+    await api('direct-messages', 'send', { peerId: peer.id, text: tx('Je te défie aux échecs, {0} : {1}', tcText(game.tc), link) });
     rival.sent = true;
   } catch (e) { notifyClub(e.message); }
   if (OR && OR.status === 'open') renderWaiting(true);
@@ -256,24 +256,24 @@ function renderOnline() {
   /* Une partie qu'on joue est rangée sous Jouer, comme toute partie contre l'ordinateur ; regardée ou terminée, sous Club. */
   if (currentView === 'online') {
     setNavSection(isPlayer && (OR.mode === 'ai' || OR.status !== 'finished') ? 'jouer' : 'club');
-    setTitle(OR.status === 'open' ? 'Défi en attente' : names.w + ' contre ' + names.b);
+    setTitle(OR.status === 'open' ? tx('Défi en attente') : tx('{0} contre {1}', names.w, names.b));
   }
   if (OR.status === 'open') {
-    status = isPlayer ? 'En attente de ton ami…'
-      : '<strong>' + esc(challengerName()) + '</strong> t’attend. La partie commence dès que tu relèves le défi.';
+    status = isPlayer ? tx('En attente de ton ami…')
+      : tx('{0} t’attend. La partie commence dès que tu relèves le défi.', '<strong>' + esc(challengerName()) + '</strong>');
   } else if (OR.status === 'finished') {
     status = endStatusHtml(OR);
   } else {
     const turn = parseFen(OR.fen).turn;
     const colDot = turn === 'w' ? '#faf6ec' : '#1c1611';
-    const chk = OR.inCheck ? ' — <strong style="color:var(--lc-danger)">Échec !</strong>' : '';
-    status = '<span class="turn-dot" style="background:' + colDot + '"></span>Au trait : <strong>' + esc(names[turn]) + '</strong>' +
-      (OR.yourColor === turn ? ' (à toi !)' : '') + chk + (isPlayer ? '' : ' <span class="small">· mode spectateur</span>');
+    const chk = OR.inCheck ? ' — <strong style="color:var(--lc-danger)">' + tx('Échec !') + '</strong>' : '';
+    status = '<span class="turn-dot" style="background:' + colDot + '"></span>' + tx('Au trait : {0}', '<strong>' + esc(names[turn]) + '</strong>') +
+      (OR.yourColor === turn ? ' ' + tx('(à toi !)') : '') + chk + (isPlayer ? '' : ' <span class="small">· ' + tx('mode spectateur') + '</span>');
     if (OR.drawOffer && isPlayer && OR.drawOffer !== OR.yourColor) {
-      status += '<div style="margin-top:8px"><span class="small">' + esc(names[OR.drawOffer]) +
-        ' propose la nulle :</span> <button id="acceptDraw" class="primary">Accepter ½-½</button></div>';
+      status += '<div style="margin-top:8px"><span class="small">' + tx('{0} propose la nulle :', esc(names[OR.drawOffer])) +
+        '</span> <button id="acceptDraw" class="primary">' + tx('Accepter ½-½') + '</button></div>';
     } else if (OR.drawOffer && OR.drawOffer === OR.yourColor) {
-      status += '<div class="small" style="margin-top:6px">Proposition de nulle envoyée…</div>';
+      status += '<div class="small" style="margin-top:6px">' + tx('Proposition de nulle envoyée…') + '</div>';
     }
   }
   if (setStatusLine('onlineStatus', status)) $('acceptDraw')?.addEventListener('click', () => onlineRequest('acceptDraw'));
@@ -346,13 +346,14 @@ function renderReplayBar() {
   $('replayBar').hidden = !on;
   if (!on) return;
   const last = replayFrames.frames.length - 1;
-  $('replayPos').textContent = replayPly === 0 ? 'Position de départ' : 'Coup ' + Math.ceil(replayPly / 2) + (replayPly % 2 ? ' (Blancs)' : ' (Noirs)') + ' · ' + replayPly + '/' + last;
+  $('replayPos').textContent = replayPly === 0 ? tx('Position de départ')
+    : tx('Coup {0} ({1})', Math.ceil(replayPly / 2), replayPly % 2 ? tx('Blancs') : tx('Noirs')) + ' · ' + replayPly + '/' + last;
   $('replayFirst').disabled = $('replayPrev').disabled = replayPly === 0;
   $('replayNext').disabled = $('replayLast').disabled = replayPly === last;
 }
 
 /* -------- Analyse (api/analysis.php) : lue dès la fin de partie, calculée à la demande -------- */
-const ANALYSIS_LOADING_ERROR = 'Analyse indisponible pour le moment.';
+const ANALYSIS_LOADING_ERROR = tx('Analyse indisponible pour le moment.');
 let analysisState = null;   // { id, data (null tant qu'elle n'est pas faite), loading, error }
 
 let analysisAsked = null;   // partie dont l'analyse, demandée ailleurs (fin de partie, avant la connexion), part à l'ouverture de la page
@@ -385,9 +386,9 @@ function renderAnalysis() {
   $('btnAnalyse').hidden ||= st.loading;
   $('analysisProgress').hidden = !st.loading;
   $('analysisHint').hidden = !!st.data || !$('analysisInvite').hidden;
-  const hint = st.error || (st.loading ? 'Analyse en cours : l’ordinateur relit les ' + OR.moves.length + ' demi-coups. Quelques secondes.'
-    : tooLong ? 'Analyse indisponible : cette partie compte ' + OR.moves.length + ' demi-coups, l’analyse en lit ' + ANALYSIS_MAX_PLIES + ' au plus. Revois-la coup par coup, ou exporte-la en PGN.'
-    : 'L’ordinateur note chaque coup, montre le meilleur à la place de chaque erreur et trace la courbe de l’avantage.');
+  const hint = st.error || (st.loading ? tx('Analyse en cours : l’ordinateur relit les {0} demi-coups. Quelques secondes.', OR.moves.length)
+    : tooLong ? tx('Analyse indisponible : cette partie compte {0} demi-coups, l’analyse en lit {1} au plus. Revois-la coup par coup, ou exporte-la en PGN.', OR.moves.length, ANALYSIS_MAX_PLIES)
+    : tx('L’ordinateur note chaque coup, montre le meilleur à la place de chaque erreur et trace la courbe de l’avantage.'));
   setStatusLine('analysisHint', esc(hint));
   $('analysisResult').hidden = $('analysisBrief').hidden = !st.data;
   if (st.data) renderAnalysisResult(st.data);
@@ -409,22 +410,22 @@ function renderAnalysisResult(data) {
   const box = $('analysisNote');
   box.className = 'an-note ' + (note && note.mark ? ANALYSIS_MARK_CLASS[note.mark] : '');
   setStatusLine('analysisNote', !note || !note.mark
-    ? (note ? '<strong>' + esc(plyLabel(ply, note.san)) + '</strong> : rien à signaler. ' : '') + 'Choisis un coup annoté, dans la courbe ou la feuille, pour lire l’avis de l’ordinateur.'
+    ? (note ? tx('{0} : rien à signaler.', '<strong>' + esc(plyLabel(ply, note.san)) + '</strong>') + ' ' : '') + tx('Choisis un coup annoté, dans la courbe ou la feuille, pour lire l’avis de l’ordinateur.')
     : '<span class="an-move">' + esc(plyLabel(ply, note.san)) + ' <span class="mk">' + note.mark + '</span> <span class="an-pill">' + ANALYSIS_MARK_NAME[note.mark] + '</span></span>' +
-      'Perte de ' + formatPawns(note.loss) + (note.loss >= 200 ? ' pions' : ' pion') + ' selon l’ordinateur.' +
-      (note.best ? ' Meilleur coup : <strong>' + esc(plyLabel(ply, note.best)) + '</strong>, la flèche verte sur l’échiquier.' : ''));
+      (note.loss >= 200 ? tx('Perte de {0} pions selon l’ordinateur.', formatPawns(note.loss)) : tx('Perte de {0} pion selon l’ordinateur.', formatPawns(note.loss))) +
+      (note.best ? ' ' + tx('Meilleur coup : {0}, la flèche verte sur l’échiquier.', '<strong>' + esc(plyLabel(ply, note.best)) + '</strong>') : ''));
   $('analysisPrev').disabled = !markedPly(data, ply, -1);
   $('analysisNext').disabled = !markedPly(data, ply, 1);
 
   const names = playerNames();
-  const who = color => (OR.yourColor === color ? 'Toi' : names[color]);
-  const rows = [['w', 'Blancs'], ['b', 'Noirs']].map(([color, side]) => ({ name: who(color), side, ...analysisSummaryRow(who(color), data.summary[color]) }));
+  const who = color => (OR.yourColor === color ? tx('Toi') : names[color]);
+  const rows = [['w', tx('Blancs')], ['b', tx('Noirs')]].map(([color, side]) => ({ name: who(color), side, ...analysisSummaryRow(who(color), data.summary[color]) }));
   const count = (n, mark) => (n ? ' <span class="mk ' + ANALYSIS_MARK_CLASS[mark] + '">' + mark + '</span>×' + n : '');
   $('analysisBrief').innerHTML = rows.map(r => esc(r.name) +
-    (count(r.inaccuracies, '?!') + count(r.mistakes, '?') + count(r.blunders, '??') || ' : aucune faute')).join(' · ');
-  $('analysisSummary').innerHTML = '<caption>Bilan par camp</caption><thead><tr><td></td><th scope="col">Écart moyen</th>' +
+    (count(r.inaccuracies, '?!') + count(r.mistakes, '?') + count(r.blunders, '??') || tx(' : aucune faute'))).join(' · ');
+  $('analysisSummary').innerHTML = '<caption>' + tx('Bilan par camp') + '</caption><thead><tr><td></td><th scope="col">' + tx('Écart moyen') + '</th>' +
     Object.entries(ANALYSIS_MARK_NAME).map(([mark, name]) => '<th scope="col" class="mk ' + ANALYSIS_MARK_CLASS[mark] + '" title="' + name + '">' + mark + '</th>').join('') + '</tr></thead><tbody>' +
-    rows.map(r => '<tr><th scope="row">' + esc(r.name) + ' <span class="an-side">(' + r.side + ')</span></th><td>' + esc(r.average) + ' pion</td><td>' + r.inaccuracies +
+    rows.map(r => '<tr><th scope="row">' + esc(r.name) + ' <span class="an-side">(' + r.side + ')</span></th><td>' + tx('{0} pion', esc(r.average)) + '</td><td>' + r.inaccuracies +
       '</td><td>' + r.mistakes + '</td><td>' + r.blunders + '</td></tr>').join('') + '</tbody>';
 }
 
@@ -449,8 +450,8 @@ function renderAnalysisInvite(show) {
   if (!show) return;
   if (!$('analysisExample').firstChild) $('analysisExample').innerHTML = analysisChartSvg(ANALYSIS_EXAMPLE, 320, 72, { example: true });
   $('analysisInviteText').textContent = OR.mode === 'online'
-    ? 'Ton compte créé, l’analyse de cette partie démarre.'
-    : 'Cette partie reste au compte invité : ton compte analysera tes prochaines parties.';
+    ? tx('Ton compte créé, l’analyse de cette partie démarre.')
+    : tx('Cette partie reste au compte invité : ton compte analysera tes prochaines parties.');
   $('btnAnalysisReplay').hidden = OR.mode !== 'ai';
 }
 
@@ -458,7 +459,7 @@ function renderAnalysisInvite(show) {
 function analysisIntent() {
   const id = OR.id;
   if (OR.mode === 'online') return { kind: 'analysis', run: () => { analysisAsked = id; } };
-  return { kind: 'guestAnalysis', run: () => { go(LOCAL_PAGES.ai.path); notifyClub('Tes prochaines parties pourront être analysées.'); } };
+  return { kind: 'guestAnalysis', run: () => { go(LOCAL_PAGES.ai.path); notifyClub(tx('Tes prochaines parties pourront être analysées.')); } };
 }
 $('btnAnalysisRegister').addEventListener('click', () => { if (OR) openAuth('register', analysisIntent()); });
 $('btnAnalysisLogin').addEventListener('click', () => { if (OR) openAuth('login', analysisIntent()); });
@@ -550,7 +551,7 @@ setInterval(async () => {
 $('btnResign').addEventListener('click', async () => {
   if (!OR || OR.status !== 'playing') return;
   const page = onlinePage;
-  if (await askConfirm('Abandonner ?', 'La partie sera comptée perdue.') && stillOpen(page)) onlineRequest('resign');
+  if (await askConfirm(tx('Abandonner ?'), tx('La partie sera comptée perdue.')) && stillOpen(page)) onlineRequest('resign');
 });
 $('btnDraw').addEventListener('click', () => onlineRequest('offerDraw'));
 $('btnRematch').addEventListener('click', async () => {

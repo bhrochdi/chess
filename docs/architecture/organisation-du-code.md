@@ -109,7 +109,7 @@ HTML, CSS et JavaScript sans framework ni dépendance npm, en scripts classiques
 chargés dans l'ordre fixé par `index.html` : un fichier ne voit que ce que
 déclarent les fichiers chargés avant lui.
 
-- `js/core/` : utilitaires (`$`, `esc`), client d'API (`api.js` ; une requête
+- `js/core/` : langues (`i18n.js`, `language.js` ; voir [Langues](langues.md)), utilitaires (`$`, `esc`), client d'API (`api.js` ; une requête
   coupée parce que la page s'en va, au rechargement par exemple, n'affiche
   aucune erreur), échiquier
   piloté par le serveur (`server-board.js`), lecture FEN (`fen.js`), état
@@ -128,6 +128,7 @@ déclarent les fichiers chargés avant lui.
   (`lessons.js`), petit échiquier de l'éditeur de leçons et de la leçon mise en
   avant (`mini-board.js`), sujets de l'administration et
   lignes de leurs tuiles (`admin-topics.js`).
+- `js/i18n/` : un catalogue de traductions par langue ; tout texte affiché passe par `tx()`.
 - `js/views/` : une vue par fichier, rangées en quatre sections : **Jouer**
   (`play.js` : accueil et parties en ligne à créer ou rejoindre ; `local.js` :
   contre l'ordinateur et à deux ; `online.js` : la page d'une partie),

@@ -2,28 +2,28 @@
 /* ===================== État de partie reçu du serveur =====================
    Fonctions pures : pendule affichée, choix de l'état le plus récent, textes de fin. */
 
-const AI_LEVEL_NAMES = { 'ai-2': 'débutant', 'ai-3': 'club', 'ai-4': 'maître' };
-const tcText = tc => tc ? (tc.base / 60) + ' min' + (tc.inc ? ' + ' + tc.inc + ' s' : '') : 'sans pendule';
+const AI_LEVEL_NAMES = { 'ai-2': tx('débutant'), 'ai-3': tx('club'), 'ai-4': tx('maître') };
+const tcText = tc => tc ? (tc.base / 60) + ' min' + (tc.inc ? ' + ' + tc.inc + ' s' : '') : tx('sans pendule');
 /* « , Échecs960 » après la cadence d'une partie d'échecs960 ; rien aux échecs classiques. */
-const variantTag = g => g.variant === 'chess960' ? ', Échecs960' : '';
+const variantTag = g => g.variant === 'chess960' ? ', ' + tx('Échecs960') : '';
 
 /* Réglages d'une partie sur cet écran, en une ligne : « Débutant · Blancs · sans pendule ». Sans niveau (à deux),
    seule la cadence compte. s : { level, color, variant, tc }. */
 function settingsText(s) {
   const level = s.level && AI_LEVEL_NAMES[s.level];
-  const parts = level ? [level[0].toUpperCase() + level.slice(1), { w: 'Blancs', b: 'Noirs' }[s.color] || 'couleur au hasard'] : [];
+  const parts = level ? [level[0].toUpperCase() + level.slice(1), { w: tx('Blancs'), b: tx('Noirs') }[s.color] || tx('couleur au hasard')] : [];
   parts.push(tcText(s.tc));
-  if (s.variant === 'chess960') parts.push('Échecs960');
+  if (s.variant === 'chess960') parts.push(tx('Échecs960'));
   return parts.join(' · ');
 }
 
 /* Où en est une partie contre l'ordinateur, dit au joueur. thinking : son coup est parti, la réponse arrive. */
 function aiStatusText(game, thinking) {
-  if (thinking) return 'L’ordinateur réfléchit…';
-  if (game.turn !== game.yourColor) return 'Au tour de l’ordinateur.';
-  if (game.yourColor === 'w' && !game.moves.length) return 'À toi : tu as les Blancs. Touche un pion pour commencer.';
-  if (game.yourColor === 'b' && game.moves.length === 1) return 'À toi : tu as les Noirs.';
-  return 'À toi.';
+  if (thinking) return tx('L’ordinateur réfléchit…');
+  if (game.turn !== game.yourColor) return tx('Au tour de l’ordinateur.');
+  if (game.yourColor === 'w' && !game.moves.length) return tx('À toi : tu as les Blancs. Touche un pion pour commencer.');
+  if (game.yourColor === 'b' && game.moves.length === 1) return tx('À toi : tu as les Noirs.');
+  return tx('À toi.');
 }
 
 /* Temps restant d'un camp à l'instant now, à partir de la pendule reçue à receivedAt (ms). Sans cadence
@@ -55,16 +55,18 @@ function newer(a, b) {
    bouton principal ; action : ce qu'il fait ; cancel : la proposition peut être retirée. */
 function rematchWords(game) {
   const opponent = (game.yourColor === 'w' ? game.black : game.white).pseudo;
-  const color = game.yourColor === 'w' ? 'les Noirs' : 'les Blancs';
-  const pace = game.tc ? 'Même cadence, ' + tcText(game.tc) : 'Toujours sans pendule';
+  const color = game.yourColor === 'w' ? tx('les Noirs') : tx('les Blancs');
+  const pace = game.tc ? tx('Même cadence, {0}', tcText(game.tc)) : tx('Toujours sans pendule');
   const { rematch } = game;
-  if (!rematch) return { button: 'Proposer une revanche', action: 'propose', note: pace + ', couleurs inversées : tu prendras ' + color + '.' };
-  if (rematch.status !== 'open') return { button: 'Ouvrir la revanche', action: 'open', note: '' };
+  if (!rematch) return { button: tx('Proposer une revanche'), action: 'propose', note: tx('{0}, couleurs inversées : tu prendras {1}.', pace, color) };
+  if (rematch.status !== 'open') return { button: tx('Ouvrir la revanche'), action: 'open', note: '' };
   if (rematch.mine) {
-    return { news: 'Revanche proposée à ' + opponent + '.', cancel: true,
-      note: 'Elle commence dès que ' + opponent + ' accepte' + (game.tc ? ' ; la pendule part à ce moment-là' : '') + '. Garde cette page ouverte.' };
+    return { news: tx('Revanche proposée à {0}.', opponent), cancel: true,
+      note: game.tc ? tx('Elle commence dès que {0} accepte ; la pendule part à ce moment-là. Garde cette page ouverte.', opponent)
+        : tx('Elle commence dès que {0} accepte. Garde cette page ouverte.', opponent) };
   }
-  return { news: opponent + ' te propose une revanche.', button: 'Accepter la revanche', action: 'accept', note: pace + '. Tu prends ' + color + '.' };
+  return { news: tx('{0} te propose une revanche.', opponent), button: tx('Accepter la revanche'), action: 'accept',
+    note: tx('{0}. Tu prends {1}.', pace, color) };
 }
 
 /* Relecture : la partie telle qu'elle était après le demi-coup ply (0 = position de départ), à partir des
@@ -85,15 +87,15 @@ function replayGame(game, frames, ply) {
 
 /* Ligne de l'historique vue par le joueur meId : victoire, défaite ou nulle, et comment. */
 const REASON_SHORT = {
-  mat: 'mat', pat: 'pat', '50coups': 'règle des 50 coups', repetition: 'triple répétition', materiel: 'matériel insuffisant',
-  accord: 'accord mutuel', abandon: 'abandon', temps: 'au temps', admin: 'décision administrative'
+  mat: tx('mat'), pat: tx('pat'), '50coups': tx('règle des 50 coups'), repetition: tx('triple répétition'), materiel: tx('matériel insuffisant'),
+  accord: tx('accord mutuel'), abandon: tx('abandon'), temps: tx('au temps'), admin: tx('décision administrative')
 };
 function historyOutcome(game, meId) {
   const reason = REASON_SHORT[game.reason] || '';
-  if (game.result === '1/2-1/2') return { label: 'Nulle', tone: 'draw', reason };
+  if (game.result === '1/2-1/2') return { label: tx('Nulle'), tone: 'draw', reason };
   const myColor = game.white && game.white.id === meId ? 'w' : 'b';
   const won = (game.result === '1-0') === (myColor === 'w');
-  return { label: won ? 'Victoire' : 'Défaite', tone: won ? 'win' : 'loss', reason };
+  return { label: won ? tx('Victoire') : tx('Défaite'), tone: won ? 'win' : 'loss', reason };
 }
 
 /* Son d'un coup, lu dans sa notation SAN : 'check' (échec ou mat), 'castle', 'promote', 'capture' ou 'move'. */
@@ -142,7 +144,7 @@ function uciOf(from, to, promo) {
 function sideName(game, color) {
   const seat = color === 'w' ? game.white : game.black;
   if (game.mode === 'online' && seat) return { name: seat.pseudo, plural: false };
-  return { name: color === 'w' ? 'Les Blancs' : 'Les Noirs', plural: true };
+  return { name: color === 'w' ? tx('Les Blancs') : tx('Les Noirs'), plural: true };
 }
 
 /* Titre et détail de la fin de partie, avec les formulations de l'ancien front. */
@@ -150,21 +152,25 @@ function endText(game) {
   const winnerColor = game.result === '1-0' ? 'w' : game.result === '0-1' ? 'b' : null;
   const winner = winnerColor ? sideName(game, winnerColor) : null;
   const loser = winnerColor ? sideName(game, winnerColor === 'w' ? 'b' : 'w') : null;
-  const verb = (who, one, many) => who.name + ' ' + (who.plural ? many : one);
+  const draw = tx('Partie nulle');
+  const wins = who => (who.plural ? tx('{0} gagnent.', who.name) : tx('{0} gagne.', who.name));
+  const turns = Math.ceil(game.moves.length / 2);
   switch (game.reason) {
     case 'mat':
-      return { title: 'Échec et mat', detail: verb(winner, 'remporte', 'remportent') + ' la partie en ' + Math.ceil(game.moves.length / 2) + ' coups.' };
-    case 'pat': return { title: 'Pat', detail: 'Aucun coup légal : la partie est nulle.' };
-    case '50coups': return { title: 'Partie nulle', detail: 'Règle des 50 coups : 50 coups sans prise ni mouvement de pion.' };
-    case 'repetition': return { title: 'Partie nulle', detail: 'Triple répétition de la même position.' };
-    case 'materiel': return { title: 'Partie nulle', detail: 'Matériel insuffisant pour mater.' };
-    case 'accord': return { title: 'Partie nulle', detail: 'Nulle par accord mutuel.' };
-    case 'abandon': return { title: 'Abandon', detail: verb(loser, 'abandonne', 'abandonnent') + '. ' + verb(winner, 'gagne', 'gagnent') + '.' };
+      return { title: tx('Échec et mat'), detail: winner.plural ? tx('{0} remportent la partie en {1} coups.', winner.name, turns)
+        : tx('{0} remporte la partie en {1} coups.', winner.name, turns) };
+    case 'pat': return { title: tx('Pat'), detail: tx('Aucun coup légal : la partie est nulle.') };
+    case '50coups': return { title: draw, detail: tx('Règle des 50 coups : 50 coups sans prise ni mouvement de pion.') };
+    case 'repetition': return { title: draw, detail: tx('Triple répétition de la même position.') };
+    case 'materiel': return { title: draw, detail: tx('Matériel insuffisant pour mater.') };
+    case 'accord': return { title: draw, detail: tx('Nulle par accord mutuel.') };
+    case 'abandon':
+      return { title: tx('Abandon'), detail: (loser.plural ? tx('{0} abandonnent.', loser.name) : tx('{0} abandonne.', loser.name)) + ' ' + wins(winner) };
     case 'temps':
-      if (!winner) return { title: 'Partie nulle', detail: 'Temps écoulé. Le camp adverse manque de matériel pour mater.' };
-      return { title: 'Temps écoulé', detail: verb(winner, 'gagne', 'gagnent') + ' au temps.' };
-    case 'admin': return { title: 'Partie close', detail: 'Clôturée par l’administration.' };
-    default: return { title: 'Partie terminée', detail: '' };
+      if (!winner) return { title: draw, detail: tx('Temps écoulé. Le camp adverse manque de matériel pour mater.') };
+      return { title: tx('Temps écoulé'), detail: winner.plural ? tx('{0} gagnent au temps.', winner.name) : tx('{0} gagne au temps.', winner.name) };
+    case 'admin': return { title: tx('Partie close'), detail: tx('Clôturée par l’administration.') };
+    default: return { title: tx('Partie terminée'), detail: '' };
   }
 }
 
@@ -176,15 +182,15 @@ function endHeadline(game) {
   const winner = game.result === '1-0' ? 'w' : game.result === '0-1' ? 'b' : null;
   if (!me || !winner || game.reason === 'admin') return { title: t.title + '.', detail: t.detail, outcome: me && !winner ? 'draw' : '' };
   const won = winner === me;
-  const opponent = game.mode === 'ai' ? 'L’ordinateur' : sideName(game, me === 'w' ? 'b' : 'w').name;
+  const opponent = game.mode === 'ai' ? tx('L’ordinateur') : sideName(game, me === 'w' ? 'b' : 'w').name;
   const title = game.reason === 'abandon'
-    ? (won ? opponent + ' abandonne. Tu gagnes !' : 'Tu as abandonné.')
-    : t.title + '. ' + (won ? 'Tu gagnes !' : opponent + ' gagne.');
+    ? (won ? tx('{0} abandonne. Tu gagnes !', opponent) : tx('Tu as abandonné.'))
+    : (won ? tx('{0}. Tu gagnes !', t.title) : tx('{0}. {1} gagne.', t.title, opponent));
   const turns = Math.ceil(game.moves.length / 2);
+  const rival = game.mode === 'ai' ? tx('l’ordinateur, niveau {0}', AI_LEVEL_NAMES[game.level] || '?') : opponent;
   return {
     title,
-    detail: 'Contre ' + (game.mode === 'ai' ? 'l’ordinateur, niveau ' + (AI_LEVEL_NAMES[game.level] || '?') : opponent) +
-      (turns ? ', en ' + turns + (turns > 1 ? ' coups' : ' coup') : '') + '.',
+    detail: turns ? txn(turns, 'Contre {0}, en {n} coup.', 'Contre {0}, en {n} coups.', rival) : tx('Contre {0}.', rival),
     outcome: won ? 'win' : 'loss'
   };
 }
