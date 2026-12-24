@@ -16,17 +16,17 @@ function renderAdminRooms(rooms) {
     const tr = document.createElement('tr');
     tr.innerHTML =
       '<td class="small">' + r.position + '</td>' +
-      '<td><strong>' + esc(r.name) + '</strong>' + (r.isDefault ? ' <span class="role-badge">DÉFAUT</span>' : '') + '</td>' +
+      '<td><strong>' + esc(r.name) + '</strong>' + (r.isDefault ? ' <span class="role-badge">' + tx('DÉFAUT') + '</span>' : '') + '</td>' +
       '<td class="small">' + esc(r.description || '—') + '</td>' +
-      '<td class="small">' + (r.archived ? '<span class="ban-badge">ARCHIVÉ</span>' : 'Actif') + '</td>';
+      '<td class="small">' + (r.archived ? '<span class="ban-badge">' + tx('ARCHIVÉ') + '</span>' : tx('Actif')) + '</td>';
     const td = document.createElement('td');
     td.className = 'actions';
     td.appendChild(adminBtn('↑', () => roomAdmin('move', { roomId: r.id, direction: 'up' })));
     td.appendChild(adminBtn('↓', () => roomAdmin('move', { roomId: r.id, direction: 'down' })));
-    td.appendChild(adminBtn('Renommer', () => renameRoom(r)));
+    td.appendChild(adminBtn(tx('Renommer'), () => renameRoom(r)));
     if (!r.isDefault) {
-      td.appendChild(adminBtn(r.archived ? 'Désarchiver' : 'Archiver', () => roomAdmin('archive', { roomId: r.id, archived: !r.archived })));
-      td.appendChild(adminBtn('Supprimer', () => deleteRoom(r), 'danger'));
+      td.appendChild(adminBtn(r.archived ? tx('Désarchiver') : tx('Archiver'), () => roomAdmin('archive', { roomId: r.id, archived: !r.archived })));
+      td.appendChild(adminBtn(tx('Supprimer'), () => deleteRoom(r), 'danger'));
     }
     tr.appendChild(td);
     tb.appendChild(tr);
@@ -45,12 +45,12 @@ $('admRoomCreate').addEventListener('click', async () => {
 });
 
 async function renameRoom(r) {
-  const nv = prompt('Nouveau nom du salon :', r.name);
+  const nv = prompt(tx('Nouveau nom du salon :'), r.name);
   if (nv !== null) roomAdmin('rename', { roomId: r.id, name: nv.trim() });
 }
 
 async function deleteRoom(r) {
-  const ok = await askConfirm('Supprimer le salon ?', 'Le salon « ' + r.name + ' » et tous ses messages seront supprimés.');
+  const ok = await askConfirm(tx('Supprimer le salon ?'), tx('Le salon « {0} » et tous ses messages seront supprimés.', r.name));
   if (ok) roomAdmin('delete', { roomId: r.id });
 }
 
@@ -62,7 +62,7 @@ function populateModRoomSelector(rooms) {
   for (const r of rooms) {
     const o = document.createElement('option');
     o.value = r.id;
-    o.textContent = r.name + (r.archived ? ' (archivé)' : '');
+    o.textContent = r.archived ? tx('{0} (archivé)', r.name) : r.name;
     if (r.id === admModRoomId) o.selected = true;
     sel.appendChild(o);
   }
@@ -76,7 +76,7 @@ async function renderAdminSalon() {
   for (const m of messages.slice(-30)) {
     const d = document.createElement('div');
     d.className = 'item';
-    d.innerHTML = '<span class="small"><strong>' + esc(m.author.pseudo) + '</strong> · ' + fmtTime(m.createdAt) +
+    d.innerHTML = '<span class="small"><strong>' + esc(txServer(m.author.pseudo)) + '</strong> · ' + fmtTime(m.createdAt) +
       ' — ' + esc(String(m.text).slice(0, 60)) + '</span>';
     d.appendChild(adminBtn('✕', () => roomAdmin('deleteMessage', { roomId: admModRoomId, messageId: m.id }), 'danger'));
     box.appendChild(d);
@@ -90,6 +90,6 @@ $('admModRoom').addEventListener('change', e => {
 
 $('admClearSalon').addEventListener('click', async () => {
   const name = $('admModRoom').selectedOptions[0] ? $('admModRoom').selectedOptions[0].textContent : admModRoomId;
-  const ok = await askConfirm('Vider le salon ?', 'Tous les messages du salon « ' + name + ' » seront supprimés.');
+  const ok = await askConfirm(tx('Vider le salon ?'), tx('Tous les messages du salon « {0} » seront supprimés.', name));
   if (ok) roomAdmin('clear', { roomId: admModRoomId });
 });

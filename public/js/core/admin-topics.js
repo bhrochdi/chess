@@ -2,32 +2,27 @@
 /* -------- Sujets de l'administration : une tuile chacun sur #/admin, une page à #/admin/<slug> -------- */
 
 const ADMIN_TOPICS = [
-  { slug: 'comptes', title: 'Comptes' },
-  { slug: 'parties', title: 'Parties' },
-  { slug: 'salons', title: 'Salons' },
-  { slug: 'tournois', title: 'Tournois' },
-  { slug: 'lecons', title: 'Leçons de l\'Académie' },
-  { slug: 'journal', title: 'Journal et maintenance' }
+  { slug: 'comptes', title: tx('Comptes') },
+  { slug: 'parties', title: tx('Parties') },
+  { slug: 'salons', title: tx('Salons') },
+  { slug: 'tournois', title: tx('Tournois') },
+  { slug: 'lecons', title: tx('Leçons de l\'Académie') },
+  { slug: 'journal', title: tx('Journal et maintenance') }
 ];
-
-/* « 0 compte », « 1 compte », « 2 comptes » : singulier jusqu'à 1, comme en français. */
-function countOf(n, one, many) {
-  return n + ' ' + (n > 1 ? many : one);
-}
 
 /* Ligne d'une tuile, d'après les chiffres reçus ; vide tant qu'un chiffre manque. */
 function adminTopicLine(slug, c) {
   const has = (...keys) => keys.every(k => c[k] !== undefined);
   switch (slug) {
-    case 'comptes': return has('accounts') ? countOf(c.accounts, 'compte', 'comptes') : '';
+    case 'comptes': return has('accounts') ? txn(c.accounts, '{n} compte', '{n} comptes') : '';
     case 'parties': return has('playing', 'open')
-      ? countOf(c.playing, 'partie en cours', 'parties en cours') + ', ' + countOf(c.open, 'défi ouvert', 'défis ouverts') : '';
-    case 'salons': return has('rooms') ? countOf(c.rooms, 'salon', 'salons') : '';
-    case 'tournois': return has('tournaments') ? countOf(c.tournaments, 'tournoi', 'tournois') : '';
+      ? txn(c.playing, '{n} partie en cours', '{n} parties en cours') + ', ' + txn(c.open, '{n} défi ouvert', '{n} défis ouverts') : '';
+    case 'salons': return has('rooms') ? txn(c.rooms, '{n} salon', '{n} salons') : '';
+    case 'tournois': return has('tournaments') ? txn(c.tournaments, '{n} tournoi', '{n} tournois') : '';
     case 'lecons': return has('lessons', 'drafts')
-      ? countOf(c.lessons, 'leçon', 'leçons') + (c.drafts ? ', dont ' + countOf(c.drafts, 'brouillon', 'brouillons') : '') : '';
+      ? txn(c.lessons, '{n} leçon', '{n} leçons') + (c.drafts ? ', ' + txn(c.drafts, 'dont {n} brouillon', 'dont {n} brouillons') : '') : '';
     case 'journal': return has('lastAction')
-      ? (c.lastAction === null ? 'Aucune action' : 'Dernière action le ' + new Date(c.lastAction).toLocaleDateString('fr-FR')) : '';
+      ? (c.lastAction === null ? tx('Aucune action') : tx('Dernière action le {0}', new Date(c.lastAction).toLocaleDateString(langInfo().locale))) : '';
     default: return '';
   }
 }

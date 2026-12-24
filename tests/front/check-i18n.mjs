@@ -15,9 +15,6 @@ vm.runInContext(read('public/js/core/i18n.js'), context);
 const run = (code) => vm.runInContext(code, context);
 const { walkPage, markNumbers, parseMarked } = run('({ walkPage, markNumbers, parseMarked })');
 
-/* L'administration reste en français : elle ne s'adresse qu'à l'équipe du club. */
-const ADMIN_VIEWS = ['view-admin', 'view-admin-lecon'];
-
 /* index.html, réduit à ce que lit walkPage() : le fichier est écrit à la main, bien formé. */
 const VOID_TAGS = new Set(['br', 'hr', 'img', 'input', 'link', 'meta']);
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: '\u00a0' };
@@ -47,12 +44,7 @@ function parseHtml(html) {
 const wanted = new Map();
 const want = (text, where) => { if (!wanted.has(text)) wanted.set(text, where); };
 
-const drop = (node) => {
-  node.childNodes = node.childNodes.filter((c) => c.nodeType !== 1 || !ADMIN_VIEWS.includes(c.getAttribute('id')));
-  node.childNodes.forEach((c) => { if (c.nodeType === 1) drop(c); });
-  return node;
-};
-walkPage(drop(parseHtml(read('public/index.html'))), (s) => want(s.key, 'index.html'), (el, name, value) => want(value, `index.html (${name})`));
+walkPage(parseHtml(read('public/index.html')), (s) => want(s.key, 'index.html'), (el, name, value) => want(value, `index.html (${name})`));
 
 const errors = [];
 const literal = String.raw`'(?:[^'\\]|\\.)*'`;
@@ -68,14 +60,37 @@ for (const file of walk('public/js', '.js')) {
   }
 }
 
-/* Messages du serveur montrés à l'utilisateur : ceux de ces exceptions, écrits sur place ou dans une constante. */
+/* Textes du serveur montrés à l'utilisateur : messages de ces exceptions, écrits sur place ou dans une constante ;
+   relecture d'une leçon ; phrases du journal d'administration. */
 const server = new Map();
-const SHOWN = /(?:new \\?(?:[\w\\]*\\)?(?:Validation|Conflict|Forbidden|NotFound|TooManyRequests|Http)Exception\(|JsonResponse::error\(|onlinePlayerColor\(\$\w+, )(?:\d+, )?/g;
-const phpString = new RegExp(`^(${literal}|"(?:[^"\\\\]|\\\\.)*")(?=\\s*[,)])`);
-const phpJoined = new RegExp(`^(${literal}) \\. [^;']+ \\. (${literal})`);   // 'début ' . $valeur . ' fin'
+const SHOWN = /(?:new \\?(?:[\w\\]*\\)?(?:Validation|Conflict|Forbidden|NotFound|TooManyRequests|Http)Exception\(|JsonResponse::error\(|onlinePlayerColor\(\$\w+, |\$fail\((?:\$where \. )?|\$(?:errors|warnings)\[\] = |JournalLine::of\()(?:\d+, )?/g;
+const phpLiteral = new RegExp(`^(?:${literal}|"(?:[^"\\\\]|\\\\.)*")`);
+
+/* L'expression PHP au début de code, comme un texte à trous : 'Étape ' . ($i + 1) . " : $why" → « Étape {0} : {1} ».
+   null si elle n'a aucun texte à elle. */
+function phpText(code) {
+  let text = '', holes = 0, own = false, at = 0;
+  for (;;) {
+    const found = phpLiteral.exec(code.slice(at));
+    if (found) {
+      own = true;
+      text += unquote(found[0].startsWith('"') ? found[0].replace(/\{\$[^}]+\}|\$\w+/g, () => `{${holes++}}`) : found[0]);
+      at += found[0].length;
+    } else {
+      text += `{${holes++}}`;
+      for (let depth = 0; at < code.length; at++) {
+        if (code[at] === "'") { at += phpLiteral.exec(code.slice(at))[0].length - 1; continue; }
+        if ('([{'.includes(code[at])) depth++;
+        else if (')]}'.includes(code[at]) && depth-- === 0) break;
+        else if (depth === 0 && (',;'.includes(code[at]) || code.startsWith(' . ', at))) break;
+      }
+    }
+    if (!code.startsWith(' . ', at)) return own && !/^ [?=]/.test(code.slice(at)) ? text : null;
+    at += 3;
+  }
+}
+
 for (const file of [...walk('src', '.php'), ...walk('api', '.php')]) {
-  /* L'éditeur de leçons, la sécurité et les comptes : écrans de l'administration. */
-  if (/\/(Admin|Lesson(Editor|Form|Frames)|Lesson|MoveText|UserAdminService|PdoSecurityStore|PdoAudience)\b/.test(file)) continue;
   const php = read(file);
   if (!php.match(SHOWN)) continue;
   /* Une constante qui se lit comme une phrase est un message, qu'elle soit levée ici ou passée en argument. */
@@ -83,10 +98,13 @@ for (const file of [...walk('src', '.php'), ...walk('api', '.php')]) {
     if (/^'\p{Lu}.* .*\.'$/u.test(text)) server.set(unquote(text), file);
   }
   for (const m of php.matchAll(SHOWN)) {
-    const args = php.slice(m.index + m[0].length);
-    const text = phpString.exec(args), joined = phpJoined.exec(args);
-    if (text) server.set(unquote(text[1].startsWith('"') ? text[1].replace(/\$\w+|\{\$[^}]+\}/g, '{0}') : text[1]), file);
-    else if (joined) server.set(unquote(joined[1]) + '{0}' + unquote(joined[2]), file);
+    const text = phpText(php.slice(m.index + m[0].length));
+    if (text) server.set(text, file);
+    else if (m[0].startsWith('JournalLine')) errors.push(`${file} : JournalLine::of() : la phrase doit être écrite en toutes lettres`);
+  }
+  /* Une phrase du journal collée à la main échapperait à la traduction. */
+  for (const [, args] of php.matchAll(/journal->record\(\$\w+->id, ([^\n]*)/g)) {
+    if (/^['"]/.test(args)) errors.push(`${file} : journal->record(${args.slice(0, 40)}… : la phrase passe par JournalLine::of()`);
   }
 }
 

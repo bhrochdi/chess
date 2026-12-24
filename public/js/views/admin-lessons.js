@@ -36,22 +36,23 @@ function renderAdminLessons(lessons) {
     const rows = lessons.filter(l => l.kind === kind);
     const block = document.createElement('div');
     block.innerHTML = '<h3>' + esc(label) + ' <span class="small">' + rows.length + '</span></h3>' +
-      '<div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>Titre</th><th>Étapes</th>' +
-      '<th>État</th><th>Actions</th></tr></thead><tbody></tbody></table></div>';
+      '<div style="overflow-x:auto"><table class="admin-table"><thead><tr>' +
+      [tx('Titre'), tx('Étapes'), tx('État'), tx('Actions')].map(name => '<th>' + name + '</th>').join('') +
+      '</tr></thead><tbody></tbody></table></div>';
     const tb = block.querySelector('tbody');
-    if (!rows.length) tb.innerHTML = '<tr><td colspan="4" class="small">Aucune leçon.</td></tr>';
+    if (!rows.length) tb.innerHTML = '<tr><td colspan="4" class="small">' + tx('Aucune leçon.') + '</td></tr>';
     for (const l of rows) {
       const tr = document.createElement('tr');
       tr.innerHTML = '<td><strong>' + esc(l.title) + '</strong></td><td class="small">' + l.steps + '</td>' +
-        '<td>' + (l.status === 'published' ? '<span class="small">Publiée</span>' : '<span class="role-badge">BROUILLON</span>') + '</td>';
+        '<td>' + (l.status === 'published' ? '<span class="small">' + tx('Publiée') + '</span>' : '<span class="role-badge">' + tx('BROUILLON') + '</span>') + '</td>';
       const td = document.createElement('td');
       td.className = 'actions';
       td.appendChild(adminBtn('↑', () => lessonAdmin('move', { lessonId: l.id, direction: 'up' })));
       td.appendChild(adminBtn('↓', () => lessonAdmin('move', { lessonId: l.id, direction: 'down' })));
-      td.appendChild(adminBtn('Modifier', () => go('/admin/lecon/' + encodeURIComponent(l.id))));
+      td.appendChild(adminBtn(tx('Modifier'), () => go('/admin/lecon/' + encodeURIComponent(l.id))));
       if (l.status !== 'published') {
-        td.appendChild(adminBtn('Supprimer', () => {
-          if (confirm('Supprimer la leçon « ' + l.title + ' » ?')) lessonAdmin('delete', { lessonId: l.id });
+        td.appendChild(adminBtn(tx('Supprimer'), () => {
+          if (confirm(tx('Supprimer la leçon « {0} » ?', l.title))) lessonAdmin('delete', { lessonId: l.id });
         }, 'danger'));
       }
       tr.appendChild(td);
@@ -73,8 +74,8 @@ async function openLessonEditor(id) {
     lessonEd = { id: null, status: 'draft' };
     fillLessonEditor({ title: '', kind: 'cours', orientation: 'white', summary: '', fen: LESSON_START,
       steps: [{ type: 'explication', text: '', play: '', accept: '', hint: '', reply: '' }] });
-    $('lessonEdHeading').textContent = 'Nouvelle leçon';
-    showView('admin-lecon', 'Nouvelle leçon');
+    $('lessonEdHeading').textContent = tx('Nouvelle leçon');
+    showView('admin-lecon', tx('Nouvelle leçon'));
     return;
   }
   try {
@@ -108,22 +109,22 @@ function stepBlock(step) {
   card.className = 'card lesson-step';
   card.innerHTML =
     '<div class="lesson-step-head"><h3></h3>' +
-    '<select data-f="type" aria-label="Type d\'étape"><option value="explication">Explication</option>' +
-    '<option value="question">Question</option></select><span class="toolbar"></span></div>' +
+    '<select data-f="type" aria-label="' + tx('Type d\'étape') + '"><option value="explication">' + tx('Explication') + '</option>' +
+    '<option value="question">' + tx('Question') + '</option></select><span class="toolbar"></span></div>' +
     '<div class="lesson-step-body"><div class="lesson-step-fields">' +
-    '<label>Texte<textarea data-f="text" rows="3"></textarea></label>' +
-    '<label>Coups joués en début d\'étape, en notation anglaise (1.e4 e5 2.Nf3)<input type="text" data-f="play"></label>' +
+    '<label>' + tx('Texte') + '<textarea data-f="text" rows="3"></textarea></label>' +
+    '<label>' + tx('Coups joués en début d\'étape, en notation anglaise (1.e4 e5 2.Nf3)') + '<input type="text" data-f="play"></label>' +
     '<div class="lesson-step-question">' +
-    '<label>Coups acceptés, le premier sert à la suite (Qh5 Bc4)<input type="text" data-f="accept"></label>' +
-    '<label>Indice<input type="text" data-f="hint" maxlength="300"></label>' +
-    '<label>Réponse de l\'adversaire, facultative (Nc6)<input type="text" data-f="reply"></label>' +
+    '<label>' + tx('Coups acceptés, le premier sert à la suite (Qh5 Bc4)') + '<input type="text" data-f="accept"></label>' +
+    '<label>' + tx('Indice') + '<input type="text" data-f="hint" maxlength="300"></label>' +
+    '<label>' + tx('Réponse de l\'adversaire, facultative (Nc6)') + '<input type="text" data-f="reply"></label>' +
     '</div></div><div class="lesson-step-board"><div class="board mini"></div>' +
     '<p class="lesson-step-caption small" aria-live="polite"></p></div></div>';
   for (const f of ['type', 'text', 'play', 'accept', 'hint', 'reply']) card.querySelector('[data-f="' + f + '"]').value = step[f] || '';
   const tools = card.querySelector('.toolbar');
   tools.appendChild(adminBtn('↑', () => { card.previousElementSibling?.before(card); renumberSteps(); schedulePreview(0); }));
   tools.appendChild(adminBtn('↓', () => { card.nextElementSibling?.after(card); renumberSteps(); schedulePreview(0); }));
-  tools.appendChild(adminBtn('Retirer', () => {
+  tools.appendChild(adminBtn(tx('Retirer'), () => {
     if ($('lessonEdSteps').children.length > 1) { card.remove(); renumberSteps(); schedulePreview(0); }
   }, 'danger'));
   card.querySelector('[data-f="type"]').addEventListener('change', () => showQuestionFields(card));
@@ -143,7 +144,7 @@ function showQuestionFields(card) {
 }
 
 function renumberSteps() {
-  [...$('lessonEdSteps').children].forEach((c, i) => { c.querySelector('h3').textContent = 'Étape ' + (i + 1); });
+  [...$('lessonEdSteps').children].forEach((c, i) => { c.querySelector('h3').textContent = tx('Étape {0}', i + 1); });
 }
 
 function collectLesson() {
@@ -161,6 +162,7 @@ function collectLesson() {
   };
 }
 
+/* Textes déjà dans la langue de la page ; une erreur à plusieurs lignes en donne autant. */
 function showLessonMessages(errors, warnings) {
   const ul = $('lessonEdMsgs');
   ul.innerHTML = errors.flatMap(m => m.split('\n')).map(m => '<li class="error">' + esc(m) + '</li>').join('') +
@@ -171,7 +173,7 @@ function syncLessonButtons() {
   const saved = !!(lessonEd && lessonEd.id);
   $('lessonEdStatus').hidden = !saved;
   $('lessonEdTest').hidden = !saved;
-  $('lessonEdStatus').textContent = lessonEd && lessonEd.status === 'published' ? 'Dépublier' : 'Publier';
+  $('lessonEdStatus').textContent = lessonEd && lessonEd.status === 'published' ? tx('Dépublier') : tx('Publier');
 }
 
 /* Aperçu : envoyé après une pause de frappe, jamais à chaque touche. */
@@ -195,14 +197,14 @@ async function runPreview() {
     card._waiting = false;
     renderStepBoard(card);
   });
-  showLessonMessages(preview.errors, preview.warnings);
+  showLessonMessages(preview.errors.map(txServer), preview.warnings.map(txServer));
 }
 
 /* Champ de coups que l'échiquier d'une étape remplit : position jouée, coups légaux, écriture et légende. */
 const BOARD_TARGETS = {
-  play: { fen: s => s.fen, legal: s => s.legal, mode: 'append', caption: 'Jouer : coups de l\'étape' },
-  accept: { fen: s => s.fen, legal: s => s.legal, mode: 'append', caption: 'Jouer : coups acceptés' },
-  reply: { fen: s => s.replyFen, legal: s => s.replyLegal, mode: 'replace', caption: 'Jouer : réponse de l\'adversaire' }
+  play: { fen: s => s.fen, legal: s => s.legal, mode: 'append', caption: tx('Jouer : coups de l\'étape') },
+  accept: { fen: s => s.fen, legal: s => s.legal, mode: 'append', caption: tx('Jouer : coups acceptés') },
+  reply: { fen: s => s.replyFen, legal: s => s.replyLegal, mode: 'replace', caption: tx('Jouer : réponse de l\'adversaire') }
 };
 
 function renderStepBoard(card) {
@@ -261,7 +263,7 @@ $('lessonEdSave').addEventListener('click', async () => {
     syncLessonButtons();
     setTitle(res.lesson.title);
     $('lessonEdHeading').textContent = res.lesson.title;
-    showLessonMessages([], ['Leçon enregistrée.', ...res.warnings]);
+    showLessonMessages([], [tx('Leçon enregistrée.'), ...res.warnings.map(txServer)]);
     if (isNew) setRoute('/admin/lecon/' + encodeURIComponent(res.lesson.id));
   } catch (e) {
     showLessonMessages([e.message], []);
@@ -274,7 +276,7 @@ $('lessonEdStatus').addEventListener('click', async () => {
     const { lesson } = await api('academy', 'setStatus', { lessonId: lessonEd.id, status: next });
     lessonEd.status = lesson.status;
     syncLessonButtons();
-    showLessonMessages([], [lesson.status === 'published' ? 'Leçon publiée.' : 'Leçon repassée en brouillon.']);
+    showLessonMessages([], [lesson.status === 'published' ? tx('Leçon publiée.') : tx('Leçon repassée en brouillon.')]);
   } catch (e) {
     showLessonMessages([e.message], []);
   }
