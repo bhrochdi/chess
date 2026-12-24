@@ -73,8 +73,12 @@ final class AuthService
         private readonly bool $confirmEmails = true,
     ) {}
 
-    /** @return array<string, mixed> */
-    public function register(string $pseudo, string $email, string $password, string $address = ''): array
+    /**
+     * @param string $lang langue de l'e-mail de confirmation (ConfirmationMailer)
+     *
+     * @return array<string, mixed>
+     */
+    public function register(string $pseudo, string $email, string $password, string $address = '', string $lang = ''): array
     {
         $pseudo = UserFields::pseudo($pseudo);
         $email = UserFields::email($email);
@@ -99,7 +103,7 @@ final class AuthService
         $this->session->logIn($user->id);
         // Après la transaction : une inscription ne dépend pas de la remise de l'e-mail (« Renvoyer » existe).
         if ($user->needsEmailConfirmation()) {
-            $this->sendConfirmation($user);
+            $this->sendConfirmation($user, $lang);
         }
 
         return $this->views->user($user, $user->member());
@@ -134,9 +138,11 @@ final class AuthService
     /**
      * Nouveau lien de confirmation pour le compte connecté.
      *
+     * @param string $lang langue de l'e-mail (ConfirmationMailer)
+     *
      * @return array{sent: bool} faux si l'e-mail n'a pas pu être remis au service d'envoi
      */
-    public function resendConfirmation(): array
+    public function resendConfirmation(string $lang = ''): array
     {
         $member = $this->access->member();
         $user = $this->users->find($member->id) ?? throw new ForbiddenException(Access::LOGIN_REQUIRED);
@@ -153,7 +159,7 @@ final class AuthService
             throw new TooManyRequestsException(self::TOO_MANY_CONFIRMATIONS);
         }
 
-        return ['sent' => $this->sendConfirmation($user)];
+        return ['sent' => $this->sendConfirmation($user, $lang)];
     }
 
     /** @return array<string, mixed> */
@@ -360,7 +366,7 @@ final class AuthService
         ];
     }
 
-    private function sendConfirmation(User $user): bool
+    private function sendConfirmation(User $user, string $lang): bool
     {
         if ($user->email === null) {
             return false;
@@ -368,7 +374,7 @@ final class AuthService
         $expires = $this->clock->now()->add(new \DateInterval(self::CONFIRMATION_TTL));
         $token = $this->emailTokens->issue($user->id, $expires);
 
-        return $this->mailer->send($user->email, $user->pseudo, $token);
+        return $this->mailer->send($user->email, $user->pseudo, $token, $lang);
     }
 
     private function checkAddress(string $address): void

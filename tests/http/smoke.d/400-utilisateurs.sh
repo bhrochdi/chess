@@ -59,6 +59,10 @@ known_answer="$status $body"
 [[ "$status" == 200 || "$status" == 409 ]] || fail "POST /api/auth.php requestPasswordReset : $status au lieu de 200 ou 409 ($body)"
 api /api/auth.php '{"action":"requestPasswordReset","identifiant":"personne@example.org"}'
 [[ "$status $body" == "$known_answer" ]] || fail "POST /api/auth.php requestPasswordReset : un compte inconnu se devine ($body)"
+# La langue de la page, donnée pour l'e-mail, ne change pas la réponse ; elle est un texte.
+api /api/auth.php "{\"action\":\"requestPasswordReset\",\"identifiant\":\"$user_pseudo\",\"lang\":\"en\"}"
+[[ "$status $body" == "$known_answer" ]] || fail "POST /api/auth.php requestPasswordReset en anglais : $status ($body)"
+expect_api 422 /api/auth.php "{\"action\":\"requestPasswordReset\",\"identifiant\":\"$user_pseudo\",\"lang\":3}" 'Paramètre « lang » manquant ou invalide.'
 expect_api 422 /api/auth.php '{"action":"resetPassword","token":"000000000000000000000000000000000000000000000000","password":"nouveau-1"}' 'Ce lien ne marche plus'
 expect_api 422 /api/auth.php '{"action":"resetPassword","token":"pas-un-jeton","password":"nouveau-1"}' 'Ce lien ne marche plus'
 

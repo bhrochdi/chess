@@ -53,8 +53,10 @@ final class PasswordResetService
     /**
      * Envoie un lien au compte qui porte ce pseudo ou cette adresse. L'issue est la même, qu'il existe ou non : ni
      * compte inconnu, ni limite atteinte, ni envoi refusé ne se devinent à la réponse.
+     *
+     * @param string $lang langue de l'e-mail (PasswordResetMailer)
      */
-    public function request(string $identifier, string $address = ''): void
+    public function request(string $identifier, string $address = '', string $lang = ''): void
     {
         if (!$this->mailEnabled) {
             throw new ConflictException(self::NO_MAIL);
@@ -74,7 +76,8 @@ final class PasswordResetService
             return;
         }
         // À l'adresse enregistrée, jamais à celle de la saisie : la base peut les tenir pour égales à un accent près.
-        $this->mailer->send($user->email, $user->pseudo, $this->tokens->issue($user->id, $now->add(new \DateInterval(self::TTL))));
+        $token = $this->tokens->issue($user->id, $now->add(new \DateInterval(self::TTL)));
+        $this->mailer->send($user->email, $user->pseudo, $token, $lang);
     }
 
     /**

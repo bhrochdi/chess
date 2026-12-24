@@ -10,7 +10,9 @@ interface ConfirmationMailer
     /**
      * Envoie le lien de confirmation construit avec ce jeton.
      *
+     * @param string $lang langue de la page qui l'a demandé (« fr », « en ») ; inconnue, le message part en français
+     *
      * @return bool faux si le message n'a pas pu être remis au service d'envoi
      */
-    public function send(string $to, string $pseudo, string $token): bool;
+    public function send(string $to, string $pseudo, string $token, string $lang): bool;
 }

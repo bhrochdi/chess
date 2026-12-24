@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace LeCercle\Infra\Pages;
 
 /**
- * Langue d'une page publique : ses adresses et ses textes. Comme dans le navigateur, le texte français est la clé de
- * sa traduction (docs/architecture/langues.md) ; les autres langues sont dans words/<code>.php.
+ * Langue d'une page publique ou d'un e-mail : ses adresses et ses textes. Comme dans le navigateur, le texte français
+ * est la clé de sa traduction (docs/architecture/langues.md) ; les autres langues sont dans words/<code>.php.
  */
 enum Language: string
 {
@@ -15,6 +15,12 @@ enum Language: string
 
     /** Premier segment des adresses anglaises, d'après le segment français. Une page absente d'ici n'existe qu'en français. */
     private const ENGLISH_SEGMENTS = ['blog' => 'blog', 'tournoi' => 'tournament', 'partie' => 'game', 'aide' => 'help'];
+
+    /** Langue annoncée par le navigateur (« en ») ; le français pour un code inconnu ou absent. */
+    public static function ofCode(string $code): self
+    {
+        return self::tryFrom($code) ?? self::French;
+    }
 
     /**
      * Langue et page demandées : « en/tournament/t1 » donne l'anglais et « tournoi/t1 », « en » son accueil (« »).
@@ -49,10 +55,18 @@ enum Language: string
         return $page === '' ? '/en' : '/en/' . implode('/', [self::ENGLISH_SEGMENTS[$parts[0]], ...\array_slice($parts, 1)]);
     }
 
-    /** Adresse de l'application (« #/tournoi/t1 »), qui s'ouvre dans la langue de la page. */
-    public function app(string $fragment): string
+    /**
+     * Adresse de l'application (« #/tournoi/t1 »), qui s'ouvre dans la langue de la page.
+     *
+     * @param array<string, string> $query autres paramètres de l'adresse
+     */
+    public function app(string $fragment, array $query = []): string
     {
-        return $this === self::French ? '/' . $fragment : '/?lang=' . $this->value . $fragment;
+        if ($this !== self::French) {
+            $query = ['lang' => $this->value] + $query;
+        }
+
+        return '/' . ($query === [] ? '' : '?' . http_build_query($query, '', '&')) . $fragment;
     }
 
     public function label(): string

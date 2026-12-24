@@ -32,6 +32,14 @@ final class AuthServiceEmailConfirmationTest extends AuthServiceTestCase
         self::assertMatchesRegularExpression('/\A[0-9a-f]{48}\z/', $this->mailer->lastToken());
     }
 
+    public function testTheMailFollowsTheLanguageOfThePageThatAsksForIt(): void
+    {
+        $this->auth->register('alice', 'alice@x.fr', 'secret1', '', 'en');
+        $this->auth->resendConfirmation('fr');
+
+        self::assertSame(['en', 'fr'], array_column($this->mailer->sent, 'lang'));
+    }
+
     public function testRegisterSucceedsEvenWhenTheMailCannotBeSent(): void
     {
         $this->mailer->deliver = false;

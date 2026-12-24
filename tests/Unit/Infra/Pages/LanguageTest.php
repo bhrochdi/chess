@@ -7,10 +7,10 @@ namespace LeCercle\Tests\Unit\Infra\Pages;
 use LeCercle\Infra\Pages\Language;
 use PHPUnit\Framework\TestCase;
 
-/** Langues des pages publiques : adresses, textes, et catalogue complet. */
+/** Langues des pages publiques et des e-mails : adresses, textes, et catalogue complet. */
 final class LanguageTest extends TestCase
 {
-    private const SOURCES = __DIR__ . '/../../../../src/Infra/Pages';
+    private const SOURCES = __DIR__ . '/../../../../src/Infra/';
 
     public function testEveryEnglishAddressLeadsBackToItsPage(): void
     {
@@ -39,6 +39,16 @@ final class LanguageTest extends TestCase
     {
         self::assertSame('/#/tournoi/t1', Language::French->app('#/tournoi/t1'));
         self::assertSame('/?lang=en#/tournoi/t1', Language::English->app('#/tournoi/t1'));
+        self::assertSame('/?confirmer=abc', Language::French->app('', ['confirmer' => 'abc']));
+        self::assertSame('/?lang=en&confirmer=abc', Language::English->app('', ['confirmer' => 'abc']));
+    }
+
+    public function testAnUnknownCodeMeansFrench(): void
+    {
+        self::assertSame(Language::English, Language::ofCode('en'));
+        foreach (['fr', '', 'EN', 'de', 'en-GB'] as $code) {
+            self::assertSame(Language::French, Language::ofCode($code), $code);
+        }
     }
 
     public function testTextsPluralsAndDates(): void
@@ -55,7 +65,7 @@ final class LanguageTest extends TestCase
     {
         $used = [];
         $dynamic = [];
-        foreach (glob(self::SOURCES . '/*.php') ?: [] as $file) {
+        foreach ([...(glob(self::SOURCES . 'Pages/*.php') ?: []), ...(glob(self::SOURCES . 'Mail/*.php') ?: [])] as $file) {
             if (basename($file) === 'Language.php') {
                 continue;
             }

@@ -3,8 +3,9 @@
 declare(strict_types=1);
 
 /*
- * Pages publiques en anglais (britannique). Clé : le texte français, tel qu'il est écrit dans Language::tx('…') ; les
- * {0} se retrouvent dans la traduction. Ni guillemet droit, ni « & », ni balise : le texte entre dans du HTML.
+ * Pages publiques et e-mails en anglais (britannique). Clé : le texte français, tel qu'il est écrit dans
+ * Language::tx('…') ; les {0} se retrouvent dans la traduction. Ni guillemet droit, ni « & », ni balise : le texte
+ * entre dans du HTML.
  * LanguageTest vérifie que rien ne manque et que rien ne reste sans usage (docs/architecture/langues.md).
  */
 
@@ -167,4 +168,17 @@ return [
     'cavaliers' => 'knights',
     'pion' => 'pawn',
     'pions' => 'pawns',
+
+    // E-mails (src/Infra/Mail/)
+    'Bonjour {0},' => 'Hello {0},',
+    'Confirme ton adresse e-mail · Le Cercle' => 'Confirm your email address · Le Cercle',
+    'Bienvenue au Cercle ! Pour confirmer ton adresse e-mail et ouvrir les messages privés et les tournois, ouvre ce lien (valable 48 heures) :'
+        => 'Welcome to Le Cercle! To confirm your email address and open private messages and tournaments, follow this link (valid for 48 hours):',
+    'Si tu n\'as pas créé de compte sur {0}, ignore simplement ce message.'
+        => 'If you haven’t created an account on {0}, simply ignore this message.',
+    'Choisis un nouveau mot de passe · Le Cercle' => 'Choose a new password · Le Cercle',
+    'Pour choisir un nouveau mot de passe, ouvre ce lien (valable une heure, une seule fois) :'
+        => 'To choose a new password, follow this link (valid for one hour, and only once):',
+    'Si tu n\'as rien demandé, ignore ce message : ton mot de passe ne change pas.'
+        => 'If you didn’t ask for this, ignore this message: your password stays the same.',
 ];

@@ -27,15 +27,15 @@ final class AuthController
     {
         return new ActionRouter([
             'register' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok([
-                'user' => $this->auth->register($r->string('pseudo'), $r->string('email'), $r->string('password'), $this->clientAddress),
+                'user' => $this->auth->register($r->string('pseudo'), $r->string('email'), $r->string('password'), $this->clientAddress, self::lang($r)),
             ]),
             'login' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok([
                 'user' => $this->auth->login($r->string('identifiant'), $r->string('password'), $this->clientAddress),
             ]),
             'confirmEmail' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok($this->auth->confirmEmail($r->string('token'))),
-            'resendConfirmation' => fn(): JsonResponse => JsonResponse::ok($this->auth->resendConfirmation()),
+            'resendConfirmation' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok($this->auth->resendConfirmation(self::lang($r))),
             'requestPasswordReset' => function (JsonRequest $r): JsonResponse {
-                $this->passwords->request($r->string('identifiant'), $this->clientAddress);
+                $this->passwords->request($r->string('identifiant'), $this->clientAddress, self::lang($r));
 
                 return JsonResponse::ok();
             },
@@ -83,5 +83,11 @@ final class AuthController
             },
             'online' => fn(): JsonResponse => JsonResponse::ok(['players' => $this->presence->online()]),
         ]);
+    }
+
+    /** Langue de la page, pour les actions qui envoient un e-mail. */
+    private static function lang(JsonRequest $r): string
+    {
+        return $r->optionalString('lang') ?? '';
     }
 }
