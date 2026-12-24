@@ -10,7 +10,10 @@ use LeCercle\Game\GameService;
 use LeCercle\Shared\NotFoundException;
 use LeCercle\Tournament\TournamentService;
 
-/** Données publiques lues par les services du site, comme le ferait un visiteur sans compte. */
+/**
+ * Données publiques lues par les services du site, comme le ferait un visiteur sans compte. `helpWordsFile` : catalogue
+ * de l'application (public/js/i18n/<code>.js) qui traduit les questions de l'aide ; null en français.
+ */
 final readonly class LiveData implements PublicData
 {
     public function __construct(
@@ -19,6 +22,7 @@ final readonly class LiveData implements PublicData
         private LessonLibrary $lessons,
         private string $helpHtmlFile,
         private BlogLibrary $blog,
+        private ?string $helpWordsFile = null,
     ) {}
 
     public function tournaments(): array
@@ -74,7 +78,9 @@ final readonly class LiveData implements PublicData
     {
         $html = is_file($this->helpHtmlFile) ? file_get_contents($this->helpHtmlFile) : false;
 
-        return $html === false ? [] : HelpFaq::fromHtml($html);
+        $words = $this->helpWordsFile === null ? '' : (string) file_get_contents($this->helpWordsFile);
+
+        return $html === false ? [] : HelpFaq::fromHtml($html, HelpFaq::words($words));
     }
 
     public function articles(): array

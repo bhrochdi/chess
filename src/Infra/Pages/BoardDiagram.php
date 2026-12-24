@@ -50,15 +50,15 @@ final readonly class BoardDiagram
             . '<path class="piece-svg-detail" d="M15 24.5C20.5 22.8 27.5 22.8 33 24.5M17.5 29H30.5M18.5 33H29.5"/>',
     ];
 
-    /** Ordre et noms des pièces dans le texte lu par un lecteur d'écran. */
-    private const NAMES = ['K' => 'roi', 'Q' => 'dame', 'R' => 'tour', 'B' => 'fou', 'N' => 'cavalier', 'P' => 'pion'];
+    /** Ordre des pièces dans le texte lu par un lecteur d'écran. */
+    private const ORDER = ['K', 'Q', 'R', 'B', 'N', 'P'];
 
     /**
      * @param ?string $last dernier coup (UCI), dont les deux cases sont marquées
      *
      * @throws \InvalidArgumentException position ou coup mal formés
      */
-    public static function svg(string $fen, ?string $last = null, bool $flipped = false): string
+    public static function svg(string $fen, ?string $last = null, bool $flipped = false, Language $lang = Language::French): string
     {
         $position = Position::fromFen($fen);
         $id = 'e' . hash('crc32b', $fen . $last);
@@ -94,7 +94,7 @@ final readonly class BoardDiagram
         }
 
         return '<svg class="board" viewBox="0 0 416 416" role="img" aria-label="'
-            . PageLayout::e(self::describe($position)) . '"><defs>' . implode('', $symbols) . '</defs>'
+            . PageLayout::e(self::describe($position, $lang)) . '"><defs>' . implode('', $symbols) . '</defs>'
             . '<path class="bd-light" d="M16 0h400v400h-400z"/>'
             . '<path class="bd-dark" d="' . $dark . '"/>' . $marks . $pieces . '<g class="bd-names">' . $coordinates . '</g></svg>';
     }
@@ -103,12 +103,12 @@ final readonly class BoardDiagram
      * Remplace dans un article chaque <figure data-fen="…"> par l'échiquier de cette position, au-dessus de sa
      * légende. Attributs facultatifs : data-last="e2e4", le dernier coup ; data-side="black", les Noirs en bas.
      */
-    public static function inArticle(string $html): string
+    public static function inArticle(string $html, Language $lang = Language::French): string
     {
         return (string) preg_replace_callback(
             '/<figure data-fen="([^"]+)"(?: data-last="([a-h][1-8][a-h][1-8])")?( data-side="black")?>/',
             static fn(array $m): string => '<figure class="diagram">'
-                . self::svg($m[1], ($m[2] ?? '') === '' ? null : $m[2], ($m[3] ?? '') !== ''),
+                . self::svg($m[1], ($m[2] ?? '') === '' ? null : $m[2], ($m[3] ?? '') !== '', $lang),
             $html,
         );
     }
@@ -134,12 +134,12 @@ final readonly class BoardDiagram
     }
 
     /** « Échiquier. Blancs : roi e1, dame h5, tours a1, h1… Noirs : … Trait aux Blancs. » */
-    private static function describe(Position $position): string
+    private static function describe(Position $position, Language $lang): string
     {
-        $text = 'Échiquier.';
-        foreach ([[Color::White, 'Blancs'], [Color::Black, 'Noirs']] as [$color, $side]) {
+        $text = $lang->tx('Échiquier.');
+        foreach ([[Color::White, $lang->tx('Blancs : {0}.')], [Color::Black, $lang->tx('Noirs : {0}.')]] as [$color, $side]) {
             $groups = [];
-            foreach (self::NAMES as $letter => $name) {
+            foreach (self::ORDER as $letter) {
                 $squares = [];
                 for ($i = 0; $i < 64; ++$i) {
                     $piece = $position->pieceAt(Square::fromIndex($i));
@@ -148,12 +148,24 @@ final readonly class BoardDiagram
                     }
                 }
                 if ($squares !== []) {
-                    $groups[] = $name . (\count($squares) > 1 ? 's ' : ' ') . implode(', ', $squares);
+                    $groups[] = self::pieces($letter, \count($squares), $lang) . ' ' . implode(', ', $squares);
                 }
             }
-            $text .= " $side : " . implode(' ; ', $groups) . '.';
+            $text .= ' ' . strtr($side, ['{0}' => implode($lang->tx(' ; '), $groups)]);
         }
 
-        return $text . ' Trait aux ' . ($position->sideToMove() === Color::White ? 'Blancs' : 'Noirs') . '.';
+        return $text . ' ' . ($position->sideToMove() === Color::White ? $lang->tx('Trait aux Blancs.') : $lang->tx('Trait aux Noirs.'));
+    }
+
+    private static function pieces(string $letter, int $count, Language $lang): string
+    {
+        return match ($letter) {
+            'K' => $lang->txn($count, 'roi', 'rois'),
+            'Q' => $lang->txn($count, 'dame', 'dames'),
+            'R' => $lang->txn($count, 'tour', 'tours'),
+            'B' => $lang->txn($count, 'fou', 'fous'),
+            'N' => $lang->txn($count, 'cavalier', 'cavaliers'),
+            default => $lang->txn($count, 'pion', 'pions'),
+        };
     }
 }

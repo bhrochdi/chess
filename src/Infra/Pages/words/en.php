@@ -1,0 +1,170 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Pages publiques en anglais (britannique). Clé : le texte français, tel qu'il est écrit dans Language::tx('…') ; les
+ * {0} se retrouvent dans la traduction. Ni guillemet droit, ni « & », ni balise : le texte entre dans du HTML.
+ * LanguageTest vérifie que rien ne manque et que rien ne reste sans usage (docs/architecture/langues.md).
+ */
+
+return [
+    // Gabarit
+    'Le Cercle, club d’échecs en ligne. Un cavalier d’ivoire devant un grand triangle bleu cobalt.'
+        => 'Le Cercle, an online chess club. An ivory knight in front of a large cobalt blue triangle.',
+    'Tournois' => 'Tournaments',
+    'Blog' => 'Blog',
+    'Aide' => 'Help',
+    'Problème<1> du jour</1>' => 'Puzzle<1> of the day</1>',
+    'Retour à l’accueil' => 'Back to the home page',
+    'Navigation principale' => 'Main navigation',
+    'Jouer' => 'Play',
+    'Apprendre' => 'Learn',
+    'Club' => 'Club',
+    'Plus : tournois, blog et aide' => 'More: tournaments, blog and help',
+    'Le Cercle, club d’échecs en ligne : jouer contre l’ordinateur, à deux ou en ligne, tournois et leçons. Sans inscription pour jouer.'
+        => 'Le Cercle, an online chess club: play the computer, a friend beside you or someone online, and join tournaments. No sign-up needed to play.',
+
+    // Accueil
+    'Club d’échecs en ligne, gratuit' => 'Online chess club, free',
+    'Joue aux échecs, tout de suite.' => 'Play chess, right now.',
+    'Contre l’ordinateur, un ami ou le club' => 'Against the computer, a friend or the club',
+    'Joue aux échecs en ligne gratuitement : contre l’ordinateur sans compte, avec un ami par un simple lien, ou en tournoi avec le club. Un problème chaque jour.'
+        => 'Play chess online for free: against the computer with no account, with a friend through a simple link, or in the club’s tournaments. A new puzzle every day.',
+    'Jouer aux échecs en ligne, gratuitement' => 'Play chess online for free',
+    'Une partie contre l’ordinateur en un clic, sans compte. Puis un problème chaque jour et des amis à défier.'
+        => 'A game against the computer in one click, no account needed. Then a daily puzzle and friends to challenge.',
+    'Jouer maintenant' => 'Play now',
+    'ou défier un ami' => 'or challenge a friend',
+    'Rien à installer : le site se joue dans le navigateur, sur ordinateur comme sur téléphone.'
+        => 'Nothing to install: you play in the browser, on a computer or a phone.',
+    'Choisis ta partie' => 'Choose your game',
+    'Contre l’ordinateur' => 'Against the computer',
+    'Trois niveaux, Débutant, Club et Maître, avec ou sans pendule. Tu peux reprendre un coup.'
+        => 'Three levels, Beginner, Club and Master, with or without a clock. You can take a move back.',
+    'En ligne avec un ami' => 'Online with a friend',
+    'Crée un défi et envoie son lien : ton ami joue même sans compte.' => 'Create a challenge and send its link: your friend can play without an account.',
+    'À deux sur un écran' => 'Two players, one screen',
+    'Un échiquier partagé pour jouer côte à côte, sur une tablette ou un ordinateur.' => 'A shared board to play side by side, on a tablet or a computer.',
+    'Problème du jour' => 'Puzzle of the day',
+    'Un mat en deux coups, le même pour tous, renouvelé chaque nuit.' => 'A mate in two, the same for everyone, new every night.',
+    'Toutes rondes, élimination directe ou système suisse, avec un compte gratuit.' => 'Round-robin, knockout or Swiss system, with a free account.',
+    'Compte, pendule, règles et notation : les réponses aux questions fréquentes.' => 'Accounts, clock, rules and notation: answers to frequently asked questions.',
+    'Apprendre avec le blog' => 'Learn with the blog',
+
+    // Page introuvable
+    'Page introuvable' => 'Page not found',
+    'Cette page n’existe pas ou n’existe plus.' => 'This page doesn’t exist, or no longer does.',
+
+    // Tournois
+    'Tournoi' => 'Tournament',
+    'Échecs' => 'Chess',
+    'Aucun tournoi pour le moment. Reviens bientôt : le club en organise régulièrement.' => 'No tournaments right now. Come back soon: the club runs them regularly.',
+    'Tournois d’échecs en ligne' => 'Online chess tournaments',
+    'Les tournois d’échecs du Cercle : toutes rondes, élimination directe ou système suisse. Inscris-toi et joue en ligne, gratuitement.'
+        => 'Chess tournaments at Le Cercle: round-robin, knockout or Swiss system. Sign up and play online, for free.',
+    'Le Cercle organise des tournois ouverts à tous les comptes inscrits : toutes rondes, élimination directe ou système suisse.'
+        => 'Le Cercle runs tournaments open to every registered account: round-robin, knockout or Swiss system.',
+    'Format' => 'Format',
+    'Cadence' => 'Time control',
+    'État' => 'Status',
+    'Joueurs' => 'Players',
+    'Début' => 'Started',
+    'Classement' => 'Standings',
+    '{0} pt' => '{0} pts',
+    'Je m’inscris au tournoi' => 'Join the tournament',
+    'Voir le tournoi dans l’application' => 'Open the tournament in the app',
+    'Un compte gratuit est nécessaire pour s’inscrire ; on joue ensuite sans rien installer.' => 'You need a free account to join; then you play with nothing to install.',
+    'Rejoins le tournoi « {0} » sur Le Cercle' => 'Join the tournament “{0}” on Le Cercle',
+    'Partager ce tournoi' => 'Share this tournament',
+    'Débuté le {0}.' => 'Started on {0}.',
+    '{0} — tournoi d’échecs' => '{0} — chess tournament',
+    'Tournoi d’échecs en ligne « {0} » : {1}, {2}, {3}.' => 'Online chess tournament “{0}”: {1}, {2}, {3}.',
+    'Inscris-toi et joue gratuitement sur Le Cercle.' => 'Sign up and play for free on Le Cercle.',
+    'Toutes rondes' => 'Round-robin',
+    'Élimination directe' => 'Knockout',
+    'Système suisse' => 'Swiss system',
+    'Inscriptions ouvertes' => 'Registration open',
+    'En cours' => 'In progress',
+    'Terminé' => 'Finished',
+    '{n} joueur' => '{n} player',
+    '{n} joueurs' => '{n} players',
+    'Sans pendule' => 'No clock',
+
+    // Blog
+    'Le blog du Cercle' => 'Le Cercle’s chess blog',
+    'Échecs : guides et conseils' => 'Chess: guides and tips',
+    'Blog d’échecs : règles, ouvertures, finales et progression' => 'Chess blog: rules, openings, endgames and improvement',
+    'Le blog du Cercle : règles des échecs, ouvertures pour débutants, mat du berger, finales de base et conseils pour progresser.'
+        => 'Le Cercle’s chess blog: the rules of chess, openings for beginners, the scholar’s mate, basic endgames and advice on getting better.',
+    'Des guides clairs pour débuter aux échecs, comprendre les ouvertures et progresser, avec des liens vers les leçons et les parties.'
+        => 'Clear guides to start playing chess, understand openings and improve, with positions to look at and games to play.',
+    'À toi de jouer' => 'Your turn',
+    'Mets ces idées en pratique contre l’ordinateur, au niveau Débutant : la partie commence tout de suite, sans compte ni inscription.'
+        => 'Put these ideas into practice against the computer, at Beginner level: the game starts right away, with no account and no sign-up.',
+    'Jouer au niveau Débutant' => 'Play at Beginner level',
+    'Résoudre le problème du jour' => 'Solve the puzzle of the day',
+    'Voir les leçons' => 'See the lessons',
+    'Publié le {0}' => 'Published on {0}',
+    'Partager cet article' => 'Share this article',
+
+    // Parties
+    'Victoire des Blancs' => 'White wins',
+    'Victoire des Noirs' => 'Black wins',
+    'Partie nulle' => 'Draw',
+    'Partie terminée' => 'Game over',
+    'Défi d’échecs en ligne' => 'Online chess challenge',
+    'Partie en direct' => 'Live game',
+    '{0} cherche un adversaire' => '{0} is looking for an opponent',
+    'Un joueur' => 'A player',
+    '{0} contre {1}' => '{0} vs {1}',
+    '{0} sur Le Cercle ({1}). Relève le défi en un clic, sans rien installer.' => '{0} on Le Cercle ({1}). Accept the challenge in one click, with nothing to install.',
+    'Partie en direct sur Le Cercle : {0} ({1}). Suis-la coup par coup.' => 'Live game on Le Cercle: {0} ({1}). Follow it move by move.',
+    '{0} ({1}) : {2}. Revois la partie coup par coup sur Le Cercle.' => '{0} ({1}): {2}. Replay the game move by move on Le Cercle.',
+    'Relever le défi' => 'Accept the challenge',
+    'Suivre la partie en direct' => 'Watch the game live',
+    'Revoir la partie' => 'Replay the game',
+    'Pas de compte ? Joue en invité : un clic suffit.' => 'No account? Play as a guest: one click is enough.',
+    'Aucune inscription n’est nécessaire pour regarder.' => 'No sign-up needed to watch.',
+    'Je te défie aux échecs sur Le Cercle !' => 'I challenge you to a game of chess on Le Cercle!',
+    '{0} — partie d’échecs sur Le Cercle' => '{0} — a game of chess on Le Cercle',
+    'Inviter un ami' => 'Invite a friend',
+    'Partager la partie' => 'Share the game',
+    'En attente d’un adversaire' => 'Waiting for an opponent',
+    '{0} — partie d’échecs' => '{0} — chess game',
+    'Coups joués' => 'Moves played',
+
+    // Aide
+    'Aide et questions fréquentes' => 'Help and frequently asked questions',
+    'Comment jouer sur Le Cercle : compte ou invité, parties en ligne, pendule, tournois, règles. Les réponses aux questions fréquentes.'
+        => 'How to play on Le Cercle: account or guest, online games, clock, tournaments, rules. Answers to frequently asked questions.',
+    'Le Cercle se joue dans le navigateur, sans rien installer, et sans inscription pour jouer. Voici les réponses aux questions les plus posées.'
+        => 'You play Le Cercle in the browser, with nothing to install and no sign-up. Here are the answers to the most common questions.',
+    'Ouvrir l’aide complète' => 'Open the full help',
+
+    // Partage
+    'Partager sur {0}' => 'Share on {0}',
+    'Lien copié' => 'Link copied',
+    'Copie impossible' => 'Couldn’t copy',
+    'Copier le lien' => 'Copy the link',
+
+    // Échiquier décrit à un lecteur d'écran
+    'Échiquier.' => 'Chessboard.',
+    'Blancs : {0}.' => 'White: {0}.',
+    'Noirs : {0}.' => 'Black: {0}.',
+    ' ; ' => '; ',
+    'Trait aux Blancs.' => 'White to move.',
+    'Trait aux Noirs.' => 'Black to move.',
+    'roi' => 'king',
+    'rois' => 'kings',
+    'dame' => 'queen',
+    'dames' => 'queens',
+    'tour' => 'rook',
+    'tours' => 'rooks',
+    'fou' => 'bishop',
+    'fous' => 'bishops',
+    'cavalier' => 'knight',
+    'cavaliers' => 'knights',
+    'pion' => 'pawn',
+    'pions' => 'pawns',
+];

@@ -17,7 +17,7 @@ final class ShareLinks
         ];
     }
 
-    public static function row(string $url, string $text, string $label = 'Partager'): string
+    public static function row(string $url, string $text, string $label, Language $lang = Language::French): string
     {
         $e = PageLayout::e(...);
         $links = self::urls($url, $text);
@@ -25,9 +25,10 @@ final class ShareLinks
             . '" target="_blank" rel="noopener noreferrer" aria-label="' . $e($title) . '">' . $e($name) . '</a>';
 
         return '<div class="share" role="group" aria-label="' . $e($label) . '"><span class="share-label">' . $e($label) . '</span>'
-            . $anchor('WhatsApp', $links['whatsapp'], 'Partager sur WhatsApp')
-            . $anchor('Facebook', $links['facebook'], 'Partager sur Facebook')
-            . $anchor('X', $links['x'], 'Partager sur X')
-            . '<button type="button" class="share-link" data-copy="' . $e($url) . '">Copier le lien</button></div>';
+            . $anchor('WhatsApp', $links['whatsapp'], $lang->tx('Partager sur {0}', 'WhatsApp'))
+            . $anchor('Facebook', $links['facebook'], $lang->tx('Partager sur {0}', 'Facebook'))
+            . $anchor('X', $links['x'], $lang->tx('Partager sur {0}', 'X'))
+            . '<button type="button" class="share-link" data-copy="' . $e($url) . '" data-copied="' . $e($lang->tx('Lien copié'))
+            . '" data-failed="' . $e($lang->tx('Copie impossible')) . '">' . $e($lang->tx('Copier le lien')) . '</button></div>';
     }
 }

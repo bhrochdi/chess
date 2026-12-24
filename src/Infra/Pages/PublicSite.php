@@ -7,21 +7,21 @@ namespace LeCercle\Infra\Pages;
 /**
  * Les pages publiques, lisibles sans compte ni JavaScript : liste et fiche des tournois, leçons de l'Académie
  * (la première étape seulement : la suite reste réservée aux comptes), blog, aide et questions fréquentes.
- * Chaque page ouvre l'application à la même ressource, par son adresse en « #/ ».
+ * Chaque page ouvre l'application à la même ressource, par son adresse en « #/ », et dans la même langue. Les leçons
+ * n'existent qu'en français ; l'accueil n'est ici qu'en anglais, le français étant l'application elle-même.
  */
 final readonly class PublicSite
 {
-    private const FORMATS = [
-        'round-robin' => 'Toutes rondes',
-        'elimination' => 'Élimination directe',
-        'suisse' => 'Système suisse',
-    ];
     private const KINDS = ['cours' => 'Cours', 'partie' => 'Partie de maître', 'piege' => 'Piège d’ouverture'];
-    private const STATUSES = ['inscriptions' => 'Inscriptions ouvertes', 'en-cours' => 'En cours', 'termine' => 'Terminé'];
 
-    public function __construct(private PublicData $data, private SiteUrl $site, private bool $cards = false) {}
+    public function __construct(
+        private PublicData $data,
+        private SiteUrl $site,
+        private bool $cards = false,
+        private Language $lang = Language::French,
+    ) {}
 
-    /** @param string $route chemin sans « / » initial ni final (« tournoi/t1 ») ; null si aucune page ne correspond */
+    /** @param string $route page sans « / » initial ni final, sous son nom français (« tournoi/t1 ») ; null si aucune ne correspond */
     public function page(string $route): ?Page
     {
         $parts = $route === '' ? [] : explode('/', $route);
@@ -30,7 +30,12 @@ final readonly class PublicSite
             return null;
         }
 
+        if ($parts === [] ? $this->lang === Language::French : $this->lang->path($route) === null) {
+            return null;
+        }
+
         return match (true) {
+            $parts === [] => $this->home(),
             $parts === ['tournoi'] => $this->tournamentList(),
             \count($parts) === 2 && $parts[0] === 'tournoi' => $this->tournament((string) $id),
             $parts === ['lecon'] => $this->lessonList(),
@@ -44,8 +49,8 @@ final readonly class PublicSite
     }
 
     /**
-     * Textes de l'image de partage d'une page (« partie/abc », « tournoi/t1 », « blog/slug ») : le serveur les tire
-     * de ses données, la requête n'apporte que l'identifiant.
+     * Textes de l'image de partage d'une page (« partie/abc », « tournoi/t1 », « blog/slug », ou « site/accueil » hors du
+     * français, dont l'image fixe porte le texte) : le serveur les tire de ses données, la requête n'apporte que l'identifiant.
      *
      * @return array{kicker: string, title: string, subtitle: string}|null
      */
@@ -57,16 +62,21 @@ final readonly class PublicSite
         }
 
         return match ($parts[0]) {
+            'site' => $parts[1] !== 'accueil' || $this->lang === Language::French ? null : [
+                'kicker' => $this->lang->tx('Club d’échecs en ligne, gratuit'),
+                'title' => $this->lang->tx('Joue aux échecs, tout de suite.'),
+                'subtitle' => $this->lang->tx('Contre l’ordinateur, un ami ou le club'),
+            ],
             'partie' => ($g = $this->data->game($parts[1])) === null ? null : $this->gameCard($g),
             'tournoi' => ($t = $this->data->tournament($parts[1])) === null ? null : [
-                'kicker' => 'Tournoi · ' . (self::FORMATS[$t['format']] ?? 'Échecs'),
+                'kicker' => $this->lang->tx('Tournoi') . ' · ' . ($this->format((string) $t['format']) ?? $this->lang->tx('Échecs')),
                 'title' => (string) $t['name'],
-                'subtitle' => (self::STATUSES[$t['status']] ?? '') . ' · ' . self::players(\count($t['players'])),
+                'subtitle' => ($this->status((string) $t['status']) ?? '') . ' · ' . $this->players(\count($t['players'])),
             ],
             'blog' => ($a = $this->data->article($parts[1])) === null ? null : [
-                'kicker' => 'Le blog du Cercle',
+                'kicker' => $this->lang->tx('Le blog du Cercle'),
                 'title' => $a['title'],
-                'subtitle' => 'Échecs : guides et conseils',
+                'subtitle' => $this->lang->tx('Échecs : guides et conseils'),
             ],
             default => null,
         };
@@ -74,19 +84,86 @@ final readonly class PublicSite
 
     private function image(string $route): ?string
     {
-        return $this->cards ? '/og/' . $route . '.jpg' : null;
+        return $this->cards ? '/og/' . ($this->lang === Language::French ? '' : $this->lang->value . '/') . $route . '.jpg' : null;
+    }
+
+    /** Image d'une page sans sujet propre : null en français, qui a l'image fixe du site. */
+    private function siteImage(): ?string
+    {
+        return $this->lang === Language::French ? null : $this->image('site/accueil');
+    }
+
+    /** @return array<string, string> la même page dans chaque langue où elle existe, code → adresse */
+    private static function alternates(string $page): array
+    {
+        $paths = [];
+        foreach (Language::cases() as $lang) {
+            $path = $lang->path($page);
+            if ($path !== null) {
+                $paths[$lang->value] = $path;
+            }
+        }
+
+        return $paths;
     }
 
     public function notFound(): Page
     {
+        $title = $this->lang->tx('Page introuvable');
+        $text = $this->lang->tx('Cette page n’existe pas ou n’existe plus.');
+
         return new Page(
             '/introuvable',
-            'Page introuvable',
-            'Cette page n’existe pas ou n’existe plus.',
-            '<section class="card"><h1>Page introuvable</h1><p>Cette page n’existe pas ou n’existe plus.</p>'
-            . '<p><a class="btn" href="/">Retour à l’accueil</a></p></section>',
+            $title,
+            $text,
+            "<section class=\"card\"><h1>$title</h1><p>$text</p>"
+            . '<p><a class="btn" href="' . $this->lang->path('') . '">' . $this->lang->tx('Retour à l’accueil') . '</a></p></section>',
             indexable: false,
             status: 404,
+            lang: $this->lang,
+        );
+    }
+
+    /** Accueil d'une langue autre que le français : ce qu'on fait sur le site, sans JavaScript, et l'entrée de l'application. */
+    private function home(): Page
+    {
+        $tx = $this->lang->tx(...);
+        $app = $this->lang->app(...);
+        $item = static fn(string $href, string $title, string $text): string => '<li><h3><a href="' . PageLayout::e($href) . '">'
+            . PageLayout::e($title) . '</a></h3><p>' . PageLayout::e($text) . '</p></li>';
+        $guides = '';
+        foreach ($this->data->articles() as $a) {
+            $guides .= $this->articleRow($a);
+        }
+        $description = $tx('Joue aux échecs en ligne gratuitement : contre l’ordinateur sans compte, avec un ami par un simple lien, ou en tournoi avec le club. Un problème chaque jour.');
+        $home = (string) $this->lang->path('');
+
+        return new Page(
+            $home,
+            $tx('Jouer aux échecs en ligne, gratuitement'),
+            $description,
+            '<section class="welcome"><div class="welcome-text"><p class="kicker">' . $tx('Club d’échecs en ligne, gratuit') . '</p>'
+            . '<h1>' . $tx('Joue aux échecs, tout de suite.') . '</h1>'
+            . '<p class="lead">' . $tx('Une partie contre l’ordinateur en un clic, sans compte. Puis un problème chaque jour et des amis à défier.') . '</p>'
+            . '<p class="actions"><a class="btn" href="' . PageLayout::e($app('#/jouer/ordinateur/debutant')) . '">' . $tx('Jouer maintenant') . '</a>'
+            . '<a class="quiet" href="' . PageLayout::e($app('#/jouer/en-ligne')) . '">' . $tx('ou défier un ami') . '</a></p>'
+            . '<p class="hint">' . $tx('Rien à installer : le site se joue dans le navigateur, sur ordinateur comme sur téléphone.') . '</p></div>'
+            . '<div class="welcome-visual"><img src="/img/accueil-cavalier.webp" alt="" width="1672" height="546"></div></section>'
+            . '<section><h2>' . $tx('Choisis ta partie') . '</h2><ul class="offers">'
+            . $item($app('#/jouer/ordinateur'), $tx('Contre l’ordinateur'), $tx('Trois niveaux, Débutant, Club et Maître, avec ou sans pendule. Tu peux reprendre un coup.'))
+            . $item($app('#/jouer/en-ligne'), $tx('En ligne avec un ami'), $tx('Crée un défi et envoie son lien : ton ami joue même sans compte.'))
+            . $item($app('#/jouer/a-deux'), $tx('À deux sur un écran'), $tx('Un échiquier partagé pour jouer côte à côte, sur une tablette ou un ordinateur.'))
+            . $item($app('#/probleme'), $tx('Problème du jour'), $tx('Un mat en deux coups, le même pour tous, renouvelé chaque nuit.'))
+            . $item((string) $this->lang->path('tournoi'), $tx('Tournois'), $tx('Toutes rondes, élimination directe ou système suisse, avec un compte gratuit.'))
+            . $item((string) $this->lang->path('aide'), $tx('Aide'), $tx('Compte, pendule, règles et notation : les réponses aux questions fréquentes.'))
+            . '</ul></section>'
+            . ($guides === '' ? '' : '<section><h2>' . $tx('Apprendre avec le blog') . '</h2><ul class="rows">' . $guides . '</ul></section>'),
+            [['@context' => 'https://schema.org', '@type' => 'WebPage', 'name' => $tx('Jouer aux échecs en ligne, gratuitement'), 'description' => $description,
+                'inLanguage' => $this->lang->value, 'url' => $this->site->to($home),
+                'publisher' => ['@type' => 'Organization', 'name' => 'Le Cercle', 'url' => $this->site->to('/')]]],
+            image: $this->siteImage(),
+            lang: $this->lang,
+            alternates: self::alternates(''),
         );
     }
 
@@ -94,17 +171,23 @@ final readonly class PublicSite
     {
         $rows = '';
         foreach ($this->data->tournaments() as $t) {
-            $rows .= '<li><a href="/tournoi/' . PageLayout::e((string) $t['id']) . '">' . PageLayout::e((string) $t['name']) . '</a>'
+            $rows .= '<li><a href="' . PageLayout::e((string) $this->lang->path('tournoi/' . $t['id'])) . '">' . PageLayout::e((string) $t['name']) . '</a>'
                 . '<span class="meta">' . PageLayout::e($this->summaryLine($t)) . '</span></li>';
         }
-        $list = $rows === '' ? '<p>Aucun tournoi pour le moment. Reviens bientôt : le club en organise régulièrement.</p>' : "<ul class=\"rows\">$rows</ul>";
+        $list = $rows === '' ? '<p>' . $this->lang->tx('Aucun tournoi pour le moment. Reviens bientôt : le club en organise régulièrement.') . '</p>' : "<ul class=\"rows\">$rows</ul>";
+
+        $title = $this->lang->tx('Tournois d’échecs en ligne');
 
         return new Page(
-            '/tournoi',
-            'Tournois d’échecs en ligne',
-            'Les tournois d’échecs du Cercle : toutes rondes, élimination directe ou système suisse. Inscris-toi et joue en ligne, gratuitement.',
-            "<section class=\"card\"><h1>Tournois d’échecs en ligne</h1>\n<p>Le Cercle organise des tournois ouverts à tous les comptes inscrits : "
-            . "toutes rondes, élimination directe ou système suisse.</p>\n$list\n</section>",
+            (string) $this->lang->path('tournoi'),
+            $title,
+            $this->lang->tx('Les tournois d’échecs du Cercle : toutes rondes, élimination directe ou système suisse. Inscris-toi et joue en ligne, gratuitement.'),
+            "<section class=\"card\"><h1>$title</h1>\n<p>"
+            . $this->lang->tx('Le Cercle organise des tournois ouverts à tous les comptes inscrits : toutes rondes, élimination directe ou système suisse.')
+            . "</p>\n$list\n</section>",
+            image: $this->siteImage(),
+            lang: $this->lang,
+            alternates: self::alternates('tournoi'),
         );
     }
 
@@ -115,49 +198,53 @@ final readonly class PublicSite
             return null;
         }
         $e = PageLayout::e(...);
+        $tx = $this->lang->tx(...);
         $name = (string) $t['name'];
-        $path = '/tournoi/' . $id;
+        $path = (string) $this->lang->path('tournoi/' . $id);
         $status = (string) $t['status'];
 
         $facts = '<dl class="facts">'
-            . '<dt>Format</dt><dd>' . $e(self::FORMATS[$t['format']] ?? (string) $t['format']) . '</dd>'
-            . '<dt>Cadence</dt><dd>' . $e($this->clock($t['tc'])) . '</dd>'
-            . '<dt>État</dt><dd>' . $e(self::STATUSES[$status] ?? $status) . '</dd>'
-            . '<dt>Joueurs</dt><dd>' . (int) \count($t['players']) . '</dd>';
+            . '<dt>' . $tx('Format') . '</dt><dd>' . $e($this->format((string) $t['format']) ?? (string) $t['format']) . '</dd>'
+            . '<dt>' . $tx('Cadence') . '</dt><dd>' . $e($this->clock($t['tc'])) . '</dd>'
+            . '<dt>' . $tx('État') . '</dt><dd>' . $e($this->status($status) ?? $status) . '</dd>'
+            . '<dt>' . $tx('Joueurs') . '</dt><dd>' . (int) \count($t['players']) . '</dd>';
         if ($t['startedAt'] !== null) {
-            $facts .= '<dt>Début</dt><dd><time datetime="' . gmdate('c', intdiv((int) $t['startedAt'], 1000)) . '">'
-                . $e($this->day((int) $t['startedAt'])) . '</time></dd>';
+            $facts .= '<dt>' . $tx('Début') . '</dt><dd><time datetime="' . gmdate('c', intdiv((int) $t['startedAt'], 1000)) . '">'
+                . $e($this->lang->day(intdiv((int) $t['startedAt'], 1000))) . '</time></dd>';
         }
         $facts .= '</dl>';
 
         $standings = '';
         if ($status !== 'inscriptions' && $t['standings'] !== []) {
-            $standings = '<h2>Classement</h2><ol class="standing">';
+            $standings = '<h2>' . $tx('Classement') . '</h2><ol class="standing">';
             foreach ($t['standings'] as $row) {
                 $standings .= '<li><span>' . $e((string) $row['player']['pseudo']) . '</span><span class="pts">'
-                    . $e(self::points($row['points'])) . ' pt</span></li>';
+                    . $e($tx('{0} pt', $this->points($row['points']))) . '</span></li>';
             }
             $standings .= '</ol>';
         }
         $description = trim((string) $t['description']);
         $about = $description === '' ? '' : '<p>' . $e($description) . '</p>';
         $cta = $status === 'inscriptions' && $t['registrationOpen']
-            ? 'Je m’inscris au tournoi' : 'Voir le tournoi dans l’application';
-        $app = '<p><a class="btn" href="/#/tournoi/' . $e($id) . '">' . $cta . '</a>'
-            . '<span class="hint">Un compte gratuit est nécessaire pour s’inscrire ; on joue ensuite sans rien installer.</span></p>';
+            ? $tx('Je m’inscris au tournoi') : $tx('Voir le tournoi dans l’application');
+        $app = '<p><a class="btn" href="' . $e($this->lang->app('#/tournoi/' . $id)) . '">' . $cta . '</a>'
+            . '<span class="hint">' . $tx('Un compte gratuit est nécessaire pour s’inscrire ; on joue ensuite sans rien installer.') . '</span></p>';
 
-        $share = ShareLinks::row($this->site->to($path), 'Rejoins le tournoi « ' . $name . ' » sur Le Cercle', 'Partager ce tournoi');
-        $summary = self::FORMATS[$t['format']] ?? 'Tournoi';
-        $when = $t['startedAt'] === null ? '' : ' Débuté le ' . $this->day((int) $t['startedAt']) . '.';
+        $share = ShareLinks::row($this->site->to($path), $tx('Rejoins le tournoi « {0} » sur Le Cercle', $name), $tx('Partager ce tournoi'), $this->lang);
+        $summary = $this->format((string) $t['format']) ?? $tx('Tournoi');
+        $when = $t['startedAt'] === null ? '' : ' ' . $tx('Débuté le {0}.', $this->lang->day(intdiv((int) $t['startedAt'], 1000)));
 
         return new Page(
             $path,
-            $name . ' — tournoi d’échecs',
-            "Tournoi d’échecs en ligne « $name » : $summary, " . $this->clock($t['tc']) . ', ' . self::players(\count($t['players'])) . '.' . $when
-                . ' Inscris-toi et joue gratuitement sur Le Cercle.',
-            "<section class=\"card\"><p class=\"crumbs\"><a href=\"/tournoi\">Tournois</a></p><h1>{$e($name)}</h1>\n$about\n$facts\n$app\n$share\n$standings\n</section>",
+            $tx('{0} — tournoi d’échecs', $name),
+            $tx('Tournoi d’échecs en ligne « {0} » : {1}, {2}, {3}.', $name, $summary, $this->clock($t['tc']), $this->players(\count($t['players']))) . $when
+                . ' ' . $tx('Inscris-toi et joue gratuitement sur Le Cercle.'),
+            "<section class=\"card\"><p class=\"crumbs\"><a href=\"{$this->lang->path('tournoi')}\">{$tx('Tournois')}</a></p>"
+            . "<h1>{$e($name)}</h1>\n$about\n$facts\n$app\n$share\n$standings\n</section>",
             $this->eventLd($t, $path),
             image: $this->image('tournoi/' . $id),
+            lang: $this->lang,
+            alternates: self::alternates('tournoi/' . $id),
         );
     }
 
@@ -219,18 +306,28 @@ final readonly class PublicSite
     {
         $rows = '';
         foreach ($this->data->articles() as $a) {
-            $rows .= '<li><a href="/blog/' . PageLayout::e($a['slug']) . '">' . PageLayout::e($a['title']) . '</a>'
-                . '<span class="meta">' . PageLayout::e($a['description']) . '</span></li>';
+            $rows .= $this->articleRow($a);
         }
+        $tx = $this->lang->tx(...);
 
         return new Page(
-            '/blog',
-            'Blog d’échecs : règles, ouvertures, finales et progression',
-            'Le blog du Cercle : règles des échecs, ouvertures pour débutants, mat du berger, finales de base et conseils pour progresser.',
-            '<section class="card"><h1>Le blog du Cercle</h1>'
-            . '<p>Des guides clairs pour débuter aux échecs, comprendre les ouvertures et progresser, avec des liens vers les leçons et les parties.</p>'
+            (string) $this->lang->path('blog'),
+            $tx('Blog d’échecs : règles, ouvertures, finales et progression'),
+            $tx('Le blog du Cercle : règles des échecs, ouvertures pour débutants, mat du berger, finales de base et conseils pour progresser.'),
+            '<section class="card"><h1>' . $tx('Le blog du Cercle') . '</h1>'
+            . '<p>' . $tx('Des guides clairs pour débuter aux échecs, comprendre les ouvertures et progresser, avec des liens vers les leçons et les parties.') . '</p>'
             . ($rows === '' ? '' : "<ul class=\"rows\">$rows</ul>") . '</section>',
+            image: $this->siteImage(),
+            lang: $this->lang,
+            alternates: self::alternates('blog'),
         );
+    }
+
+    /** @param array{slug: string, title: string, description: string, ...} $a */
+    private function articleRow(array $a): string
+    {
+        return '<li><a href="' . $this->lang->path('blog/' . $a['slug']) . '">' . PageLayout::e($a['title']) . '</a>'
+            . '<span class="meta">' . PageLayout::e($a['description']) . '</span></li>';
     }
 
     private function article(string $slug): ?Page
@@ -240,28 +337,38 @@ final readonly class PublicSite
             return null;
         }
         $e = PageLayout::e(...);
-        $path = '/blog/' . $slug;
-        $date = '<time datetime="' . $e($a['published']) . '">' . $e(date("d/m/Y", (int) strtotime($a["published"]))) . '</time>';
-        $cta = '<aside class="cta"><h2>À toi de jouer</h2><p>Mets ces idées en pratique contre l’ordinateur, au niveau Débutant : '
-            . 'la partie commence tout de suite, sans compte ni inscription.</p>'
-            . '<p class="actions"><a class="btn" href="/#/jouer/ordinateur/debutant">Jouer au niveau Débutant</a>'
-            . '<a class="quiet" href="/lecon">Voir les leçons</a></p></aside>';
+        $tx = $this->lang->tx(...);
+        $path = (string) $this->lang->path('blog/' . $slug);
+        $date = '<time datetime="' . $e($a['published']) . '">' . $e($this->lang->day((int) strtotime($a['published'] . ' UTC'))) . '</time>';
+        $cta = '<aside class="cta"><h2>' . $tx('À toi de jouer') . '</h2><p>'
+            . $tx('Mets ces idées en pratique contre l’ordinateur, au niveau Débutant : la partie commence tout de suite, sans compte ni inscription.') . '</p>'
+            . '<p class="actions"><a class="btn" href="' . $e($this->lang->app('#/jouer/ordinateur/debutant')) . '">' . $tx('Jouer au niveau Débutant') . '</a>'
+            . '<a class="quiet" href="' . $e($this->lang->path('lecon') ?? $this->lang->app('#/probleme')) . '">'
+            . ($this->lang->path('lecon') === null ? $tx('Résoudre le problème du jour') : $tx('Voir les leçons')) . '</a></p></aside>';
+        // Chaque langue a son propre nom d'article dans l'adresse.
+        $alternates = [];
+        foreach ($a['alternates'] ?? [] as $code => $other) {
+            $alternates[$code] = (string) Language::from($code)->path('blog/' . $other);
+        }
+        $body = $this->lang === Language::French ? self::typography($a['body']) : $a['body'];
 
         return new Page(
             $path,
             $a['title'],
             $a['description'],
-            '<div class="post"><article class="prose"><p class="crumbs"><a href="/blog">Blog</a></p><h1>' . $e($a['title']) . '</h1>'
-            . '<p class="meta">Publié le ' . $date . '</p>' . BoardDiagram::inArticle(self::typography($a['body'])) . $cta
-            . ShareLinks::row($this->site->to($path), $a['title'] . ' — Le Cercle', 'Partager cet article') . '</article>'
+            '<div class="post"><article class="prose"><p class="crumbs"><a href="' . $this->lang->path('blog') . '">' . $tx('Blog') . '</a></p><h1>' . $e($a['title']) . '</h1>'
+            . '<p class="meta">' . strtr($tx('Publié le {0}'), ['{0}' => $date]) . '</p>' . BoardDiagram::inArticle($body, $this->lang) . $cta
+            . ShareLinks::row($this->site->to($path), $a['title'] . ' — Le Cercle', $tx('Partager cet article'), $this->lang) . '</article>'
             . $this->linkedLesson($a['lesson']) . '</div>',
             [['@context' => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => $a['title'], 'description' => $a['description'],
-                'datePublished' => (new \DateTimeImmutable($a['published'], new \DateTimeZone('Europe/Paris')))->format('c'), 'inLanguage' => 'fr', 'mainEntityOfPage' => $this->site->to($path),
+                'datePublished' => (new \DateTimeImmutable($a['published'], new \DateTimeZone('Europe/Paris')))->format('c'), 'inLanguage' => $this->lang->value, 'mainEntityOfPage' => $this->site->to($path),
                 'image' => [$this->site->to('/img/le-cercle-partage.jpg')],
                 'author' => ['@type' => 'Organization', 'name' => 'Le Cercle', 'url' => $this->site->to('/')],
                 'publisher' => ['@type' => 'Organization', 'name' => 'Le Cercle', 'url' => $this->site->to('/')]]],
             'article',
             image: $this->image('blog/' . $slug),
+            lang: $this->lang,
+            alternates: $alternates,
         );
     }
 
@@ -285,7 +392,15 @@ final readonly class PublicSite
         return '';
     }
 
-    private const RESULTS = ['1-0' => 'Victoire des Blancs', '0-1' => 'Victoire des Noirs', '1/2-1/2' => 'Partie nulle'];
+    private function result(?string $result): string
+    {
+        return match ($result) {
+            '1-0' => $this->lang->tx('Victoire des Blancs'),
+            '0-1' => $this->lang->tx('Victoire des Noirs'),
+            '1/2-1/2' => $this->lang->tx('Partie nulle'),
+            default => $this->lang->tx('Partie terminée'),
+        };
+    }
 
     /**
      * @param array<string, mixed> $g
@@ -296,7 +411,7 @@ final readonly class PublicSite
         return [
             'kicker' => $this->gameKicker($g),
             'title' => $this->versus($g),
-            'subtitle' => $g['status'] === 'finished' ? (self::RESULTS[$g['result']] ?? 'Partie terminée') : $this->clock($g['tc']),
+            'subtitle' => $g['status'] === 'finished' ? $this->result($g['result']) : $this->clock($g['tc']),
         ];
     }
 
@@ -304,9 +419,9 @@ final readonly class PublicSite
     private function gameKicker(array $g): string
     {
         return match ($g['status']) {
-            'open' => 'Défi d’échecs en ligne',
-            'playing' => 'Partie en direct',
-            default => 'Partie terminée',
+            'open' => $this->lang->tx('Défi d’échecs en ligne'),
+            'playing' => $this->lang->tx('Partie en direct'),
+            default => $this->lang->tx('Partie terminée'),
         };
     }
 
@@ -316,10 +431,10 @@ final readonly class PublicSite
         $white = $g['white']['pseudo'] ?? null;
         $black = $g['black']['pseudo'] ?? null;
         if ($g['status'] === 'open') {
-            return ($white ?? $black ?? 'Un joueur') . ' cherche un adversaire';
+            return $this->lang->tx('{0} cherche un adversaire', $white ?? $black ?? $this->lang->tx('Un joueur'));
         }
 
-        return ($white ?? '?') . ' contre ' . ($black ?? '?');
+        return $this->lang->tx('{0} contre {1}', $white ?? '?', $black ?? '?');
     }
 
     private function game(string $id): ?Page
@@ -329,45 +444,48 @@ final readonly class PublicSite
             return null;
         }
         $e = PageLayout::e(...);
-        $path = '/partie/' . $id;
+        $tx = $this->lang->tx(...);
+        $path = (string) $this->lang->path('partie/' . $id);
         $title = $this->versus($g);
         $clock = $this->clock($g['tc']);
         $open = $g['status'] === 'open';
-        $result = $g['status'] === 'finished' ? (self::RESULTS[$g['result']] ?? 'Partie terminée') : null;
+        $result = $g['status'] === 'finished' ? $this->result($g['result']) : null;
 
         $description = match ($g['status']) {
-            'open' => "$title sur Le Cercle ($clock). Relève le défi en un clic, sans rien installer.",
-            'playing' => "Partie en direct sur Le Cercle : $title ($clock). Suis-la coup par coup.",
-            default => "$title ($clock) : $result. Revois la partie coup par coup sur Le Cercle.",
+            'open' => $tx('{0} sur Le Cercle ({1}). Relève le défi en un clic, sans rien installer.', $title, $clock),
+            'playing' => $tx('Partie en direct sur Le Cercle : {0} ({1}). Suis-la coup par coup.', $title, $clock),
+            default => $tx('{0} ({1}) : {2}. Revois la partie coup par coup sur Le Cercle.', $title, $clock, (string) $result),
         };
         $cta = match ($g['status']) {
-            'open' => 'Relever le défi',
-            'playing' => 'Suivre la partie en direct',
-            default => 'Revoir la partie',
+            'open' => $tx('Relever le défi'),
+            'playing' => $tx('Suivre la partie en direct'),
+            default => $tx('Revoir la partie'),
         };
-        $hint = $open ? 'Pas de compte ? Joue en invité : un clic suffit.' : 'Aucune inscription n’est nécessaire pour regarder.';
+        $hint = $open ? $tx('Pas de compte ? Joue en invité : un clic suffit.') : $tx('Aucune inscription n’est nécessaire pour regarder.');
 
         $moves = '';
         foreach ($g['moves'] as $i => $san) {
             $moves .= ($i % 2 === 0 ? ($i / 2 + 1) . '. ' : '') . $san . ' ';
         }
-        $text = $open ? 'Je te défie aux échecs sur Le Cercle !' : $title . ' — partie d’échecs sur Le Cercle';
-        $label = $open ? 'Inviter un ami' : 'Partager la partie';
+        $text = $open ? $tx('Je te défie aux échecs sur Le Cercle !') : $tx('{0} — partie d’échecs sur Le Cercle', $title);
+        $label = $open ? $tx('Inviter un ami') : $tx('Partager la partie');
 
-        $facts = '<dl class="facts"><dt>Cadence</dt><dd>' . $e($clock) . '</dd>'
-            . '<dt>État</dt><dd>' . $e($result ?? ($open ? 'En attente d’un adversaire' : 'En cours')) . '</dd></dl>';
+        $facts = '<dl class="facts"><dt>' . $tx('Cadence') . '</dt><dd>' . $e($clock) . '</dd>'
+            . '<dt>' . $tx('État') . '</dt><dd>' . $e($result ?? ($open ? $tx('En attente d’un adversaire') : $tx('En cours'))) . '</dd></dl>';
 
         return new Page(
             $path,
-            $title . ' — partie d’échecs',
+            $tx('{0} — partie d’échecs', $title),
             $description,
-            '<section class="card"><p class="crumbs"><a href="/">Le Cercle</a></p><h1>' . $e($title) . '</h1>' . $facts
-            . '<p><a class="btn" href="/#/partie/' . $e($id) . '">' . $cta . '</a><span class="hint">' . $hint . '</span></p>'
-            . ShareLinks::row($this->site->to($path), $text, $label)
-            . (trim($moves) === '' ? '' : '<h2>Coups joués</h2><p class="moves">' . $e(trim($moves)) . '</p>') . '</section>',
+            '<section class="card"><p class="crumbs"><a href="' . $this->lang->path('') . '">Le Cercle</a></p><h1>' . $e($title) . '</h1>' . $facts
+            . '<p><a class="btn" href="' . $e($this->lang->app('#/partie/' . $id)) . '">' . $cta . '</a><span class="hint">' . $hint . '</span></p>'
+            . ShareLinks::row($this->site->to($path), $text, $label, $this->lang)
+            . (trim($moves) === '' ? '' : '<h2>' . $tx('Coups joués') . '</h2><p class="moves">' . $e(trim($moves)) . '</p>') . '</section>',
             // Une partie passe : jamais dans les résultats de recherche, mais l'aperçu de partage reste lisible.
             indexable: false,
             image: $this->image('partie/' . $id),
+            lang: $this->lang,
+            alternates: self::alternates('partie/' . $id),
         );
     }
 
@@ -381,14 +499,19 @@ final readonly class PublicSite
             $entities[] = ['@type' => 'Question', 'name' => $qa['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $qa['a']]];
         }
 
+        $tx = $this->lang->tx(...);
+
         return new Page(
-            '/aide',
-            'Aide et questions fréquentes',
-            'Comment jouer sur Le Cercle : compte ou invité, parties en ligne, pendule, tournois, règles. Les réponses aux questions fréquentes.',
-            '<section class="card"><h1>Aide et questions fréquentes</h1>'
-            . '<p>Le Cercle se joue dans le navigateur, sans rien installer, et sans inscription pour jouer. Voici les réponses aux questions les plus posées.</p>'
-            . $items . '<p><a class="btn" href="/#/aide">Ouvrir l’aide complète</a></p></section>',
+            (string) $this->lang->path('aide'),
+            $tx('Aide et questions fréquentes'),
+            $tx('Comment jouer sur Le Cercle : compte ou invité, parties en ligne, pendule, tournois, règles. Les réponses aux questions fréquentes.'),
+            '<section class="card"><h1>' . $tx('Aide et questions fréquentes') . '</h1>'
+            . '<p>' . $tx('Le Cercle se joue dans le navigateur, sans rien installer, et sans inscription pour jouer. Voici les réponses aux questions les plus posées.') . '</p>'
+            . $items . '<p><a class="btn" href="' . PageLayout::e($this->lang->app('#/aide')) . '">' . $tx('Ouvrir l’aide complète') . '</a></p></section>',
             $entities === [] ? [] : [['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $entities]],
+            image: $this->siteImage(),
+            lang: $this->lang,
+            alternates: self::alternates('aide'),
         );
     }
 
@@ -411,7 +534,7 @@ final readonly class PublicSite
             'eventAttendanceMode' => 'https://schema.org/OnlineEventAttendanceMode',
             'location' => ['@type' => 'VirtualLocation', 'url' => $this->site->to($path)],
             'url' => $this->site->to($path),
-            'inLanguage' => 'fr',
+            'inLanguage' => $this->lang->value,
             'isAccessibleForFree' => true,
             'image' => [$this->site->to('/img/le-cercle-partage.jpg')],
             'organizer' => ['@type' => 'Organization', 'name' => 'Le Cercle', 'url' => $this->site->to('/')],
@@ -429,8 +552,12 @@ final readonly class PublicSite
     /** @param array<string, mixed> $t */
     private function summaryLine(array $t): string
     {
-        $parts = [self::FORMATS[$t['format']] ?? (string) $t['format'], $this->clock($t['tc']), self::STATUSES[$t['status']] ?? (string) $t['status']];
-        $parts[] = self::players((int) $t['playerCount']);
+        $parts = [
+            $this->format((string) $t['format']) ?? (string) $t['format'],
+            $this->clock($t['tc']),
+            $this->status((string) $t['status']) ?? (string) $t['status'],
+            $this->players((int) $t['playerCount']),
+        ];
 
         return implode(' · ', $parts);
     }
@@ -439,24 +566,41 @@ final readonly class PublicSite
     private function clock(?array $tc): string
     {
         if ($tc === null) {
-            return 'Sans pendule';
+            return $this->lang->tx('Sans pendule');
         }
 
         return intdiv($tc['base'], 60) . ' min' . ($tc['inc'] > 0 ? ' + ' . $tc['inc'] . ' s' : '');
     }
 
-    private function day(int $millis): string
+    private function format(string $format): ?string
     {
-        return gmdate('d/m/Y', intdiv($millis, 1000));
+        return match ($format) {
+            'round-robin' => $this->lang->tx('Toutes rondes'),
+            'elimination' => $this->lang->tx('Élimination directe'),
+            'suisse' => $this->lang->tx('Système suisse'),
+            default => null,
+        };
     }
 
-    private static function players(int $n): string
+    private function status(string $status): ?string
     {
-        return $n . ' joueur' . ($n > 1 ? 's' : '');
+        return match ($status) {
+            'inscriptions' => $this->lang->tx('Inscriptions ouvertes'),
+            'en-cours' => $this->lang->tx('En cours'),
+            'termine' => $this->lang->tx('Terminé'),
+            default => null,
+        };
     }
 
-    private static function points(float|int $points): string
+    private function players(int $n): string
     {
-        return rtrim(rtrim(number_format((float) $points, 1, ',', ''), '0'), ',');
+        return $this->lang->txn($n, '{n} joueur', '{n} joueurs');
+    }
+
+    private function points(float|int $points): string
+    {
+        $mark = $this->lang->decimal();
+
+        return rtrim(rtrim(number_format((float) $points, 1, $mark, ''), '0'), $mark);
     }
 }

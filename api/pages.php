@@ -8,6 +8,7 @@ use LeCercle\Infra\Infrastructure;
 use LeCercle\Infra\Link\GameTournamentServices;
 use LeCercle\Infra\Academy\PdoLessons;
 use LeCercle\Infra\Pages\BlogLibrary;
+use LeCercle\Infra\Pages\Language;
 use LeCercle\Infra\Pages\LiveData;
 use LeCercle\Infra\Pages\PageLayout;
 use LeCercle\Infra\Pages\PublicSite;
@@ -16,7 +17,7 @@ use LeCercle\Infra\Pages\Sitemap;
 use LeCercle\Infra\Pages\SiteUrl;
 
 // Pages publiques (tournois, leçons, aide) et plan du site, en lecture seule. Apache y mène les adresses
-// /tournoi, /lecon, /aide et /sitemap.xml (AliasMatch dans le vhost, réécriture sur OVH : voir README), la page
+// /tournoi, /lecon, /aide, leurs versions anglaises sous /en et /sitemap.xml (AliasMatch dans le vhost, réécriture sur OVH : voir README), la page
 // se déduit de l'adresse demandée ; l'application, elle, reste servie par public/index.html.
 ini_set('display_errors', '0');
 header_remove('X-Powered-By');
@@ -46,24 +47,25 @@ try {
     $site = SiteUrl::fromServer($_SERVER);
     $services = new GameTournamentServices($infra);
     $cards = new ShareCard(__DIR__ . '/../public/img/le-cercle-partage.jpg', __DIR__ . '/../content/share/BricolageGrotesque-Regular.ttf', __DIR__ . '/../content/share/BricolageGrotesque-ExtraBold.ttf');
-    $data = new LiveData(
+    $data = static fn(Language $lang): LiveData => new LiveData(
         $services->tournaments(),
         $services->games(),
         new PdoLessons($infra->pdo()),
         __DIR__ . '/../public/index.html',
-        new BlogLibrary(__DIR__ . '/../content/blog'),
+        new BlogLibrary(__DIR__ . '/../content/blog', $lang),
+        $lang === Language::French ? null : __DIR__ . '/../public/js/i18n/' . $lang->value . '.js',
     );
     $route = trim((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH), '/');
 
     if ($route === 'sitemap.xml') {
-        $send(200, 'application/xml; charset=utf-8', (new Sitemap($data, $site))->xml(), 'public, max-age=3600');
+        $send(200, 'application/xml; charset=utf-8', (new Sitemap($data(Language::French), $site, $data(Language::English)))->xml(), 'public, max-age=3600');
         exit;
     }
-    $pages = new PublicSite($data, $site, $cards->available());
 
-    // Image de partage d'une partie, d'un tournoi ou d'un article : /og/<genre>/<identifiant>.jpg
-    if (preg_match('#\Aog/([a-z]+/[A-Za-z0-9_-]+)\.jpg\z#', $route, $m) === 1) {
-        $text = $cards->available() ? $pages->card($m[1]) : null;
+    // Image de partage d'une partie, d'un tournoi ou d'un article : /og/<genre>/<identifiant>.jpg, /og/en/… en anglais
+    if (preg_match('#\Aog/(en/)?([a-z]+/[A-Za-z0-9_-]+)\.jpg\z#', $route, $m) === 1) {
+        $lang = $m[1] === '' ? Language::French : Language::English;
+        $text = $cards->available() ? (new PublicSite($data($lang), $site, true, $lang))->card($m[2]) : null;
         if ($text === null) {
             $send(404, 'text/plain; charset=utf-8', "Image introuvable.\n", 'no-store');
             exit;
@@ -71,7 +73,9 @@ try {
         $send(200, 'image/jpeg', $cards->jpeg($text['kicker'], $text['title'], $text['subtitle']), 'public, max-age=600');
         exit;
     }
-    $page = $pages->page($route) ?? $pages->notFound();
+    [$lang, $wanted] = Language::ofRoute($route);
+    $pages = new PublicSite($data($lang), $site, $cards->available(), $lang);
+    $page = ($wanted === null ? null : $pages->page($wanted)) ?? $pages->notFound();
     $send($page->status, 'text/html; charset=utf-8', (new PageLayout($site))->render($page), $page->status === 200 ? 'public, max-age=300' : 'no-store');
 } catch (\Throwable $e) {
     error_log($e::class . ': ' . $e->getMessage());

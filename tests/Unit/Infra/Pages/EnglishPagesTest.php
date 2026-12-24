@@ -1,0 +1,188 @@
+<?php
+
+declare(strict_types=1);
+
+namespace LeCercle\Tests\Unit\Infra\Pages;
+
+use LeCercle\Infra\Pages\HelpFaq;
+use LeCercle\Infra\Pages\Language;
+use LeCercle\Infra\Pages\Page;
+use LeCercle\Infra\Pages\PageLayout;
+use LeCercle\Infra\Pages\PublicSite;
+use LeCercle\Infra\Pages\Sitemap;
+use LeCercle\Infra\Pages\SiteUrl;
+use PHPUnit\Framework\TestCase;
+
+/** Les pages publiques sous /en : mêmes pages, textes anglais, et liens croisés avec le français. */
+final class EnglishPagesTest extends TestCase
+{
+    private const ROOT = __DIR__ . '/../../../../';
+
+    private const ARTICLE = [
+        'slug' => 'chess-rules', 'title' => 'The rules', 'description' => 'All of them.', 'published' => '2026-12-24', 'lesson' => null,
+        'alternates' => ['fr' => 'regles', 'en' => 'chess-rules'],
+        'body' => '<p>Hello.</p><figure data-fen="4k3/4Q3/4K3/8/8/8/8/8 b - - 0 1"><figcaption>Mate: the end.</figcaption></figure>',
+    ];
+
+    private static function data(): ArrayPublicData
+    {
+        $running = ArrayPublicData::tournament1(['name' => 'Winter Open', 'description' => 'Open to all.']);
+        $open = ArrayPublicData::tournament1(['id' => 't2', 'name' => 'Spring Open', 'status' => 'inscriptions', 'registrationOpen' => true, 'startedAt' => null, 'standings' => []]);
+        $game = static fn(array $override): array => ArrayPublicData::game1($override + ['moves' => ['e4', 'e5', 'Nf3']]);
+
+        return new ArrayPublicData(
+            tournaments: [
+                ['id' => 't1', 'name' => 'Winter Open', 'format' => 'suisse', 'tc' => ['base' => 300, 'inc' => 3], 'status' => 'en-cours', 'playerCount' => 2, 'startedAt' => 1_765_000_000_000],
+                ['id' => 't3', 'name' => 'Old Open', 'format' => 'round-robin', 'tc' => null, 'status' => 'termine', 'playerCount' => 1, 'startedAt' => null],
+            ],
+            details: ['t1' => $running, 't2' => ['description' => ''] + $open, 't3' => ArrayPublicData::tournament1(['id' => 't3', 'name' => 'Old Open', 'description' => '', 'format' => 'elimination', 'status' => 'termine', 'finishedAt' => 1_765_100_000_000])],
+            lessons: [['id' => 'le-clouage', 'kind' => 'cours', 'title' => 'Le clouage', 'summary' => 'S']],
+            faq: [['q' => 'Do I need an account?', 'a' => 'No.']],
+            articles: [self::ARTICLE],
+            games: [
+                'g1' => $game([]),
+                'g2' => $game(['id' => 'g2', 'status' => 'finished', 'result' => '1-0']),
+                'g3' => $game(['id' => 'g3', 'status' => 'finished', 'result' => '1/2-1/2', 'tc' => null]),
+                'g4' => $game(['id' => 'g4', 'status' => 'open', 'black' => null, 'moves' => []]),
+            ],
+        );
+    }
+
+    private static function site(bool $cards = false): PublicSite
+    {
+        return new PublicSite(self::data(), new SiteUrl('https://le-cercle.space'), $cards, Language::English);
+    }
+
+    private static function render(Page $page): string
+    {
+        return (new PageLayout(new SiteUrl('https://le-cercle.space')))->render($page);
+    }
+
+    public function testNoFrenchIsLeftOnAnyPage(): void
+    {
+        $site = self::site();
+        $routes = ['', 'blog', 'blog/chess-rules', 'tournoi', 'tournoi/t1', 'tournoi/t2', 'tournoi/t3', 'partie/g1', 'partie/g2', 'partie/g3', 'partie/g4', 'aide'];
+        $pages = array_map(static fn(string $route): ?Page => $site->page($route), $routes);
+        foreach ([...$pages, $site->notFound()] as $i => $page) {
+            self::assertNotNull($page, $routes[$i] ?? '404');
+            $html = self::render($page);
+            self::assertStringContainsString('<html lang="en"', $html, $page->path);
+            self::assertStringContainsString('<meta property="og:locale" content="en_GB">', $html, $page->path);
+            // Le nom de la langue française est le seul mot qui garde ses accents.
+            $text = str_replace('Français', '', html_entity_decode($html));
+            self::assertSame(0, preg_match_all('/[^\n]{0,30}[àâçéèêëîïôùûœ«»][^\n]{0,30}/iu', $text, $found), $page->path . ' : ' . implode(' | ', $found[0]));
+            self::assertSame(0, preg_match_all('/\b(le|la|les|une|des|du|sur|avec|partie|joueurs?|tournois?)\b(?![^<]*Cercle)/iu', strip_tags($page->bodyHtml), $words), $page->path . ' : ' . implode(', ', $words[0]));
+        }
+    }
+
+    public function testBothLanguagesPointToEachOther(): void
+    {
+        $french = new PublicSite(self::data(), new SiteUrl('https://le-cercle.space'));
+        foreach (['tournoi' => 'tournament', 'tournoi/t1' => 'tournament/t1', 'aide' => 'help', 'blog' => 'blog'] as $fr => $en) {
+            $tags = '<link rel="alternate" hreflang="fr" href="https://le-cercle.space/' . $fr . '">' . "\n"
+                . '<link rel="alternate" hreflang="en" href="https://le-cercle.space/en/' . $en . '">' . "\n"
+                . '<link rel="alternate" hreflang="x-default" href="https://le-cercle.space/en/' . $en . '">';
+            foreach ([$french->page($fr), self::site()->page($fr)] as $page) {
+                self::assertNotNull($page);
+                self::assertStringContainsString($tags, self::render($page), $page->path);
+            }
+        }
+
+        $article = self::site()->page('blog/chess-rules');
+        self::assertNotNull($article);
+        self::assertSame(['fr' => '/blog/regles', 'en' => '/en/blog/chess-rules'], $article->alternates);
+        self::assertStringContainsString('<a href="/blog/regles" lang="fr" hreflang="fr">Français</a>', self::render($article));
+    }
+
+    public function testAFrenchOnlyPageAnnouncesNoTranslation(): void
+    {
+        $lesson = (new PublicSite(self::data(), new SiteUrl('https://le-cercle.space')))->page('lecon/le-clouage');
+        self::assertNotNull($lesson);
+        $html = self::render($lesson);
+
+        self::assertStringNotContainsString('<link rel="alternate" hreflang="en"', $html);
+        self::assertStringNotContainsString('x-default', $html);
+        self::assertStringContainsString('<a href="/en" lang="en" hreflang="en">English</a>', $html);
+        self::assertNull(self::site()->page('lecon'));
+        self::assertNull(self::site()->page('lecon/le-clouage'));
+    }
+
+    public function testTheHomePageLeadsToTheApplicationInEnglish(): void
+    {
+        $home = self::site()->page('');
+        self::assertNotNull($home);
+        self::assertSame('/en', $home->path);
+        self::assertTrue($home->indexable);
+        self::assertStringContainsString('<a class="btn" href="/?lang=en#/jouer/ordinateur/debutant">', $home->bodyHtml);
+        self::assertStringContainsString('<a href="/en/blog/chess-rules">The rules</a>', $home->bodyHtml);
+        // La racine garde la dernière langue choisie : le lien vers le français la redemande.
+        self::assertStringContainsString('<a href="/?lang=fr" lang="fr" hreflang="fr">Français</a>', self::render($home));
+        self::assertNull((new PublicSite(self::data(), new SiteUrl('https://le-cercle.space')))->page(''), 'l’accueil français est l’application');
+    }
+
+    public function testEveryLinkStaysInEnglish(): void
+    {
+        $site = self::site();
+        foreach (['', 'blog', 'blog/chess-rules', 'tournoi', 'tournoi/t1', 'partie/g4', 'aide'] as $route) {
+            $page = $site->page($route);
+            self::assertNotNull($page);
+            preg_match_all('#<a [^>]*href="(/[^"]*)"(?! lang="fr")#', self::render($page), $links);
+            foreach (array_unique($links[1]) as $href) {
+                self::assertMatchesRegularExpression('#\A/(\?lang=en(\#|\z)|en(/|\z))#', $href, $page->path);
+            }
+        }
+    }
+
+    public function testNumbersDatesAndSharing(): void
+    {
+        $tournament = self::site()->page('tournoi/t1');
+        self::assertNotNull($tournament);
+        self::assertStringContainsString('1.5', $tournament->bodyHtml);
+        self::assertStringContainsString('6 December 2025', $tournament->bodyHtml);
+        self::assertStringContainsString('data-copy="https://le-cercle.space/en/tournament/t1"', $tournament->bodyHtml);
+        self::assertStringContainsString('data-copied="Link copied"', $tournament->bodyHtml);
+        self::assertSame('https://le-cercle.space/en/tournament/t1', $tournament->jsonLd[0]['url']);
+
+        $game = self::site()->page('partie/g1');
+        self::assertNotNull($game);
+        self::assertStringContainsString('1. e4 e5 2. Nf3', $game->bodyHtml);
+        self::assertFalse($game->indexable);
+    }
+
+    public function testShareImagesAreEnglishToo(): void
+    {
+        $site = self::site(cards: true);
+        self::assertSame('/og/en/partie/g1.jpg', $site->page('partie/g1')?->image);
+        self::assertSame('/og/en/site/accueil.jpg', $site->page('')?->image, 'l’image fixe du site porte un texte français');
+        self::assertNotNull($site->card('site/accueil'));
+        self::assertNull($site->card('site/autre'));
+        self::assertNull((new PublicSite(self::data(), new SiteUrl('https://le-cercle.space'), true))->card('site/accueil'));
+        self::assertSame('Alice vs Bob', $site->card('partie/g1')['title'] ?? null);
+    }
+
+    public function testTheSitemapListsBothLanguages(): void
+    {
+        $xml = (new Sitemap(new ArrayPublicData(), new SiteUrl('https://le-cercle.space'), self::data()))->xml();
+        foreach (['/en', '/en/blog', '/en/tournament', '/en/help', '/en/tournament/t1', '/en/blog/chess-rules'] as $path) {
+            self::assertStringContainsString('<loc>https://le-cercle.space' . $path . '</loc>', $xml);
+        }
+        self::assertStringNotContainsString('/en/lecon', $xml);
+        self::assertStringNotContainsString('le-clouage', $xml);
+    }
+
+    /** La FAQ anglaise est celle de l'application : même page, même catalogue, sans copie. */
+    public function testTheHelpPageReusesTheApplicationCatalogue(): void
+    {
+        $html = (string) file_get_contents(self::ROOT . 'public/index.html');
+        $words = HelpFaq::words((string) file_get_contents(self::ROOT . 'public/js/i18n/en.js'));
+        $french = HelpFaq::fromHtml($html);
+        $english = HelpFaq::fromHtml($html, $words);
+
+        self::assertGreaterThan(800, \count($words));
+        self::assertCount(\count($french), $english);
+        foreach ($english as $i => ['q' => $q, 'a' => $a]) {
+            self::assertNotSame($french[$i]['q'], $q);
+            self::assertSame(0, preg_match('/[àâçèêëîïôùûœ«»]|<\/?\d/iu', "$q $a"), "$q $a");
+        }
+    }
+}

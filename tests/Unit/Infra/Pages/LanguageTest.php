@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+namespace LeCercle\Tests\Unit\Infra\Pages;
+
+use LeCercle\Infra\Pages\Language;
+use PHPUnit\Framework\TestCase;
+
+/** Langues des pages publiques : adresses, textes, et catalogue complet. */
+final class LanguageTest extends TestCase
+{
+    private const SOURCES = __DIR__ . '/../../../../src/Infra/Pages';
+
+    public function testEveryEnglishAddressLeadsBackToItsPage(): void
+    {
+        foreach ([
+            '' => '/en', 'blog' => '/en/blog', 'blog/chess-rules' => '/en/blog/chess-rules', 'tournoi' => '/en/tournament',
+            'tournoi/t1' => '/en/tournament/t1', 'partie/g1' => '/en/game/g1', 'aide' => '/en/help',
+        ] as $page => $path) {
+            self::assertSame($path, Language::English->path($page));
+            self::assertSame([Language::English, $page], Language::ofRoute(ltrim($path, '/')));
+            self::assertSame([Language::French, $page], Language::ofRoute(ltrim((string) Language::French->path($page), '/')));
+        }
+    }
+
+    public function testAnAddressMixingLanguagesDoesNotExist(): void
+    {
+        foreach (['en/tournoi', 'en/aide', 'en/partie/g1', 'en/lecon', 'en/lesson', 'en/en', 'en/'] as $route) {
+            self::assertSame([Language::English, null], Language::ofRoute($route), $route);
+        }
+        // Un mot qui commence par « en » reste une adresse française (inconnue).
+        self::assertSame([Language::French, 'encore'], Language::ofRoute('encore'));
+        self::assertNull(Language::English->path('lecon'));
+        self::assertNull(Language::English->path('lecon/le-clouage'));
+    }
+
+    public function testTheApplicationOpensInTheLanguageOfThePage(): void
+    {
+        self::assertSame('/#/tournoi/t1', Language::French->app('#/tournoi/t1'));
+        self::assertSame('/?lang=en#/tournoi/t1', Language::English->app('#/tournoi/t1'));
+    }
+
+    public function testTextsPluralsAndDates(): void
+    {
+        self::assertSame('Texte neuf', Language::English->tx('Texte neuf'), 'sans traduction, le français reste');
+        self::assertSame('a {1} b', Language::French->tx('{0} {1} b', 'a', '{1}'), 'une valeur n’est pas relue comme un modèle');
+        self::assertSame(['0 joueur', '1 joueur', '2 joueurs'], array_map(static fn(int $n): string => Language::French->txn($n, '{n} joueur', '{n} joueurs'), [0, 1, 2]));
+        self::assertSame(['0 players', '1 player', '2 players'], array_map(static fn(int $n): string => Language::English->txn($n, '{n} joueur', '{n} joueurs'), [0, 1, 2]));
+        self::assertSame('09/12/2026', Language::French->day(1_796_774_400));
+        self::assertSame('9 December 2026', Language::English->day(1_796_774_400));
+    }
+
+    public function testEveryTextIsTranslatedAndNoTranslationIsLeftOver(): void
+    {
+        $used = [];
+        $dynamic = [];
+        foreach (glob(self::SOURCES . '/*.php') ?: [] as $file) {
+            if (basename($file) === 'Language.php') {
+                continue;
+            }
+            $code = (string) file_get_contents($file);
+            $literal = "'((?:[^'\\\\]|\\\\.)*)'";
+            preg_match_all("/(?:->tx|\\\$tx|\\\$t)\\(\\s*$literal/u", $code, $texts);
+            preg_match_all("/->txn\\([^,]+,\\s*$literal,\\s*$literal\\)/u", $code, $plurals);
+            array_push($used, ...$texts[1], ...$plurals[1], ...$plurals[2]);
+            // Un texte calculé échapperait à ce contrôle.
+            preg_match_all("/(?:->tx|\\\$tx|\\\$t)\\(\\s*(?!'|\\.\\.\\.\\))[^)]*\\)/u", $code, $calls);
+            array_push($dynamic, ...array_map(static fn(string $call): string => basename($file) . ' ' . $call, $calls[0]));
+            self::assertSame(substr_count($code, '->txn('), \count($plurals[0]), basename($file) . ' : pluriel illisible par ce contrôle');
+        }
+        $used = array_values(array_unique(array_map(stripslashes(...), $used)));
+        $known = array_keys(Language::English->words());
+
+        self::assertSame(['PageLayout.php ->tx($text)'], $dynamic, 'textes calculés');
+        self::assertGreaterThan(100, \count($used));
+        self::assertSame([], array_values(array_diff($used, $known)), 'textes sans traduction anglaise');
+        self::assertSame([], array_values(array_diff($known, $used)), 'traductions sans usage');
+    }
+
+    public function testTranslationsKeepTheHolesAndEnterHtmlSafely(): void
+    {
+        foreach (Language::English->words() as $french => $english) {
+            $holes = static function (string $text): array {
+                preg_match_all('/\{\w+\}|<\/?\d+>/', $text, $found);
+                sort($found[0]);
+
+                return $found[0];
+            };
+            self::assertSame($holes($french), $holes($english), $french);
+            foreach ([$french, $english] as $text) {
+                self::assertDoesNotMatchRegularExpression('/["&<>]/', (string) preg_replace('/<\/?\d+>/', '', $text), $text);
+            }
+            self::assertNotSame('', trim($english), $french);
+        }
+    }
+}
