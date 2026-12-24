@@ -37,12 +37,18 @@ final class AcademyService
         private readonly Clock $clock,
     ) {}
 
+    /** Le même service, qui donne les textes des leçons dans la langue de ce code ; les messages restent en français. */
+    public function in(string $lang): self
+    {
+        return new self($this->lessons->in($lang), $this->progress, $this->frames, $this->views, $this->access, $this->clock);
+    }
+
     /**
      * Les leçons publiées, avec la position qui les présente : celle de la
      * première question (avant d'y répondre), ou de la dernière étape sans question.
      * Ouvert à tous : sans compte inscrit, aucune leçon n'est commencée.
      *
-     * @return list<array{id: string, kind: string, title: string, summary: string, steps: int, status: string, stepReached: int, fen: string, orientation: string}>
+     * @return list<array{id: string, slug: string|null, kind: string, title: string, summary: string, steps: int, status: string, stepReached: int, fen: string, orientation: string}>
      */
     public function catalogue(): array
     {
@@ -60,6 +66,7 @@ final class AcademyService
             }
             $list[] = [
                 'id' => $lesson->id,
+                'slug' => $lesson->slug,
                 'kind' => $lesson->kind->value,
                 'title' => $lesson->title,
                 'summary' => $lesson->summary,

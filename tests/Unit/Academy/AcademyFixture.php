@@ -11,6 +11,7 @@ use LeCercle\Academy\LessonCheck;
 use LeCercle\Academy\LessonEditor;
 use LeCercle\Academy\LessonForm;
 use LeCercle\Academy\LessonFrames;
+use LeCercle\Infra\Academy\TranslatedLessons;
 use LeCercle\Shared\Access;
 use LeCercle\Tests\Support\ArrayLessonLibrary;
 use LeCercle\Tests\Support\ArrayLessonRepository;
@@ -52,6 +53,14 @@ final class AcademyFixture
             ['text' => 'Ouverture', 'play' => ['e2e4', 'e7e5']],
             ['text' => 'Développe', 'find' => ['accept' => ['g1f3'], 'hint' => 'Un cavalier vers le centre', 'then' => ['b8c6']]],
         ]]);
+    }
+
+    /** Les leçons du service en anglais : seule « deux » est traduite. */
+    public function english(): TranslatedLessons
+    {
+        return new TranslatedLessons($this->library, ['deux' => ['slug' => 'two', 'texts' => [
+            'Deux étapes' => 'Two steps', 'Ouverture' => 'Opening', 'Développe' => 'Develop', 'Un cavalier vers le centre' => 'A knight towards the centre',
+        ]]]);
     }
 
     /** Une question de promotion : e8=D. */

@@ -10,7 +10,10 @@ use LeCercle\Shared\ValidationException;
 /** Leçon de l'Académie, lue depuis son fichier JSON. Seule la forme est vérifiée ici ; les coups, par LessonFrames. */
 final readonly class Lesson
 {
-    /** @param list<Step> $steps */
+    /**
+     * @param list<Step> $steps
+     * @param string|null $slug son nom dans l'adresse de sa page traduite ; null en français, où c'est $id, et sans traduction
+     */
     public function __construct(
         public string $id,
         public LessonKind $kind,
@@ -19,6 +22,7 @@ final readonly class Lesson
         public string $fen,
         public string $orientation,
         public array $steps,
+        public ?string $slug = null,
     ) {}
 
     /** @param array<mixed> $data */

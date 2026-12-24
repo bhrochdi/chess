@@ -284,4 +284,25 @@ final class AcademyServiceTest extends TestCase
         self::assertSame('texte', $texte['id']);
         self::assertSame(AcademyFixture::START, $texte['fen']);
     }
+
+    /** La langue ne change que les textes : la progression est la même, et le catalogue nomme la page traduite. */
+    public function testAnotherLanguageChangesOnlyTheTexts(): void
+    {
+        $this->f->library->addTranslation('en', $this->f->english());
+        $english = $this->service->in('en');
+
+        self::assertSame(['two', null, null], array_column($english->catalogue(), 'slug'));
+        self::assertSame(['Two steps', 'Promotion', 'Texte'], array_column($english->catalogue(), 'title'));
+        self::assertSame([null, null, null], array_column($this->service->catalogue(), 'slug'));
+
+        self::assertSame('Opening', $english->open('deux')['text']);
+        $step = $english->advance('deux', 0);
+        self::assertSame(['Two steps', 'Develop'], [$step['title'], $step['text']]);
+        self::assertSame('A knight towards the centre', $english->hint('deux', 1)['hint']);
+        self::assertSame('Un cavalier vers le centre', $this->service->hint('deux', 1)['hint']);
+        self::assertTrue($english->answer('deux', 1, 'g1f3')['correct']);
+        self::assertSame('Développe', $this->service->open('deux')['text']);
+        self::assertSame(1, $this->service->summary()['finished']);
+        self::assertSame($this->service->catalogue(), $this->service->in('de')->catalogue(), 'langue inconnue');
+    }
 }

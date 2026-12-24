@@ -28,6 +28,13 @@ final class PdoLessons implements LessonLibrary, LessonRepository
 
     public function __construct(private readonly \PDO $pdo) {}
 
+    public function in(string $lang): LessonLibrary
+    {
+        $words = TranslatedLessons::words($lang);
+
+        return $words === null ? $this : new TranslatedLessons($this, $words);
+    }
+
     public function all(): array
     {
         return array_map(
