@@ -42,6 +42,8 @@ jobs:
             --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
       - name: Script d'envoi o2switch (serveur FTPS local)
         run: tests/deploy/deploy.sh
+      - name: Adresses des mutualisés (.htaccess, Apache local)
+        run: tests/deploy/htaccess.sh
 
   test:
     runs-on: ubuntu-latest

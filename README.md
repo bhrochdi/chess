@@ -346,6 +346,7 @@ tests/http/smoke.sh http://localhost:8080   # contrôle HTTP de l'application d�
 node tests/front/unit/run.mjs               # calculs du front
 node tests/front/check-i18n.mjs             # chaque texte affiché a sa traduction
 tests/deploy/deploy.sh                      # script d'envoi o2switch, sur un serveur FTPS local (curl, python3, openssl)
+tests/deploy/htaccess.sh                    # adresses des mutualisés, sur un Apache local (apache2 ou httpd, curl)
 tests/front/smoke.sh                        # test de fumée navigateur (Playwright, pile Docker dédiée)
 ```
 

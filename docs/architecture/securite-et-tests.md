@@ -41,6 +41,7 @@ fumée navigateur tourne avec la vraie CSP : il attend ses conditions par
 | Intégration | `tests/Integration/` | dépôts PDO et migrations contre un vrai MySQL (base `le_cercle_test`) |
 | HTTP | `tests/http/smoke.sh` | application servie : fichiers masqués, statuts et messages de chaque ressource |
 | Envoi | `tests/deploy/deploy.sh` | script d'envoi o2switch sur un serveur FTPS local : noms provisoires puis renommages, envoi interrompu sans effet |
+| Adresses | `tests/deploy/htaccess.sh` | `.htaccess` des mutualisés servi par un Apache local : renvoi de `www`, pages publiques, fichiers masqués |
 | Navigateur | `tests/front/` | calculs du front (Node), cohérence des scripts, textes tous traduits (`check-i18n.mjs`), test de fumée Playwright de bout en bout |
 | Manuel | [TESTS-MANUELS.md](../TESTS-MANUELS.md) | ce que les tests automatiques ne couvrent pas |
 
