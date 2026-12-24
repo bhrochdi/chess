@@ -345,6 +345,7 @@ $D -e DB_DRIVER=sqlite composer test:integration   # mêmes tests sur SQLite, sa
 tests/http/smoke.sh http://localhost:8080   # contrôle HTTP de l'application démarrée
 node tests/front/unit/run.mjs               # calculs du front
 node tests/front/check-i18n.mjs             # chaque texte affiché a sa traduction
+tests/deploy/deploy.sh                      # script d'envoi o2switch, sur un serveur FTPS local (curl, python3, openssl)
 tests/front/smoke.sh                        # test de fumée navigateur (Playwright, pile Docker dédiée)
 ```
 

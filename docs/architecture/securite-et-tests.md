@@ -40,6 +40,7 @@ fumée navigateur tourne avec la vraie CSP : il attend ses conditions par
 | Lents | groupe `slow` | IA niveau maître dans son budget de temps |
 | Intégration | `tests/Integration/` | dépôts PDO et migrations contre un vrai MySQL (base `le_cercle_test`) |
 | HTTP | `tests/http/smoke.sh` | application servie : fichiers masqués, statuts et messages de chaque ressource |
+| Envoi | `tests/deploy/deploy.sh` | script d'envoi o2switch sur un serveur FTPS local : noms provisoires puis renommages, envoi interrompu sans effet |
 | Navigateur | `tests/front/` | calculs du front (Node), cohérence des scripts, textes tous traduits (`check-i18n.mjs`), test de fumée Playwright de bout en bout |
 | Manuel | [TESTS-MANUELS.md](../TESTS-MANUELS.md) | ce que les tests automatiques ne couvrent pas |
 

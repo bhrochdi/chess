@@ -40,6 +40,8 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/commitlint/node_modules"
           "$RUNNER_TEMP/commitlint/node_modules/.bin/commitlint" --config commitlint.config.cjs \
             --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+      - name: Script d'envoi o2switch (serveur FTPS local)
+        run: tests/deploy/deploy.sh
 
   test:
     runs-on: ubuntu-latest
