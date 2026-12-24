@@ -27,8 +27,8 @@ return [
         => 'Le Cercle, an online chess club: play the computer, a friend beside you or someone online, join tournaments and take lessons. No sign-up needed to play.',
 
     // Accueil
-    'Club d’échecs en ligne, gratuit' => 'Online chess club, free',
-    'Joue aux échecs, tout de suite.' => 'Play chess, right now.',
+    'Club d’échecs en ligne, gratuit' => 'A free online chess club',
+    'Joue aux échecs, tout de suite.' => 'Play chess right now.',
     'Contre l’ordinateur, un ami ou le club' => 'Against the computer, a friend or the club',
     'Joue aux échecs en ligne gratuitement : contre l’ordinateur sans compte, avec un ami par un simple lien, ou en tournoi avec le club. Un problème chaque jour.'
         => 'Play chess online for free: against the computer with no account, with a friend through a simple link, or in the club’s tournaments. A new puzzle every day.',
@@ -48,7 +48,7 @@ return [
     'À deux sur un écran' => 'Two players, one screen',
     'Un échiquier partagé pour jouer côte à côte, sur une tablette ou un ordinateur.' => 'A shared board to play side by side, on a tablet or a computer.',
     'Problème du jour' => 'Puzzle of the day',
-    'Un mat en deux coups, le même pour tous, renouvelé chaque nuit.' => 'A mate in two, the same for everyone, new every night.',
+    'Un mat en deux coups, le même pour tous, renouvelé chaque nuit.' => 'A new mate in two every night, the same for everyone.',
     'Toutes rondes, élimination directe ou système suisse, avec un compte gratuit.' => 'Round-robin, knockout or Swiss system, with a free account.',
     'Compte, pendule, règles et notation : les réponses aux questions fréquentes.' => 'Accounts, clock, rules and notation: answers to frequently asked questions.',
     'Apprendre avec le blog' => 'Learn with the blog',
@@ -72,10 +72,11 @@ return [
     'Joueurs' => 'Players',
     'Début' => 'Started',
     'Classement' => 'Standings',
-    '{0} pt' => '{0} pts',
+    '{n} pt' => '{n} pt',
+    '{n} pts' => '{n} pts',
     'Je m’inscris au tournoi' => 'Join the tournament',
     'Voir le tournoi dans l’application' => 'Open the tournament in the app',
-    'Un compte gratuit est nécessaire pour s’inscrire ; on joue ensuite sans rien installer.' => 'You need a free account to join; then you play with nothing to install.',
+    'Un compte gratuit est nécessaire pour s’inscrire ; on joue ensuite sans rien installer.' => 'You need a free account to join; after that, there’s nothing to install.',
     'Rejoins le tournoi « {0} » sur Le Cercle' => 'Join the tournament “{0}” on Le Cercle',
     'Partager ce tournoi' => 'Share this tournament',
     'Débuté le {0}.' => 'Started on {0}.',
@@ -99,7 +100,7 @@ return [
     'Le blog du Cercle : règles des échecs, ouvertures pour débutants, mat du berger, finales de base et conseils pour progresser.'
         => 'Le Cercle’s chess blog: the rules of chess, openings for beginners, the scholar’s mate, basic endgames and advice on getting better.',
     'Des guides clairs pour débuter aux échecs, comprendre les ouvertures et progresser, avec des liens vers les leçons et les parties.'
-        => 'Clear guides to start playing chess, understand openings and improve, with links to the lessons and games.',
+        => 'Clear guides to help you start playing chess, understand openings and improve, with links to the lessons and games.',
     'À toi de jouer' => 'Your turn',
     'Mets ces idées en pratique contre l’ordinateur, au niveau Débutant : la partie commence tout de suite, sans compte ni inscription.'
         => 'Put these ideas into practice against the computer, at Beginner level: the game starts right away, with no account and no sign-up.',
@@ -116,9 +117,9 @@ return [
         => 'The Academy at Le Cercle: step-by-step chess lessons, annotated master games and opening traps worth knowing.',
     'L’Académie d’échecs' => 'The Chess Academy',
     'Des leçons pas à pas, des parties de maîtres commentées et des pièges d’ouverture. La première étape de chaque leçon se lit sans compte ; la suite se joue sur l’échiquier avec un compte gratuit, qui garde ta progression.'
-        => 'Step-by-step lessons, annotated master games and opening traps. You can read the first step of every lesson without an account; the rest is played on the board with a free account, which keeps your progress.',
+        => 'Step-by-step lessons, annotated master games and opening traps. You can read the first step of every lesson without an account; the rest is played on the board with a free account, which saves your progress.',
     'Académie' => 'Academy',
-    'Cours' => 'Course',
+    'Cours' => 'Lesson',
     'Partie de maître' => 'Master game',
     'Piège d’ouverture' => 'Opening trap',
     'Leçon' => 'Lesson',
@@ -130,7 +131,7 @@ return [
     ', dont {n} coup à trouver toi-même' => ', including {n} move to find yourself',
     ', dont {n} coups à trouver toi-même' => ', including {n} moves to find yourself',
     'Elles se jouent sur l’échiquier, avec un compte gratuit qui garde ta progression.'
-        => 'The rest is played on the board, with a free account that keeps your progress.',
+        => 'The rest is played on the board, with a free account that saves your progress.',
     'Continuer la leçon' => 'Continue the lesson',
     'Toutes les leçons' => 'All lessons',
 
@@ -166,8 +167,8 @@ return [
     'Comment jouer sur Le Cercle : compte ou invité, parties en ligne, pendule, tournois, règles. Les réponses aux questions fréquentes.'
         => 'How to play on Le Cercle: account or guest, online games, clock, tournaments, rules. Answers to frequently asked questions.',
     'Le Cercle se joue dans le navigateur, sans rien installer, et sans inscription pour jouer. Voici les réponses aux questions les plus posées.'
-        => 'You play Le Cercle in the browser, with nothing to install and no sign-up. Here are the answers to the most common questions.',
-    'Ouvrir l’aide complète' => 'Open the full help',
+        => 'You play on Le Cercle in your browser, with nothing to install and no need to sign up. Here are the answers to the most common questions.',
+    'Ouvrir l’aide complète' => 'Open the full help page',
 
     // Partage
     'Partager sur {0}' => 'Share on {0}',
@@ -199,12 +200,12 @@ return [
     'Bonjour {0},' => 'Hello {0},',
     'Confirme ton adresse e-mail · Le Cercle' => 'Confirm your email address · Le Cercle',
     'Bienvenue au Cercle ! Pour confirmer ton adresse e-mail et ouvrir les messages privés et les tournois, ouvre ce lien (valable 48 heures) :'
-        => 'Welcome to Le Cercle! To confirm your email address and open private messages and tournaments, follow this link (valid for 48 hours):',
+        => 'Welcome to Le Cercle! To confirm your email address and unlock private messages and tournaments, follow this link (valid for 48 hours):',
     'Si tu n\'as pas créé de compte sur {0}, ignore simplement ce message.'
         => 'If you haven’t created an account on {0}, simply ignore this message.',
     'Choisis un nouveau mot de passe · Le Cercle' => 'Choose a new password · Le Cercle',
     'Pour choisir un nouveau mot de passe, ouvre ce lien (valable une heure, une seule fois) :'
-        => 'To choose a new password, follow this link (valid for one hour, and only once):',
+        => 'To choose a new password, follow this link (valid for one hour, for one use only):',
     'Si tu n\'as rien demandé, ignore ce message : ton mot de passe ne change pas.'
         => 'If you didn’t ask for this, ignore this message: your password stays the same.',
 ];

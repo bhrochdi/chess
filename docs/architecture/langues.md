@@ -120,6 +120,23 @@ français. Les pages publiques lisent les mêmes textes.
 `TranslatedLessonsTest` lit les leçons des migrations et échoue si un texte n'a pas de traduction, si une traduction ne sert
 plus, ou si un coup, une case, un nombre ou une pièce diffère du français. Il ne voit pas les leçons écrites en ligne.
 
+## Vocabulaire anglais
+
+Anglais britannique (« colour », « analyse »), ton direct, « you ». Un même mot du site garde la même traduction partout,
+aide et e-mails compris :
+
+| Français | Anglais | À ne pas employer |
+|---|---|---|
+| pseudo | username | nickname |
+| s'inscrire au site, à un tournoi | sign up, join | enter (sur un bouton) |
+| suivre une partie | watch ; « spectator mode » | follow |
+| feuille de partie | scoresheet | move list |
+| classement Elo, classement du club | rating, ranking | |
+| classement d'un tournoi | standings (« Ranking » en titre dans l'application, qui n'a qu'une clé « Classement ») | |
+| cours (famille de leçons) | basics ; « Lesson 1 of 10 » pour une leçon | course |
+| ouvrir un droit (compte, e-mail confirmé) | unlock | open |
+| {0} contre {1} | {0} vs {1} | against (hors d'une phrase) |
+
 ## Contrôle
 
 `node tests/front/check-i18n.mjs`, lancé aussi par la CI (cible `jscheck`), échoue si :
