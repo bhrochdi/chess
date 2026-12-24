@@ -25,4 +25,7 @@ return [
     'db_user'    => '',          // <compte>_lecercle
     'db_pass'    => '',
     'db_charset' => 'utf8mb4',
+    // « Continuer avec Google » ; sans ces deux valeurs, le bouton n'apparaît pas (docs/architecture/utilisateurs.md).
+    'google_client_id'     => '',
+    'google_client_secret' => '',
 ];

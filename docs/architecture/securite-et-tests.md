@@ -14,6 +14,8 @@
 | Inondation des salons, des messages privés ou des commentaires | 8 messages par compte en 20 secondes, tous canaux confondus, puis 429 |
 | Inondation de la liste des défis ou de la base | 5 défis en ligne et 30 parties locales par compte en 10 minutes, puis 429 |
 | Découverte des comptes existants | même message et même temps de calcul pour un compte inconnu et un mauvais mot de passe |
+| Compte pris par une adresse Google | relié sans mot de passe seulement si l'adresse est confirmée au club et que Google tient la boîte ([Connexion avec Google](utilisateurs.md#connexion-avec-google)) |
+| Lien piégé qui connecte au compte d'un autre par Google | état, nonce et PKCE liés au navigateur par un cookie `HttpOnly` de 10 minutes |
 | Fixation de session | identifiant de session régénéré à la connexion, session détruite à la déconnexion |
 | Injection SQL | requêtes préparées partout (PDO) |
 | Injection HTML dans les messages | `esc()` sur toute valeur insérée dans la page ; en seconde ligne, la politique de sécurité du contenu (CSP) de la page n'exécute que les scripts du site (`script-src 'self'`, aucun script en ligne, pas d'`eval`) |

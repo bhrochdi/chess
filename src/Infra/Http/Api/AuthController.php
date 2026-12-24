@@ -8,6 +8,7 @@ use LeCercle\Infra\Http\ActionRouter;
 use LeCercle\Infra\Http\JsonRequest;
 use LeCercle\Infra\Http\JsonResponse;
 use LeCercle\User\AuthService;
+use LeCercle\User\GoogleLogin;
 use LeCercle\User\PasswordResetService;
 use LeCercle\User\PresenceService;
 use LeCercle\User\UserAdminService;
@@ -20,6 +21,9 @@ final class AuthController
         private readonly UserAdminService $admin,
         private readonly PresenceService $presence,
         private readonly PasswordResetService $passwords,
+        private readonly GoogleLogin $google,
+        /** Faux sans identifiants Google : la page ne propose pas le bouton. */
+        private readonly bool $googleEnabled,
         private readonly string $clientAddress,
     ) {}
 
@@ -47,7 +51,14 @@ final class AuthController
 
                 return JsonResponse::ok();
             },
-            'me' => fn(): JsonResponse => JsonResponse::ok(['user' => $this->auth->me()]),
+            'me' => fn(): JsonResponse => JsonResponse::ok(['user' => $this->auth->me(), 'google' => $this->googleEnabled]),
+            'googlePending' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok(['pending' => $this->google->pending($r->string('token'))]),
+            'googleSignUp' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok([
+                'user' => $this->google->signUp($r->string('token'), $r->string('pseudo'), $this->clientAddress),
+            ]),
+            'googleLink' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok([
+                'user' => $this->google->linkWithPassword($r->string('token'), $r->string('password'), $this->clientAddress),
+            ]),
             'guest' => fn(JsonRequest $r): JsonResponse => JsonResponse::ok([
                 'user' => $this->auth->guest($r->optionalString('pseudo'), $this->clientAddress),
             ]),

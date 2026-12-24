@@ -146,7 +146,9 @@ Toutes les ressources suivent les mêmes règles.
    une seule méthode de service, lit les paramètres avec `JsonRequest` et
    enveloppe le résultat avec `JsonResponse::ok`. Son test passe par
    `HttpKernel::handle('POST', $json, fn () => $controller->routes())` : le
-   contrat JSON se vérifie sans Apache.
+   contrat JSON se vérifie sans Apache. Deux exceptions, en `GET` : `pages.php`
+   ([Pages publiques](pages-publiques.md)) et `google.php`, où le navigateur
+   navigue ([Connexion avec Google](utilisateurs.md#connexion-avec-google)).
 2. Le service retrouve l'acteur lui-même avec `Access` ; le contrôleur ne
    transmet jamais d'identifiant d'utilisateur. Les services reçoivent des types
    primitifs et valident leurs entrées (`ValidationException`, 422, message en

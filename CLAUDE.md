@@ -129,8 +129,3 @@ php bin/migrate.php           # applique les migrations
 - Fins de ligne : `.gitattributes` impose LF pour tout le texte du dépôt,
   quel que soit `core.autocrlf` ; `composer lint` passe donc aussi sous Windows.
 - Les commandes Docker et la CI sont décrites dans `README.md`.
-
-## Reste à faire
-
-- Connexion par un fournisseur externe (Google) : l'énumération
-  `User\Provider` prévoit la valeur, aucun parcours OAuth n'existe encore.

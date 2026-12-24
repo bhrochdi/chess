@@ -26,3 +26,6 @@ OVH FTP.txt
 
 # Identifiants d'hébergement (jamais versionnés)
 o2switch.txt
+
+# Identifiants de la connexion avec Google (jamais versionnés)
+client_secret*.json

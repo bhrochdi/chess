@@ -251,7 +251,8 @@ action demande un compte (relever un défi, garder sa série, ouvrir une leçon)
 elle dit pourquoi, et l'action reprend une fois le compte ouvert.
 
 S'inscrire (pseudo, e-mail, mot de passe), se connecter par pseudo ou e-mail,
-continuer sans compte (en invité), se déconnecter. Un mot de passe oublié se
+continuer avec Google (un pseudo suffit alors pour créer le compte), continuer
+sans compte (en invité), se déconnecter. Un mot de passe oublié se
 remplace par un lien reçu par e-mail. La session survit au rechargement de la
 page. Le nombre de joueurs en ligne, dans la barre, mène à la liste « Club »
 → « Joueurs en ligne ».

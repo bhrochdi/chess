@@ -19,6 +19,12 @@ test('mot de passe oublié : les textes ne dépendent pas de l’action commenc�
   assertEqual(authWords('reset', null).reason, 'Il te connecte ici et déconnecte tes autres appareils.');
 });
 
+test('retour de Google : la fenêtre dit ce qui manque, et pour quelle adresse', () => {
+  assertEqual(authWords('googleNew', null, 'ana@gmail.com'), { title: 'Choisis ton pseudo.', reason: 'Dernière étape : ton compte sera créé avec l’adresse ana@gmail.com.' });
+  assertEqual(authWords('googleLink', { kind: 'join' }, 'ana@gmail.com').title, 'Relie ton compte.');
+  assertEqual(/ana@gmail\.com.*mot de passe, une seule fois/.test(authWords('googleLink', null, 'ana@gmail.com').reason), true);
+});
+
 test('rejoindre un défi : la fenêtre nomme le joueur, un invité suffit', () => {
   const join = { kind: 'join', name: 'Karim', run };
   assertEqual(authWords('login', join).reason, 'Après la connexion, tu rejoins le défi de Karim.');
