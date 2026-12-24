@@ -542,7 +542,7 @@ defineCatalog('en', {
   'Continuer sans choisir': 'Continue without choosing',
   'Refuser': 'Decline',
   'Accepter': 'Accept',
-  '· <1>Contact</1> ·': '· <1>Contact</1> ·',
+  '· <1>Contact</1> · <2>Confidentialité</2> · <3>Conditions d’utilisation</3> ·': '· <1>Contact</1> · <2>Privacy</2> · <3>Terms of use</3> ·',
   'Pages publiques': 'Public pages',
   '<1>Blog</1> · <2>Leçons</2> · <3>Tournois</3> · <4>Aide</4>':
     '<1>Blog</1> · <2>Lessons</2> · <3>Tournaments</3> · <4>Help</4>',

@@ -101,7 +101,7 @@ check le-cercle.space /en 301 https://le-cercle.space/en   # HTTP vers HTTPS
 other=essai.example:$port
 check "$other" / 200 accueil
 check "$other" /js/app.js 200 script
-for page in /sitemap.xml /tournoi /lecon/le-clouage /en /en/lesson/pin /og/en/partie/g1.jpg; do check "$other" "$page" 200 pages; done
+for page in /sitemap.xml /confidentialite /conditions /en/terms /tournoi /lecon/le-clouage /en /en/lesson/pin /og/en/partie/g1.jpg; do check "$other" "$page" 200 pages; done
 for hidden in /src/Classe.php /public/index.html /inconnu; do check "$other" "$hidden" 404 ''; done
 
 if ((failures)); then

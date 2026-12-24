@@ -23,7 +23,7 @@ final class SitemapTest extends TestCase
         $xml = (new Sitemap($data, new SiteUrl('https://le-cercle.space')))->xml();
 
         self::assertNotFalse(simplexml_load_string($xml), 'XML bien formé');
-        foreach (['/', '/tournoi', '/lecon', '/aide', '/lecon/le-clouage'] as $path) {
+        foreach (['/', '/tournoi', '/lecon', '/aide', '/confidentialite', '/conditions', '/lecon/le-clouage'] as $path) {
             self::assertStringContainsString('<loc>https://le-cercle.space' . $path . '</loc>', $xml);
         }
         self::assertStringContainsString('<loc>https://le-cercle.space/tournoi/t1</loc><lastmod>2025-12-06</lastmod>', $xml);

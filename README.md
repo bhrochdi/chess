@@ -155,7 +155,7 @@ docker compose exec db sh /docker-entrypoint-initdb.d/02-test-database.sh
        ServerName le-cercle.localhost
        DocumentRoot "c:/wamp64/www/le-cercle/public"
        Alias /api "c:/wamp64/www/le-cercle/api"
-       AliasMatch "^/(sitemap\.xml|(blog|tournoi|lecon|aide|partie)(/[A-Za-z0-9_-]+)?/?|en(/[A-Za-z0-9_-]+){0,2}/?|og/(en/)?[a-z]+/[A-Za-z0-9_-]+\.jpg)$" "c:/wamp64/www/le-cercle/api/pages.php"
+       AliasMatch "^/(sitemap\.xml|(blog|tournoi|lecon|aide|partie|confidentialite|conditions)(/[A-Za-z0-9_-]+)?/?|en(/[A-Za-z0-9_-]+){0,2}/?|og/(en/)?[a-z]+/[A-Za-z0-9_-]+\.jpg)$" "c:/wamp64/www/le-cercle/api/pages.php"
        <Directory "c:/wamp64/www/le-cercle/public">
            Options -Indexes
            Require all granted

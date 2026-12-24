@@ -14,7 +14,7 @@ use LeCercle\Tournament\TournamentService;
 /**
  * Données publiques lues par les services du site, comme le ferait un visiteur sans compte. `helpWordsFile` : catalogue
  * de l'application (public/js/i18n/<code>.js) qui traduit les questions de l'aide ; null en français. `lang` : langue
- * dans laquelle les leçons sont lues.
+ * dans laquelle les leçons sont lues. `legalDir` : textes de la confidentialité et des conditions, un dossier par langue.
  */
 final readonly class LiveData implements PublicData
 {
@@ -26,6 +26,7 @@ final readonly class LiveData implements PublicData
         private BlogLibrary $blog,
         private ?string $helpWordsFile = null,
         private Language $lang = Language::French,
+        private string $legalDir = '',
     ) {}
 
     public function tournaments(): array
@@ -118,6 +119,15 @@ final readonly class LiveData implements PublicData
     public function article(string $slug): ?array
     {
         return $this->blog->find($slug);
+    }
+
+    /** Le HTML est écrit par l'équipe, dans le dépôt, comme celui du blog : il est servi tel quel. */
+    public function legal(string $page): ?string
+    {
+        $file = $this->legalDir . '/' . $this->lang->value . '/' . $page . '.html';
+        $html = is_file($file) ? file_get_contents($file) : false;
+
+        return $html === false ? null : $html;
     }
 
     public function game(string $id): ?array

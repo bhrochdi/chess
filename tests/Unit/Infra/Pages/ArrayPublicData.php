@@ -16,6 +16,7 @@ final class ArrayPublicData implements PublicData
      * @param list<array{q: string, a: string}> $faq
      * @param list<array{slug: string, title: string, description: string, published: string, lesson: string|null, body: string}> $articles
      * @param array<string, array<string, mixed>> $games
+     * @param array<string, string> $legal
      */
     public function __construct(
         private readonly array $tournaments = [],
@@ -24,6 +25,7 @@ final class ArrayPublicData implements PublicData
         private readonly array $faq = [],
         private readonly array $articles = [],
         private readonly array $games = [],
+        private readonly array $legal = [],
     ) {}
 
     public function tournaments(): array
@@ -58,6 +60,11 @@ final class ArrayPublicData implements PublicData
     public function faq(): array
     {
         return $this->faq;
+    }
+
+    public function legal(string $page): ?string
+    {
+        return $this->legal[$page] ?? null;
     }
 
     public function game(string $id): ?array

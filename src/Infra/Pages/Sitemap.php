@@ -7,7 +7,7 @@ namespace LeCercle\Infra\Pages;
 /** Plan du site (sitemap.xml) : l'accueil, les pages fixes, chaque article, chaque tournoi et chaque leçon publiée, dans chaque langue. */
 final readonly class Sitemap
 {
-    private const FIXED = ['', 'blog', 'tournoi', 'lecon', 'aide'];
+    private const FIXED = ['', 'blog', 'tournoi', 'lecon', 'aide', 'confidentialite', 'conditions'];
 
     /** @param PublicData|null $english données des pages anglaises ; null : pages françaises seulement */
     public function __construct(private PublicData $data, private SiteUrl $site, private ?PublicData $english = null) {}

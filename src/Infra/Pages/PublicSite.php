@@ -8,12 +8,16 @@ use LeCercle\Shared\MemberRef;
 
 /**
  * Les pages publiques, lisibles sans compte ni JavaScript : liste et fiche des tournois, leçons de l'Académie
- * (la première étape seulement : la suite reste réservée aux comptes), blog, aide et questions fréquentes.
+ * (la première étape seulement : la suite reste réservée aux comptes), blog, aide et questions fréquentes,
+ * confidentialité et conditions d'utilisation.
  * Chaque page ouvre l'application à la même ressource, par son adresse en « #/ », et dans la même langue. L'accueil
  * n'est ici qu'en anglais, le français étant l'application elle-même.
  */
 final readonly class PublicSite
 {
+    /** Dernière mise à jour affichée en tête de chaque texte : à changer avec lui, dans les deux langues à la fois. */
+    private const LEGAL_UPDATED = ['confidentialite' => '2026-12-24', 'conditions' => '2026-12-24'];
+
     public function __construct(
         private PublicData $data,
         private SiteUrl $site,
@@ -44,6 +48,7 @@ final readonly class PublicSite
             count($parts) === 2 && $parts[0] === 'blog' => $this->article((string) $id),
             \count($parts) === 2 && $parts[0] === 'partie' => $this->game((string) $id),
             $parts === ['aide'] => $this->help(),
+            $parts === ['confidentialite'], $parts === ['conditions'] => $this->legal($parts[0]),
             default => null,
         };
     }
@@ -398,6 +403,32 @@ final readonly class PublicSite
             image: $this->image('blog/' . $slug),
             lang: $this->lang,
             alternates: self::named('blog', $a['alternates'] ?? []),
+        );
+    }
+
+    /** @param key-of<self::LEGAL_UPDATED> $page */
+    private function legal(string $page): ?Page
+    {
+        $body = $this->data->legal($page);
+        if ($body === null) {
+            return null;
+        }
+        $tx = $this->lang->tx(...);
+        [$title, $description] = $page === 'conditions'
+            ? [$tx('Conditions d’utilisation'), $tx('Les règles du Cercle, club d’échecs en ligne gratuit : compte, fair-play, messages, modération, contact et hébergeur.')]
+            : [$tx('Politique de confidentialité'), $tx('Quelles données Le Cercle garde, à quoi elles servent, pendant combien de temps, et comment les consulter ou les faire effacer.')];
+        $updated = self::LEGAL_UPDATED[$page];
+        $date = '<time datetime="' . $updated . '">' . $this->lang->day((int) strtotime($updated . ' UTC')) . '</time>';
+
+        return new Page(
+            (string) $this->lang->path($page),
+            $title,
+            $description,
+            "<article class=\"prose\"><h1>$title</h1><p class=\"meta\">" . strtr($tx('Dernière mise à jour : {0}'), ['{0}' => $date]) . '</p>'
+            . ($this->lang === Language::French ? self::typography($body) : $body) . '</article>',
+            image: $this->siteImage(),
+            lang: $this->lang,
+            alternates: self::alternates($page),
         );
     }
 
