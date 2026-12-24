@@ -1,0 +1,87 @@
+# Langues
+
+L'application se lit en français ou en anglais. Le français est la langue d'écriture : `index.html`, les scripts et
+les messages du serveur sont en français. Les autres langues sont des traductions appliquées par le navigateur au
+moment d'afficher. Ni l'API, ni la base, ni les règles du jeu ne connaissent la langue du lecteur.
+
+## Principe
+
+**Le texte français est la clé.** `tx('Jouer')` rend « Play » quand la page est en anglais, et « Jouer » sinon.
+Un texte sans traduction reste en français : une traduction oubliée se voit, elle ne casse rien.
+
+| Fichier | Rôle |
+|---------|------|
+| `js/core/i18n.js` | langues proposées (`LANGS`), `tx()`, `txn()`, `txServer()`, `sanText()` ; fonctions sans accès à la page |
+| `js/lang.js` | dans `<head>` : lit le choix, pose `<html lang>`, charge le catalogue avant tous les autres scripts |
+| `js/i18n/<code>.js` | catalogue d'une langue : textes de la page, puis messages du serveur |
+| `js/core/language.js` | traduit `index.html` avant les vues, tient le choix du menu « Plus » et la proposition à l'arrivée |
+
+## Quelle langue s'affiche
+
+1. l'adresse `?lang=en`, qui enregistre ce choix puis disparaît de la barre d'adresse ;
+2. le choix gardé dans le `localStorage` de ce navigateur (`lecercle.langue`) ;
+3. sinon le français.
+
+La langue du navigateur ne change pas la page d'elle-même : un bandeau propose l'anglais, une seule fois. Les robots
+des moteurs de recherche se présentent souvent en anglais ; une bascule automatique leur cacherait le site français.
+Changer de langue recharge la page à la même adresse.
+
+## Écrire un texte
+
+```js
+tx('Bon retour, {0}', pseudo)                      // {0}, {1}… : valeurs, dans l'ordre voulu par la traduction
+txn(count, '{n} partie en cours', '{n} parties en cours') // {n} : le nombre ; « 0 » est singulier en français, pluriel en anglais
+sanText('Nf3')                                     // Cf3 en français, Nf3 en anglais
+```
+
+- La clé est une chaîne écrite en toutes lettres dans l'appel : ni variable, ni concaténation. Le contrôle la lit
+  dans le code.
+- Une phrase entière par appel. Des morceaux collés ne se traduisent pas : l'ordre des mots change.
+- Dans `index.html`, rien à ajouter : le texte et les attributs `aria-label`, `title`, `placeholder`, `alt` et
+  `data-*` affichés sont lus tels quels. Une phrase coupée par des balises garde sa forme, chaque balise devenant un
+  repère numéroté : `Problème<1> du jour</1>`. Les éléments sont déplacés, jamais recréés : ils gardent leurs
+  identifiants et leurs icônes.
+- Une traduction ne contient ni guillemet droit, ni `&`, ni balise : elle peut entrer dans du HTML. Les valeurs
+  insérées passent par `esc()`, comme partout.
+- Aucune comparaison sur un texte affiché. Pour une erreur du serveur, `ApiError.source` garde le message français et
+  `ApiError.message` sa traduction.
+
+## Messages du serveur
+
+Le serveur répond en français, quelle que soit la page. `api.js` passe `error` à `txServer()`, qui cherche le message
+exact, puis les modèles à trous (`Étape {0} : {1}`). Un nouveau message d'exception visible par un joueur demande
+donc une ligne dans la seconde partie de chaque catalogue.
+
+## Contrôle
+
+`node tests/front/check-i18n.mjs`, lancé aussi par la CI (cible `jscheck`), échoue si :
+
+- un texte d'`index.html`, d'un appel `tx()` ou `txn()`, ou d'un message du serveur n'a pas de traduction ;
+- une traduction ne sert plus ;
+- les `{…}` ou les repères `<1>` diffèrent de ceux de la clé, ou un caractère interdit s'y trouve.
+
+`tests/front/unit/i18n.test.js` couvre les fonctions, et le scénario « anglais » de `tests/front/smoke.mjs` le parcours :
+proposition, partie, choix gardé, retour au français.
+
+## Ajouter une langue
+
+1. Une ligne dans `LANGS` (`js/core/i18n.js`) : nom, réglage régional, séparateur décimal, lettres des pièces, phrase
+   de la proposition.
+2. `node tests/front/check-i18n.mjs --manquants <code>` écrit en JSON les textes à traduire.
+3. Le fichier `js/i18n/<code>.js`, sur le modèle de `en.js`. Le menu et le contrôle le prennent en compte d'eux-mêmes.
+
+Limites : `txn()` connaît deux formes, singulier et pluriel ; une langue qui en a davantage (russe, polonais, arabe)
+demanderait de l'étendre. Une langue écrite de droite à gauche demanderait aussi une feuille de style adaptée.
+
+## Ce qui reste en français
+
+- l'administration (`view-admin`, `view-admin-lecon`, `js/views/admin*.js`, `js/core/admin-topics.js`), réservée à
+  l'équipe du club ;
+- les leçons de l'Académie, écrites en base : la page le dit aux lecteurs d'une autre langue ;
+- les [pages publiques](pages-publiques.md) et le blog, rendus par le serveur, les balises de partage et le manifeste :
+  les liens du pied de page mènent à l'application traduite plutôt qu'à ces pages, sauf le blog ;
+- les e-mails, les noms de salons et ce qu'écrivent les joueurs.
+
+---
+
+← [Pages publiques](pages-publiques.md) · [Sommaire](README.md) · [Sécurité et tests](securite-et-tests.md) →

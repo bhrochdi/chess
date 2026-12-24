@@ -18,6 +18,7 @@ Ne signalez pas les problèmes de sécurité dans un ticket public.
 
    ```bash
    node tests/front/unit/run.mjs
+   node tests/front/check-i18n.mjs   # chaque texte affiché a sa traduction
    D="docker compose run --rm --no-deps --user $(id -u):$(id -g) -e COMPOSER_HOME=/tmp/composer web"
    $D composer install      # une seule fois, sur un clone neuf (crée vendor/)
    $D composer test         # tests PHPUnit
