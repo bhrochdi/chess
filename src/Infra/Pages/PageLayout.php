@@ -90,7 +90,7 @@ final readonly class PageLayout
                 <img class="club-logo club-logo-night" src="/img/logo-blanc.svg" alt="Le Cercle" width="162" height="44"></a>
               <nav aria-label="{$t('Navigation principale')}">
                 <a href="{$app('')}">{$t('Jouer')}</a>
-                <a href="{$app('#/probleme')}">{$puzzle}</a>
+                <a href="{$lang->path('probleme')}">{$puzzle}</a>
                 <a href="{$learn}">{$t('Apprendre')}</a>
                 <a href="{$app('#/club')}">{$t('Club')}</a>
               </nav>

@@ -7,7 +7,7 @@ namespace LeCercle\Infra\Pages;
 /** Plan du site (sitemap.xml) : l'accueil, les pages fixes, chaque article, chaque tournoi et chaque leçon publiée, dans chaque langue. */
 final readonly class Sitemap
 {
-    private const FIXED = ['', 'blog', 'tournoi', 'lecon', 'aide', 'confidentialite', 'conditions'];
+    private const FIXED = ['', 'probleme', 'blog', 'tournoi', 'lecon', 'aide', 'confidentialite', 'conditions'];
 
     /** @param PublicData|null $english données des pages anglaises ; null : pages françaises seulement */
     public function __construct(private PublicData $data, private SiteUrl $site, private ?PublicData $english = null) {}
@@ -34,7 +34,8 @@ final readonly class Sitemap
         $day = static fn(string $date): int => (int) strtotime($date . ' UTC');
         $pages = [];
         foreach (self::FIXED as $page) {
-            $updated = PublicSite::LEGAL_UPDATED[$page] ?? null;
+            // La page du problème change chaque nuit ; les autres pages fixes n'ont pas de date connue.
+            $updated = $page === 'probleme' ? $data->puzzleDay() : PublicSite::LEGAL_UPDATED[$page] ?? null;
             $pages[] = [$page, $updated === null ? null : $day($updated)];
         }
         foreach ($data->articles() as $a) {

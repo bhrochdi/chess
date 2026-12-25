@@ -159,7 +159,7 @@ docker compose exec db sh /docker-entrypoint-initdb.d/02-test-database.sh
        ServerName le-cercle.localhost
        DocumentRoot "c:/wamp64/www/le-cercle/public"
        Alias /api "c:/wamp64/www/le-cercle/api"
-       AliasMatch "^/(sitemap\.xml|(blog|tournoi|lecon|aide|partie|confidentialite|conditions)(/[A-Za-z0-9_-]+)?/?|en(/[A-Za-z0-9_-]+){0,2}/?|og/(en/)?[a-z]+/[A-Za-z0-9_-]+\.jpg)$" "c:/wamp64/www/le-cercle/api/pages.php"
+       AliasMatch "^/(sitemap\.xml|(blog|probleme|tournoi|lecon|aide|partie|confidentialite|conditions)(/[A-Za-z0-9_-]+)?/?|en(/[A-Za-z0-9_-]+){0,2}/?|og/(en/)?[a-z]+/[A-Za-z0-9_-]+\.jpg)$" "c:/wamp64/www/le-cercle/api/pages.php"
        RewriteEngine On
        RewriteCond %{THE_REQUEST} "^[A-Z]+ /index\.html[? ]"
        RewriteRule ^ / [R=301,L]
@@ -183,7 +183,7 @@ docker compose exec db sh /docker-entrypoint-initdb.d/02-test-database.sh
        </Directory>
    </VirtualHost>
    ```
-   La ligne `AliasMatch` mène les pages publiques (`/tournoi`, `/lecon`, `/aide`, et `/en` pour l'anglais) et `/sitemap.xml`
+   La ligne `AliasMatch` mène les pages publiques (`/probleme`, `/tournoi`, `/lecon`, `/aide`, et `/en` pour l'anglais) et `/sitemap.xml`
    à `api/pages.php` ; `FallbackResource` y mène aussi toute adresse sans fichier (page « introuvable »), et les trois lignes
    `Rewrite…` renvoient `/index.html` à `/`. Redémarrer Apache, puis ouvrir `http://le-cercle.localhost/`. Servi en
    HTTPS, le site pose un cookie de session « Secure » de lui-même.

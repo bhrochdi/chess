@@ -16,7 +16,7 @@ final class LanguageTest extends TestCase
     {
         foreach ([
             '' => '/en', 'blog' => '/en/blog', 'blog/chess-rules' => '/en/blog/chess-rules', 'tournoi' => '/en/tournament',
-            'tournoi/t1' => '/en/tournament/t1', 'partie/g1' => '/en/game/g1', 'lecon' => '/en/lesson', 'lecon/fork' => '/en/lesson/fork', 'aide' => '/en/help',
+            'tournoi/t1' => '/en/tournament/t1', 'partie/g1' => '/en/game/g1', 'lecon' => '/en/lesson', 'lecon/fork' => '/en/lesson/fork', 'aide' => '/en/help', 'probleme' => '/en/puzzle',
             'confidentialite' => '/en/privacy', 'conditions' => '/en/terms',
         ] as $page => $path) {
             self::assertSame($path, Language::English->path($page));
@@ -41,6 +41,13 @@ final class LanguageTest extends TestCase
         self::assertSame('/?lang=en#/tournoi/t1', Language::English->app('#/tournoi/t1'));
         self::assertSame('/?confirmer=abc', Language::French->app('', ['confirmer' => 'abc']));
         self::assertSame('/?lang=en&confirmer=abc', Language::English->app('', ['confirmer' => 'abc']));
+    }
+
+    public function testMovesAreWrittenWithTheInitialsOfTheLanguage(): void
+    {
+        $moves = ['Nf3', 'Bxe5+', 'Rad1', 'Qh7#', 'Kf1', 'O-O-O', 'exd8=Q+', 'e4'];
+        self::assertSame($moves, array_map(Language::English->san(...), $moves));
+        self::assertSame(['Cf3', 'Fxe5+', 'Tad1', 'Dh7#', 'Rf1', 'O-O-O', 'exd8=D+', 'e4'], array_map(Language::French->san(...), $moves));
     }
 
     public function testAnUnknownCodeMeansFrench(): void

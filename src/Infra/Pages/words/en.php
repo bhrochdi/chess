@@ -66,6 +66,40 @@ return [
         => 'Chess tournaments at Le Cercle: round-robin, knockout or Swiss system. Sign up and play online, for free.',
     'Le Cercle organise des tournois ouverts à tous les comptes inscrits : toutes rondes, élimination directe ou système suisse.'
         => 'Le Cercle runs tournaments open to every registered account: round-robin, knockout or Swiss system.',
+    'Problème d’échecs du jour : mat en {0} coups' => 'Chess puzzle of the day: mate in {0}',
+    'Les Blancs jouent et matent en {0} coups, quelle que soit la défense des Noirs.' => 'White to play and mate in {0}, whatever Black does.',
+    'Les Noirs jouent et matent en {0} coups, quelle que soit la défense des Blancs.' => 'Black to play and mate in {0}, whatever White does.',
+    'Un nouveau problème d’échecs chaque jour, le même pour tous : trouve le mat en {0} coups sans compte. Avec la solution de la veille et une méthode.'
+        => 'A new chess puzzle every day, the same for everyone: find the mate in {0}, no account needed. With yesterday’s solution and a method.',
+    'Problème du {0}' => 'Puzzle for {0}',
+    'Un seul premier coup force le mat. Joue-le sur l’échiquier : l’adversaire répond, et tu conclus.'
+        => 'Only one first move forces mate. Play it on the board: your opponent replies, and you finish the job.',
+    'Chercher le mat' => 'Find the mate',
+    'Sans compte. Le problème change à minuit (UTC) ; la solution de celui-ci paraîtra alors sur cette page.'
+        => 'No account needed. The puzzle changes at midnight (UTC); the solution to this one will then appear on this page.',
+    'Comment chercher un mat en 2 coups' => 'How to look for a mate in 2',
+    'Commence par les échecs : ils laissent peu de réponses à l’adversaire, donc peu de suites à calculer.'
+        => 'Start with the checks: they leave your opponent few replies, so there are few lines to work out.',
+    'Repère les cases où le roi peut fuir, et cherche quelle pièce peut les contrôler ou les boucher.'
+        => 'Find the squares the king can escape to, and look for a piece that can cover or block them.',
+    'Pour chaque coup, imagine la réponse la plus gênante, pas celle qui t’arrange : le mat doit venir contre toutes.'
+        => 'For each move, imagine the most awkward reply, not the one that suits you: mate has to follow against them all.',
+    'Si aucun échec ne suffit, cherche un coup tranquille : il ne donne pas échec, mais il menace un mat que l’adversaire ne peut plus éviter.'
+        => 'If no check is enough, look for a quiet move: it doesn’t give check, but it threatens a mate your opponent can no longer avoid.',
+    'Avant de jouer, vérifie qu’une prise, une pièce interposée ou une case oubliée ne sauve pas le roi.'
+        => 'Before you play, make sure that a capture, a piece in between or a forgotten square doesn’t save the king.',
+    'Des mats à reconnaître' => 'Mates worth recognising',
+    'Connaître le dessin final aide à trouver le premier coup. Ces leçons en montrent un chacune.'
+        => 'Knowing the final pattern helps you find the first move. Each of these lessons shows one.',
+    'Après le premier coup, l’adversaire n’a qu’une réponse, et elle mène au mat au coup suivant.'
+        => 'After the first move, the opponent has only one reply, and it leads to mate next move.',
+    'Après le premier coup, l’adversaire a {n} réponses possibles, et toutes mènent au mat au coup suivant.'
+        => 'After the first move, the opponent has {n} possible replies, and all of them lead to mate next move.',
+    'La solution du problème d’hier' => 'The solution to yesterday’s puzzle',
+    'Le {0}, les Blancs matent en {1} coups. La solution :' => 'On {0}, White mates in {1}. The solution:',
+    'Le {0}, les Noirs matent en {1} coups. La solution :' => 'On {0}, Black mates in {1}. The solution:',
+    'La position de départ.' => 'The starting position.',
+    'Le mat, après {0}.' => 'Checkmate, after {0}.',
     'Trois formats' => 'Three formats',
     'chacun rencontre tous les autres, une fois. Avec un nombre impair de joueurs, l’un d’eux se repose à chaque ronde, à tour de rôle.'
         => 'everyone meets everyone else, once. With an odd number of players, they take turns to sit out a round.',

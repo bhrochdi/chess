@@ -14,7 +14,7 @@ enum Language: string
     case English = 'en';
 
     /** Premier segment des adresses anglaises, d'après le segment français. Une page absente d'ici n'existe qu'en français. */
-    private const ENGLISH_SEGMENTS = ['blog' => 'blog', 'tournoi' => 'tournament', 'partie' => 'game', 'lecon' => 'lesson', 'aide' => 'help',
+    private const ENGLISH_SEGMENTS = ['blog' => 'blog', 'tournoi' => 'tournament', 'partie' => 'game', 'lecon' => 'lesson', 'probleme' => 'puzzle', 'aide' => 'help',
         'confidentialite' => 'privacy', 'conditions' => 'terms'];
 
     /** Langue annoncée par le navigateur (« en ») ; le français pour un code inconnu ou absent. */
@@ -90,6 +90,12 @@ enum Language: string
     public function decimal(): string
     {
         return $this === self::French ? ',' : '.';
+    }
+
+    /** Coup en notation algébrique, avec les initiales de la langue : « Cf3 » en français, « Nf3 » en anglais (sanText() dans l'application). */
+    public function san(string $san): string
+    {
+        return $this === self::French ? strtr($san, ['K' => 'R', 'Q' => 'D', 'R' => 'T', 'B' => 'F', 'N' => 'C']) : $san;
     }
 
     /** « 09/12/2026 » en français, « 9 December 2026 » en anglais, où l'ordre des chiffres prête à confusion. */

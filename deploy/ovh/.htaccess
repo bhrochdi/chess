@@ -40,9 +40,9 @@ RewriteRule ^public(/|$) - [R=404,L]
 # Points d'entrée PHP : servis tels quels (api/.htaccess masque config*.php).
 RewriteRule ^api(/|$) - [L]
 
-# Pages publiques (tournois, leçons, aide, confidentialité, conditions ; en anglais sous /en) et plan du site : générés par api/pages.php.
+# Pages publiques (problème du jour, tournois, leçons, aide, confidentialité, conditions ; en anglais sous /en) et plan du site : générés par api/pages.php.
 RewriteRule ^sitemap\.xml$ api/pages.php [L]
-RewriteRule ^(blog|tournoi|lecon|aide|partie|confidentialite|conditions)(/[A-Za-z0-9_-]+)?/?$ api/pages.php [L]
+RewriteRule ^(blog|probleme|tournoi|lecon|aide|partie|confidentialite|conditions)(/[A-Za-z0-9_-]+)?/?$ api/pages.php [L]
 RewriteRule ^en(/[A-Za-z0-9_-]+){0,2}/?$ api/pages.php [L]
 RewriteRule ^og/(en/)?[a-z]+/[A-Za-z0-9_-]+\.jpg$ api/pages.php [L]
 

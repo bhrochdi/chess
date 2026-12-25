@@ -48,6 +48,7 @@ final readonly class PublicSite
             $parts === [] => $this->home(),
             $parts === ['tournoi'] => $this->tournamentList(),
             \count($parts) === 2 && $parts[0] === 'tournoi' => $this->tournament((string) $id),
+            $parts === ['probleme'] => $this->puzzle(),
             $parts === ['lecon'] => $this->lessonList(),
             \count($parts) === 2 && $parts[0] === 'lecon' => $this->lesson((string) $id),
             $parts === ['blog'] => $this->blogList(),
@@ -201,7 +202,7 @@ final readonly class PublicSite
             . $item($app('#/jouer/ordinateur'), $tx('Contre l’ordinateur'), $tx('Trois niveaux, Débutant, Club et Maître, avec ou sans pendule. Tu peux reprendre un coup.'))
             . $item($app('#/jouer/en-ligne'), $tx('En ligne avec un ami'), $tx('Crée un défi et envoie son lien : ton ami joue même sans compte.'))
             . $item($app('#/jouer/a-deux'), $tx('À deux sur un écran'), $tx('Un échiquier partagé pour jouer côte à côte, sur une tablette ou un ordinateur.'))
-            . $item($app('#/probleme'), $tx('Problème du jour'), $tx('Un mat en deux coups, le même pour tous, renouvelé chaque nuit.'))
+            . $item((string) $this->lang->path('probleme'), $tx('Problème du jour'), $tx('Un mat en deux coups, le même pour tous, renouvelé chaque nuit.'))
             . $item((string) $this->lang->path('tournoi'), $tx('Tournois'), $tx('Toutes rondes, élimination directe ou système suisse, avec un compte gratuit.'))
             . $item((string) $this->lang->path('aide'), $tx('Aide'), $tx('Compte, pendule, règles et notation : les réponses aux questions fréquentes.'))
             . '</ul></section>'
@@ -344,6 +345,75 @@ final readonly class PublicSite
             lang: $this->lang,
             alternates: self::alternates('lecon'),
         );
+    }
+
+    /** Leçons qui montrent un mat courant, proposées sous le problème du jour. */
+    private const MATE_LESSONS = ['mat-du-couloir', 'le-mat-a-l-etouffee', 'le-mat-de-l-escalier'];
+
+    /** Le problème du jour, à chercher dans l'application. Sa solution ne paraît que le lendemain, avec le problème suivant. */
+    private function puzzle(): Page
+    {
+        ['today' => $today, 'yesterday' => $yesterday] = $this->data->puzzle();
+        $e = PageLayout::e(...);
+        $tx = $this->lang->tx(...);
+        $day = fn(string $date): string => '<time datetime="' . $e($date) . '">' . $e($this->lang->day((int) strtotime($date . ' UTC'))) . '</time>';
+        $title = $tx('Problème d’échecs du jour : mat en {0} coups', $today['mateIn']);
+        $rule = $today['side'] === 'w'
+            ? $tx('Les Blancs jouent et matent en {0} coups, quelle que soit la défense des Noirs.', $today['mateIn'])
+            : $tx('Les Noirs jouent et matent en {0} coups, quelle que soit la défense des Blancs.', $today['mateIn']);
+
+        $mates = '';
+        foreach ($this->data->lessons() as $lesson) {
+            if (\in_array($lesson['id'], self::MATE_LESSONS, true)) {
+                $mates .= '<li><a href="' . $e((string) $this->lang->path('lecon/' . $lesson['slug'])) . '">' . $e($lesson['title']) . '</a><span class="meta">' . $e($lesson['summary']) . '</span></li>';
+            }
+        }
+
+        return new Page(
+            (string) $this->lang->path('probleme'),
+            $title,
+            $tx('Un nouveau problème d’échecs chaque jour, le même pour tous : trouve le mat en {0} coups sans compte. Avec la solution de la veille et une méthode.', $today['mateIn']),
+            '<article class="lesson"><div class="lesson-head"><p class="kicker">' . strtr($tx('Problème du {0}'), ['{0}' => $day($today['day'])]) . '</p><h1>' . $title . '</h1></div>'
+            . '<div class="lesson-board">' . BoardDiagram::svg($today['fen'], null, $today['side'] === 'b', $this->lang) . '</div>'
+            . '<div class="lesson-text"><p class="lesson-step">' . $rule . '</p>'
+            . '<p class="lead">' . $tx('Un seul premier coup force le mat. Joue-le sur l’échiquier : l’adversaire répond, et tu conclus.') . '</p>'
+            . '<p class="actions"><a class="btn" href="' . $e($this->lang->app('#/probleme')) . '">' . $tx('Chercher le mat') . '</a></p>'
+            . '<p class="hint">' . $tx('Sans compte. Le problème change à minuit (UTC) ; la solution de celui-ci paraîtra alors sur cette page.') . '</p></div></article>'
+            . '<div class="prose below">' . ($yesterday === null ? '' : $this->solvedPuzzle($yesterday, $day($yesterday['day'])))
+            . '<h2>' . $tx('Comment chercher un mat en 2 coups') . '</h2><ol>'
+            . '<li>' . $tx('Commence par les échecs : ils laissent peu de réponses à l’adversaire, donc peu de suites à calculer.') . '</li>'
+            . '<li>' . $tx('Repère les cases où le roi peut fuir, et cherche quelle pièce peut les contrôler ou les boucher.') . '</li>'
+            . '<li>' . $tx('Pour chaque coup, imagine la réponse la plus gênante, pas celle qui t’arrange : le mat doit venir contre toutes.') . '</li>'
+            . '<li>' . $tx('Si aucun échec ne suffit, cherche un coup tranquille : il ne donne pas échec, mais il menace un mat que l’adversaire ne peut plus éviter.') . '</li>'
+            . '<li>' . $tx('Avant de jouer, vérifie qu’une prise, une pièce interposée ou une case oubliée ne sauve pas le roi.') . '</li></ol>'
+            . ($mates === '' ? '' : '<h2>' . $tx('Des mats à reconnaître') . '</h2><p>' . $tx('Connaître le dessin final aide à trouver le premier coup. Ces leçons en montrent un chacune.') . '</p><ul class="rows">' . $mates . '</ul>')
+            . '</div>',
+            image: $this->siteImage(),
+            lang: $this->lang,
+            alternates: self::alternates('probleme'),
+        );
+    }
+
+    /** @param array{day: string, fen: string, side: string, mateIn: int, line: list<string>, replies: int, last: string, final: string} $p */
+    private function solvedPuzzle(array $p, string $day): string
+    {
+        $tx = $this->lang->tx(...);
+        $black = $p['side'] === 'b';
+        $line = array_map($this->lang->san(...), $p['line']);
+        $moves = '';
+        foreach ($line as $i => $san) {
+            // Les Noirs au trait : « 1… Cf3+ 2. gxf3 Dh2# ». Les coups du camp qui mate sont ceux de rang pair.
+            $number = $black ? ($i === 0 ? '1… ' : ($i % 2 === 1 ? (intdiv($i, 2) + 2) . '. ' : '')) : ($i % 2 === 0 ? (intdiv($i, 2) + 1) . '. ' : '');
+            $moves .= $number . $san . ' ';
+        }
+        $replies = $this->lang->txn($p['replies'], 'Après le premier coup, l’adversaire n’a qu’une réponse, et elle mène au mat au coup suivant.', 'Après le premier coup, l’adversaire a {n} réponses possibles, et toutes mènent au mat au coup suivant.');
+        $figure = fn(string $fen, ?string $last, string $caption): string => '<figure class="diagram">' . BoardDiagram::svg($fen, $last, $black, $this->lang) . '<figcaption>' . PageLayout::e($caption) . '</figcaption></figure>';
+
+        return '<h2>' . $tx('La solution du problème d’hier') . '</h2><p>'
+            . strtr($black ? $tx('Le {0}, les Noirs matent en {1} coups. La solution :') : $tx('Le {0}, les Blancs matent en {1} coups. La solution :'), ['{0}' => $day, '{1}' => (string) $p['mateIn']])
+            . '</p><p class="moves">' . PageLayout::e(trim($moves)) . '</p>' . (\count($line) < 3 ? '' : '<p>' . $replies . '</p>')
+            . '<div class="pair">' . $figure($p['fen'], null, $tx('La position de départ.'))
+            . $figure($p['final'], $p['last'], $tx('Le mat, après {0}.', (string) end($line))) . '</div>';
     }
 
     /** La première étape se lit ici, sans compte ; la suite se joue dans l'application. */
@@ -586,7 +656,7 @@ final readonly class PublicSite
 
         $moves = '';
         foreach ($g['moves'] as $i => $san) {
-            $moves .= ($i % 2 === 0 ? ($i / 2 + 1) . '. ' : '') . $san . ' ';
+            $moves .= ($i % 2 === 0 ? ($i / 2 + 1) . '. ' : '') . $this->lang->san($san) . ' ';
         }
         $text = $open ? $tx('Je te défie aux échecs sur Le Cercle !') : $tx('{0} — partie d’échecs sur Le Cercle', $title);
         $label = $open ? $tx('Inviter un ami') : $tx('Partager la partie');

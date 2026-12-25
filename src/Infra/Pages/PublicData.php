@@ -30,6 +30,17 @@ interface PublicData
      */
     public function lesson(string $slug): ?array;
 
+    /**
+     * L'énoncé du problème du jour, sans aucun indice, et celui de la veille avec sa solution : coups en notation
+     * algébrique (`line`), nombre de réponses possibles au coup clé (`replies`), dernier coup (UCI) et position du mat.
+     *
+     * @return array{today: array{day: string, fen: string, side: string, mateIn: int}, yesterday: array{day: string, fen: string, side: string, mateIn: int, line: list<string>, replies: int, last: string, final: string}|null}
+     */
+    public function puzzle(): array;
+
+    /** Jour (UTC, « 2026-12-25 ») du problème en cours : la page du problème change chaque nuit. */
+    public function puzzleDay(): string;
+
     /** @return list<array{q: string, a: string}> questions fréquentes de l'aide, réponses en texte brut */
     public function faq(): array;
 

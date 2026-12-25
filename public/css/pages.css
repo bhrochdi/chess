@@ -136,6 +136,12 @@ body:has(.welcome) .site-foot { max-width: 1184px; }
 .btn.alt { border-color: var(--lc-accent); background: transparent; color: var(--lc-link); }
 .btn.alt:hover { background: var(--lc-select-pale); }
 
+/* Sous l'échiquier du jour : la solution de la veille et la méthode */
+.below { max-width: 1112px; margin: 0 auto; padding-bottom: 24px; }
+.below > :not(.pair,.rows) { max-width: 760px; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)); gap: 0 32px; max-width: 760px; }
+.prose > .rows { max-width: 760px; margin-top: 8px; padding: 0; }
+
 /* Partage et coups joués */
 .share { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 20px 0 0; }
 .share-label { font-weight: 600; margin-right: 4px; }

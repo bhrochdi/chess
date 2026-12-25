@@ -2,11 +2,11 @@
 sitemap=$(curl -s -D - "$base/sitemap.xml" | tr -d '\r')
 grep -qi '^HTTP/[0-9.]* 200' <<<"$sitemap" || fail "GET /sitemap.xml : statut inattendu"
 grep -qi '^Content-Type: application/xml' <<<"$sitemap" || fail "GET /sitemap.xml : Content-Type inattendu"
-for path in / /blog /blog/regles-des-echecs /tournoi /lecon /aide /lecon/mat-du-couloir /confidentialite /conditions; do
+for path in / /probleme /blog /blog/regles-des-echecs /tournoi /lecon /aide /lecon/mat-du-couloir /confidentialite /conditions; do
     grep -q "<loc>[^<]*$path</loc>" <<<"$sitemap" || fail "GET /sitemap.xml : $path absent"
 done
 
-for path in /blog /blog/regles-des-echecs /tournoi /lecon /aide /lecon/mat-du-couloir /confidentialite /conditions; do
+for path in /probleme /blog /blog/regles-des-echecs /tournoi /lecon /aide /lecon/mat-du-couloir /confidentialite /conditions; do
     page=$(curl -s -D - "$base$path" | tr -d '\r')
     grep -qi '^HTTP/[0-9.]* 200' <<<"$page" || { fail "GET $path : statut inattendu"; continue; }
     grep -q '<title>[^<]\+ — Le Cercle</title>' <<<"$page" || fail "GET $path : titre absent"
@@ -27,11 +27,31 @@ article_page=$(curl -s "$base/blog/mat-du-berger-et-comment-se-defendre")
 grep -q 'class="diagram"' <<<"$article_page" || fail "GET /blog/mat-du-berger-et-comment-se-defendre : diagramme absent"
 grep -q 'data-fen' <<<"$article_page" && fail "GET /blog/mat-du-berger-et-comment-se-defendre : diagramme non dessiné"
 
+# Le problème du jour : son énoncé, la veille résolue, et rien de la solution du jour. La page et le plan du site changent à minuit UTC.
+puzzle_day=$(date -u +%F)
+for path in /probleme /en/puzzle; do
+    puzzle_page=$(curl -s -D - "$base$path" | tr -d '\r')
+    grep -q "<time datetime=\"$puzzle_day\">" <<<"$puzzle_page" || fail "GET $path : date du jour absente"
+    grep -qE '<p class="moves">1(\.|…) ' <<<"$puzzle_page" || fail "GET $path : solution de la veille absente"
+    [[ $(grep -o '<svg class="board"' <<<"$puzzle_page" | wc -l) -eq 3 ]] || fail "GET $path : trois échiquiers attendus (le jour, la veille, le mat)"
+    max_age=$(grep -i '^Cache-Control:' <<<"$puzzle_page" | grep -o '[0-9]\+')
+    ((max_age >= 1 && max_age <= 300)) || fail "GET $path : cache de « $max_age » s au lieu de 300 au plus"
+    # Le coup clé et le mat du jour, en notation anglaise et française, cherchés partout hors de la solution de la veille.
+    rest=$(sed -e 's#<p class="moves">[^<]*##' -e 's#<figcaption>[^<]*##g' <<<"$puzzle_page")
+    api /api/puzzles.php "{\"action\":\"solution\",\"day\":\"$puzzle_day\"}"
+    for san in $(grep -o '"[^":]*[a-h][1-8][^":]*"' <<<"$body" | tr -d '"' | grep -E '^[KQRBN]|[+#=x]'); do
+        for secret in "$san" "$(tr KQRBN RDTFC <<<"$san")"; do
+            ! grep -qF -- "$secret" <<<"$rest" || fail "GET $path : le coup $secret de la solution du jour est dans la page"
+        done
+    done
+done
+grep -q "/probleme</loc><lastmod>$puzzle_day</lastmod>" <<<"$sitemap" || fail "GET /sitemap.xml : date du problème du jour absente"
+
 help_page=$(curl -s "$base/aide")
 grep -q '"@type":"FAQPage"' <<<"$help_page" || fail "GET /aide : données FAQPage absentes"
 
 # Les mêmes pages en anglais, sous /en : leur langue, leur jumelle française, l'application ouverte en anglais.
-for path in /en /en/blog /en/blog/chess-rules-for-beginners /en/tournament /en/lesson /en/lesson/back-rank-mate /en/help /en/privacy /en/terms; do
+for path in /en /en/puzzle /en/blog /en/blog/chess-rules-for-beginners /en/tournament /en/lesson /en/lesson/back-rank-mate /en/help /en/privacy /en/terms; do
     grep -q "<loc>[^<]*$path</loc>" <<<"$sitemap" || fail "GET /sitemap.xml : $path absent"
     page=$(curl -s -D - "$base$path" | tr -d '\r')
     grep -qi '^HTTP/[0-9.]* 200' <<<"$page" || { fail "GET $path : statut inattendu"; continue; }

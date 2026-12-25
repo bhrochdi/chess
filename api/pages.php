@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
+use LeCercle\Chess\AttackDetector;
+use LeCercle\Chess\MoveGenerator;
+use LeCercle\Chess\SanFormatter;
 use LeCercle\Infra\Infrastructure;
 use LeCercle\Infra\Link\GameTournamentServices;
 use LeCercle\Infra\Academy\PdoLessons;
@@ -16,9 +19,14 @@ use LeCercle\Infra\Pages\PublicSite;
 use LeCercle\Infra\Pages\ShareCard;
 use LeCercle\Infra\Pages\Sitemap;
 use LeCercle\Infra\Pages\SiteUrl;
+use LeCercle\Infra\Puzzle\FileSolutionMemo;
+use LeCercle\Infra\Puzzle\JsonPuzzleCatalogue;
+use LeCercle\Infra\Puzzle\PdoSolveRepository;
+use LeCercle\Puzzle\MateSolver;
+use LeCercle\Puzzle\PuzzleService;
 
-// Pages publiques (tournois, leçons, aide, confidentialité, conditions) et plan du site, en lecture seule. Apache y mène les adresses
-// /tournoi, /lecon, /aide, /confidentialite, /conditions, leurs versions anglaises sous /en, /sitemap.xml et toute adresse sans
+// Pages publiques (problème du jour, tournois, leçons, aide, confidentialité, conditions) et plan du site, en lecture seule. Apache y mène les adresses
+// /probleme, /tournoi, /lecon, /aide, /confidentialite, /conditions, leurs versions anglaises sous /en, /sitemap.xml et toute adresse sans
 // fichier (AliasMatch et FallbackResource dans le vhost, réécriture sur un mutualisé : voir README) ; la page se déduit de
 // l'adresse demandée. L'application, elle, reste servie par public/index.html.
 ini_set('display_errors', '0');
@@ -44,8 +52,8 @@ if (!\in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
     exit;
 }
 
-$sendPage = static function (Page $page, SiteUrl $site) use ($send): void {
-    $send($page->status, 'text/html; charset=utf-8', (new PageLayout($site))->render($page), $page->status === 200 ? 'public, max-age=300' : 'no-store');
+$sendPage = static function (Page $page, SiteUrl $site, int $maxAge = 300) use ($send): void {
+    $send($page->status, 'text/html; charset=utf-8', (new PageLayout($site))->render($page), $page->status === 200 ? 'public, max-age=' . $maxAge : 'no-store');
 };
 
 try {
@@ -63,10 +71,24 @@ try {
     $infra = Infrastructure::fromGlobals(__DIR__ . '/config.php');
     $services = new GameTournamentServices($infra);
     $cards = new ShareCard(__DIR__ . '/../public/img/le-cercle-partage.jpg', __DIR__ . '/../content/share/BricolageGrotesque-Regular.ttf', __DIR__ . '/../content/share/BricolageGrotesque-ExtraBold.ttf');
+    $moves = new MoveGenerator(new AttackDetector());
+    $puzzles = new PuzzleService(
+        new JsonPuzzleCatalogue(__DIR__ . '/../content/puzzles/catalogue.json'),
+        new PdoSolveRepository($infra->pdo()),
+        new MateSolver($moves),
+        $moves,
+        new SanFormatter($moves),
+        $infra->access(),
+        $infra->clock(),
+    );
+    // Le problème du jour change à minuit UTC : aucun cache ne garde sa page, ni le plan du site qui la date, au-delà.
+    $untilMidnight = 86400 - time() % 86400;
     $data = static fn(Language $lang): LiveData => new LiveData(
         $services->tournaments(),
         $services->games(),
         new PdoLessons($infra->pdo()),
+        $puzzles,
+        new FileSolutionMemo(sys_get_temp_dir() . '/le-cercle-veille-' . hash('crc32b', __DIR__) . '.json'),
         __DIR__ . '/../public/index.html',
         new BlogLibrary(__DIR__ . '/../content/blog', $lang),
         $lang === Language::French ? null : __DIR__ . '/../public/js/i18n/' . $lang->value . '.js',
@@ -75,7 +97,7 @@ try {
     );
 
     if ($route === 'sitemap.xml') {
-        $send(200, 'application/xml; charset=utf-8', (new Sitemap($data(Language::French), $site, $data(Language::English)))->xml(), 'public, max-age=3600');
+        $send(200, 'application/xml; charset=utf-8', (new Sitemap($data(Language::French), $site, $data(Language::English)))->xml(), 'public, max-age=' . min(3600, $untilMidnight));
         exit;
     }
 
@@ -99,7 +121,7 @@ try {
         $send(301, 'text/plain; charset=utf-8', '', 'public, max-age=300');
         exit;
     }
-    $sendPage($page, $site);
+    $sendPage($page, $site, $wanted === 'probleme' ? min(300, $untilMidnight) : 300);
 } catch (\Throwable $e) {
     error_log($e::class . ': ' . $e->getMessage());
     $send(500, 'text/plain; charset=utf-8', "Service momentanément indisponible.\n", 'no-store');

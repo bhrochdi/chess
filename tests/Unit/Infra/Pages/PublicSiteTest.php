@@ -75,7 +75,7 @@ final class PublicSiteTest extends TestCase
 
         self::assertSame(1, preg_match('#<nav aria-label="Navigation principale">(.*?)</nav>#s', $html, $nav));
         preg_match_all('#<a href="([^"]+)">#', $nav[1] ?? '', $links);
-        self::assertSame(['/', '/#/probleme', '/lecon', '/#/club'], $links[1]);
+        self::assertSame(['/', '/probleme', '/lecon', '/#/club'], $links[1]);
         self::assertSame(1, preg_match('#<details class="more">(.*?)</details>#s', $html, $more));
         foreach (['/tournoi', '/blog', '/aide'] as $path) {
             self::assertStringContainsString('href="' . $path . '"', $more[1] ?? '');

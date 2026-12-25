@@ -44,6 +44,11 @@ final class EnglishPagesTest extends TestCase
                 ['id' => 'courte', 'slug' => 'short', 'kind' => 'autre', 'title' => 'Short', 'summary' => 'One step.', 'text' => 'Look.', 'steps' => 1, 'questions' => 0],
             ],
             faq: [['q' => 'Do I need an account?', 'a' => 'No.']],
+            puzzle: [
+                'today' => ['day' => '2026-12-25', 'fen' => 'r6k/1r6/8/8/7P/8/8/7K b - - 0 1', 'side' => 'b', 'mateIn' => 2],
+                'yesterday' => ['day' => '2026-12-24', 'fen' => '7k/8/8/7p/8/8/1R6/R6K w - - 0 1', 'side' => 'w', 'mateIn' => 2,
+                    'line' => ['Ra7', 'h4', 'Rb8#'], 'replies' => 2, 'last' => 'b2b8', 'final' => '1R5k/R7/8/8/7p/8/8/7K b - - 1 2'],
+            ],
             articles: [self::ARTICLE],
             games: [
                 'g1' => $game([]),
@@ -67,7 +72,7 @@ final class EnglishPagesTest extends TestCase
     public function testNoFrenchIsLeftOnAnyPage(): void
     {
         $site = self::site();
-        $routes = ['', 'blog', 'blog/chess-rules', 'tournoi', 'tournoi/t1', 'tournoi/t2', 'tournoi/t3', 'partie/g1', 'partie/g2', 'partie/g3', 'partie/g4', 'lecon', 'lecon/pin', 'lecon/trap', 'lecon/opera', 'lecon/short', 'aide'];
+        $routes = ['', 'probleme', 'blog', 'blog/chess-rules', 'tournoi', 'tournoi/t1', 'tournoi/t2', 'tournoi/t3', 'partie/g1', 'partie/g2', 'partie/g3', 'partie/g4', 'lecon', 'lecon/pin', 'lecon/trap', 'lecon/opera', 'lecon/short', 'aide'];
         $pages = array_map(static fn(string $route): ?Page => $site->page($route), $routes);
         foreach ([...$pages, $site->notFound()] as $i => $page) {
             self::assertNotNull($page, $routes[$i] ?? '404');
@@ -103,7 +108,7 @@ final class EnglishPagesTest extends TestCase
     public function testBothLanguagesPointToEachOther(): void
     {
         $french = new PublicSite(self::data(), new SiteUrl('https://le-cercle.space'));
-        foreach (['tournoi' => 'tournament', 'tournoi/t1' => 'tournament/t1', 'lecon' => 'lesson', 'aide' => 'help', 'blog' => 'blog'] as $fr => $en) {
+        foreach (['tournoi' => 'tournament', 'tournoi/t1' => 'tournament/t1', 'lecon' => 'lesson', 'aide' => 'help', 'blog' => 'blog', 'probleme' => 'puzzle'] as $fr => $en) {
             $tags = '<link rel="alternate" hreflang="fr" href="https://le-cercle.space/' . $fr . '">' . "\n"
                 . '<link rel="alternate" hreflang="en" href="https://le-cercle.space/en/' . $en . '">' . "\n"
                 . '<link rel="alternate" hreflang="x-default" href="https://le-cercle.space/en/' . $en . '">';
@@ -175,7 +180,7 @@ final class EnglishPagesTest extends TestCase
     public function testEveryLinkStaysInEnglish(): void
     {
         $site = self::site();
-        foreach (['', 'blog', 'blog/chess-rules', 'tournoi', 'tournoi/t1', 'partie/g4', 'lecon', 'lecon/pin', 'aide'] as $route) {
+        foreach (['', 'probleme', 'blog', 'blog/chess-rules', 'tournoi', 'tournoi/t1', 'partie/g4', 'lecon', 'lecon/pin', 'aide'] as $route) {
             $page = $site->page($route);
             self::assertNotNull($page);
             preg_match_all('#<a [^>]*href="(/[^"]*)"(?! lang="fr")#', self::render($page), $links);

@@ -101,7 +101,7 @@ check le-cercle.space /en 301 https://le-cercle.space/en   # HTTP vers HTTPS
 other=essai.example:$port
 check "$other" / 200 accueil
 check "$other" /js/app.js 200 script
-for page in /sitemap.xml /confidentialite /conditions /en/terms /tournoi /lecon/le-clouage /en /en/lesson/pin /og/en/partie/g1.jpg; do check "$other" "$page" 200 pages; done
+for page in /sitemap.xml /confidentialite /conditions /en/terms /tournoi /probleme /en/puzzle /lecon/le-clouage /en /en/lesson/pin /og/en/partie/g1.jpg; do check "$other" "$page" 200 pages; done
 # L'accueil n'a qu'une adresse ; ce qui n'existe pas, ou ne se sert pas, reçoit la page « introuvable » de api/pages.php.
 check "$other" /index.html 301 "http://$other/"
 check "$other" '/index.html?lang=en' 301 "http://$other/?lang=en"
