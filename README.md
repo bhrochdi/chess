@@ -16,6 +16,10 @@
 </p>
 
 <p align="center">
+  <strong>Jouer : <a href="https://le-cercle.space">https://le-cercle.space</a></strong>
+</p>
+
+<p align="center">
   <a href="#télécharger">Télécharger</a> ·
   <a href="#installation">Installation</a> ·
   <a href="docs/README.md">Documentation</a> ·
@@ -156,8 +160,12 @@ docker compose exec db sh /docker-entrypoint-initdb.d/02-test-database.sh
        DocumentRoot "c:/wamp64/www/le-cercle/public"
        Alias /api "c:/wamp64/www/le-cercle/api"
        AliasMatch "^/(sitemap\.xml|(blog|tournoi|lecon|aide|partie|confidentialite|conditions)(/[A-Za-z0-9_-]+)?/?|en(/[A-Za-z0-9_-]+){0,2}/?|og/(en/)?[a-z]+/[A-Za-z0-9_-]+\.jpg)$" "c:/wamp64/www/le-cercle/api/pages.php"
+       RewriteEngine On
+       RewriteCond %{THE_REQUEST} "^[A-Z]+ /index\.html[? ]"
+       RewriteRule ^ / [R=301,L]
        <Directory "c:/wamp64/www/le-cercle/public">
            Options -Indexes
+           FallbackResource /api/pages.php
            Require all granted
            Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
            Header always set X-Content-Type-Options "nosniff"
@@ -176,7 +184,8 @@ docker compose exec db sh /docker-entrypoint-initdb.d/02-test-database.sh
    </VirtualHost>
    ```
    La ligne `AliasMatch` mène les pages publiques (`/tournoi`, `/lecon`, `/aide`, et `/en` pour l'anglais) et `/sitemap.xml`
-   à `api/pages.php`. Redémarrer Apache, puis ouvrir `http://le-cercle.localhost/`. Servi en
+   à `api/pages.php` ; `FallbackResource` y mène aussi toute adresse sans fichier (page « introuvable »), et les trois lignes
+   `Rewrite…` renvoient `/index.html` à `/`. Redémarrer Apache, puis ouvrir `http://le-cercle.localhost/`. Servi en
    HTTPS, le site pose un cookie de session « Secure » de lui-même.
 
 Une mise à jour se limite à récupérer le code puis relancer

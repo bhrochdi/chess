@@ -62,6 +62,35 @@ grep -q '<script src="/js/theme.js"></script>' <<<"$help_page" || fail "GET /aid
 expect_status 200 GET /js/theme.js
 expect_status 200 GET /css/pages.css
 
+# Une seule adresse par page : la barre finale et /index.html y renvoient, paramètres compris.
+expect_redirect() {
+    local got
+    got=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$base$1")
+    [[ "$got" == "301 $base$2" ]] || fail "GET $1 : « $got » au lieu de « 301 $base$2 »"
+}
+expect_redirect /index.html /
+expect_redirect '/index.html?lang=en' '/?lang=en'
+expect_redirect /blog/ /blog
+expect_redirect '/lecon/mat-du-couloir/?a=1' '/lecon/mat-du-couloir?a=1'
+expect_redirect /en/ /en
+expect_redirect /en/lesson/ /en/lesson
+
+# Une adresse inconnue reçoit la page « introuvable » du site, dans sa langue, sans indexation et sans renvoi.
+for path in /inconnu /inconnu/ /js/absent.js /lecon/absente/ /en/inconnu /en-tete; do
+    page=$(curl -s -D - "$base$path" | tr -d '\r')
+    grep -qi '^HTTP/[0-9.]* 404' <<<"$page" || fail "GET $path : statut inattendu"
+    grep -q '<meta name="robots" content="noindex' <<<"$page" || fail "GET $path : la page d'erreur doit être noindex"
+    grep -qE '<h1>(Page introuvable|Page not found)</h1>' <<<"$page" || fail "GET $path : page « introuvable » du site absente"
+done
+
+# Dates et données structurées : ce que Google lit doit être vrai et complet.
+grep -q '/blog/regles-des-echecs</loc><lastmod>' <<<"$sitemap" || fail "GET /sitemap.xml : date de l'article absente"
+grep -q '/lecon/mat-du-couloir</loc><lastmod>' <<<"$sitemap" || fail "GET /sitemap.xml : date de la leçon absente"
+for path in /blog/regles-des-echecs /lecon/mat-du-couloir /en/lesson/back-rank-mate; do
+    grep -q '"@type":"BreadcrumbList"' <<<"$(curl -s "$base$path")" || fail "GET $path : fil d'Ariane absent"
+done
+grep -q '"dateModified":"' <<<"$(curl -s "$base/blog/regles-des-echecs")" || fail "GET /blog/regles-des-echecs : dateModified absent"
+
 expect_status 404 GET /tournoi/t000000000000
 expect_status 404 GET /lecon/absente
 expect_status 404 GET /blog/absent

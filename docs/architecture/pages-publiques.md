@@ -16,7 +16,7 @@ m'inscris » mène à `/#/tournoi/<id>`).
 |---------|---------|---------|
 | `/blog` | liste des articles | `content/blog/catalogue.json` |
 | `/blog/<slug>` | article complet avec ses échiquiers, appel à jouer, leçon liée ; données `BlogPosting` | `content/blog/<slug>.html` |
-| `/tournoi` | liste des tournois | `TournamentService::list()` |
+| `/tournoi` | liste des tournois, puis les règles : formats, points, inscription | `TournamentService::list()` |
 | `/tournoi/<id>` | fiche : format, cadence, état, joueurs, date de début, classement ; données `Event` une fois le tournoi lancé | `TournamentService::get()` |
 | `/partie/<id>` | une partie en ligne (défi, en cours, terminée) : joueurs, cadence, résultat, coups ; bouton vers l'application, partage ; **`noindex`** | `GameService::get()` (parties en ligne seulement) |
 | `/og/<genre>/<id>.jpg` | image de partage 1200 × 630 d'une partie, d'un tournoi ou d'un article | `ShareCard` |
@@ -27,9 +27,26 @@ m'inscris » mène à `/#/tournoi/<id>`).
 | `/en`, `/en/…` | les mêmes pages en anglais, avec un accueil (voir « En anglais ») | les mêmes |
 | `/sitemap.xml` | accueil, pages fixes, chaque tournoi, chaque article, chaque leçon publiée, dans les deux langues | tout ce qui précède |
 
-Une adresse inconnue répond 404 avec une page `noindex`. Un tournoi absent, un
+Une adresse inconnue, quelle qu'elle soit, répond 404 avec la page « Page introuvable » du site, `noindex`. Un tournoi absent, un
 identifiant mal formé (`/tournoi/a/b`, `/lecon/a b`) ou une leçon en brouillon
-suivent la même règle.
+suivent la même règle. Une adresse hors des sections du tableau est refusée avant l'ouverture de la base : c'est là que
+mènent les robots qui cherchent des failles. Seules `/api/` et `/.well-known/` gardent le 404 d'Apache.
+
+**Une seule adresse par page** : `/index.html` et la barre finale (`/blog/`) renvoient en 301 à `/` et à `/blog`.
+
+## Dates et données structurées
+
+Google cesse de croire un site dont les dates sont fausses : une date n'est donnée que si elle est connue, sinon elle est omise.
+
+| Page | `<lastmod>` du plan du site |
+|------|-----------------------------|
+| article | `modified` du catalogue, sinon `published` ; la même date que `dateModified` et que « Mis à jour le » |
+| leçon | la plus récente de `academy_lessons.updated_at` et de `PublicSite::LESSONS_UPDATED` (une date par langue), **à changer quand la page ou la traduction des leçons change** |
+| tournoi | sa date de début |
+| confidentialité, conditions | `PublicSite::LEGAL_UPDATED` |
+| accueil, listes, aide | aucune : rien ne la garde |
+
+Articles, leçons et tournois portent aussi un fil d'Ariane (`BreadcrumbList`), dans un second bloc JSON-LD.
 
 D'une leçon, seule la première étape est publique : son texte et sa position, comme dans l'Académie, avec le
 nombre d'étapes et de questions. Les étapes suivantes, les coups et les réponses ne sont jamais publiés ; quand la
@@ -46,7 +63,7 @@ pull request.
 
 - Un fichier par langue, `content/legal/fr/` et `content/legal/en/`, avec les mêmes parties dans le même ordre
   (`LegalPagesTest` compare les deux).
-- La date affichée est `PublicSite::LEGAL_UPDATED` : à changer avec le texte.
+- La date affichée, aussi donnée au plan du site, est `PublicSite::LEGAL_UPDATED` : à changer avec le texte.
 - Un changement important est annoncé sur le site avant de s'appliquer : la page le promet.
 
 ## En anglais
@@ -157,8 +174,8 @@ et `/aide`, pour que les pages publiques soient découvertes sans passer par le 
 ## Blog
 
 Les articles sont des fichiers du dépôt, relus comme le reste du code : `content/blog/catalogue.json`
-(slug, titre, description, date de publication, leçon liée) et un fragment `<slug>.html` par article (titres
-`h2`/`h3`, paragraphes, listes, liens, échiquiers ; le `h1` est le titre du catalogue). Ils tutoient le lecteur. `BlogLibrary` les lit ; une entrée sans fichier,
+(slug, titre, description, date de publication, date de modification `modified` si le texte a changé depuis, leçon liée)
+et un fragment `<slug>.html` par article (titres `h2`/`h3`, paragraphes, listes, liens, échiquiers ; le `h1` est le titre du catalogue). Ils tutoient le lecteur. `BlogLibrary` les lit ; une entrée sans fichier,
 au slug ou à la date invalides est ignorée. Le HTML n'est jamais saisi par un visiteur : il est servi tel quel,
 et `BlogTest` interdit scripts, attributs `on…` et balises hors liste, vérifie que chaque lien interne mène à
 une page ou à une leçon existante, et que chaque article fait au moins 800 mots.
@@ -226,8 +243,8 @@ indexable.
 `api/pages.php` n'est pas dans la racine web : chaque environnement y mène les
 adresses ci-dessus.
 
-- **Docker** : `AliasMatch` dans `docker/php/apache-site.conf`.
-- **WampServer** : la même ligne `AliasMatch` dans l'hôte virtuel (voir le README).
+- **Docker** : `AliasMatch` dans `docker/php/apache-site.conf` ; `FallbackResource` y mène toute adresse sans fichier.
+- **WampServer** : les mêmes lignes dans l'hôte virtuel (voir le README).
 - **OVH** : `RewriteRule` dans `deploy/ovh/.htaccess` (le mutualisé n'accepte ni
   Alias ni hôte virtuel).
 - **o2switch** : les mêmes règles, reprises de ce fichier par
