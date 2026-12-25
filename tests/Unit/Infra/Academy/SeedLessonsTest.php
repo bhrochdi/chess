@@ -38,7 +38,7 @@ final class SeedLessonsTest extends TestCase
         // Trois coups retardent le mat, qui vient au suivant.
         'rotlewi-rubinstein' => ['Qf3 Rxh2#', 'Rf3 Bxf3 Qxf3 Rxh2#', 'Rf2 Bxf2 a4 Rxh2#', 'Bd4 Bxd4 a4 Rxh2#'],
         'levitsky-marshall' => ['hxg3 Ne2#', 'fxg3 Ne2+ Kh1 Rxf1#', 'Qxg3 Ne2+ Kh1 Nxg3+'],
-        'piege-siberien' => ['hxg4 Nxe2+'],
+        'piege-siberien' => ['hxg4 Nxe2+', 'Qd1 Nxf3+ Qxf3 Qh2#', 'Qd1 Nxf3+ gxf3 Qh2#', 'Qd3 Nxf3+ Qxf3 Qh2#', 'Qd3 Nxf3+ gxf3 Qh2#'],
         'piege-de-l-arche-de-noe' => ['Bxc4 bxc4 Qxc4'],
     ];
 
@@ -183,11 +183,45 @@ final class SeedLessonsTest extends TestCase
         self::assertNotEmpty($inserts('migrations'));
         self::assertSame($inserts('migrations'), $inserts('migrations-sqlite'));
 
-        $statements = static fn(string $dir): array => array_values(array_filter(
-            file(Driver::Mysql->migrationsDirectory() . "/../$dir/711-lecon-piege-elephant.sql", FILE_IGNORE_NEW_LINES) ?: [],
-            static fn(string $line): bool => !str_starts_with($line, '--'),
-        ));
-        self::assertNotEmpty($statements('migrations'));
-        self::assertSame($statements('migrations'), $statements('migrations-sqlite'));
+        foreach (['711-lecon-piege-elephant.sql', '713-lecons-corrections.sql'] as $file) {
+            $statements = static fn(string $dir): array => array_values(array_filter(
+                file(Driver::Mysql->migrationsDirectory() . "/../$dir/$file", FILE_IGNORE_NEW_LINES) ?: [],
+                static fn(string $line): bool => !str_starts_with($line, '--'),
+            ));
+            self::assertNotEmpty($statements('migrations'), $file);
+            self::assertSame($statements('migrations'), $statements('migrations-sqlite'), $file);
+        }
+    }
+
+    /** Chaque phrase corrigée par la migration 713 se vérifie sur l'échiquier de sa leçon. */
+    public function testCorrectedSentencesMatchTheBoard(): void
+    {
+        $library = SeedLessons::library();
+        $frames = LessonFrames::standard();
+        $board = static function (string $id, int $step) use ($library, $frames): array {
+            $lesson = $library->find($id) ?? self::fail($id);
+            $position = Position::fromFen($frames->of($lesson)[$step]->shownFen);
+
+            return [$lesson, static function (string $square) use ($position): string {
+                $rows = array_map(static fn(string $r): string => (string) preg_replace_callback('/\d/', static fn(array $d): string => str_repeat('.', (int) $d[0]), $r), explode('/', explode(' ', $position->toFen())[0]));
+
+                return $rows[8 - (int) $square[1]][\ord($square[0]) - \ord('a')];
+            }];
+        };
+
+        [$hunt, $at] = $board('la-chasse-au-roi', 2);
+        self::assertStringContainsString("de g8 jusqu'en g1", $hunt->summary);
+        self::assertSame('k', $at('g8'));
+        [$marshall, $at] = $board('levitsky-marshall', 4);
+        self::assertStringContainsString('à trois pièces à la fois', $marshall->summary);
+        self::assertSame(['q', 'P', 'P', 'Q'], [$at('g3'), $at('h2'), $at('f2'), $at('g5')]);
+        [$century, $at] = $board('la-partie-du-siecle', 9);
+        self::assertStringContainsString('mate avec une tour, deux fous et un cavalier', $century->summary);
+        self::assertSame(['K', 'r', 'b', 'b', 'n'], [$at('c1'), $at('c2'), $at('b3'), $at('b4'), $at('c3')]);
+        self::assertStringContainsString('de g1 à c1', $century->steps[7]->text);
+        [$evergreen, $at] = $board('la-toujours-jeune', 1);
+        self::assertStringContainsString('dame en a4, tour en e1, fou en a3', $evergreen->steps[1]->text);
+        self::assertSame(['Q', 'R', 'B'], [$at('a4'), $at('e1'), $at('a3')]);
+        self::assertSame("Cherche la case d'où le cavalier attaque h8.", $library->find('le-mat-a-l-etouffee')?->steps[1]->find?->hint);
     }
 }
