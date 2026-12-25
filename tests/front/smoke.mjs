@@ -604,6 +604,22 @@ async function resume() {
 async function dailyPuzzle() {
   scenario = 'probleme';
   const origin = new URL(BASE_URL).origin;
+
+  /* Sans /api/ (ce que voit un robot) : l'accueil mène à la page publique, sans message d'erreur ni cadre vide. */
+  S('accueil sans API');
+  const robot = await browser.newContext({ locale: 'fr-FR', viewport: { width: 390, height: 844 } });
+  page = await robot.newPage();
+  await page.route('**/api/**', route => route.abort());
+  await page.goto(BASE_URL);
+  await wait('.home-puzzle a[href="/probleme"]', { state: 'visible' });
+  if (await page.isVisible('#homePuzzleBoard')) throw new Error('un échiquier vide reste à l’écran');
+  if ((await page.innerText('.home-puzzle')).includes('injoignable')) throw new Error('l’accueil sans API montre une erreur');
+  await page.unroute('**/api/**');
+  await page.click('.home-puzzle a[href="/probleme"]');
+  await page.waitForURL('**/probleme', { timeout: T });
+  if (await page.locator('.lesson-board svg.board').count() !== 1) throw new Error('/probleme ne montre pas la position du jour');
+  await robot.close();
+
   const visitor = await browser.newContext({ locale: 'fr-FR', viewport: { width: 390, height: 844 } });
   await refuseAudience(visitor);
   page = await visitor.newPage();
