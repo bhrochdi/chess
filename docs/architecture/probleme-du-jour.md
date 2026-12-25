@@ -4,8 +4,8 @@
 
 Un mat en 2 identique pour tous, qui change chaque jour à minuit UTC (1 h à Tunis). Le module n'utilise que `Chess`,
 `Shared` et son propre dossier (`tests/Unit/ArchitectureTest`). Les ports sont `PuzzleCatalogue` (la liste ordonnée des
-problèmes, lue par `Infra\Puzzle\JsonPuzzleCatalogue`) et `SolveRepository` (les jours résolus, par
-`Infra\Puzzle\PdoSolveRepository`) ; le contrôleur est `Infra\Http\Api\PuzzlesController`, branché par `api/puzzles.php`.
+problèmes, lue par `Infra\Puzzle\JsonPuzzleCatalogue`), `SolveRepository` (les jours résolus, par
+`Infra\Puzzle\PdoSolveRepository`) et `SolutionMemo` (la solution de la veille, gardée par `Infra\Puzzle\FileSolutionMemo`) ; le contrôleur est `Infra\Http\Api\PuzzlesController`, branché par `api/puzzles.php`.
 
 ## Catalogue
 
@@ -37,6 +37,13 @@ tenace (celle qui laisse le moins de façons de mater, puis la première par ord
 rejouer à chaque requête redonne la même réponse. Chercher ne coûte que quelques dizaines de millisecondes ; aucune
 limite de débit n'est posée, un visiteur n'ayant pas d'identité à limiter.
 
+## Page publique
+
+`/probleme` (`/en/puzzle`) montre l'énoncé du jour et le problème de la veille résolu ([Pages publiques](pages-publiques.md)).
+`PuzzleService::published()` lit les deux en une fois, sans paramètre de jour : `solution` garde son refus (409) pour tout
+autre jour que le jour courant, et la page ne reçoit jamais la solution en cours. Si le problème d'hier est encore celui du
+jour (catalogue d'une seule entrée), il n'y a pas de veille.
+
 ## Série
 
 `puzzle_solves(user_id, day, solved_at)` (migration `707-probleme-du-jour.sql` et sa jumelle SQLite, supprimée avec le
@@ -53,5 +60,6 @@ Leurs éléments portent les mêmes repères `data-pz`, et seul l'échiquier de 
 
 - Coup faux : la position de départ revient, une croix marque la case d'arrivée et le texte le dit.
 - Résolu : la page propose « Garder ma série » sans compte ; puis « Jouer une partie » ou « Suivre une leçon ».
+- Aucun problème reçu : l'échiquier et l'avis laissent la place à un lien vers `/probleme`.
 - La semaine (`public/js/core/streak.js`) se déduit de `streak.current` et de `solved` : elle montre la série en cours, pas
   les jours isolés résolus avant une interruption.

@@ -16,6 +16,11 @@ final class FixedClock implements Clock
         return $this->now;
     }
 
+    public function set(\DateTimeImmutable $now): void
+    {
+        $this->now = $now;
+    }
+
     public function advanceMs(int $ms): void
     {
         $this->now = $this->now->modify(\sprintf('%+d milliseconds', $ms));

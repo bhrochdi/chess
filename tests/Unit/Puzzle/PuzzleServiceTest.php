@@ -17,6 +17,7 @@ use LeCercle\Tests\Support\ArrayPuzzleCatalogue;
 use LeCercle\Tests\Support\FakeSession;
 use LeCercle\Tests\Support\FixedClock;
 use LeCercle\Tests\Support\InMemoryMembers;
+use LeCercle\Tests\Support\InMemorySolutionMemo;
 use LeCercle\Tests\Support\InMemorySolveRepository;
 use LeCercle\Tests\Support\MemberFactory;
 use PHPUnit\Framework\TestCase;
@@ -36,9 +37,15 @@ final class PuzzleServiceTest extends TestCase
         $this->session = new FakeSession(self::ALICE);
         $this->clock = new FixedClock(new \DateTimeImmutable(self::TODAY . ' 10:00:00', new \DateTimeZone('UTC')));
         $this->solves = new InMemorySolveRepository();
+        $this->service = $this->serviceWith(new Puzzle('echelle', MateSolverTest::LADDER, 2));
+    }
+
+    private function serviceWith(Puzzle ...$puzzles): PuzzleService
+    {
         $moves = new MoveGenerator(new AttackDetector());
-        $this->service = new PuzzleService(
-            new ArrayPuzzleCatalogue(new Puzzle('echelle', MateSolverTest::LADDER, 2)),
+
+        return new PuzzleService(
+            new ArrayPuzzleCatalogue(...$puzzles),
             $this->solves,
             new MateSolver($moves),
             $moves,
@@ -185,6 +192,46 @@ final class PuzzleServiceTest extends TestCase
     {
         self::assertSame(['line' => ['Ra7', 'h4', 'Rb8#']], $this->service->solution(self::TODAY));
         self::assertSame([], $this->solves->days(self::ALICE, 10));
+    }
+
+    /** La page publique : l'énoncé du jour, et le problème de la veille résolu. Rien d'autre ne sort du service. */
+    public function testPublishedSolvesYesterdayAndOnlyStatesToday(): void
+    {
+        $service = $this->serviceWith(new Puzzle('a', MateSolverTest::LADDER, 2), new Puzzle('b', '6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1', 1));
+        $memo = new InMemorySolutionMemo();
+        $tomorrow = $service->today()['fen'] === MateSolverTest::LADDER ? '+1 day' : '+0 day';
+        $this->clock->set($this->clock->now()->modify($tomorrow));
+
+        ['today' => $today, 'yesterday' => $yesterday] = $service->published($memo);
+        self::assertSame(['day', 'fen', 'side', 'mateIn'], array_keys($today));
+        self::assertSame($service->day(), $today['day']);
+        self::assertNotNull($yesterday);
+        self::assertSame($this->clock->now()->modify('-1 day')->format('Y-m-d'), $yesterday['day']);
+        self::assertSame([MateSolverTest::LADDER, 'w', 2], [$yesterday['fen'], $yesterday['side'], $yesterday['mateIn']]);
+        self::assertSame(['Ra7', 'h4', 'Rb8#'], $yesterday['line']);
+        self::assertSame([2, 'b2b8', '1R5k/R7/8/8/7p/8/8/7K b - - 1 2'], [$yesterday['replies'], $yesterday['last'], $yesterday['final']]);
+
+        // Gardée : la visite suivante ne recalcule pas.
+        $memo->kept[MateSolverTest::LADDER]['line'] = ['déjà calculée'];
+        self::assertSame(['déjà calculée'], $service->published($memo)['yesterday']['line'] ?? null);
+    }
+
+    public function testYesterdayFollowsMidnightUtc(): void
+    {
+        $service = $this->serviceWith(new Puzzle('a', MateSolverTest::LADDER, 2), new Puzzle('b', '6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1', 1));
+        $this->clock->set(new \DateTimeImmutable('2026-12-31 23:59:59', new \DateTimeZone('UTC')));
+        $before = $service->published(new InMemorySolutionMemo());
+        $this->clock->set(new \DateTimeImmutable('2027-01-01 01:00:00', new \DateTimeZone('Africa/Tunis')));
+        $after = $service->published(new InMemorySolutionMemo());
+
+        self::assertSame(['2026-12-31', '2026-12-30'], [$before['today']['day'], $before['yesterday']['day'] ?? null]);
+        self::assertSame(['2027-01-01', '2026-12-31'], [$after['today']['day'], $after['yesterday']['day'] ?? null]);
+        self::assertSame($before['today']['fen'], $after['yesterday']['fen'] ?? null);
+    }
+
+    public function testASinglePuzzleIsNeverSolvedInPublic(): void
+    {
+        self::assertNull($this->service->published(new InMemorySolutionMemo())['yesterday'], 'le problème d’hier est encore celui du jour');
     }
 
     public function testSolutionOfAnotherDayIsRefused(): void
