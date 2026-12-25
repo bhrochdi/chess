@@ -39,7 +39,7 @@ done
 expect_status 403 GET /api/.htaccess
 expect_status 403 GET /api/
 
-for path in / /index.html /css/styles.css /js/main.js; do
+for path in / /css/styles.css /js/main.js; do
     expect_status 200 GET "$path"
 done
 

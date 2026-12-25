@@ -99,6 +99,15 @@ final class PdoLessonsTest extends DatabaseTestCase
         );
     }
 
+    public function testModifiedGivesTheDateOfPublishedLessonsOnly(): void
+    {
+        $repo = $this->repo();
+        $repo->save(self::record('cours-a'));
+        $repo->save(self::record('brouillon', status: LessonStatus::Draft));
+
+        self::assertEquals(['cours-a' => self::at('10:05:00.456')], $repo->modified());
+    }
+
     public function testFindDraftOnlyWhenAsked(): void
     {
         $this->repo()->save(self::record('brouillon', status: LessonStatus::Draft));

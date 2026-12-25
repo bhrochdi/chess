@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LeCercle\Tests\Unit\Infra\Pages;
 
 use LeCercle\Infra\Pages\HelpFaq;
+use LeCercle\Infra\Pages\PublicSite;
 use LeCercle\Infra\Pages\Sitemap;
 use LeCercle\Infra\Pages\SiteUrl;
 use PHPUnit\Framework\TestCase;
@@ -28,6 +29,26 @@ final class SitemapTest extends TestCase
         }
         self::assertStringContainsString('<loc>https://le-cercle.space/tournoi/t1</loc><lastmod>2025-12-06</lastmod>', $xml);
         self::assertStringContainsString('<loc>https://le-cercle.space/tournoi/t2</loc></url>', $xml);
+    }
+
+    /** Une date n'est donnée que si elle est connue : celle du texte légal affichée en tête, celle de la page ou de la leçon, la plus récente. */
+    public function testPagesCarryTheirRealDate(): void
+    {
+        $lesson = static fn(string $id, ?string $modified): array => ['id' => $id, 'kind' => 'cours', 'title' => 'T', 'summary' => 'S', 'modified' => $modified];
+        $data = new ArrayPublicData(lessons: [$lesson('ancienne', '2026-12-07'), $lesson('retouchee', '2099-01-02'), $lesson('sans-date', null)]);
+        $xml = (new Sitemap($data, new SiteUrl('https://le-cercle.space'), $data))->xml();
+
+        foreach ([
+            '/confidentialite' => PublicSite::LEGAL_UPDATED['confidentialite'], '/en/privacy' => PublicSite::LEGAL_UPDATED['confidentialite'],
+            '/conditions' => PublicSite::LEGAL_UPDATED['conditions'],
+            '/lecon/ancienne' => PublicSite::LESSONS_UPDATED['fr'], '/en/lesson/ancienne' => PublicSite::LESSONS_UPDATED['en'],
+            '/lecon/retouchee' => '2099-01-02', '/lecon/sans-date' => PublicSite::LESSONS_UPDATED['fr'],
+        ] as $path => $date) {
+            self::assertMatchesRegularExpression('#<loc>https://le-cercle\.space' . $path . '</loc><lastmod>' . $date . '</lastmod>#', $xml, $path);
+        }
+        foreach (['/', '/tournoi', '/lecon', '/aide'] as $path) {
+            self::assertDoesNotMatchRegularExpression('#<loc>https://le-cercle\.space' . $path . '</loc><lastmod>#', $xml, $path . ' : aucune date connue');
+        }
     }
 
     public function testSiteUrlIgnoresStrangeHosts(): void

@@ -19,6 +19,9 @@ externes. Détail technique : `docs/architecture/pages-publiques.md`.
 5. **Inspection de l'URL** : tester `https://le-cercle.space/`, `/blog` et un
    article, puis « Demander une indexation ». L'indexation prend de quelques
    jours à quelques semaines ; rien à faire de plus.
+6. Après une mise en ligne qui crée ou refait des pages : renvoyer le sitemap,
+   puis demander l'indexation des adresses nouvelles, dans l'ordre d'importance
+   (Google limite le nombre de demandes par jour).
 
 ## 2. Bing Webmaster Tools (5 minutes)
 
@@ -45,7 +48,12 @@ développement, seulement les balises (`og:*`, `twitter:*`) et l'image.
 - Publier régulièrement : chaque article ajouté à `content/blog/` (fichier
   `.html` + entrée dans `catalogue.json`) entre automatiquement dans le sitemap.
 
-## 5. Faire connaître le site (sans spam)
+## 5. Présenter le dépôt GitHub
+
+Le README mène au site. L'adresse affichée à côté du dépôt se règle à part :
+`gh repo edit bhrochdi/chess --homepage https://le-cercle.space`.
+
+## 6. Faire connaître le site (sans spam)
 
 - **Reddit** : r/echecs (francophone), r/chess en anglais pour les tournois.
   Lire les règles de chaque communauté avant de publier ; la plupart limitent
@@ -59,13 +67,14 @@ développement, seulement les balises (`og:*`, `twitter:*`) et l'image.
 - **Clubs et écoles** : un lien depuis le site d'un club local vaut plus que
   vingt messages de réseaux sociaux (c'est le signal que Google valorise).
 
-## 6. Mettre à jour l'hôte virtuel WampServer (poste de développement)
+## 7. Mettre à jour l'hôte virtuel WampServer (poste de développement)
 
 Le vhost `le-cercle.localhost` doit contenir la règle `AliasMatch` des pages
-publiques (voir README, section WampServer), sans quoi `/blog`, `/tournoi/…` et
-`/sitemap.xml` renvoient une erreur en local. OVH et Docker sont déjà à jour.
+publiques, `FallbackResource` et les trois lignes `Rewrite…` (voir README,
+section WampServer), sans quoi `/blog`, `/tournoi/…` et `/sitemap.xml` renvoient
+une erreur en local. Docker est déjà à jour.
 
-## 7. Mesure d'audience Plausible (préparée, désactivée)
+## 8. Mesure d'audience Plausible (préparée, désactivée)
 
 Rien n'est envoyé à Plausible tant que `PLAUSIBLE_DOMAIN` est vide dans
 `public/js/analytics.js`. La mesure interne du site (cookies.js, avec le choix

@@ -44,11 +44,11 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
   padding: var(--lc-s-6) clamp(24px,3.3vw,48px) var(--lc-s-6) var(--inset);
 }
 .hero-copy[hidden] { display: none; }
-.home-hero h2 {
+.home-hero h1 {
   margin: 0; font: 700 var(--lc-t-affiche)/1 var(--lc-font-titre); letter-spacing: -.045em;
   overflow-wrap: anywhere; text-wrap: balance;
 }
-#resumeHero h2 { font-size: clamp(32px,4.2vw,60px); }
+#resumeHero h1 { font-size: clamp(32px,4.2vw,60px); }
 .hero-text { max-width: 27em; margin: 0; font-size: clamp(16px,1.4vw,20px); line-height: 1.5; color: var(--lc-text-body); }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 .hero-actions .primary { min-height: 60px; padding: 0 34px; font-size: 20px; }
@@ -121,14 +121,14 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
 .pf { display: flex; flex-direction: column; gap: clamp(24px,2.8vw,40px); }
 .pf.other [data-own] { display: none; }
 .pf.member .pf-account { order: 1; }
-.pf p, .pf h2, .pf h3 { margin: 0; }
+.pf :is(p,h1,h2,h3) { margin: 0; }
 .pf a:not(.btn) { color: var(--lc-link); }
 .pf h3 { font: 700 20px/1.2 var(--lc-font-titre); letter-spacing: -.02em; color: var(--lc-text-strong); }
 .pf .small { font-size: 14px; }
 .pf-head { display: flex; align-items: center; gap: 20px; }
 .pf-head > div:first-of-type { min-width: 0; }
-.pf-head h2 { font: 700 clamp(30px,3.2vw,44px)/1.05 var(--lc-font-titre); letter-spacing: -.04em; color: var(--lc-text-strong); overflow-wrap: anywhere; }
-.pf-head h2 + p { margin-top: 6px; color: var(--lc-text-muted); overflow-wrap: anywhere; }
+.pf-head h1 { font: 700 clamp(30px,3.2vw,44px)/1.05 var(--lc-font-titre); letter-spacing: -.04em; color: var(--lc-text-strong); overflow-wrap: anywhere; }
+.pf-head h1 + p { margin-top: 6px; color: var(--lc-text-muted); overflow-wrap: anywhere; }
 .pf-avatar {
   flex: none; display: grid; place-items: center; width: 88px; height: 88px; overflow: hidden; border-radius: 50%;
   background: var(--lc-select); color: var(--lc-link); font: 700 30px/1 var(--lc-font-titre);
@@ -196,7 +196,7 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
 .club { display: flex; flex-direction: column; gap: 24px; }
 .club[hidden], .club [hidden] { display: none; }
 .club > *, .club section > *, .tourn-head > * { margin: 0; }
-.club h2 { font: 700 clamp(32px,3.4vw,48px)/1.05 var(--lc-font-titre); letter-spacing: -.04em; color: var(--lc-text-strong); overflow-wrap: anywhere; }
+.club :is(h1,h2) { font: 700 clamp(32px,3.4vw,48px)/1.05 var(--lc-font-titre); letter-spacing: -.04em; color: var(--lc-text-strong); overflow-wrap: anywhere; }
 .club h3 { font: 700 22px/1.2 var(--lc-font-titre); letter-spacing: -.02em; color: var(--lc-text-strong); overflow-wrap: anywhere; }
 .club-intro { max-width: 760px; margin-top: -10px; font-size: 17px; line-height: 1.5; }
 .club .small { font-size: 14px; }
@@ -303,7 +303,7 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
 
 /* ---------- Jouer en ligne (#/jouer/en-ligne) : créer un défi, ou relever celui d'un autre ---------- */
 .lobby { display: grid; grid-template-columns: minmax(0,520px) minmax(0,1fr); align-items: start; gap: clamp(32px,4.4vw,64px); }
-.lobby h2 { margin: 0; font: 700 clamp(36px,4vw,56px)/1.02 var(--lc-font-titre); letter-spacing: -.045em; color: var(--lc-text-strong); }
+.lobby :is(h1,h2) { margin: 0; font: 700 clamp(36px,4vw,56px)/1.02 var(--lc-font-titre); letter-spacing: -.045em; color: var(--lc-text-strong); }
 .lobby > section { display: flex; flex-direction: column; gap: 18px; }
 .lobby .small { margin: 0; font-size: 14px; }
 .lobby .opt { font-size: 15px; font-weight: 650; letter-spacing: 0; text-transform: none; color: var(--lc-text-strong); }
@@ -330,7 +330,7 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
 }
 .puzzle-grid > .board-frame { grid-area: board; }
 .puzzle-head { grid-area: head; padding-top: 6px; }
-.puzzle-head h2 { margin: 12px 0 0; font: 700 clamp(28px,3vw,42px)/1.06 var(--lc-font-titre); letter-spacing: -.04em; text-wrap: balance; }
+.puzzle-head :is(h1,h2) { margin: 12px 0 0; font: 700 clamp(28px,3vw,42px)/1.06 var(--lc-font-titre); letter-spacing: -.04em; text-wrap: balance; }
 .puzzle-side { grid-area: side; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .puzzle-side > * { margin: 0; }
 .puzzle-intro { margin: 12px 0 0; font-size: 16px; line-height: 1.5; color: var(--lc-text-body); }
@@ -379,7 +379,7 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
   .home-puzzle .board { --cell: min(calc((100vw - 2*var(--inset) - 17px)/8),60px); }
   #view-probleme .puzzle-grid > :not(.board-frame) { padding-inline: 8px; }
   .puzzle-head { padding-top: 0; }
-  .puzzle-head h2 { margin-top: 6px; font-size: 26px; }
+  .puzzle-head :is(h1,h2) { margin-top: 6px; font-size: 26px; }
   .puzzle-intro { margin-top: 8px; font-size: 15px; }
   .puzzle-side { gap: 12px; }
   .puzzle-side > button.primary { width: 100%; }
@@ -388,10 +388,10 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
 }
 /* ---------- Académie (views/academy.js) : le catalogue, ouvert à tous, puis une leçon et son échiquier ---------- */
 .acad { display: flex; flex-direction: column; gap: 32px; }
-.acad p, .acad h2, .acad h3 { margin: 0; }
+.acad :is(p,h1,h2,h3) { margin: 0; }
 .acad-top { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,440px); align-items: end; gap: 24px 48px; }
 .acad-top > div { display: flex; flex-direction: column; gap: 14px; }
-.acad-top h2 { font: 700 var(--lc-t-titre-1)/1.02 var(--lc-font-titre); letter-spacing: -.045em; color: var(--lc-text-strong); text-wrap: balance; }
+.acad-top h1 { font: 700 var(--lc-t-titre-1)/1.02 var(--lc-font-titre); letter-spacing: -.045em; color: var(--lc-text-strong); text-wrap: balance; }
 .acad-top p:not(.kicker) { font-size: 18px; line-height: 1.5; color: var(--lc-text-body); }
 .acad-top .acad-note { padding: 14px 16px; border-radius: 6px; background: var(--lc-select-pale); color: var(--lc-text-strong); font-size: 15px; }
 .acad-note:empty { display: none; }
@@ -423,7 +423,7 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
 .lesson-open#view-academie { padding-block: 24px; }
 .acad-lesson .board { --cell: max(36px, min(76px, calc((var(--vh) - var(--lc-nav-h) - 80px)/8), calc((100vw - 580px)/8))); }
 .acad-lesson-head { display: flex; flex-direction: column; gap: 14px; }
-.acad-lesson-head :is(p, h2, ol) { margin: 0; }
+.acad-lesson-head :is(p, h1, ol) { margin: 0; }
 .acad-bar { display: flex; gap: 6px; padding: 0; list-style: none; }
 .acad-bar li { flex: 1; height: 6px; border-radius: 3px; background: var(--lc-creux); }
 .acad-bar .done { background: var(--lc-primary); }
@@ -473,7 +473,7 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
   .acad-lesson > :not(.board-frame) { padding-inline: 8px; }
   .acad-lesson-head { flex-flow: row wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
   .acad-lesson-head .kicker { display: none; }
-  .acad-lesson-head h2 { font-size: 24px; }
+  .acad-lesson-head h1 { font-size: 24px; }
   .acad-bar { order: 1; flex: 1 0 100%; }
   .acad-step { font-size: 13px; }
   .acad-text { font-size: 16px; }
@@ -491,7 +491,7 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
   #welcomeCard:not([hidden]) ~ .hero-visual { order: -1; }
   .hero-visual:has(#resumeBoard:not([hidden])) { height: min(calc(100vw - 32px), 360px); margin-bottom: 24px; }
   #resumeBoard { --cell: min(12.3cqh, 12cqw); }
-  .home-hero h2 { line-height: 1.02; }
+  .home-hero h1 { line-height: 1.02; }
   .kicker { font-size: 12px; }
   .hero-note { font-size: 13px; }
   .hero-actions { gap: 4px 24px; }
@@ -546,7 +546,7 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
 /* Les rubriques utilisent la même typographie et le même rythme que la table de jeu. */
 .card, .scoresheet, .modal, .account-menu { border-radius: 4px; background: var(--lc-card); }
 #resumeCard { background: var(--lc-card); border-color: var(--lc-border); color: var(--lc-text-body); }
-.card h2, .scoresheet h2, .modal h3 { color: var(--lc-text-strong); }
+.card :is(h1,h2), .scoresheet h2, .modal h3 { color: var(--lc-text-strong); }
 .board { box-shadow: 0 0 0 1px var(--lc-border-strong); }
 .ranks span, .files span { color: var(--lc-text-muted); }
 .clock { background: var(--lc-card); }
@@ -558,14 +558,14 @@ input, select, textarea { max-width: 100%; }
   .view { padding: 18px 12px 34px; }
   .card, .scoresheet { padding: 16px; }
   .modal { width: min(100%, 440px); }
-  .card h2, .modal h3, .item, .chatlog { overflow-wrap: anywhere; }
+  .card :is(h1,h2), .modal h3, .item, .chatlog { overflow-wrap: anywhere; }
 }
 
 .help-section { border-block-start: 2px solid var(--lc-border-strong); }
 .faq-item summary { min-height: 48px; }
 .game-layout .scoresheet { border-top: 2px solid var(--lc-border-strong); }
 .game-layout .scoresheet h2 { margin-bottom: 12px; }
-.card h2, .scoresheet h2, .modal h3 {
+.card :is(h1,h2), .scoresheet h2, .modal h3 {
   font-family: var(--lc-font-titre); font-weight: 700; letter-spacing: -.035em;
 }
 :is(#view-watch,#view-lobby,#view-profile,#view-club,#view-aide) .card > h2:first-child {
@@ -624,7 +624,7 @@ input, select, textarea { max-width: 100%; }
 .captures .cap-row:not(:has(svg)), .captures:not(:has(svg)) { display: none; }
 .in-check-text { color: var(--lc-danger); }
 /* Fin de partie : le résultat prend la place du titre du panneau. */
-.game-panel:has(.end-title) > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.game-panel:has(.end-title) > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .end-kicker, .end-title, .end-detail { display: block; }
 .end-title {
   margin: 6px 0 8px; font: 700 clamp(28px,2.6vw,38px)/1.08 var(--lc-font-titre); letter-spacing: -.03em;
@@ -697,7 +697,7 @@ html:has(.game-settings:modal) { overflow: hidden; }
   .game-layout .side { width: 100%; max-width: 564px; }
   .game-layout .board-col { gap: 6px; }
   .game-layout .clock { padding: 4px 8px; }
-  .game-panel > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* la barre du haut dit déjà « Jouer » */
+  .game-panel > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* la barre du haut dit déjà « Jouer » */
   .card.game-panel { gap: 10px; padding: 0 8px; border: 0; background: transparent; }
   .settings-row { padding-top: 10px; }
   /* La feuille de partie devient une bande : un coup après l'autre, le dernier en vue. */

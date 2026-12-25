@@ -40,6 +40,11 @@ final readonly class TranslatedLessons implements LessonLibrary
         return array_map($this->translate(...), $this->lessons->all());
     }
 
+    public function modified(): array
+    {
+        return $this->lessons->modified();
+    }
+
     public function find(string $id, bool $withDrafts = false): ?Lesson
     {
         $lesson = $this->lessons->find($id, $withDrafts);

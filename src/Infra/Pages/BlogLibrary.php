@@ -5,18 +5,18 @@ declare(strict_types=1);
 namespace LeCercle\Infra\Pages;
 
 /**
- * Les articles du blog : `catalogue.json` (slug, titre, description, date, leçon liée facultative) et un fichier `<slug>.html` par article.
+ * Les articles du blog : `catalogue.json` (slug, titre, description, date de publication, date de modification et leçon liée facultatives) et un fichier `<slug>.html` par article.
  * La clé `en` d'une entrée donne l'article en anglais, avec son propre slug et son fichier dans `en/` ; sans elle, il n'existe qu'en français.
  * La leçon liée est la même dans les deux langues. Le HTML est écrit par l'équipe, dans le dépôt, jamais saisi par un visiteur : il est servi tel quel.
  */
 final class BlogLibrary
 {
-    /** @var list<array{slug: string, title: string, description: string, published: string, lesson: string|null, alternates: array<string, string>}>|null */
+    /** @var list<array{slug: string, title: string, description: string, published: string, modified: string|null, lesson: string|null, alternates: array<string, string>}>|null */
     private ?array $catalogue = null;
 
     public function __construct(private readonly string $dir, private readonly Language $lang = Language::French) {}
 
-    /** @return list<array{slug: string, title: string, description: string, published: string, lesson: string|null, alternates: array<string, string>}> du plus récent au plus ancien */
+    /** @return list<array{slug: string, title: string, description: string, published: string, modified: string|null, lesson: string|null, alternates: array<string, string>}> du plus récent au plus ancien */
     public function articles(): array
     {
         if ($this->catalogue !== null) {
@@ -43,7 +43,7 @@ final class BlogLibrary
         return $this->catalogue = $list;
     }
 
-    /** @return array{slug: string, title: string, description: string, published: string, lesson: string|null, alternates: array<string, string>, body: string}|null */
+    /** @return array{slug: string, title: string, description: string, published: string, modified: string|null, lesson: string|null, alternates: array<string, string>, body: string}|null */
     public function find(string $slug): ?array
     {
         foreach ($this->articles() as $article) {
@@ -57,7 +57,7 @@ final class BlogLibrary
         return null;
     }
 
-    /** @return array{slug: string, title: string, description: string, published: string, lesson: string|null}|null null si l'entrée est incomplète ou sans fichier */
+    /** @return array{slug: string, title: string, description: string, published: string, modified: string|null, lesson: string|null}|null null si l'entrée est incomplète ou sans fichier */
     private function entry(mixed $row, Language $lang, ?string $lesson): ?array
     {
         if (!\is_array($row)) {
@@ -67,14 +67,21 @@ final class BlogLibrary
         $title = $row['title'] ?? null;
         $description = $row['description'] ?? null;
         $published = $row['published'] ?? null;
+        $modified = $row['modified'] ?? null;
         if (!\is_string($slug) || preg_match('/\A[a-z0-9-]{1,80}\z/', $slug) !== 1
             || !\is_string($title) || !\is_string($description)
-            || !\is_string($published) || preg_match('/\A\d{4}-\d{2}-\d{2}\z/', $published) !== 1
+            || !self::isDate($published) || ($modified !== null && (!self::isDate($modified) || $modified < $published))
             || !is_file($this->file($slug, $lang))) {
             return null;
         }
 
-        return ['slug' => $slug, 'title' => $title, 'description' => $description, 'published' => $published, 'lesson' => $lesson];
+        return ['slug' => $slug, 'title' => $title, 'description' => $description, 'published' => $published, 'modified' => $modified, 'lesson' => $lesson];
+    }
+
+    /** @phpstan-assert-if-true string $value */
+    private static function isDate(mixed $value): bool
+    {
+        return \is_string($value) && preg_match('/\A\d{4}-\d{2}-\d{2}\z/', $value) === 1;
     }
 
     private function file(string $slug, Language $lang): string

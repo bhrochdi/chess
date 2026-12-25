@@ -10,6 +10,7 @@ use LeCercle\Infra\Academy\PdoLessons;
 use LeCercle\Infra\Pages\BlogLibrary;
 use LeCercle\Infra\Pages\Language;
 use LeCercle\Infra\Pages\LiveData;
+use LeCercle\Infra\Pages\Page;
 use LeCercle\Infra\Pages\PageLayout;
 use LeCercle\Infra\Pages\PublicSite;
 use LeCercle\Infra\Pages\ShareCard;
@@ -17,8 +18,9 @@ use LeCercle\Infra\Pages\Sitemap;
 use LeCercle\Infra\Pages\SiteUrl;
 
 // Pages publiques (tournois, leçons, aide, confidentialité, conditions) et plan du site, en lecture seule. Apache y mène les adresses
-// /tournoi, /lecon, /aide, /confidentialite, /conditions, leurs versions anglaises sous /en et /sitemap.xml (AliasMatch dans le vhost, réécriture sur OVH : voir README), la page
-// se déduit de l'adresse demandée ; l'application, elle, reste servie par public/index.html.
+// /tournoi, /lecon, /aide, /confidentialite, /conditions, leurs versions anglaises sous /en, /sitemap.xml et toute adresse sans
+// fichier (AliasMatch et FallbackResource dans le vhost, réécriture sur un mutualisé : voir README) ; la page se déduit de
+// l'adresse demandée. L'application, elle, reste servie par public/index.html.
 ini_set('display_errors', '0');
 header_remove('X-Powered-By');
 
@@ -42,9 +44,23 @@ if (!\in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
     exit;
 }
 
+$sendPage = static function (Page $page, SiteUrl $site) use ($send): void {
+    $send($page->status, 'text/html; charset=utf-8', (new PageLayout($site))->render($page), $page->status === 200 ? 'public, max-age=300' : 'no-store');
+};
+
 try {
-    $infra = Infrastructure::fromGlobals(__DIR__ . '/config.php');
+    $path = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+    $route = trim($path, '/');
     $site = SiteUrl::fromServer($_SERVER);
+    [$lang, $wanted] = Language::ofRoute($route);
+    // Une adresse qui n'est celle d'aucune page n'ouvre pas la base : c'est là que mènent les robots qui cherchent des failles.
+    $image = preg_match('#\Aog/(en/)?([a-z]+/[A-Za-z0-9_-]+)\.jpg\z#', $route, $m) === 1;
+    if ($route !== 'sitemap.xml' && !$image && ($wanted === null || Language::English->path($wanted) === null)) {
+        $sendPage(PublicSite::missing($lang), $site);
+        exit;
+    }
+
+    $infra = Infrastructure::fromGlobals(__DIR__ . '/config.php');
     $services = new GameTournamentServices($infra);
     $cards = new ShareCard(__DIR__ . '/../public/img/le-cercle-partage.jpg', __DIR__ . '/../content/share/BricolageGrotesque-Regular.ttf', __DIR__ . '/../content/share/BricolageGrotesque-ExtraBold.ttf');
     $data = static fn(Language $lang): LiveData => new LiveData(
@@ -57,7 +73,6 @@ try {
         $lang,
         __DIR__ . '/../content/legal',
     );
-    $route = trim((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH), '/');
 
     if ($route === 'sitemap.xml') {
         $send(200, 'application/xml; charset=utf-8', (new Sitemap($data(Language::French), $site, $data(Language::English)))->xml(), 'public, max-age=3600');
@@ -65,7 +80,7 @@ try {
     }
 
     // Image de partage d'une partie, d'un tournoi ou d'un article : /og/<genre>/<identifiant>.jpg, /og/en/… en anglais
-    if (preg_match('#\Aog/(en/)?([a-z]+/[A-Za-z0-9_-]+)\.jpg\z#', $route, $m) === 1) {
+    if ($image) {
         $lang = $m[1] === '' ? Language::French : Language::English;
         $text = $cards->available() ? (new PublicSite($data($lang), $site, true, $lang))->card($m[2]) : null;
         if ($text === null) {
@@ -75,10 +90,16 @@ try {
         $send(200, 'image/jpeg', $cards->jpeg($text['kicker'], $text['title'], $text['subtitle']), 'public, max-age=600');
         exit;
     }
-    [$lang, $wanted] = Language::ofRoute($route);
     $pages = new PublicSite($data($lang), $site, $cards->available(), $lang);
-    $page = ($wanted === null ? null : $pages->page($wanted)) ?? $pages->notFound();
-    $send($page->status, 'text/html; charset=utf-8', (new PageLayout($site))->render($page), $page->status === 200 ? 'public, max-age=300' : 'no-store');
+    $page = $pages->page((string) $wanted) ?? $pages->notFound();
+    // Une seule adresse par page : la barre finale renvoie à l'adresse sans barre.
+    if ($page->status === 200 && str_ends_with($path, '/') && $page->path !== '/') {
+        $query = (string) ($_SERVER['QUERY_STRING'] ?? '');
+        header('Location: ' . $site->to($page->path) . ($query === '' ? '' : '?' . $query));
+        $send(301, 'text/plain; charset=utf-8', '', 'public, max-age=300');
+        exit;
+    }
+    $sendPage($page, $site);
 } catch (\Throwable $e) {
     error_log($e::class . ': ' . $e->getMessage());
     $send(500, 'text/plain; charset=utf-8', "Service momentanément indisponible.\n", 'no-store');

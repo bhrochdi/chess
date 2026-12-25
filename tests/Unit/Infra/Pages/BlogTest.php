@@ -38,11 +38,32 @@ final class BlogTest extends TestCase
         self::assertSame('BlogPosting', $page->jsonLd[0]['@type']);
         self::assertSame('2026-12-09T00:00:00+01:00', $page->jsonLd[0]['datePublished']);
         self::assertSame('https://le-cercle.space/', $page->jsonLd[0]['author']['url']);
+        self::assertSame('2026-12-09T00:00:00+01:00', $page->jsonLd[0]['dateModified'], 'jamais modifié : la date de publication');
+        self::assertStringNotContainsString('Mis à jour', $page->bodyHtml);
         self::assertNull($site->page('blog/absent'));
 
         $list = $site->page('blog');
         self::assertNotNull($list);
         self::assertStringContainsString('<a href="/blog/regles">Les règles</a>', $list->bodyHtml);
+    }
+
+    public function testAModifiedArticleSaysSoEverywhere(): void
+    {
+        $data = new ArrayPublicData(articles: [['modified' => '2026-12-23'] + self::ARTICLE]);
+        $page = (new PublicSite($data, new SiteUrl('https://le-cercle.space'), true))->page('blog/regles');
+
+        self::assertNotNull($page);
+        self::assertStringContainsString(
+            'Publié le <time datetime="2026-12-09">09/12/2026</time> · Mis à jour le <time datetime="2026-12-23">23/12/2026</time>',
+            $page->bodyHtml,
+        );
+        self::assertSame('2026-12-09T00:00:00+01:00', $page->jsonLd[0]['datePublished']);
+        self::assertSame('2026-12-23T00:00:00+01:00', $page->jsonLd[0]['dateModified']);
+        self::assertSame(['https://le-cercle.space/og/blog/regles.jpg'], $page->jsonLd[0]['image'], 'son image, comme pour le partage');
+        self::assertStringContainsString(
+            '<loc>https://le-cercle.space/blog/regles</loc><lastmod>2026-12-23</lastmod>',
+            (new Sitemap($data, new SiteUrl('https://le-cercle.space')))->xml(),
+        );
     }
 
     public function testArticleLinksItsLessonAndDrawsItsBoards(): void
@@ -77,6 +98,8 @@ final class BlogTest extends TestCase
             ['slug' => 'sans-fichier', 'title' => 'T', 'description' => 'D', 'published' => '2026-01-02'],
             ['slug' => '../ok', 'title' => 'T', 'description' => 'D', 'published' => '2026-01-02'],
             ['slug' => 'ok', 'title' => 'T', 'description' => 'D', 'published' => 'hier'],
+            ['slug' => 'ok', 'title' => 'T', 'description' => 'D', 'published' => '2026-01-02', 'modified' => 'demain'],
+            ['slug' => 'ok', 'title' => 'T', 'description' => 'D', 'published' => '2026-01-02', 'modified' => '2026-01-01'],
             'pas un objet',
         ]));
 

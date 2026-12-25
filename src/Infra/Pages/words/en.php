@@ -66,6 +66,21 @@ return [
         => 'Chess tournaments at Le Cercle: round-robin, knockout or Swiss system. Sign up and play online, for free.',
     'Le Cercle organise des tournois ouverts à tous les comptes inscrits : toutes rondes, élimination directe ou système suisse.'
         => 'Le Cercle runs tournaments open to every registered account: round-robin, knockout or Swiss system.',
+    'Trois formats' => 'Three formats',
+    'chacun rencontre tous les autres, une fois. Avec un nombre impair de joueurs, l’un d’eux se repose à chaque ronde, à tour de rôle.'
+        => 'everyone meets everyone else, once. With an odd number of players, they take turns to sit out a round.',
+    'le vainqueur passe à la ronde suivante, le perdant quitte le tournoi. Les premiers inscrits sont têtes de série et ne se croisent pas d’entrée. Une nulle se départage avant la ronde suivante.'
+        => 'the winner goes through to the next round and the loser is out. The first players to join are seeded, so they don’t meet straight away. A draw has to be settled before the next round.',
+    'le nombre de rondes est fixé d’avance et personne n’est éliminé. À chaque ronde, tu affrontes le joueur le mieux classé que tu n’as pas encore rencontré.'
+        => 'the number of rounds is set in advance and nobody is knocked out. In each round, you face the highest-placed player you haven’t met yet.',
+    'Les points' => 'Points',
+    'Une victoire vaut 1 point, une nulle un demi-point, une défaite 0. À égalité de points, celui qui a le plus de victoires passe devant. Au système suisse, un joueur sans adversaire pour une ronde marque 1 point ; cela n’arrive qu’une fois à chacun tant que d’autres n’en ont pas eu.'
+        => 'A win is worth 1 point, a draw half a point and a loss 0. When players are level on points, the one with more wins is placed higher. In a Swiss tournament, a player left without an opponent for a round scores 1 point; nobody gets a second free round while others are still waiting for a first.',
+    'S’inscrire et jouer' => 'Joining and playing',
+    'Il faut un compte gratuit dont l’adresse e-mail est confirmée : un compte invité ne suffit pas. Ouvre la fiche d’un tournoi et inscris-toi ; tant que les inscriptions sont ouvertes, tu peux changer d’avis.'
+        => 'You need a free account with a confirmed email address: a guest account isn’t enough. Open a tournament’s page and join; as long as registration is open, you can change your mind.',
+    'Au lancement, chaque rencontre devient une partie en ligne, à la cadence du tournoi. La pendule ne part qu’au premier coup des Blancs. Le résultat s’inscrit au classement dès la fin de la partie.'
+        => 'When the tournament starts, each pairing becomes an online game at the tournament’s time control. The clock only starts with White’s first move. The result goes into the standings as soon as the game ends.',
     'Format' => 'Format',
     'Cadence' => 'Time control',
     'État' => 'Status',
@@ -107,6 +122,7 @@ return [
     'Jouer au niveau Débutant' => 'Play at Beginner level',
     'Voir les leçons' => 'See the lessons',
     'Publié le {0}' => 'Published on {0}',
+    'Mis à jour le {0}' => 'Updated on {0}',
     'Partager cet article' => 'Share this article',
     'Leçon liée' => 'Related lesson',
     'Ouvrir la leçon' => 'Open the lesson',

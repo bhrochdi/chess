@@ -15,8 +15,9 @@ interface PublicData
 
     /**
      * Leçons publiées qui ont une page dans cette langue. `slug` : le nom de la leçon dans l'adresse de cette page, l'identifiant en français.
+     * `modified` : jour (UTC) de sa dernière modification dans l'administration.
      *
-     * @return list<array{id: string, slug: string, kind: string, title: string, summary: string}>
+     * @return list<array{id: string, slug: string, kind: string, title: string, summary: string, modified?: string|null}>
      */
     public function lessons(): array;
 
@@ -33,13 +34,13 @@ interface PublicData
     public function faq(): array;
 
     /**
-     * Articles du blog, du plus récent au plus ancien. `alternates` : le nom de l'article dans chaque langue où il existe.
+     * Articles du blog, du plus récent au plus ancien. `modified` : null tant que l'article est celui du jour de sa publication. `alternates` : le nom de l'article dans chaque langue où il existe.
      *
-     * @return list<array{slug: string, title: string, description: string, published: string, lesson: string|null, alternates?: array<string, string>}>
+     * @return list<array{slug: string, title: string, description: string, published: string, modified?: string|null, lesson: string|null, alternates?: array<string, string>}>
      */
     public function articles(): array;
 
-    /** @return array{slug: string, title: string, description: string, published: string, lesson: string|null, alternates?: array<string, string>, body: string}|null */
+    /** @return array{slug: string, title: string, description: string, published: string, modified?: string|null, lesson: string|null, alternates?: array<string, string>, body: string}|null */
     public function article(string $slug): ?array;
 
     /** @return string|null texte (HTML) de la politique de confidentialité ou des conditions d'utilisation, `confidentialite` ou `conditions` */

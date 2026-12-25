@@ -44,6 +44,12 @@ final class ArrayLessonLibrary implements LessonLibrary
         return $this->lessons;
     }
 
+    /** Toutes modifiées le même jour. */
+    public function modified(): array
+    {
+        return array_fill_keys(array_column($this->lessons, 'id'), new \DateTimeImmutable('2026-12-07 00:00:00', new \DateTimeZone('UTC')));
+    }
+
     public function find(string $id, bool $withDrafts = false): ?Lesson
     {
         foreach ($this->lessons as $lesson) {

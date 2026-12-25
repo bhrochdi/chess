@@ -41,7 +41,7 @@ async function renderAdminTournDetail() {
   catch (e) { if (admTournSel === id) { admTournSel = null; box.innerHTML = ''; } return; }
   if (admTournSel !== id) return;   // un autre tournoi a été choisi entre-temps
   box.innerHTML = '';
-  box.appendChild(tournamentHeader(T));
+  box.appendChild(tournamentHeader(T, 'h2'));
   const bar = document.createElement('div'); bar.className = 'toolbar'; bar.style.margin = '8px 0';
   if (T.status === 'inscriptions') {
     bar.appendChild(adminBtn(T.registrationOpen ? tx('Fermer les inscriptions') : tx('Ouvrir les inscriptions'),

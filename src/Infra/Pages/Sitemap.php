@@ -31,15 +31,20 @@ final readonly class Sitemap
     /** @return list<array{string, ?int}> adresse, date de dernière modification */
     private static function urls(Language $lang, PublicData $data): array
     {
-        $pages = array_map(static fn(string $page): array => [$page, null], self::FIXED);
+        $day = static fn(string $date): int => (int) strtotime($date . ' UTC');
+        $pages = [];
+        foreach (self::FIXED as $page) {
+            $updated = PublicSite::LEGAL_UPDATED[$page] ?? null;
+            $pages[] = [$page, $updated === null ? null : $day($updated)];
+        }
         foreach ($data->articles() as $a) {
-            $pages[] = ['blog/' . $a['slug'], (int) strtotime($a['published'] . ' UTC')];
+            $pages[] = ['blog/' . $a['slug'], $day($a['modified'] ?? $a['published'])];
         }
         foreach ($data->tournaments() as $t) {
             $pages[] = ['tournoi/' . $t['id'], $t['startedAt'] === null ? null : intdiv((int) $t['startedAt'], 1000)];
         }
         foreach ($data->lessons() as $lesson) {
-            $pages[] = ['lecon/' . $lesson['slug'], null];
+            $pages[] = ['lecon/' . $lesson['slug'], $day(max(PublicSite::LESSONS_UPDATED[$lang->value], $lesson['modified'] ?? ''))];
         }
         $urls = [];
         foreach ($pages as [$page, $modified]) {
