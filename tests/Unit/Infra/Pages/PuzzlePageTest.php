@@ -105,6 +105,7 @@ final class PuzzlePageTest extends TestCase
         $english = self::html($service, Language::English);
 
         self::assertStringContainsString('<title>Problème d’échecs du jour : mat en 2 coups — Le Cercle</title>', $french);
+        self::assertStringContainsString("<h1>Problème d’échecs du jour\u{A0}: mat en 2 coups</h1>", $french, 'pas de « : » en début de ligne');
         self::assertStringContainsString('<title>Chess puzzle of the day: mate in 2 — Le Cercle</title>', $english);
         self::assertStringContainsString('<a class="btn" href="/#/probleme">', $french);
         self::assertStringContainsString('<a class="btn" href="/?lang=en#/probleme">', $english);
