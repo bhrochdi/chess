@@ -113,8 +113,8 @@ return [
             'Le roi noir est dans le coin, derrière ses pions g7 et h7. Un roi aussi bien entouré n\'a pas de case de fuite : un cavalier peut suffire à le mater. La dame c4 et le cavalier g5 vont travailler ensemble.' =>
                 'The black king is in the corner, behind its pawns on g7 and h7. A king this well surrounded has no escape square: a knight may be enough to mate it. The queen on c4 and the knight on g5 are going to work together.',
             'À toi : commence par un échec de cavalier.' => 'Your turn: start with a knight check.',
-            'Le cavalier g5 attaque deux cases voisines du roi.' =>
-                'The knight on g5 attacks two squares next to the king.',
+            'Cherche la case d\'où le cavalier attaque h8.' =>
+                'Look for the square from which the knight attacks h8.',
             'Le roi a dû aller en g8. À toi : un échec double, du cavalier et de la dame à la fois.' =>
                 'The king had to go to g8. Your turn: a double check, from the knight and the queen at once.',
             'En s\'écartant, le cavalier découvre la diagonale de la dame c4 vers g8.' =>
@@ -293,8 +293,8 @@ return [
                 'Berlin, 1852: Adolf Anderssen opens lines towards the black king and finishes with a series of bishop checks.',
             'Berlin, 1852. Adolf Anderssen, avec les Blancs, joue une partie amicale contre Jean Dufresne. Il choisit le gambit Evans : 4.b4 offre un pion pour gagner du temps et occuper le centre.' =>
                 'Berlin, 1852. Adolf Anderssen, playing White, has a friendly game against Jean Dufresne. He chooses the Evans Gambit: 4.b4 offers a pawn to gain time and occupy the centre.',
-            'Les Noirs gardent leurs pions de plus, mais leur roi reste au centre. Les Blancs placent leurs pièces face à lui : dame en b3, tour en e1, fou en a3 qui empêche le petit roque.' =>
-                'Black holds on to the extra pawns, but the king stays in the centre. White lines the pieces up against it: queen on b3, rook on e1, bishop on a3, which prevents kingside castling.',
+            'Les Noirs gardent leurs pions de plus, mais leur roi reste au centre. Les Blancs placent leurs pièces face à lui : dame en a4, tour en e1, fou en a3 qui empêche le petit roque.' =>
+                'Black holds on to the extra pawns, but the king stays in the centre. White lines the pieces up against it: queen on a4, rook on e1, bishop on a3, which prevents kingside castling.',
             'À toi : Anderssen sacrifie un cavalier pour ouvrir la colonne g et la grande diagonale.' =>
                 'Your turn: Anderssen sacrifices a knight to open the g-file and the long diagonal.',
             'Ton cavalier e4 donne échec.' => 'Your knight on e4 gives check.',
@@ -402,8 +402,8 @@ return [
         'slug' => 'king-hunt',
         'texts' => [
             'La chasse au roi' => 'The king hunt',
-            'Londres, 1912 : Edward Lasker sacrifie sa dame et poursuit le roi noir de h8 jusqu\'en g1.' =>
-                'London, 1912: Edward Lasker sacrifices his queen and chases the black king from h8 to g1.',
+            'Londres, 1912 : Edward Lasker sacrifie sa dame et poursuit le roi noir de g8 jusqu\'en g1.' =>
+                'London, 1912: Edward Lasker sacrifices his queen and chases the black king from g8 to g1.',
             'Londres, 1912. Edward Lasker, avec les Blancs, affronte Sir George Thomas. Les Noirs jouent une défense hollandaise ; les Blancs échangent leur fou de cases noires contre le cavalier f6, le meilleur défenseur du roi.' =>
                 'London, 1912. Edward Lasker, playing White, faces Sir George Thomas. Black plays a Dutch Defence; White exchanges the dark-squared bishop for the knight on f6, the king’s best defender.',
             'Les Noirs roquent. La dame blanche vient en h5, le fou d3 vise h7.' =>
@@ -428,8 +428,8 @@ return [
         'slug' => 'levitsky-vs-marshall',
         'texts' => [
             'Levitsky contre Marshall' => 'Levitsky vs Marshall',
-            'Breslau, 1912 : Frank Marshall offre sa dame sur trois cases à la fois, et les Blancs abandonnent.' =>
-                'Breslau, 1912: Frank Marshall offers his queen on three squares at once, and White resigns.',
+            'Breslau, 1912 : Frank Marshall offre sa dame à trois pièces à la fois, et les Blancs abandonnent.' =>
+                'Breslau, 1912: Frank Marshall offers his queen to three pieces at once, and White resigns.',
             'Breslau, 1912. Frank Marshall joue les Noirs contre Stepan Levitsky. Les Noirs développent leurs pièces vite, quitte à accepter un pion isolé en d5.' =>
                 'Breslau, 1912. Frank Marshall plays Black against Stepan Levitsky. Black develops quickly, even at the cost of an isolated pawn on d5.',
             'La colonne f est ouverte pour les tours noires. Le jeu s\'anime, et les Noirs ramassent un pion.' =>
@@ -476,8 +476,8 @@ return [
         'slug' => 'game-of-the-century',
         'texts' => [
             'La partie du siècle' => 'The Game of the Century',
-            'New York, 1956 : Bobby Fischer, 13 ans, sacrifie sa dame contre Donald Byrne et mate avec ses pièces mineures.' =>
-                'New York, 1956: Bobby Fischer, aged 13, sacrifices his queen against Donald Byrne and mates with his minor pieces.',
+            'New York, 1956 : Bobby Fischer, 13 ans, sacrifie sa dame contre Donald Byrne et mate avec une tour, deux fous et un cavalier.' =>
+                'New York, 1956: Bobby Fischer, aged 13, sacrifices his queen against Donald Byrne and mates with a rook, two bishops and a knight.',
             'New York, 1956. Bobby Fischer a 13 ans et joue les Noirs contre Donald Byrne, l\'un des meilleurs joueurs américains. Les Blancs prennent le centre ; Fischer, en défense Grünfeld, attaque ce centre avec ses pièces.' =>
                 'New York, 1956. Bobby Fischer is 13 and plays Black against Donald Byrne, one of the best American players. White takes the centre; Fischer, in a Grünfeld Defence, attacks that centre with his pieces.',
             'Le roi blanc est encore au centre. À toi : Fischer offre son cavalier pour éliminer un défenseur du pion e4.' =>
@@ -496,8 +496,8 @@ return [
                 'Fischer plays a windmill: his knight and bishop take turns giving check, the knight picks up the d4 pawn, then the a7 pawn finally takes back the bishop on b6.',
             'Bilan : pour sa dame, Fischer a obtenu une tour, deux fous et des pions. Les Blancs n\'arrivent pas à coordonner leurs pièces, et les Noirs ramassent encore du matériel.' =>
                 'The balance: for his queen, Fischer has a rook, two bishops and some pawns. White cannot get the pieces to work together, and Black picks up still more material.',
-            'Les pièces noires traquent le roi blanc jusqu\'au coin opposé.' =>
-                'The black pieces hunt the white king into the opposite corner.',
+            'Les pièces noires traquent le roi blanc le long de la première rangée, de g1 à c1.' =>
+                'The black pieces hunt the white king along the first rank, from g1 to c1.',
             'À toi : mate en un coup.' => 'Your turn: mate in one move.',
             'Ta tour a2 donne le dernier échec.' => 'Your rook on a2 gives the final check.',
             'Échec et mat (Fa3 matait aussi). Le journaliste Hans Kmoch a appelé cette partie « la partie du siècle ». À retenir : une dame se donne si elle rapporte assez de pièces et une attaque qui dure.' =>
@@ -663,8 +663,8 @@ return [
                 'White has taken your knight. Your turn: mate in one move.',
             'Ta dame et ton cavalier g4 visent la même case.' =>
                 'Your queen and your knight on g4 aim at the same square.',
-            'Échec et mat. Si la dame blanche avait fui en d1 ou en d3, c\'était aussi Dh2#. Et si les Blancs prennent le cavalier g4 (10.hxg4), Cxe2+ gagne leur dame. À retenir : une pièce qui en attaque deux à la fois peut décider de la partie.' =>
-                'Checkmate. If the white queen had run to d1 or d3, it was still Qh2#. And if White takes the knight on g4 (10.hxg4), Nxe2+ wins the queen. Remember: a piece that attacks two others at once can decide the game.',
+            'Échec et mat. Si la dame blanche avait fui en d1 ou en d3, 10...Cxf3+ aurait d\'abord éliminé le défenseur de h2, et Dh2# suivait. Et si les Blancs prennent le cavalier g4 (10.hxg4), Cxe2+ gagne leur dame. À retenir : une pièce qui en attaque deux à la fois peut décider de la partie.' =>
+                'Checkmate. If the white queen had run to d1 or d3, 10...Nxf3+ would first have removed the defender of h2, and Qh2# came next. And if White takes the knight on g4 (10.hxg4), Nxe2+ wins the queen. Remember: a piece that attacks two others at once can decide the game.',
         ],
     ],
     'piege-de-l-elephant' => [

@@ -22,7 +22,7 @@ administrateurs. Les deux lisent et écrivent par
 
 Les leçons sont en base, seule copie : la migration `602-academie-contenu.sql`
 y a versé les 31 leçons écrites d'abord en fichiers (`content/academy/`,
-supprimé depuis), et `711-lecon-piege-elephant.sql` en a corrigé une phrase. Le navigateur ne les reçoit jamais telles quelles : une étape
+supprimé depuis), et `711-lecon-piege-elephant.sql` puis `713-lecons-corrections.sql` en ont corrigé des phrases. Le navigateur ne les reçoit jamais telles quelles : une étape
 ne montre ni le coup attendu, ni l'indice, ni la réponse avant leur heure.
 
 Une leçon a un `id` (minuscules, chiffres, tirets, 64 au plus, tiré du titre à
@@ -229,7 +229,7 @@ Messages : « Leçon introuvable. » (404), « Étape non disponible. »,
 ## Tables
 
 Migrations `600-academie.sql`, `601-academie-lecons.sql`,
-`602-academie-contenu.sql` et `711-lecon-piege-elephant.sql`, et leurs jumelles SQLite, écrites en SQL commun à
+`602-academie-contenu.sql`, `711-lecon-piege-elephant.sql` et `713-lecons-corrections.sql`, et leurs jumelles SQLite, écrites en SQL commun à
 MySQL, SQLite et PostgreSQL :
 
 | Table | Contenu |
