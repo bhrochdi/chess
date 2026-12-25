@@ -7,6 +7,7 @@ namespace LeCercle\Infra\Pages;
 use LeCercle\Academy\Lesson;
 use LeCercle\Academy\LessonFrames;
 use LeCercle\Academy\LessonLibrary;
+use LeCercle\Chess\Position;
 use LeCercle\Game\GameService;
 use LeCercle\Puzzle\PuzzleService;
 use LeCercle\Puzzle\SolutionMemo;
@@ -64,16 +65,12 @@ final readonly class LiveData implements PublicData
     public function lesson(string $slug): ?array
     {
         $lessons = $this->translated();
-        $lesson = null;
-        foreach ($lessons as $one) {
-            if (($one->slug ?? $one->id) === $slug) {
-                $lesson = $one;
-            }
-        }
-        if ($lesson === null) {
+        $rank = array_search($slug, array_map(static fn(Lesson $l): string => $l->slug ?? $l->id, $lessons), true);
+        if ($rank === false) {
             return null;
         }
-        $first = $lesson->steps[0];
+        $lesson = $lessons[$rank];
+        $neighbour = static fn(?Lesson $l): ?array => $l === null ? null : ['slug' => $l->slug ?? $l->id, 'title' => $l->title];
         $same = array_column(array_filter($lessons, static fn(Lesson $l): bool => $l->kind === $lesson->kind), 'id');
         $alternates = [Language::French->value => $lesson->id];
         foreach (Language::cases() as $lang) {
@@ -90,15 +87,39 @@ final readonly class LiveData implements PublicData
             'kind' => $lesson->kind->value,
             'title' => $lesson->title,
             'summary' => $lesson->summary,
-            'steps' => $lesson->count(),
-            'questions' => \count(array_filter($lesson->steps, static fn($step): bool => $step->find !== null)),
             'place' => (int) array_search($lesson->id, $same, true) + 1,
             'total' => \count($same),
-            'text' => $first->text,
-            'fen' => LessonFrames::standard()->shownFen($lesson, 0),
-            'last' => $first->play === [] ? null : $first->play[\count($first->play) - 1],
             'orientation' => $lesson->orientation,
+            ...self::steps($lesson),
+            'previous' => $neighbour($lessons[$rank - 1] ?? null),
+            'next' => $neighbour($lessons[$rank + 1] ?? null),
         ];
+    }
+
+    /** @return array{steps: non-empty-list<array{text: string, start: string, played: list<string>, fen: string, last: string|null, answer: list<string>, others: list<string>}>, end: array{fen: string, last: string}|null} */
+    private static function steps(Lesson $lesson): array
+    {
+        $frames = LessonFrames::standard();
+        $steps = [];
+        $end = null;
+        $start = $lesson->fen;
+        foreach ($frames->of($lesson) as $i => $frame) {
+            $others = \array_slice($lesson->steps[$i]->find->accept ?? [], 1);
+            $names = $others === [] ? [] : $frames->legalSan(Position::fromFen($frame->shownFen));
+            $steps[] = [
+                'text' => $lesson->steps[$i]->text,
+                'start' => $start,
+                'played' => $frame->playedSan,
+                'fen' => $frame->shownFen,
+                'last' => $frame->lastUci,
+                'answer' => $frame->answerSan === null ? [] : [$frame->answerSan, ...$frame->thenSan],
+                'others' => array_map(static fn(string $uci): string => $names[$uci] ?? $uci, $others),
+            ];
+            $start = $frame->solvedFen;
+            $end = $frame->answerSan === null || $frame->solvedLastUci === null ? null : ['fen' => $frame->solvedFen, 'last' => $frame->solvedLastUci];
+        }
+
+        return $steps === [] ? throw new \LogicException("Leçon « {$lesson->id} » sans étape.") : ['steps' => $steps, 'end' => $end];
     }
 
     /** @return list<Lesson> les leçons publiées dans cette langue : celles qui n'y sont pas traduites n'y ont pas de page */

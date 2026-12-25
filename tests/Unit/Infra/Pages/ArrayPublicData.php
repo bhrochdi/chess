@@ -12,7 +12,7 @@ final class ArrayPublicData implements PublicData
     /**
      * @param list<array<string, mixed>> $tournaments
      * @param array<string, array<string, mixed>> $details
-     * @param list<array{id: string, slug?: string, kind: string, title: string, summary: string, modified?: string|null, text?: string, steps?: int, questions?: int, alternates?: array<string, string>}> $lessons
+     * @param list<array{id: string, slug?: string, kind: string, title: string, summary: string, modified?: string|null, steps?: non-empty-list<array{text: string, start: string, played: list<string>, fen: string, last: string|null, answer: list<string>, others: list<string>}>, end?: array{fen: string, last: string}, previous?: array{slug: string, title: string}, next?: array{slug: string, title: string}, alternates?: array<string, string>}> $lessons
      * @param list<array{q: string, a: string}> $faq
      * @param list<array{slug: string, title: string, description: string, published: string, modified?: string|null, lesson: string|null, body: string}> $articles
      * @param array<string, array<string, mixed>> $games
@@ -45,13 +45,25 @@ final class ArrayPublicData implements PublicData
         return array_map(static fn(array $l): array => $l + ['slug' => $l['id']], $this->lessons);
     }
 
+    /**
+     * Une étape sur la position du mat du couloir, à compléter par le test.
+     *
+     * @param array{text?: string, start?: string, played?: list<string>, fen?: string, last?: string|null, answer?: list<string>, others?: list<string>} $override
+     * @return array{text: string, start: string, played: list<string>, fen: string, last: string|null, answer: list<string>, others: list<string>}
+     */
+    public static function step(array $override = []): array
+    {
+        $fen = $override['fen'] ?? 'r5k1/5ppp/8/8/8/8/P4PPP/1R4K1 w - - 0 1';
+
+        return $override + ['text' => 'Les deux rois sont abrités.', 'start' => $fen, 'played' => [], 'fen' => $fen, 'last' => null, 'answer' => [], 'others' => []];
+    }
+
     public function lesson(string $slug): ?array
     {
         foreach ($this->lessons() as $lesson) {
             if ($lesson['slug'] === $slug) {
                 return $lesson + [
-                    'steps' => 5, 'questions' => 1, 'place' => 1, 'total' => 10, 'text' => 'Les deux rois sont abrités.',
-                    'fen' => 'r5k1/5ppp/8/8/8/8/P4PPP/1R4K1 w - - 0 1', 'last' => null, 'orientation' => 'white',
+                    'steps' => [self::step()], 'end' => null, 'place' => 1, 'total' => 10, 'orientation' => 'white', 'previous' => null, 'next' => null,
                 ];
             }
         }

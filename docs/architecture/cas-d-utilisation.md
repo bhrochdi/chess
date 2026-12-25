@@ -316,13 +316,13 @@ promouvoir un invité.
 
 ## UC11 — Suivre une leçon de l'Académie
 
-**Acteur :** joueur inscrit ; un visiteur lit le catalogue et la première étape. **Vue :** « Apprendre ».
+**Acteur :** joueur inscrit ; un visiteur lit le catalogue et les leçons. **Vue :** « Apprendre ».
 
 La page présente une leçon à commencer ou à reprendre, puis trois listes (cours,
 parties de maîtres, pièges d'ouverture), avec le nombre de leçons terminées. Le
 joueur choisit une leçon et la suit étape par étape. Un visiteur voit les mêmes
-listes et lit la première étape de chaque leçon ; la suite lui demande un compte
-gratuit, puis la leçon s'ouvre.
+listes et lit chaque leçon en entier sur sa page publique ; la jouer lui demande
+un compte gratuit, puis la leçon s'ouvre.
 Aux questions, le joueur joue le coup qu'il pense être le bon ; il peut
 demander un indice, puis la solution après trois essais. Il reprend une leçon
 là où il l'a laissée, et son profil indique combien de leçons il a
@@ -333,10 +333,10 @@ leçon guidée lui fait trouver les coups clés lui-même, et la progression
 enregistrée dit ce qu'il a déjà vu.
 
 **Garanties du serveur :** les leçons restent en base, jamais servies telles
-quelles ; la réponse attendue n'est jamais envoyée avant d'être trouvée ou
-demandée ; on ne saute pas une question sans y répondre ou sans avoir épuisé
+quelles ; pendant une leçon, la réponse attendue n'est jamais envoyée avant
+d'être trouvée ou demandée ; on ne saute pas une question sans y répondre ou sans avoir épuisé
 trois essais ; la progression est liée au compte et disparaît avec lui. Un
-invité lit le catalogue et la première étape mais ne suit pas de leçon, faute d'identité durable.
+invité lit les leçons mais n'en suit pas, faute d'identité durable.
 
 **Code :** `src/Academy/`, `api/academy.php` ; `public/js/views/academy.js`.
 

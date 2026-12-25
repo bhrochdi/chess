@@ -566,9 +566,12 @@ async function resume() {
   collect(page, origin);
 
   S('leçon');
-  // Sans compte, la page publique donne la première étape ; « Continuer la leçon » ouvre la fenêtre de compte.
+  // Sans compte, la page publique donne la leçon entière, réponses repliées ; « Jouer cette leçon » ouvre la fenêtre de compte.
   await page.goto(BASE_URL + 'lecon/mat-du-couloir');
   await wait('.lesson svg.board');
+  if (await page.isVisible('.step details .moves')) throw new Error('la réponse doit être repliée');
+  await page.click('.step summary');
+  await waitText('.step details[open] .moves', '2. Tb8#');
   await page.click('.lesson .btn');
   await waitText('#authTitle', 'Continue la leçon.');
   // Refermée, elle laisse le catalogue, la leçon de l'adresse mise en avant.
@@ -953,7 +956,7 @@ async function english() {
   await page.click('a[href="/en/lesson/back-rank-mate"]');
   await waitText('h1', 'The back-rank mate');
   const lesson = await page.evaluate(() => ({ lang: document.documentElement.lang, wide: document.documentElement.scrollWidth,
-    text: document.querySelector('.lesson-step').textContent, twin: !!document.querySelector('.site-foot a[href="/lecon/mat-du-couloir"]') }));
+    text: document.querySelector('.step p').textContent, twin: !!document.querySelector('.site-foot a[href="/lecon/mat-du-couloir"]') }));
   if (lesson.lang !== 'en' || lesson.wide > 390 || !lesson.text.startsWith('Both kings') || !lesson.twin) {
     throw new Error('leçon anglaise, sans débordement, liée à la française attendue : ' + JSON.stringify(lesson));
   }

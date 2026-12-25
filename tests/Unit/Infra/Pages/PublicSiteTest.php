@@ -145,23 +145,80 @@ final class PublicSiteTest extends TestCase
         self::assertStringContainsString('Aucun tournoi pour le moment', $empty->bodyHtml);
     }
 
-    public function testLessonPageShowsTheFirstStepAndLeadsToTheAccount(): void
+    /** Toutes les étapes, un échiquier par position, les réponses repliées : le mat du couloir, joué par les Noirs puis par les Blancs. */
+    public function testLessonPageShowsEveryStepAndKeepsTheAnswersFolded(): void
     {
-        $site = $this->site(new ArrayPublicData(lessons: [self::LESSON]));
+        $start = 'r5k1/5ppp/8/8/8/8/P4PPP/1R4K1 b - - 0 1';
+        $taken = '6k1/5ppp/8/8/8/8/r4PPP/1R4K1 w - - 0 2';
+        $site = $this->site(new ArrayPublicData(lessons: [self::LESSON + [
+            'steps' => [
+                ArrayPublicData::step(['fen' => $start, 'text' => 'Regarde : les rois sont <abrités>.']),
+                ArrayPublicData::step(['fen' => $start, 'text' => 'Seule la tour a8 garde la rangée.']),
+                ArrayPublicData::step(['start' => $start, 'played' => ['Rxa2'], 'fen' => $taken, 'last' => 'a8a2', 'text' => 'À toi.', 'answer' => ['Rb8#'], 'others' => ['Qh8#']]),
+                ArrayPublicData::step(['start' => $taken, 'fen' => '1R4k1/5ppp/8/8/8/8/r4PPP/6K1 b - - 1 2', 'last' => 'b1b8', 'text' => 'Échec et mat.']),
+            ],
+            'previous' => ['slug' => 'avant', 'title' => 'L’avant'], 'next' => ['slug' => 'apres', 'title' => 'L’après'],
+        ]]));
         $page = $site->page('lecon/mat-du-couloir');
 
         self::assertNotNull($page);
-        self::assertStringContainsString('Cours 1 sur 10', $page->bodyHtml);
-        self::assertStringContainsString('<svg class="board"', $page->bodyHtml);
-        self::assertStringContainsString('<p class="lesson-step">Les deux rois sont abrités.</p>', $page->bodyHtml);
-        self::assertStringContainsString('Il reste 4 étapes, dont 1 coup à trouver toi-même.', $page->bodyHtml);
-        self::assertStringContainsString('href="/#/lecon/mat-du-couloir/compte"', $page->bodyHtml);
+        $html = $page->bodyHtml;
+        self::assertStringContainsString('Cours 1 sur 10', $html);
+        self::assertStringContainsString('4 étapes, dont 1 coup à trouver toi-même</p>', $html);
+        self::assertSame(3, substr_count($html, '<svg class="board"'), 'les deux premières étapes montrent la même position');
+        self::assertSame(['Étape 1', 'Étape 2', 'Étape 3', 'Étape 4'], preg_match_all('#<section class="step"><h2>([^<]*)</h2>#', $html, $m) > 0 ? $m[1] : []);
+        self::assertStringContainsString("<p>Regarde\u{A0}: les rois sont &lt;abrités&gt;.</p>", $html);
+        self::assertStringContainsString('<p class="moves">1… Txa2</p><p class="lesson-step">À toi.</p>', $html);
+        self::assertStringContainsString('<details><summary>Voir la réponse</summary><p class="moves">2. Tb8#</p><p class="hint">Convient aussi : Dh8#.</p></details>', $html);
+        self::assertStringNotContainsString('<details open', $html);
+        self::assertSame(2, substr_count($html, '<a class="btn" href="/#/lecon/mat-du-couloir/compte">Jouer cette leçon</a>'));
+        self::assertStringContainsString('<a rel="prev" href="/lecon/avant"><span class="meta">Leçon précédente</span>L’avant</a><a rel="next" href="/lecon/apres">', $html);
         self::assertSame('Un roi sans case de fuite.', $page->description);
         self::assertSame('LearningResource', $page->jsonLd[0]['@type']);
         self::assertNull($site->page('lecon/absente'));
-        $list = $site->page('lecon');
-        self::assertNotNull($list);
-        self::assertStringContainsString('href="/lecon/mat-du-couloir"', $list->bodyHtml);
+    }
+
+    /** Une leçon qui s'achève sur une question montre la position finale avec la réponse, repliée elle aussi. */
+    public function testLessonEndingWithAQuestionShowsTheFinalBoardInItsAnswer(): void
+    {
+        $html = $this->site(new ArrayPublicData(lessons: [self::LESSON + [
+            'steps' => [ArrayPublicData::step(), ArrayPublicData::step(['text' => 'À toi.', 'answer' => ['Rb8#']])],
+            'end' => ['fen' => '1R4k1/5ppp/8/8/8/8/P4PPP/6K1 b - - 1 1', 'last' => 'b1b8'],
+        ]]))->page('lecon/mat-du-couloir')->bodyHtml ?? '';
+
+        self::assertSame(2, substr_count($html, '<svg class="board"'));
+        self::assertStringContainsString('<p class="moves">1. Tb8#</p><div class="lesson-board"><svg class="board"', $html);
+    }
+
+    /** Une leçon mène aux articles qui la citent, dans leur texte ou comme leçon liée, et à eux seuls. */
+    public function testLessonPageLeadsToTheArticlesThatMentionIt(): void
+    {
+        $article = static fn(string $slug, ?string $lesson, string $body): array => ['slug' => $slug, 'title' => "Titre $slug", 'description' => 'D.', 'published' => '2026-12-09', 'lesson' => $lesson, 'body' => $body];
+        $html = $this->site(new ArrayPublicData(lessons: [self::LESSON], articles: [
+            $article('cite', null, '<p>Voir <a href="/lecon/mat-du-couloir">la leçon</a>.</p>'),
+            $article('liee', 'mat-du-couloir', '<p>Rien.</p>'),
+            $article('autre', 'la-fourchette', '<p><a href="/lecon/mat-du-couloir-2">Autre</a></p>'),
+        ]))->page('lecon/mat-du-couloir')->bodyHtml ?? '';
+
+        self::assertStringContainsString('<h2>À lire sur le blog</h2>', $html);
+        self::assertStringContainsString('href="/blog/cite"', $html);
+        self::assertStringContainsString('href="/blog/liee"', $html);
+        self::assertStringNotContainsString('href="/blog/autre"', $html);
+        self::assertStringNotContainsString('lesson-nav', $html, 'une leçon seule n’a pas de voisine');
+        self::assertStringNotContainsString('À lire sur le blog', $this->site(new ArrayPublicData(lessons: [self::LESSON]))->page('lecon/mat-du-couloir')->bodyHtml ?? '');
+    }
+
+    /** Un titre par genre, avec une phrase ; un genre sans leçon n'en a pas. */
+    public function testLessonListIsSortedByKind(): void
+    {
+        $lesson = static fn(string $id, string $kind): array => ['id' => $id, 'kind' => $kind, 'title' => "Titre $id", 'summary' => 'S.'];
+        $page = $this->site(new ArrayPublicData(lessons: [self::LESSON, $lesson('opera', 'partie'), $lesson('legal', 'piege')]))->page('lecon');
+
+        self::assertNotNull($page);
+        self::assertMatchesRegularExpression('#<h2>Cours</h2><p>[^<]+</p><ul class="rows"><li><a href="/lecon/mat-du-couloir">.*'
+            . '<h2>Parties de maîtres</h2><p>[^<]+</p><ul class="rows"><li><a href="/lecon/opera">.*'
+            . '<h2>Pièges d’ouverture</h2><p>[^<]+</p><ul class="rows"><li><a href="/lecon/legal">#', $page->bodyHtml);
+        self::assertStringNotContainsString('<h2>Parties', $this->site(new ArrayPublicData(lessons: [self::LESSON]))->page('lecon')->bodyHtml ?? '');
     }
 
     public function testHelpPageCarriesFaqData(): void

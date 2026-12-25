@@ -16,13 +16,18 @@ for path in /probleme /blog /blog/regles-des-echecs /tournoi /lecon /aide /lecon
     grep -qi '^Set-Cookie:' <<<"$page" && fail "GET $path : cookie posé par une page publique"
 done
 
-# Une leçon montre sa première étape, échiquier compris, et mène au compte ; un article a ses diagrammes. Rien de plus :
-# le texte des étapes suivantes reste dans l'Académie.
+# Une leçon se lit en entier : ses étapes, un échiquier par position, ses réponses repliées, ses voisines et les articles
+# qui la citent. Un article a ses diagrammes.
 lesson_page=$(curl -s "$base/lecon/le-coup-du-berger")
-grep -q 'class="lesson-step"' <<<"$lesson_page" || fail "GET /lecon/le-coup-du-berger : première étape absente"
-grep -q '<svg class="board"' <<<"$lesson_page" || fail "GET /lecon/le-coup-du-berger : échiquier absent"
-grep -q 'href="/#/lecon/le-coup-du-berger/compte"' <<<"$lesson_page" || fail "GET /lecon/le-coup-du-berger : suite de la leçon absente"
-[[ $(grep -o 'class="lesson-step"' <<<"$lesson_page" | wc -l) -eq 1 ]] || fail "GET /lecon/le-coup-du-berger : une seule étape est publique"
+steps=$(grep -o '<section class="step">' <<<"$lesson_page" | wc -l)
+((steps > 1)) || fail "GET /lecon/le-coup-du-berger : $steps étape au lieu de la leçon entière"
+boards=$(grep -o '<svg class="board"' <<<"$lesson_page" | wc -l)
+((boards > 1 && boards <= steps)) || fail "GET /lecon/le-coup-du-berger : $boards échiquiers pour $steps étapes"
+grep -q '<details><summary>Voir la réponse</summary><p class="moves">' <<<"$lesson_page" || fail "GET /lecon/le-coup-du-berger : réponse repliée absente"
+grep -q 'href="/#/lecon/le-coup-du-berger/compte"' <<<"$lesson_page" || fail "GET /lecon/le-coup-du-berger : lien pour jouer la leçon absent"
+grep -q '<a rel="prev" href="/lecon/' <<<"$lesson_page" || fail "GET /lecon/le-coup-du-berger : leçon précédente absente"
+grep -q '<a rel="next" href="/lecon/' <<<"$lesson_page" || fail "GET /lecon/le-coup-du-berger : leçon suivante absente"
+grep -q 'href="/blog/mat-du-berger-et-comment-se-defendre"' <<<"$lesson_page" || fail "GET /lecon/le-coup-du-berger : article qui la cite absent"
 article_page=$(curl -s "$base/blog/mat-du-berger-et-comment-se-defendre")
 grep -q 'class="diagram"' <<<"$article_page" || fail "GET /blog/mat-du-berger-et-comment-se-defendre : diagramme absent"
 grep -q 'data-fen' <<<"$article_page" && fail "GET /blog/mat-du-berger-et-comment-se-defendre : diagramme non dessiné"

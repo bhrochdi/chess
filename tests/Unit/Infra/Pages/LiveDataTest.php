@@ -64,6 +64,26 @@ final class LiveDataTest extends TestCase
         self::assertNull($data->lesson('two'));
     }
 
+    /** Chaque étape avec ses coups, sa position et la réponse à sa question ; jamais l'indice. */
+    public function testALessonIsGivenWithAllItsSteps(): void
+    {
+        $data = $this->data(Language::French);
+        $lesson = $data->lesson('deux');
+        self::assertNotNull($lesson);
+        $afterE5 = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2';
+
+        self::assertSame([
+            ['text' => 'Ouverture', 'start' => AcademyFixture::START, 'played' => ['e4', 'e5'], 'fen' => $afterE5, 'last' => 'e7e5', 'answer' => [], 'others' => []],
+            ['text' => 'Développe', 'start' => $afterE5, 'played' => [], 'fen' => $afterE5, 'last' => 'e7e5', 'answer' => ['Nf3', 'Nc6'], 'others' => []],
+        ], $lesson['steps']);
+        self::assertSame(['fen' => 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', 'last' => 'b8c6'], $lesson['end']);
+        self::assertNull($data->lesson('texte')['end'] ?? null, 'la dernière étape montre déjà la position finale');
+        self::assertStringNotContainsString('Un cavalier vers le centre', serialize($lesson));
+        self::assertNull($lesson['previous']);
+        self::assertSame(['slug' => 'promo', 'title' => 'Promotion'], $lesson['next']);
+        self::assertSame('deux', $data->lesson('promo')['previous']['slug'] ?? null);
+    }
+
     public function testThePuzzleOfTheDayAndTheSolvedOneBefore(): void
     {
         $data = $this->data(Language::French);
@@ -82,10 +102,8 @@ final class LiveDataTest extends TestCase
         self::assertSame([['id' => 'deux', 'slug' => 'two', 'kind' => 'cours', 'title' => 'Two steps', 'summary' => 'S', 'modified' => '2026-12-07']], $data->lessons());
         $lesson = $data->lesson('two');
         self::assertNotNull($lesson);
-        self::assertSame(['deux', 'Two steps', 'Opening', 2, 1, 1, 1], array_map(
-            static fn(string $key): mixed => $lesson[$key],
-            ['id', 'title', 'text', 'steps', 'questions', 'place', 'total'],
-        ));
+        self::assertSame(['deux', 'Two steps', 1, 1, null, null], [$lesson['id'], $lesson['title'], $lesson['place'], $lesson['total'], $lesson['previous'], $lesson['next']]);
+        self::assertSame(['Opening', 'Develop'], array_column($lesson['steps'], 'text'));
         self::assertSame(['fr' => 'deux', 'en' => 'two'], $lesson['alternates'] ?? null);
         self::assertNull($data->lesson('deux'));
         self::assertNull($data->lesson('texte'));

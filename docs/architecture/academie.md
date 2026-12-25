@@ -52,8 +52,10 @@ catalogue, lu par tous, ne demande que la position qui présente chaque leçon :
 déjà vérifiés à l'enregistrement.
 `tests/Unit/Infra/Academy/SeedLessonsTest` migre une base SQLite neuve et
 rejoue les 31 leçons de la migration 602 : coups légaux, notation française
-dans les textes, tous les mats en un coup acceptés quand la réponse mate. Les
-textes et les faits historiques ne sont pas vérifiés.
+dans les textes, tous les mats en un coup acceptés quand la réponse mate. Chaque
+coup cité dans un texte doit pouvoir se jouer dans une position de la leçon, ou
+dans une des suites que le test énumère et rejoue. Le reste des phrases et les
+faits historiques ne sont pas vérifiés.
 
 **En anglais.** `LessonLibrary::in('en')` donne les mêmes leçons, textes traduits (`src/Infra/Academy/TranslatedLessons.php`,
 `words/en.php`) ; `AcademyService::in()` en fait autant du service entier. Un texte modifié ou une leçon créée dans
@@ -127,7 +129,7 @@ porte le titre et, s'il y a lieu, « Terminée » ou « Étape 3 sur 5 ». Un ge
 sans leçon affiche « Aucune leçon pour l'instant. ».
 
 Pour un visiteur ou un invité, chaque ligne mène à la page publique de la leçon (`/lecon/<id>`, ou `/en/lesson/<slug>` en
-anglais), qui donne sa première étape ([Pages publiques](pages-publiques.md)). La leçon mise en avant propose **Lire la première étape** ; arrivé par
+anglais), qui la donne à lire en entier ([Pages publiques](pages-publiques.md)). La leçon mise en avant propose **Lire la leçon** ; arrivé par
 `#/lecon/<id>`, elle propose d'abord **Commencer avec un compte gratuit**.
 
 Sur grand écran, les trois listes sont côte à côte. Sur téléphone, trois liens
@@ -139,7 +141,7 @@ s'affiche tout de suite, puis le serveur le remet à jour.
 atteinte. Sans compte inscrit, l'adresse montre le catalogue, cette leçon mise
 en avant, et **Commencer avec un compte gratuit** ouvre la fenêtre de connexion
 (intention `lesson`) ; le compte ouvert, l'adresse est relue et la leçon
-s'ouvre. `#/lecon/<id>/compte`, la suite de la page publique, ouvre cette
+s'ouvre. `#/lecon/<id>/compte`, où mène la page publique, ouvre cette
 fenêtre d'emblée. Avec un compte, l'échiquier est à gauche et l'étape à droite ; sur
 téléphone, le titre et l'étape passent au-dessus de l'échiquier, le texte
 dessous. L'étape porte la place de la leçon (« Cours · leçon 1 sur 10 »), son
@@ -163,7 +165,7 @@ pour le nouveau compte.
 
 | Règle | Détail |
 |-------|--------|
-| Accès | le catalogue et la première étape de chaque leçon (page publique) sont ouverts à tous ; la suite, aux comptes inscrits : un invité reçoit « Crée un compte pour suivre l'Académie. » |
+| Accès | le catalogue et le texte entier de chaque leçon (page publique) sont ouverts à tous ; jouer les coups, demander un indice et garder sa progression, aux comptes inscrits : un invité reçoit « Crée un compte pour suivre l'Académie. » |
 | Avancer | une étape d'explication se passe par `advance` ; une question, en jouant un coup de `accept` |
 | Revenir | toute étape déjà débloquée se relit ; aucune étape au-delà ne s'ouvre |
 | Mauvaise réponse | « Ce n'est pas le coup attendu. », essais illimités ; un coup illégal est refusé (422) sans compter comme essai |

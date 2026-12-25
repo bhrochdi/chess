@@ -39,7 +39,7 @@ a { color: var(--lc-link); }
 }
 .btn:hover { border-color: var(--lc-primary-hover); background: var(--lc-primary-hover); }
 main { max-width: 760px; margin: 0 auto; padding: 24px 16px; }
-main:has(> .lesson, > .welcome, > .post > .linked) { max-width: 1184px; }
+main:has(> .lesson, > .lesson-page, > .welcome, > .post > .linked) { max-width: 1184px; }
 .card { background: var(--lc-card); border: 1px solid var(--lc-border); border-radius: 3px; border-top: 3px solid var(--lc-link); overflow-wrap: anywhere; padding: clamp(18px,4vw,36px); }
 h1, h2 { font-family: var(--lc-font-titre); line-height: 1.12; font-weight: 700; letter-spacing: -.035em; }
 h1 { margin: 0 0 16px; font-size: clamp(2rem,5vw,3.25rem); }
@@ -47,6 +47,7 @@ h3 { margin: 24px 0 4px; }
 .crumbs { margin: 0 0 8px; font-size: .9rem; }
 .kind { margin: 0; font-weight: 600; color: var(--lc-link); }
 .rows, .standing { list-style: none; margin: 16px 0 0; padding: 0; }
+.rows + h2 { margin-top: 48px; }
 .rows li, .standing li { display: flex; flex-direction: column; padding: 10px 0; border-bottom: 1px solid var(--lc-border); }
 .standing li { flex-direction: row; justify-content: space-between; }
 .meta, .hint { font-size: .9rem; color: var(--lc-text-muted); }
@@ -117,7 +118,7 @@ body:has(.welcome) .site-foot { max-width: 1184px; }
 .diagram .board { max-width: 464px; }
 .diagram figcaption { max-width: 464px; margin-top: 10px; font-size: .95rem; line-height: 1.5; color: var(--lc-text-muted); }
 
-/* Leçon : l'échiquier, puis la première étape à côté (dessous sur téléphone) */
+/* Leçon et problème du jour : l'échiquier, le titre et le début du texte à côté (dessous sur téléphone) */
 .lesson {
   display: grid; grid-template: "board head" auto "board text" 1fr / minmax(0,576px) minmax(0,480px); justify-content: center; align-items: start;
   gap: 20px 56px; padding-block: 8px 48px;
@@ -128,11 +129,30 @@ body:has(.welcome) .site-foot { max-width: 1184px; }
 .lesson-head, .lesson-text { display: flex; flex-direction: column; gap: 14px; }
 .lesson :is(.lesson-head,.lesson-text) > * { margin: 0; }
 .lesson .kicker a { color: inherit; }
-.lesson-bar { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.lesson-bar li { flex: 1; height: 6px; border-radius: 3px; background: var(--lc-creux); }
-.lesson-bar .now { background: var(--lc-primary); }
 .lesson-step { padding: 16px 18px; border-radius: 6px; background: var(--lc-select-pale); font-size: 1.1rem; line-height: 1.5; }
-.lesson-more { color: var(--lc-text-body); }
+/* Suite d'une leçon : un échiquier par position, et à côté les étapes qui le commentent */
+.lesson-part {
+  display: grid; grid-template: "board text" auto / minmax(0,464px) minmax(0,592px); justify-content: center; align-items: start;
+  gap: 20px 56px; padding-block: 32px; border-top: 1px solid var(--lc-border);
+}
+.lesson-page .lesson-text { gap: 24px; }
+.step { display: flex; flex-direction: column; gap: 8px; font-size: 1.0625rem; line-height: 1.65; color: var(--lc-text-body); }
+.step > * { margin: 0; }
+.step h2 { font-size: 1.15rem; letter-spacing: -.02em; color: var(--lc-text-strong); }
+.step .lesson-step { color: var(--lc-text-strong); }
+.step .moves { overflow-wrap: anywhere; }
+.step summary {
+  display: inline-flex; align-items: center; min-height: var(--lc-zone-tactile); color: var(--lc-link); font-weight: 650;
+  text-decoration: underline; cursor: pointer; list-style: none;
+}
+.step summary::-webkit-details-marker { display: none; }
+.step details > p { margin: 0; }
+.step details .lesson-board { max-width: 464px; margin: 16px 0 0; }
+.lesson-page > :is(.cta,.lesson-nav,.lesson-blog) { max-width: 1112px; margin-inline: auto; }
+.lesson-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; margin-top: 32px; }
+.lesson-nav a { display: flex; flex-direction: column; justify-content: center; min-height: var(--lc-zone-tactile); font-weight: 650; }
+.lesson-nav [rel="next"] { margin-left: auto; text-align: right; }
+.lesson-blog { margin-top: 40px; }
 .btn.alt { border-color: var(--lc-accent); background: transparent; color: var(--lc-link); }
 .btn.alt:hover { background: var(--lc-select-pale); }
 
@@ -162,6 +182,7 @@ body:has(.welcome) .site-foot { max-width: 1184px; }
   .welcome-text { padding: 24px 20px; }
   .welcome-visual { min-height: 0; aspect-ratio: 2; }
   .lesson { grid-template: "head" auto "board" auto "text" auto / minmax(0,1fr); justify-content: stretch; gap: 16px; padding-block: 0 24px; }
+  .lesson-part { grid-template: "board" auto "text" auto / minmax(0,1fr); gap: 16px; padding-block: 24px; }
   .lesson-head { gap: 8px; }
   .lesson-head h1 { font-size: 1.9rem; }
   .lesson-board { width: 100%; max-width: 480px; margin: 0 auto; }
