@@ -15,8 +15,14 @@ use LeCercle\Shared\MemberRef;
  */
 final readonly class PublicSite
 {
-    /** Dernière mise à jour affichée en tête de chaque texte : à changer avec lui, dans les deux langues à la fois. */
-    private const LEGAL_UPDATED = ['confidentialite' => '2026-12-24', 'conditions' => '2026-12-24'];
+    /** Dernière mise à jour affichée en tête de chaque texte, et donnée au plan du site : à changer avec lui, dans les deux langues à la fois. */
+    public const LEGAL_UPDATED = ['confidentialite' => '2026-12-24', 'conditions' => '2026-12-24'];
+
+    /**
+     * Dernier changement de ce que montre la page d'une leçon, par langue : à changer quand la page, ou la traduction des
+     * leçons, change. Le plan du site donne cette date, ou celle de la leçon si l'administration l'a modifiée depuis.
+     */
+    public const LESSONS_UPDATED = ['fr' => '2026-12-23', 'en' => '2026-12-24'];
 
     public function __construct(
         private PublicData $data,
@@ -128,20 +134,41 @@ final readonly class PublicSite
         return $paths;
     }
 
+    /**
+     * Fil d'Ariane pour les moteurs de recherche : l'accueil, la liste, la page.
+     *
+     * @return array<string, mixed>
+     */
+    private function breadcrumb(string $section, string $sectionName, string $name, string $path): array
+    {
+        $items = [];
+        foreach ([['Le Cercle', (string) $this->lang->path('')], [$sectionName, (string) $this->lang->path($section)], [$name, $path]] as $i => [$label, $address]) {
+            $items[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $label, 'item' => $this->site->to($address)];
+        }
+
+        return ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $items];
+    }
+
     public function notFound(): Page
     {
-        $title = $this->lang->tx('Page introuvable');
-        $text = $this->lang->tx('Cette page n’existe pas ou n’existe plus.');
+        return self::missing($this->lang);
+    }
+
+    /** Page « introuvable » : elle ne lit aucune donnée. */
+    public static function missing(Language $lang): Page
+    {
+        $title = $lang->tx('Page introuvable');
+        $text = $lang->tx('Cette page n’existe pas ou n’existe plus.');
 
         return new Page(
             '/introuvable',
             $title,
             $text,
             "<section class=\"card\"><h1>$title</h1><p>$text</p>"
-            . '<p><a class="btn" href="' . $this->lang->path('') . '">' . $this->lang->tx('Retour à l’accueil') . '</a></p></section>',
+            . '<p><a class="btn" href="' . $lang->path('') . '">' . $lang->tx('Retour à l’accueil') . '</a></p></section>',
             indexable: false,
             status: 404,
-            lang: $this->lang,
+            lang: $lang,
         );
     }
 
@@ -206,11 +233,28 @@ final readonly class PublicSite
             $this->lang->tx('Les tournois d’échecs du Cercle : toutes rondes, élimination directe ou système suisse. Inscris-toi et joue en ligne, gratuitement.'),
             "<section class=\"card\"><h1>$title</h1>\n<p>"
             . $this->lang->tx('Le Cercle organise des tournois ouverts à tous les comptes inscrits : toutes rondes, élimination directe ou système suisse.')
-            . "</p>\n$list\n</section>",
+            . "</p>\n$list\n</section>" . $this->tournamentRules(),
             image: $this->siteImage(),
             lang: $this->lang,
             alternates: self::alternates('tournoi'),
         );
+    }
+
+    /** Comment se joue un tournoi : les règles de docs/architecture/tournois.md, que l'aide de l'application résume aussi. */
+    private function tournamentRules(): string
+    {
+        $tx = $this->lang->tx(...);
+        $colon = $this->lang === Language::French ? ' : ' : ': ';
+
+        return '<article class="prose"><h2>' . $tx('Trois formats') . '</h2><ul>'
+            . '<li><strong>' . $tx('Toutes rondes') . '</strong>' . $colon . $tx('chacun rencontre tous les autres, une fois. Avec un nombre impair de joueurs, l’un d’eux se repose à chaque ronde, à tour de rôle.') . '</li>'
+            . '<li><strong>' . $tx('Élimination directe') . '</strong>' . $colon . $tx('le vainqueur passe à la ronde suivante, le perdant quitte le tournoi. Les premiers inscrits sont têtes de série et ne se croisent pas d’entrée. Une nulle se départage avant la ronde suivante.') . '</li>'
+            . '<li><strong>' . $tx('Système suisse') . '</strong>' . $colon . $tx('le nombre de rondes est fixé d’avance et personne n’est éliminé. À chaque ronde, tu affrontes le joueur le mieux classé que tu n’as pas encore rencontré.') . '</li></ul>'
+            . '<h2>' . $tx('Les points') . '</h2><p>'
+            . $tx('Une victoire vaut 1 point, une nulle un demi-point, une défaite 0. À égalité de points, celui qui a le plus de victoires passe devant. Au système suisse, un joueur sans adversaire pour une ronde marque 1 point ; cela n’arrive qu’une fois à chacun tant que d’autres n’en ont pas eu.') . '</p>'
+            . '<h2>' . $tx('S’inscrire et jouer') . '</h2><p>'
+            . $tx('Il faut un compte gratuit dont l’adresse e-mail est confirmée : un compte invité ne suffit pas. Ouvre la fiche d’un tournoi et inscris-toi ; tant que les inscriptions sont ouvertes, tu peux changer d’avis.') . '</p><p>'
+            . $tx('Au lancement, chaque rencontre devient une partie en ligne, à la cadence du tournoi. La pendule ne part qu’au premier coup des Blancs. Le résultat s’inscrit au classement dès la fin de la partie.') . '</p></article>';
     }
 
     private function tournament(string $id): ?Page
@@ -263,7 +307,7 @@ final readonly class PublicSite
                 . ' ' . $tx('Inscris-toi et joue gratuitement sur Le Cercle.'),
             "<section class=\"card\"><p class=\"crumbs\"><a href=\"{$this->lang->path('tournoi')}\">{$tx('Tournois')}</a></p>"
             . "<h1>{$e($name)}</h1>\n$about\n$facts\n$app\n$share\n$standings\n</section>",
-            $this->eventLd($t, $path),
+            [...$this->eventLd($t, $path), $this->breadcrumb('tournoi', $tx('Tournois'), $name, $path)],
             image: $this->image('tournoi/' . $id),
             lang: $this->lang,
             alternates: self::alternates('tournoi/' . $id),
@@ -334,7 +378,8 @@ final readonly class PublicSite
             . '<a class="quiet" href="' . $list . '">' . $tx('Toutes les leçons') . '</a></p></div></article>',
             [['@context' => 'https://schema.org', '@type' => 'LearningResource', 'name' => $lesson['title'],
                 'description' => $lesson['summary'], 'inLanguage' => $this->lang->value, 'url' => $this->site->to($path),
-                'learningResourceType' => $kind, 'isAccessibleForFree' => true]],
+                'learningResourceType' => $kind, 'isAccessibleForFree' => true],
+                $this->breadcrumb('lecon', $tx('Académie'), $lesson['title'], $path)],
             'article',
             image: $this->siteImage(),
             lang: $this->lang,
@@ -379,7 +424,12 @@ final readonly class PublicSite
         $e = PageLayout::e(...);
         $tx = $this->lang->tx(...);
         $path = (string) $this->lang->path('blog/' . $slug);
-        $date = '<time datetime="' . $e($a['published']) . '">' . $e($this->lang->day((int) strtotime($a['published'] . ' UTC'))) . '</time>';
+        $day = fn(string $date): string => '<time datetime="' . $e($date) . '">' . $e($this->lang->day((int) strtotime($date . ' UTC'))) . '</time>';
+        $midnight = static fn(string $date): string => (new \DateTimeImmutable($date, new \DateTimeZone('Europe/Paris')))->format('c');
+        $modified = $a['modified'] ?? null;
+        $dates = strtr($tx('Publié le {0}'), ['{0}' => $day($a['published'])])
+            . ($modified === null ? '' : ' · ' . strtr($tx('Mis à jour le {0}'), ['{0}' => $day($modified)]));
+        $image = $this->image('blog/' . $slug);
         $cta = '<aside class="cta"><h2>' . $tx('À toi de jouer') . '</h2><p>'
             . $tx('Mets ces idées en pratique contre l’ordinateur, au niveau Débutant : la partie commence tout de suite, sans compte ni inscription.') . '</p>'
             . '<p class="actions"><a class="btn" href="' . $e($this->lang->app('#/jouer/ordinateur/debutant')) . '">' . $tx('Jouer au niveau Débutant') . '</a>'
@@ -391,16 +441,17 @@ final readonly class PublicSite
             $a['title'],
             $a['description'],
             '<div class="post"><article class="prose"><p class="crumbs"><a href="' . $this->lang->path('blog') . '">' . $tx('Blog') . '</a></p><h1>' . $e($a['title']) . '</h1>'
-            . '<p class="meta">' . strtr($tx('Publié le {0}'), ['{0}' => $date]) . '</p>' . BoardDiagram::inArticle($body, $this->lang) . $cta
+            . '<p class="meta">' . $dates . '</p>' . BoardDiagram::inArticle($body, $this->lang) . $cta
             . ShareLinks::row($this->site->to($path), $a['title'] . ' — Le Cercle', $tx('Partager cet article'), $this->lang) . '</article>'
             . $this->linkedLesson($a['lesson']) . '</div>',
             [['@context' => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => $a['title'], 'description' => $a['description'],
-                'datePublished' => (new \DateTimeImmutable($a['published'], new \DateTimeZone('Europe/Paris')))->format('c'), 'inLanguage' => $this->lang->value, 'mainEntityOfPage' => $this->site->to($path),
-                'image' => [$this->site->to('/img/le-cercle-partage.jpg')],
+                'datePublished' => $midnight($a['published']), 'dateModified' => $midnight($modified ?? $a['published']), 'inLanguage' => $this->lang->value, 'mainEntityOfPage' => $this->site->to($path),
+                'image' => [$this->site->to($image ?? '/img/le-cercle-partage.jpg')],
                 'author' => ['@type' => 'Organization', 'name' => 'Le Cercle', 'url' => $this->site->to('/')],
-                'publisher' => ['@type' => 'Organization', 'name' => 'Le Cercle', 'url' => $this->site->to('/')]]],
+                'publisher' => ['@type' => 'Organization', 'name' => 'Le Cercle', 'url' => $this->site->to('/')]],
+                $this->breadcrumb('blog', $tx('Blog'), $a['title'], $path)],
             'article',
-            image: $this->image('blog/' . $slug),
+            image: $image,
             lang: $this->lang,
             alternates: self::named('blog', $a['alternates'] ?? []),
         );

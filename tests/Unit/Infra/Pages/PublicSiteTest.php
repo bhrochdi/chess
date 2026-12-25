@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LeCercle\Tests\Unit\Infra\Pages;
 
+use LeCercle\Infra\Pages\Language;
 use LeCercle\Infra\Pages\PageLayout;
 use LeCercle\Infra\Pages\PublicSite;
 use LeCercle\Infra\Pages\SiteUrl;
@@ -26,6 +27,44 @@ final class PublicSiteTest extends TestCase
         }
         self::assertSame(404, $site->notFound()->status);
         self::assertFalse($site->notFound()->indexable);
+        self::assertEquals(PublicSite::missing(Language::French), $site->notFound(), 'rendue sans donnée');
+    }
+
+    /** Fil d'Ariane des tournois, des leçons et des articles : trois niveaux, à leur adresse exacte. */
+    public function testDetailPagesCarryTheirBreadcrumb(): void
+    {
+        $data = new ArrayPublicData(
+            details: ['t1' => ArrayPublicData::tournament1()],
+            lessons: [self::LESSON],
+            articles: [['slug' => 'regles', 'title' => 'Les règles', 'description' => 'D.', 'published' => '2026-12-09', 'lesson' => null, 'body' => '<p>B.</p>']],
+        );
+        foreach ([
+            'tournoi/t1' => ['Tournois', 'Open d’hiver'],
+            'lecon/mat-du-couloir' => ['Académie', 'Le mat du couloir'],
+            'blog/regles' => ['Blog', 'Les règles'],
+        ] as $route => [$section, $name]) {
+            $crumbs = array_values(array_filter($this->site($data)->page($route)->jsonLd ?? [], static fn(array $ld): bool => $ld['@type'] === 'BreadcrumbList'));
+            self::assertCount(1, $crumbs, $route);
+            self::assertSame([
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Le Cercle', 'item' => 'https://le-cercle.space/'],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => $section, 'item' => 'https://le-cercle.space/' . explode('/', $route)[0]],
+                ['@type' => 'ListItem', 'position' => 3, 'name' => $name, 'item' => 'https://le-cercle.space/' . $route],
+            ], $crumbs[0]['itemListElement'], $route);
+        }
+    }
+
+    /** La liste des tournois explique les règles, qu'il y ait des tournois ou non : la page n'est jamais vide. */
+    public function testTournamentListExplainsHowToPlay(): void
+    {
+        foreach ([Language::French, Language::English] as $lang) {
+            $page = (new PublicSite(new ArrayPublicData(), new SiteUrl('https://le-cercle.space'), false, $lang))->page('tournoi');
+            self::assertNotNull($page);
+            $words = \count((array) preg_split('/[^\p{L}\p{N}’-]+/u', strip_tags($page->bodyHtml), -1, PREG_SPLIT_NO_EMPTY));
+            self::assertGreaterThan(200, $words, $lang->value);
+            foreach (['Toutes rondes', 'Élimination directe', 'Système suisse', 'Les points', 'S’inscrire et jouer'] as $part) {
+                self::assertMatchesRegularExpression('#<(h2|strong)>' . preg_quote($lang->tx($part), '#') . '</#', $page->bodyHtml, $lang->value);
+            }
+        }
     }
 
     public function testPagesCarryTheSameFourEntriesAsTheApplication(): void
@@ -71,7 +110,7 @@ final class PublicSiteTest extends TestCase
         $page = $this->site(new ArrayPublicData(details: ['t1' => $t]))->page('tournoi/t1');
 
         self::assertNotNull($page);
-        self::assertSame([], $page->jsonLd);
+        self::assertSame(['BreadcrumbList'], array_column($page->jsonLd, '@type'));
         self::assertStringContainsString('Je m’inscris au tournoi', $page->bodyHtml);
         self::assertStringNotContainsString('Classement', $page->bodyHtml);
     }
@@ -90,8 +129,8 @@ final class PublicSiteTest extends TestCase
         $html = (new PageLayout(new SiteUrl('https://le-cercle.space')))->render($page);
         self::assertStringNotContainsString('<script>alert', $html);
         self::assertStringNotContainsString('<img src=x>', $html);
-        // Deux scripts : le bloc JSON-LD et theme.js (externe) ; le texte saisi n'en ouvre aucun autre.
-        self::assertSame(4, preg_match_all('#</script>#', $html), 'seuls le bloc JSON-LD, theme.js, page-share.js et analytics.js ferment un script');
+        // Les deux blocs JSON-LD et les trois scripts du site ; le texte saisi n'en ouvre aucun autre.
+        self::assertSame(5, preg_match_all('#</script>#', $html), 'seuls les blocs JSON-LD, theme.js, page-share.js et analytics.js ferment un script');
     }
 
     public function testTournamentListAndEmptyList(): void

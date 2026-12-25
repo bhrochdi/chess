@@ -43,6 +43,18 @@ final class PdoLessons implements LessonLibrary, LessonRepository
         );
     }
 
+    public function modified(): array
+    {
+        $stmt = $this->pdo->prepare('SELECT id, updated_at FROM academy_lessons WHERE status = ?');
+        $stmt->execute([LessonStatus::Published->value]);
+        $dates = [];
+        foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+            $dates[(string) $row['id']] = SqlTime::parse((string) $row['updated_at']);
+        }
+
+        return $dates;
+    }
+
     public function find(string $id, bool $withDrafts = false): ?Lesson
     {
         $record = $this->get($id);

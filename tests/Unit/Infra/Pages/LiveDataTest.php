@@ -40,7 +40,7 @@ final class LiveDataTest extends TestCase
     {
         $data = $this->data(Language::English);
 
-        self::assertSame([['id' => 'deux', 'slug' => 'two', 'kind' => 'cours', 'title' => 'Two steps', 'summary' => 'S']], $data->lessons());
+        self::assertSame([['id' => 'deux', 'slug' => 'two', 'kind' => 'cours', 'title' => 'Two steps', 'summary' => 'S', 'modified' => '2026-12-07']], $data->lessons());
         $lesson = $data->lesson('two');
         self::assertNotNull($lesson);
         self::assertSame(['deux', 'Two steps', 'Opening', 2, 1, 1, 1], array_map(

@@ -45,12 +45,15 @@ final readonly class LiveData implements PublicData
 
     public function lessons(): array
     {
+        $modified = $this->lessons->modified();
+
         return array_map(static fn(Lesson $lesson): array => [
             'id' => $lesson->id,
             'slug' => $lesson->slug ?? $lesson->id,
             'kind' => $lesson->kind->value,
             'title' => $lesson->title,
             'summary' => $lesson->summary,
+            'modified' => ($modified[$lesson->id] ?? null)?->format('Y-m-d'),
         ], $this->translated());
     }
 

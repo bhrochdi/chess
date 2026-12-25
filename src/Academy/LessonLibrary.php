@@ -13,6 +13,9 @@ interface LessonLibrary
     /** @return list<Lesson> */
     public function all(): array;
 
+    /** @return array<string, \DateTimeImmutable> dernière modification de chaque leçon publiée, par identifiant */
+    public function modified(): array;
+
     /** Une leçon publiée ; un brouillon seulement si $withDrafts (administrateur qui la teste). */
     public function find(string $id, bool $withDrafts = false): ?Lesson;
 }

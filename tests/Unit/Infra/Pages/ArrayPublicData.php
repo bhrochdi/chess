@@ -12,9 +12,9 @@ final class ArrayPublicData implements PublicData
     /**
      * @param list<array<string, mixed>> $tournaments
      * @param array<string, array<string, mixed>> $details
-     * @param list<array{id: string, slug?: string, kind: string, title: string, summary: string, text?: string, steps?: int, questions?: int, alternates?: array<string, string>}> $lessons
+     * @param list<array{id: string, slug?: string, kind: string, title: string, summary: string, modified?: string|null, text?: string, steps?: int, questions?: int, alternates?: array<string, string>}> $lessons
      * @param list<array{q: string, a: string}> $faq
-     * @param list<array{slug: string, title: string, description: string, published: string, lesson: string|null, body: string}> $articles
+     * @param list<array{slug: string, title: string, description: string, published: string, modified?: string|null, lesson: string|null, body: string}> $articles
      * @param array<string, array<string, mixed>> $games
      * @param array<string, string> $legal
      */
@@ -75,7 +75,7 @@ final class ArrayPublicData implements PublicData
     public function articles(): array
     {
         return array_map(static fn(array $a): array => [
-            'slug' => $a['slug'], 'title' => $a['title'], 'description' => $a['description'], 'published' => $a['published'], 'lesson' => $a['lesson'],
+            'slug' => $a['slug'], 'title' => $a['title'], 'description' => $a['description'], 'published' => $a['published'], 'modified' => $a['modified'] ?? null, 'lesson' => $a['lesson'],
         ], $this->articles);
     }
 

@@ -232,7 +232,7 @@ MySQL, SQLite et PostgreSQL :
 
 | Table | Contenu |
 |-------|---------|
-| `academy_lessons` | Une ligne par leçon : `id`, `kind`, `title`, `summary`, `fen`, `orientation`, `status`, `position`, `created_by`, `created_at`, `updated_at`. Index (`status`, `kind`, `position`) pour le catalogue. |
+| `academy_lessons` | Une ligne par leçon : `id`, `kind`, `title`, `summary`, `fen`, `orientation`, `status`, `position`, `created_by`, `created_at`, `updated_at`. Index (`status`, `kind`, `position`) pour le catalogue. `updated_at` date aussi la leçon dans le [plan du site](pages-publiques.md#dates-et-données-structurées). |
 | `academy_steps` | Une ligne par étape : (`lesson_id`, `idx`) en clé primaire, `body`, `play`, `accept`, `hint`, `reply` ; clé étrangère `ON DELETE CASCADE` vers `academy_lessons`. |
 | `academy_progress` | Une ligne par membre et par leçon : `step_reached` (plus haute étape débloquée, égale au nombre d'étapes une fois la leçon finie), `wrong_answers` (sur l'étape en cours), `solutions_shown`, `started_at`, `updated_at`, `finished_at`. |
 
