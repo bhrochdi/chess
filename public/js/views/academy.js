@@ -119,7 +119,7 @@ function renderCatalogue() {
   $('acadNote').textContent = member
     ? (done ? txn(done, 'Ta progression : {n} leçon terminée sur {0}.', 'Ta progression : {n} leçons terminées sur {0}.', acadLessons.length)
       : tx('Ta progression s’enregistre à chaque étape : tu peux quitter une leçon et la reprendre plus tard.'))
-    : tx('La première étape de chaque leçon est ouverte à tous. La suite se joue avec un compte gratuit, qui garde ta progression.')
+    : tx('Chaque leçon se lit en entier sans compte. Pour la jouer sur l’échiquier, crée un compte gratuit : il garde ta progression.')
       + (currentUser ? ' ' + tx('Un compte invité ne la garderait pas.') : '');
   renderFeatured(wanted ? { lesson: wanted, why: '', action: tx('Ouvrir la leçon') } : suggestedLesson(acadLessons), member);
   const shown = acadKind || LESSON_KINDS[0].id;
@@ -154,9 +154,9 @@ function renderFeatured(pick, member) {
   $('acadFeaturedTitle').textContent = l.title;
   $('acadFeaturedText').textContent = l.summary;
   $('acadFeaturedSteps').textContent = lessonState(l) || txn(l.steps, '{n} étape', '{n} étapes');
-  /* Sans compte, à l'adresse d'une leçon : le compte d'abord, la première étape en second. */
+  /* Sans compte, à l'adresse d'une leçon : le compte d'abord, la page qui la donne à lire en second. */
   const invited = !member && l.id === acadWanted;
-  $('acadFeaturedLink').textContent = invited ? tx('Lire la première étape') : pick.action;
+  $('acadFeaturedLink').textContent = invited ? tx('Lire la leçon') : pick.action;
   $('acadFeaturedLink').href = lessonHref(l, member);
   $('acadFeaturedLink').classList.toggle('primary', !invited);
   $('acadLogin').hidden = !invited;

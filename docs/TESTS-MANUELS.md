@@ -594,10 +594,11 @@ SELECT actor_id, action FROM admin_log ORDER BY id DESC LIMIT 10;
    - Attendu : « L'Académie : 31 leçons pas à pas. », « Le coup du berger » mis
      en avant avec son échiquier, puis trois listes (Cours, Parties de maîtres,
      Pièges d'ouverture) avec leur nombre de leçons.
-   - Cliquer une leçon : sa page publique (`/lecon/<id>`) montre la première
-     étape et son échiquier, rien de la suite. **Continuer la leçon** ouvre la
-     fenêtre « Continue la leçon. », sans bouton d'invité ; la fermer laisse le
-     catalogue, cette leçon mise en avant.
+   - Cliquer une leçon : sa page publique (`/lecon/<id>`) la montre en entier,
+     étapes, échiquiers et coups ; chaque réponse attend un clic sur **Voir la
+     réponse**. **Jouer cette leçon** ouvre la fenêtre « Continue la leçon. »,
+     sans bouton d'invité ; la fermer laisse le catalogue, cette leçon mise en
+     avant.
    - Ouvrir `/blog/mat-du-berger-et-comment-se-defendre` : des échiquiers dans le
      texte, la leçon liée à côté (dessous sur téléphone). **Jouer au niveau
      Débutant** lance la partie sans autre clic.
@@ -728,7 +729,7 @@ des parties.
 7. Ouvrir `/tournoi`, puis **English** en bas de page ; de là, le logo, puis **Play now**.
    - Attendu : `/en/tournament`, puis l'accueil `/en`, puis une partie dans l'application en
      anglais. Dates du type « 9 December 2026 », aucun texte français.
-8. Sur une leçon (`/lecon/mat-du-couloir`), choisir **English**, puis **Continue the lesson** et se connecter.
+8. Sur une leçon (`/lecon/mat-du-couloir`), choisir **English**, puis **Play this lesson** et se connecter.
    - Attendu : `/en/lesson/back-rank-mate`, puis la leçon dans l'application : textes, indice et
      solution en anglais, coup écrit « Rb8# ». De retour au **Français**, la leçon est à la même étape.
 9. Sur un site qui envoie des e-mails, en anglais : créer un compte, puis **Sign in** → **Forgotten your

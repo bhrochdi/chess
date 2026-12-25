@@ -30,6 +30,7 @@ final class EnglishPagesTest extends TestCase
         $running = ArrayPublicData::tournament1(['name' => 'Winter Open', 'description' => 'Open to all.']);
         $open = ArrayPublicData::tournament1(['id' => 't2', 'name' => 'Spring Open', 'status' => 'inscriptions', 'registrationOpen' => true, 'startedAt' => null, 'standings' => []]);
         $game = static fn(array $override): array => ArrayPublicData::game1($override + ['moves' => ['e4', 'e5', 'Nf3']]);
+        [$look, $find] = [ArrayPublicData::step(['text' => 'Look.']), ArrayPublicData::step(['text' => 'Find it.', 'answer' => ['Rb8#']])];
 
         return new ArrayPublicData(
             tournaments: [
@@ -38,10 +39,12 @@ final class EnglishPagesTest extends TestCase
             ],
             details: ['t1' => $running, 't2' => ['description' => ''] + $open, 't3' => ArrayPublicData::tournament1(['id' => 't3', 'name' => 'Old Open', 'description' => '', 'format' => 'elimination', 'status' => 'termine', 'finishedAt' => 1_765_100_000_000])],
             lessons: [
-                ['id' => 'le-clouage', 'slug' => 'pin', 'kind' => 'cours', 'title' => 'The pin', 'summary' => 'A pinned piece.', 'text' => 'Both kings are safe.', 'alternates' => ['fr' => 'le-clouage', 'en' => 'pin']],
-                ['id' => 'piege', 'slug' => 'trap', 'kind' => 'piege', 'title' => 'The trap', 'summary' => 'A trap.', 'text' => 'Look.', 'steps' => 2, 'questions' => 0],
-                ['id' => 'opera', 'slug' => 'opera', 'kind' => 'partie', 'title' => 'The game', 'summary' => 'A game.', 'text' => 'Look.', 'steps' => 3, 'questions' => 2],
-                ['id' => 'courte', 'slug' => 'short', 'kind' => 'autre', 'title' => 'Short', 'summary' => 'One step.', 'text' => 'Look.', 'steps' => 1, 'questions' => 0],
+                ['id' => 'le-clouage', 'slug' => 'pin', 'kind' => 'cours', 'title' => 'The pin', 'summary' => 'A pinned piece.', 'alternates' => ['fr' => 'le-clouage', 'en' => 'pin'],
+                    'steps' => [ArrayPublicData::step(['text' => 'Both kings are safe.']), ArrayPublicData::step(['text' => 'Your turn.', 'answer' => ['Rb8#'], 'others' => ['Qh8#']])],
+                    'previous' => ['slug' => 'short', 'title' => 'Short'], 'next' => ['slug' => 'trap', 'title' => 'The trap']],
+                ['id' => 'piege', 'slug' => 'trap', 'kind' => 'piege', 'title' => 'The trap', 'summary' => 'A trap.', 'steps' => [$look, $look]],
+                ['id' => 'opera', 'slug' => 'opera', 'kind' => 'partie', 'title' => 'The game', 'summary' => 'A game.', 'steps' => [$look, $find, $find]],
+                ['id' => 'courte', 'slug' => 'short', 'kind' => 'autre', 'title' => 'Short', 'summary' => 'One step.', 'steps' => [$look]],
             ],
             faq: [['q' => 'Do I need an account?', 'a' => 'No.']],
             puzzle: [
@@ -135,16 +138,18 @@ final class EnglishPagesTest extends TestCase
         self::assertSame('The pin — chess lesson', $lesson->title);
         self::assertSame(['fr' => '/lecon/le-clouage', 'en' => '/en/lesson/pin'], $lesson->alternates);
         self::assertStringContainsString('<a href="/lecon/le-clouage" lang="fr" hreflang="fr">Français</a>', $html);
-        self::assertStringContainsString('<a class="btn" href="/?lang=en#/lecon/le-clouage/compte">Continue the lesson</a>', $html);
+        self::assertStringContainsString('<a class="btn" href="/?lang=en#/lecon/le-clouage/compte">Play this lesson</a>', $html);
         self::assertStringContainsString('<a href="/en/lesson">Academy</a> · Lesson 1 of 10', $html);
-        self::assertStringContainsString('Step 1 of 5, open to all', $html);
-        self::assertStringContainsString('4 steps left, including 1 move to find yourself. The rest', $html);
+        self::assertStringContainsString('2 steps, including 1 move to find yourself</p>', $html);
+        self::assertStringContainsString('<h2>Step 2</h2><p class="lesson-step">Your turn.</p><details><summary>Show the answer</summary><p class="moves">1. Rb8#</p><p class="hint">Also works: Qh8#.</p></details>', $html);
+        self::assertStringContainsString('<a rel="next" href="/en/lesson/trap"><span class="meta">Next lesson</span>The trap</a>', $html);
+        self::assertStringContainsString('<h2>On the blog</h2><ul class="rows"><li><a href="/en/blog/chess-rules">', $html);
         self::assertSame(['The pin', 'en', 'https://le-cercle.space/en/lesson/pin', 'Lesson'], [
             $lesson->jsonLd[0]['name'], $lesson->jsonLd[0]['inLanguage'], $lesson->jsonLd[0]['url'], $lesson->jsonLd[0]['learningResourceType'],
         ]);
         self::assertNull(self::site()->page('lecon/le-clouage'), 'nom français dans une adresse anglaise');
-        self::assertStringContainsString('1 step left. The rest', (string) self::site()->page('lecon/trap')?->bodyHtml);
-        self::assertStringNotContainsString('lesson-more', (string) self::site()->page('lecon/short')?->bodyHtml);
+        self::assertStringContainsString('<p class="meta">2 steps</p>', (string) self::site()->page('lecon/trap')?->bodyHtml);
+        self::assertStringContainsString('<p class="meta">1 step</p>', (string) self::site()->page('lecon/short')?->bodyHtml);
 
         $article = self::site()->page('blog/chess-rules');
         self::assertStringContainsString('<a class="btn alt" href="/en/lesson/pin">Open the lesson</a>', (string) $article?->bodyHtml);

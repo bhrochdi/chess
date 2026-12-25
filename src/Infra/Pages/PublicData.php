@@ -22,11 +22,15 @@ interface PublicData
     public function lessons(): array;
 
     /**
-     * Une leçon publiée et sa première étape, la seule lisible sans compte ; null si elle n'existe pas. `questions` :
-     * nombre de coups à trouver ; `place` et `total` : son rang dans son genre ; `last` : dernier coup joué (UCI) ;
-     * `alternates` : son nom dans chaque langue où elle a une page.
+     * Une leçon publiée et toutes ses étapes, sans les indices ; null si elle n'existe pas. `place` et `total` : son rang
+     * dans son genre ; `previous` et `next` : ses voisines dans la liste ; `alternates` : son nom dans chaque langue où elle a une page.
      *
-     * @return array{id: string, slug: string, alternates?: array<string, string>, kind: string, title: string, summary: string, steps: int, questions: int, place: int, total: int, text: string, fen: string, last: string|null, orientation: string}|null
+     * D'une étape : `start`, la position d'avant ses coups ; `played`, ces coups ; `fen` et `last`, la position montrée et le
+     * dernier coup (UCI) ; `answer`, la réponse à sa question et la réplique, vide sans question ; `others`, les autres coups
+     * acceptés. Les coups sont en notation algébrique anglaise. `end` : la position finale d'une leçon qui s'achève sur une
+     * question, donc sans étape pour la montrer ; null sinon.
+     *
+     * @return array{id: string, slug: string, alternates?: array<string, string>, kind: string, title: string, summary: string, place: int, total: int, orientation: string, steps: non-empty-list<array{text: string, start: string, played: list<string>, fen: string, last: string|null, answer: list<string>, others: list<string>}>, end: array{fen: string, last: string}|null, previous: array{slug: string, title: string}|null, next: array{slug: string, title: string}|null}|null
      */
     public function lesson(string $slug): ?array;
 

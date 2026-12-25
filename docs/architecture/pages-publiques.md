@@ -21,8 +21,8 @@ m'inscris » mène à `/#/tournoi/<id>`).
 | `/tournoi/<id>` | fiche : format, cadence, état, joueurs, date de début, classement ; données `Event` une fois le tournoi lancé | `TournamentService::get()` |
 | `/partie/<id>` | une partie en ligne (défi, en cours, terminée) : joueurs, cadence, résultat, coups ; bouton vers l'application, partage ; **`noindex`** | `GameService::get()` (parties en ligne seulement) |
 | `/og/<genre>/<id>.jpg` | image de partage 1200 × 630 d'une partie, d'un tournoi ou d'un article | `ShareCard` |
-| `/lecon` | liste des leçons publiées | `LessonLibrary::all()` |
-| `/lecon/<id>` | titre, genre, résumé et première étape avec son échiquier ; données `LearningResource` | `LessonLibrary`, `LessonFrames::shownFen()` |
+| `/lecon` | leçons publiées, sous un titre par genre | `LessonLibrary::all()` |
+| `/lecon/<id>` | la leçon entière : ses étapes, leurs coups, leurs échiquiers et les réponses repliées ; leçons voisines, articles qui la citent ; données `LearningResource` | `LessonLibrary`, `LessonFrames::of()`, `BlogLibrary` |
 | `/aide` | questions fréquentes ; données `FAQPage` | `public/index.html` (`HelpFaq`) |
 | `/confidentialite`, `/conditions` | politique de confidentialité, conditions d'utilisation (avec contact et hébergeur) | `content/legal/<langue>/<page>.html` |
 | `/en`, `/en/…` | les mêmes pages en anglais, avec un accueil (voir « En anglais ») | les mêmes |
@@ -55,10 +55,12 @@ calcule pas et n'accepte aucun jour en paramètre ; `PuzzlePageTest` et le contr
 la veille coûte une demi-seconde au serveur : `FileSolutionMemo` la garde dans un fichier du dossier temporaire, récrit
 quand le problème change. La page change à minuit UTC : son cache, et celui du plan du site qui la date, s'arrêtent là.
 
-D'une leçon, seule la première étape est publique : son texte et sa position, comme dans l'Académie, avec le
-nombre d'étapes et de questions. Les étapes suivantes, les coups et les réponses ne sont jamais publiés ; quand la
-première étape est une question, la page la pose sans donner la réponse. **Continuer la leçon** mène à
-`/#/lecon/<id>/compte` : la fenêtre de compte pour un visiteur, la leçon pour un membre. Les questions de l'aide ne sont écrites
+**Une leçon se lit en entier, sans compte.** Une étape sans coup garde l'échiquier de la précédente : son texte se range à
+côté du même dessin. La réponse d'une question est dans un `<details>` fermé, avec la réplique et les autres coups
+acceptés ; l'étape suivante la commente, comme dans l'Académie. Sans étape suivante, la position finale est avec la réponse. Les indices ne sont pas publiés, et jouer les coups demande un
+compte : **Jouer cette leçon** mène à `/#/lecon/<id>/compte`, la fenêtre de compte pour un visiteur, la leçon pour un membre.
+En bas de page, la leçon précédente et la suivante dans l'ordre de `/lecon`, puis les articles qui mènent à celle-ci, par un
+lien de leur texte ou par `lesson` dans leur catalogue : rien à tenir à jour. Les questions de l'aide ne sont écrites
 qu'une fois, dans `index.html` : `HelpFaq` les lit pour la page et pour les
 données structurées.
 
@@ -97,7 +99,7 @@ pull request.
   pas encore traduite n'annonce rien et son lien mène à `/en`.
 - **Leçons** : `slug` et textes viennent de `src/Infra/Academy/words/en.php` ([Langues](langues.md#leçons-de-lacadémie)). Une
   leçon sans traduction n'a pas de page anglaise ; si l'administration en modifie un texte, la page reste, avec ce texte en
-  français. **Continue the lesson** ouvre l'application par l'identifiant, le même dans les deux langues.
+  français. **Play this lesson** ouvre l'application par l'identifiant, le même dans les deux langues.
 - **Vers l'application**, une page anglaise passe par `/?lang=en#/…`, qui garde ce choix. Le lien « Français » de `/en`
   est `/?lang=fr` pour la même raison.
 - **Depuis l'application** en anglais, le partage donne l'adresse anglaise (`sharePageUrl`, d'après `LANGS`), et le pied de

@@ -166,8 +166,13 @@ return [
     'L’Académie du Cercle : des leçons d’échecs pas à pas, des parties de maîtres commentées et des pièges d’ouverture à connaître.'
         => 'The Academy at Le Cercle: step-by-step chess lessons, annotated master games and opening traps worth knowing.',
     'L’Académie d’échecs' => 'The Chess Academy',
-    'Des leçons pas à pas, des parties de maîtres commentées et des pièges d’ouverture. La première étape de chaque leçon se lit sans compte ; la suite se joue sur l’échiquier avec un compte gratuit, qui garde ta progression.'
-        => 'Step-by-step lessons, annotated master games and opening traps. You can read the first step of every lesson without an account; the rest is played on the board with a free account, which saves your progress.',
+    'Chaque leçon se lit ici en entier, échiquiers compris, sans compte. Avec un compte gratuit, tu la joues : tu trouves les coups toi-même sur l’échiquier, des indices t’aident et ta progression est gardée.'
+        => 'You can read every lesson here in full, boards included, without an account. With a free account you play it: you find the moves yourself on the board, hints help you and your progress is saved.',
+    'Un motif ou une règle par leçon : mater, gagner une pièce, mener un pion à dame.' => 'One pattern or one rule per lesson: giving mate, winning a piece, taking a pawn to the last rank.',
+    'Parties de maîtres' => 'Master games',
+    'Des parties célèbres rejouées coup par coup, avec les moments décisifs à trouver toi-même.' => 'Famous games replayed move by move, with the decisive moments for you to find.',
+    'Pièges d’ouverture' => 'Opening traps',
+    'Des erreurs des premiers coups : comment elles se punissent, et comment ne pas les commettre.' => 'Mistakes in the first moves: how they are punished, and how not to make them.',
     'Académie' => 'Academy',
     'Cours' => 'Lesson',
     'Partie de maître' => 'Master game',
@@ -175,14 +180,20 @@ return [
     'Leçon' => 'Lesson',
     '{0} {1} sur {2}' => '{0} {1} of {2}',
     '{0} — leçon d’échecs' => '{0} — chess lesson',
-    'Étape 1 sur {0}, ouverte à tous' => 'Step 1 of {0}, open to all',
-    'Il reste {n} étape' => '{n} step left',
-    'Il reste {n} étapes' => '{n} steps left',
+    '{n} étape' => '{n} step',
+    '{n} étapes' => '{n} steps',
     ', dont {n} coup à trouver toi-même' => ', including {n} move to find yourself',
     ', dont {n} coups à trouver toi-même' => ', including {n} moves to find yourself',
-    'Elles se jouent sur l’échiquier, avec un compte gratuit qui garde ta progression.'
-        => 'The rest is played on the board, with a free account that saves your progress.',
-    'Continuer la leçon' => 'Continue the lesson',
+    'Étape {0}' => 'Step {0}',
+    'Voir la réponse' => 'Show the answer',
+    'Convient aussi : {0}.' => 'Also works: {0}.',
+    'Jouer cette leçon' => 'Play this lesson',
+    'Joue cette leçon dans l’Académie : tu trouves les coups toi-même sur l’échiquier, des indices t’aident et un compte gratuit garde ta progression.'
+        => 'Play this lesson in the Academy: you find the moves yourself on the board, hints help you and a free account saves your progress.',
+    'Leçon précédente' => 'Previous lesson',
+    'Leçon suivante' => 'Next lesson',
+    'Autres leçons' => 'More lessons',
+    'À lire sur le blog' => 'On the blog',
     'Toutes les leçons' => 'All lessons',
 
     // Parties

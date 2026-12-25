@@ -62,7 +62,7 @@ Le Cercle est un logiciel libre, sous [licence AGPL-3.0](#licence).
 - **Tournois** toutes rondes, élimination directe ou système suisse. Chaque
   rencontre est une partie en ligne, et son résultat s'inscrit au classement
   dès la fin de la partie.
-- **Académie** (catalogue et première étape ouverts à tous, la suite avec un compte inscrit) : leçons pas à pas en trois catégories,
+- **Académie** (chaque leçon se lit en entier sans compte ; la jouer demande un compte inscrit) : leçons pas à pas en trois catégories,
   cours, parties de maîtres commentées et pièges d'ouverture, en français et en anglais. Aux questions, le
   joueur cherche le coup sur l'échiquier, avec indice et solution ; sa
   progression est enregistrée sur son compte.

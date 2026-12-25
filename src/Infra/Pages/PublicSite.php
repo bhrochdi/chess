@@ -8,7 +8,7 @@ use LeCercle\Shared\MemberRef;
 
 /**
  * Les pages publiques, lisibles sans compte ni JavaScript : liste et fiche des tournois, leçons de l'Académie
- * (la première étape seulement : la suite reste réservée aux comptes), blog, aide et questions fréquentes,
+ * (texte entier ; les jouer reste réservé aux comptes), problème du jour, blog, aide et questions fréquentes,
  * confidentialité et conditions d'utilisation.
  * Chaque page ouvre l'application à la même ressource, par son adresse en « #/ », et dans la même langue. L'accueil
  * n'est ici qu'en anglais, le français étant l'application elle-même.
@@ -22,7 +22,7 @@ final readonly class PublicSite
      * Dernier changement de ce que montre la page d'une leçon, par langue : à changer quand la page, ou la traduction des
      * leçons, change. Le plan du site donne cette date, ou celle de la leçon si l'administration l'a modifiée depuis.
      */
-    public const LESSONS_UPDATED = ['fr' => '2026-12-23', 'en' => '2026-12-24'];
+    public const LESSONS_UPDATED = ['fr' => '2026-12-25', 'en' => '2026-12-25'];
 
     public function __construct(
         private PublicData $data,
@@ -327,20 +327,31 @@ final readonly class PublicSite
 
     private function lessonList(): Page
     {
-        $rows = '';
-        foreach ($this->data->lessons() as $lesson) {
-            $rows .= '<li><a href="' . PageLayout::e((string) $this->lang->path('lecon/' . $lesson['slug'])) . '">' . PageLayout::e($lesson['title']) . '</a>'
-                . '<span class="meta">' . $this->lessonKind($lesson['kind']) . ' · ' . PageLayout::e($lesson['summary']) . '</span></li>';
-        }
         $tx = $this->lang->tx(...);
+        $groups = [
+            'cours' => [$tx('Cours'), $tx('Un motif ou une règle par leçon : mater, gagner une pièce, mener un pion à dame.')],
+            'partie' => [$tx('Parties de maîtres'), $tx('Des parties célèbres rejouées coup par coup, avec les moments décisifs à trouver toi-même.')],
+            'piege' => [$tx('Pièges d’ouverture'), $tx('Des erreurs des premiers coups : comment elles se punissent, et comment ne pas les commettre.')],
+        ];
+        $lists = '';
+        foreach ($groups as $kind => [$name, $about]) {
+            $rows = '';
+            foreach ($this->data->lessons() as $lesson) {
+                if ($lesson['kind'] === $kind) {
+                    $rows .= '<li><a href="' . PageLayout::e((string) $this->lang->path('lecon/' . $lesson['slug'])) . '">' . PageLayout::e($lesson['title']) . '</a>'
+                        . '<span class="meta">' . PageLayout::e($lesson['summary']) . '</span></li>';
+                }
+            }
+            $lists .= $rows === '' ? '' : "<h2>$name</h2><p>$about</p><ul class=\"rows\">$rows</ul>";
+        }
 
         return new Page(
             (string) $this->lang->path('lecon'),
             $tx('Académie d’échecs : leçons, parties de maîtres et pièges'),
             $tx('L’Académie du Cercle : des leçons d’échecs pas à pas, des parties de maîtres commentées et des pièges d’ouverture à connaître.'),
             '<section class="card"><h1>' . $tx('L’Académie d’échecs') . '</h1><p>'
-            . $tx('Des leçons pas à pas, des parties de maîtres commentées et des pièges d’ouverture. La première étape de chaque leçon se lit sans compte ; la suite se joue sur l’échiquier avec un compte gratuit, qui garde ta progression.')
-            . '</p>' . ($rows === '' ? '' : "<ul class=\"rows\">$rows</ul>") . '</section>',
+            . $tx('Chaque leçon se lit ici en entier, échiquiers compris, sans compte. Avec un compte gratuit, tu la joues : tu trouves les coups toi-même sur l’échiquier, des indices t’aident et ta progression est gardée.')
+            . "</p>$lists</section>",
             image: $this->siteImage(),
             lang: $this->lang,
             alternates: self::alternates('lecon'),
@@ -399,24 +410,17 @@ final readonly class PublicSite
     {
         $tx = $this->lang->tx(...);
         $black = $p['side'] === 'b';
-        $line = array_map($this->lang->san(...), $p['line']);
-        $moves = '';
-        foreach ($line as $i => $san) {
-            // Les Noirs au trait : « 1… Cf3+ 2. gxf3 Dh2# ». Les coups du camp qui mate sont ceux de rang pair.
-            $number = $black ? ($i === 0 ? '1… ' : ($i % 2 === 1 ? (intdiv($i, 2) + 2) . '. ' : '')) : ($i % 2 === 0 ? (intdiv($i, 2) + 1) . '. ' : '');
-            $moves .= $number . $san . ' ';
-        }
         $replies = $this->lang->txn($p['replies'], 'Après le premier coup, l’adversaire n’a qu’une réponse, et elle mène au mat au coup suivant.', 'Après le premier coup, l’adversaire a {n} réponses possibles, et toutes mènent au mat au coup suivant.');
         $figure = fn(string $fen, ?string $last, string $caption): string => '<figure class="diagram">' . BoardDiagram::svg($fen, $last, $black, $this->lang) . '<figcaption>' . PageLayout::e($caption) . '</figcaption></figure>';
 
         return '<h2>' . $tx('La solution du problème d’hier') . '</h2><p>'
             . strtr($black ? $tx('Le {0}, les Noirs matent en {1} coups. La solution :') : $tx('Le {0}, les Blancs matent en {1} coups. La solution :'), ['{0}' => $day, '{1}' => (string) $p['mateIn']])
-            . '</p><p class="moves">' . PageLayout::e(trim($moves)) . '</p>' . (\count($line) < 3 ? '' : '<p>' . $replies . '</p>')
+            . '</p><p class="moves">' . $this->line($p['line'], $black, 1) . '</p>' . (\count($p['line']) < 3 ? '' : '<p>' . $replies . '</p>')
             . '<div class="pair">' . $figure($p['fen'], null, $tx('La position de départ.'))
-            . $figure($p['final'], $p['last'], $tx('Le mat, après {0}.', (string) end($line))) . '</div>';
+            . $figure($p['final'], $p['last'], $tx('Le mat, après {0}.', $this->lang->san((string) end($p['line'])))) . '</div>';
     }
 
-    /** La première étape se lit ici, sans compte ; la suite se joue dans l'application. */
+    /** La leçon entière se lit ici, sans compte ; la jouer, avec ses indices et sa progression, se fait dans l'application. */
     private function lesson(string $slug): ?Page
     {
         $lesson = $this->data->lesson($slug);
@@ -428,24 +432,38 @@ final readonly class PublicSite
         $path = (string) $this->lang->path('lecon/' . $slug);
         $list = $this->lang->path('lecon');
         $kind = $this->lessonKind($lesson['kind']);
-        $left = $lesson['steps'] - 1;
-        $bar = '<li class="now"></li>' . str_repeat('<li></li>', $left);
-        $remaining = $this->lang->txn($left, 'Il reste {n} étape', 'Il reste {n} étapes');
-        $toFind = $lesson['questions'] < 1 ? '' : $this->lang->txn($lesson['questions'], ', dont {n} coup à trouver toi-même', ', dont {n} coups à trouver toi-même');
-        $more = $left < 1 ? '' : '<p class="lesson-more">' . $remaining . $toFind . '. '
-            . $tx('Elles se jouent sur l’échiquier, avec un compte gratuit qui garde ta progression.') . '</p>';
+        $steps = $lesson['steps'];
+        $questions = \count(array_filter($steps, static fn(array $step): bool => $step['answer'] !== []));
+        $toFind = $questions < 1 ? '' : $this->lang->txn($questions, ', dont {n} coup à trouver toi-même', ', dont {n} coups à trouver toi-même');
+
+        // Une étape qui ne joue aucun coup garde l'échiquier de la précédente : son texte se range à côté du même dessin.
+        $board = fn(string $fen, ?string $last): string => '<div class="lesson-board">' . BoardDiagram::svg($fen, $last, $lesson['orientation'] === 'black', $this->lang) . '</div>';
+        $end = $lesson['end'] === null ? '' : $board($lesson['end']['fen'], $lesson['end']['last']);
+        $boards = $texts = [];
+        foreach ($steps as $i => $step) {
+            if ($i === 0 || $step['fen'] !== $steps[$i - 1]['fen']) {
+                $boards[] = $board($step['fen'], $step['last']);
+                $texts[] = '';
+            }
+            $texts[\count($texts) - 1] .= $this->lessonStep($i + 1, $step, isset($steps[$i + 1]) ? '' : $end);
+        }
+        $play = '<p class="actions"><a class="btn" href="' . $e($this->lang->app('#/lecon/' . $lesson['id'] . '/compte')) . '">' . $tx('Jouer cette leçon') . '</a>';
+        $body = '<article class="lesson-page"><div class="lesson"><div class="lesson-head"><p class="kicker"><a href="' . $list . '">' . $tx('Académie') . '</a> · '
+            . $tx('{0} {1} sur {2}', $kind, $lesson['place'], $lesson['total']) . '</p><h1>' . $e($lesson['title']) . '</h1>'
+            . '<p class="lead">' . $this->text($lesson['summary']) . '</p><p class="meta">' . $this->lang->txn(\count($steps), '{n} étape', '{n} étapes') . $toFind . '</p></div>'
+            . $boards[0] . '<div class="lesson-text">' . $texts[0] . $play . '<a class="quiet" href="' . $list . '">' . $tx('Toutes les leçons') . '</a></p></div></div>';
+        foreach (\array_slice($boards, 1, null, true) as $i => $drawn) {
+            $body .= '<div class="lesson-part">' . $drawn . '<div class="lesson-text">' . $texts[$i] . '</div></div>';
+        }
+        $body .= '<aside class="cta"><h2>' . $tx('À toi de jouer') . '</h2><p>'
+            . $tx('Joue cette leçon dans l’Académie : tu trouves les coups toi-même sur l’échiquier, des indices t’aident et un compte gratuit garde ta progression.') . '</p>' . $play . '</p></aside>'
+            . $this->lessonNeighbours($lesson['previous'], $lesson['next']) . $this->articlesAbout($lesson['id'], $path) . '</article>';
 
         return new Page(
             $path,
             $tx('{0} — leçon d’échecs', $lesson['title']),
             $lesson['summary'],
-            '<article class="lesson"><div class="lesson-head"><p class="kicker"><a href="' . $list . '">' . $tx('Académie') . '</a> · '
-            . $tx('{0} {1} sur {2}', $kind, $lesson['place'], $lesson['total']) . '</p><h1>' . $e($lesson['title']) . '</h1>'
-            . '<ol class="lesson-bar" aria-hidden="true">' . $bar . '</ol><p class="meta">' . $tx('Étape 1 sur {0}, ouverte à tous', $lesson['steps']) . '</p></div>'
-            . '<div class="lesson-board">' . BoardDiagram::svg($lesson['fen'], $lesson['last'], $lesson['orientation'] === 'black', $this->lang) . '</div>'
-            . '<div class="lesson-text"><p class="lesson-step">' . $e($lesson['text']) . '</p><p class="lead">' . $e($lesson['summary']) . '</p>' . $more
-            . '<p class="actions"><a class="btn" href="' . $e($this->lang->app('#/lecon/' . $lesson['id'] . '/compte')) . '">' . $tx('Continuer la leçon') . '</a>'
-            . '<a class="quiet" href="' . $list . '">' . $tx('Toutes les leçons') . '</a></p></div></article>',
+            $body,
             [['@context' => 'https://schema.org', '@type' => 'LearningResource', 'name' => $lesson['title'],
                 'description' => $lesson['summary'], 'inLanguage' => $this->lang->value, 'url' => $this->site->to($path),
                 'learningResourceType' => $kind, 'isAccessibleForFree' => true],
@@ -455,6 +473,84 @@ final readonly class PublicSite
             lang: $this->lang,
             alternates: self::named('lecon', $lesson['alternates'] ?? []),
         );
+    }
+
+    /**
+     * Une étape : ses coups, son texte et, pour une question, la réponse repliée, avec l'échiquier final si rien ne la suit.
+     *
+     * @param array{text: string, start: string, played: list<string>, fen: string, answer: list<string>, others: list<string>, ...} $step
+     */
+    private function lessonStep(int $number, array $step, string $end): string
+    {
+        $tx = $this->lang->tx(...);
+        $others = implode(', ', array_map($this->lang->san(...), $step['others']));
+
+        return '<section class="step"><h2>' . $tx('Étape {0}', $number) . '</h2>' . $this->moves($step['start'], $step['played'])
+            . ($step['answer'] === [] ? '<p>' : '<p class="lesson-step">') . $this->text($step['text']) . '</p>'
+            . ($step['answer'] === [] ? '' : '<details><summary>' . $tx('Voir la réponse') . '</summary>' . $this->moves($step['fen'], $step['answer'])
+                . ($others === '' ? '' : '<p class="hint">' . PageLayout::e($tx('Convient aussi : {0}.', $others)) . '</p>') . $end . '</details>')
+            . '</section>';
+    }
+
+    /**
+     * @param array{slug: string, title: string}|null $previous
+     * @param array{slug: string, title: string}|null $next
+     */
+    private function lessonNeighbours(?array $previous, ?array $next): string
+    {
+        $link = fn(?array $l, string $rel, string $label): string => $l === null ? '' : '<a rel="' . $rel . '" href="'
+            . PageLayout::e((string) $this->lang->path('lecon/' . $l['slug'])) . '"><span class="meta">' . $label . '</span>' . PageLayout::e($l['title']) . '</a>';
+        $links = $link($previous, 'prev', $this->lang->tx('Leçon précédente')) . $link($next, 'next', $this->lang->tx('Leçon suivante'));
+
+        return $links === '' ? '' : '<nav class="lesson-nav" aria-label="' . $this->lang->tx('Autres leçons') . '">' . $links . '</nav>';
+    }
+
+    /** Les articles du blog qui mènent à cette leçon, par un lien de leur texte ou par leur leçon liée. */
+    private function articlesAbout(string $lesson, string $path): string
+    {
+        $rows = '';
+        foreach ($this->data->articles() as $a) {
+            if ($a['lesson'] === $lesson || str_contains($this->data->article($a['slug'])['body'] ?? '', "href=\"$path\"")) {
+                $rows .= $this->articleRow($a);
+            }
+        }
+
+        return $rows === '' ? '' : '<section class="lesson-blog"><h2>' . $this->lang->tx('À lire sur le blog') . "</h2><ul class=\"rows\">$rows</ul></section>";
+    }
+
+    /**
+     * Des coups numérotés, dans la notation de la langue : « 1. Tb5+ Rf6 », ou « 1… d5 2. exd5 » quand les Noirs commencent.
+     *
+     * @param list<string> $sans notation algébrique anglaise
+     */
+    private function line(array $sans, bool $black, int $number): string
+    {
+        $moves = [];
+        foreach ($sans as $i => $san) {
+            $white = ($i % 2 === 0) !== $black;
+            $moves[] = ($white ? "$number. " : ($i === 0 ? "{$number}… " : '')) . $this->lang->san($san);
+            $number += $white ? 0 : 1;
+        }
+
+        return PageLayout::e(implode(' ', $moves));
+    }
+
+    /**
+     * Les coups d'une étape, joués depuis cette position, qui donne le trait et le numéro du premier ; rien s'il n'y en a pas.
+     *
+     * @param list<string> $sans notation algébrique anglaise
+     */
+    private function moves(string $fen, array $sans): string
+    {
+        $fields = explode(' ', $fen);
+
+        return $sans === [] ? '' : '<p class="moves">' . $this->line($sans, ($fields[1] ?? 'w') === 'b', max(1, (int) ($fields[5] ?? 1))) . '</p>';
+    }
+
+    /** Texte d'une leçon, prêt pour la page. */
+    private function text(string $text): string
+    {
+        return $this->lang === Language::French ? self::typography(PageLayout::e($text)) : PageLayout::e($text);
     }
 
     private function blogList(): Page

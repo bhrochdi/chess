@@ -283,8 +283,8 @@ defineCatalog('en', {
     '<1>Play</1>: the home page. Your unfinished games, then three ways to play: against the computer, two players on this screen, or online.',
   '<1>Problème du jour</1> : une position à résoudre, la même pour tous, nouvelle chaque nuit. Avec un compte inscrit, chaque jour résolu allonge ta série.':
     '<1>Puzzle of the day</1>: a position to solve, the same for everyone, new every night. With a registered account, each day you solve it extends your streak.',
-  '<1>Apprendre</1> : l\'Académie, des leçons pas à pas (cours, parties de maîtres commentées, pièges d\'ouverture). La première étape de chaque leçon est ouverte à tous ; la suite demande un compte inscrit, qui garde ta progression.':
-    '<1>Learn</1>: the Academy, step-by-step lessons (the basics, annotated master games, opening traps). The first step of every lesson is open to all; the rest needs a registered account, which saves your progress.',
+  '<1>Apprendre</1> : l\'Académie, des leçons pas à pas (cours, parties de maîtres commentées, pièges d\'ouverture). Chaque leçon se lit en entier sans compte ; la jouer sur l\'échiquier demande un compte inscrit, qui garde ta progression.':
+    '<1>Learn</1>: the Academy, step-by-step lessons (the basics, annotated master games, opening traps). You can read every lesson in full without an account; playing it on the board needs a registered account, which saves your progress.',
   '<1>Club</1> : les joueurs en ligne, les parties en cours et tes parties terminées, le classement, les salons de discussion, tes messages privés et les tournois.':
     '<1>Club</1>: players online, live games and your finished games, the ranking, the chat rooms, your private messages and the tournaments.',
   '<1>Plus</1> (les trois points, en haut à droite) : l\'aide et les réglages (alerte, sons, thème nuit, langue).':
@@ -834,14 +834,14 @@ defineCatalog('en', {
   'Ta progression : {n} leçons terminées sur {0}.': 'Your progress: {n} of {0} lessons completed.',
   'Ta progression s’enregistre à chaque étape : tu peux quitter une leçon et la reprendre plus tard.':
     'Your progress is saved at every step: you can leave a lesson and pick it up later.',
-  'La première étape de chaque leçon est ouverte à tous. La suite se joue avec un compte gratuit, qui garde ta progression.':
-    'The first step of every lesson is open to all. The rest needs a free account, which saves your progress.',
+  'Chaque leçon se lit en entier sans compte. Pour la jouer sur l’échiquier, crée un compte gratuit : il garde ta progression.':
+    'You can read every lesson in full without an account. To play it on the board, create a free account: it saves your progress.',
   'Un compte invité ne la garderait pas.': 'A guest account wouldn’t save it.',
   'Ouvrir la leçon': 'Open the lesson',
   'Aucune leçon pour l’instant.': 'No lessons yet.',
   '{n} étape': '{n} step',
   '{n} étapes': '{n} steps',
-  'Lire la première étape': 'Read the first step',
+  'Lire la leçon': 'Read the lesson',
   'Bravo, c\'est le bon coup !': 'Well done, that’s the right move!',
   'Ce n\'est pas le coup attendu.': 'That’s not the expected move.',
   'leçon terminée': 'lesson completed',
