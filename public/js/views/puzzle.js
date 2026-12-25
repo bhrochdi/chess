@@ -47,16 +47,25 @@ async function loadPuzzle() {
     PZ = puzzle;
   } catch (e) {
     if (load !== pzLoads) return;
-    pzStatus = { text: e.message, tone: 'bad' };
-    if (!PZ) puzzleParts('status').forEach(el => { el.textContent = e.message; });
+    if (!PZ) puzzleOffline(true);
+    else pzStatus = { text: e.message, tone: 'bad' };
   }
   renderPuzzle();
 }
 
 const puzzleParts = name => document.querySelectorAll('[data-pz="' + name + '"]');
 
+/* Aucun problème reçu (un robot n'a pas accès à /api/) : un lien vers la page publique remplace l'échiquier vide. */
+function puzzleOffline(off) {
+  puzzleParts('offline').forEach(el => {
+    el.hidden = !off;
+    el.closest('.puzzle-grid').classList.toggle('pz-off', off);
+  });
+}
+
 function renderPuzzle() {
   if (!PZ) return;
+  puzzleOffline(false);
   const done = pzDone();
   const state = Object.assign({}, PZ, { solved: done });
   const each = (name, fn) => puzzleParts(name).forEach(fn);

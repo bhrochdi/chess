@@ -52,6 +52,7 @@ defineCatalog('en', {
     'Play your first move right here<1>, no account needed</1>. A new puzzle every night, the same for everyone.',
   'Échiquier du problème du jour': 'Puzzle of the day board',
   'Garder ma série': 'Keep my streak',
+  'Voir le problème du jour et la solution d’hier': 'See today’s puzzle and yesterday’s solution',
   'Ouvrir le problème en grand': 'Open the puzzle full size',
   'Choisis ta partie': 'Choose your game',
   'Contre l’ordinateur pour t’échauffer, avec un ami pour le plaisir, à deux autour de la même table.':
@@ -544,8 +545,8 @@ defineCatalog('en', {
   'Accepter': 'Accept',
   '· <1>Contact</1> · <2>Confidentialité</2> · <3>Conditions d’utilisation</3> ·': '· <1>Contact</1> · <2>Privacy</2> · <3>Terms of use</3> ·',
   'Pages publiques': 'Public pages',
-  '<1>Blog</1> · <2>Leçons</2> · <3>Tournois</3> · <4>Aide</4>':
-    '<1>Blog</1> · <2>Lessons</2> · <3>Tournaments</3> · <4>Help</4>',
+  '<1>Blog</1> · <2>Problème du jour</2> · <3>Leçons</3> · <4>Tournois</4> · <5>Aide</5>':
+    '<1>Blog</1> · <2>Puzzle of the day</2> · <3>Lessons</3> · <4>Tournaments</4> · <5>Help</5>',
   'Gérer les cookies': 'Manage cookies',
   'Notification': 'Notification',
   'Fermer la notification': 'Close the notification',

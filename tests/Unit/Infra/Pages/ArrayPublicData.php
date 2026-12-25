@@ -17,6 +17,7 @@ final class ArrayPublicData implements PublicData
      * @param list<array{slug: string, title: string, description: string, published: string, modified?: string|null, lesson: string|null, body: string}> $articles
      * @param array<string, array<string, mixed>> $games
      * @param array<string, string> $legal
+     * @param array{today: array{day: string, fen: string, side: string, mateIn: int}, yesterday: array{day: string, fen: string, side: string, mateIn: int, line: list<string>, replies: int, last: string, final: string}|null}|null $puzzle
      */
     public function __construct(
         private readonly array $tournaments = [],
@@ -26,6 +27,7 @@ final class ArrayPublicData implements PublicData
         private readonly array $articles = [],
         private readonly array $games = [],
         private readonly array $legal = [],
+        private readonly ?array $puzzle = null,
     ) {}
 
     public function tournaments(): array
@@ -55,6 +57,16 @@ final class ArrayPublicData implements PublicData
         }
 
         return null;
+    }
+
+    public function puzzle(): array
+    {
+        return $this->puzzle ?? ['today' => ['day' => $this->puzzleDay(), 'fen' => '7k/8/8/7p/8/8/1R6/R6K w - - 0 1', 'side' => 'w', 'mateIn' => 2], 'yesterday' => null];
+    }
+
+    public function puzzleDay(): string
+    {
+        return '2026-12-25';
     }
 
     public function faq(): array

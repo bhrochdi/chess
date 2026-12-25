@@ -16,6 +16,7 @@ m'inscris » mène à `/#/tournoi/<id>`).
 |---------|---------|---------|
 | `/blog` | liste des articles | `content/blog/catalogue.json` |
 | `/blog/<slug>` | article complet avec ses échiquiers, appel à jouer, leçon liée ; données `BlogPosting` | `content/blog/<slug>.html` |
+| `/probleme` | problème du jour (position, sans la solution), problème de la veille résolu, méthode pour chercher un mat en 2, leçons sur les mats | `PuzzleService::published()` |
 | `/tournoi` | liste des tournois, puis les règles : formats, points, inscription | `TournamentService::list()` |
 | `/tournoi/<id>` | fiche : format, cadence, état, joueurs, date de début, classement ; données `Event` une fois le tournoi lancé | `TournamentService::get()` |
 | `/partie/<id>` | une partie en ligne (défi, en cours, terminée) : joueurs, cadence, résultat, coups ; bouton vers l'application, partage ; **`noindex`** | `GameService::get()` (parties en ligne seulement) |
@@ -44,9 +45,15 @@ Google cesse de croire un site dont les dates sont fausses : une date n'est donn
 | leçon | la plus récente de `academy_lessons.updated_at` et de `PublicSite::LESSONS_UPDATED` (une date par langue), **à changer quand la page ou la traduction des leçons change** |
 | tournoi | sa date de début |
 | confidentialité, conditions | `PublicSite::LEGAL_UPDATED` |
+| problème du jour | le jour courant (UTC) |
 | accueil, listes, aide | aucune : rien ne la garde |
 
 Articles, leçons et tournois portent aussi un fil d'Ariane (`BreadcrumbList`), dans un second bloc JSON-LD.
+
+**La solution du problème du jour n'est jamais dans la page**, ni dans son code source : `PuzzleService::published()` ne la
+calcule pas et n'accepte aucun jour en paramètre ; `PuzzlePageTest` et le contrôle HTTP la cherchent dans le HTML. Celle de
+la veille coûte une demi-seconde au serveur : `FileSolutionMemo` la garde dans un fichier du dossier temporaire, récrit
+quand le problème change. La page change à minuit UTC : son cache, et celui du plan du site qui la date, s'arrêtent là.
 
 D'une leçon, seule la première étape est publique : son texte et sa position, comme dans l'Académie, avec le
 nombre d'étapes et de questions. Les étapes suivantes, les coups et les réponses ne sont jamais publiés ; quand la
@@ -72,6 +79,7 @@ pull request.
 |----------|---------|
 | `/` (l'application) | `/en` (accueil rendu par le serveur) |
 | `/blog`, `/blog/<slug>` | `/en/blog`, `/en/blog/<slug anglais>` |
+| `/probleme` | `/en/puzzle` |
 | `/tournoi`, `/tournoi/<id>` | `/en/tournament`, `/en/tournament/<id>` |
 | `/partie/<id>` | `/en/game/<id>` |
 | `/aide` | `/en/help` |
@@ -168,8 +176,10 @@ un nouveau compte : les parties de l'invité ne lui sont pas transférées (voir
 ## Maillage depuis l'application
 
 L'accueil (`public/index.html`) est une application rendue en JavaScript : un robot n'y trouve aucun lien
-sans exécuter le script. Son pied de page porte donc des liens HTML simples vers `/blog`, `/lecon`, `/tournoi`
+sans exécuter le script. Son pied de page porte donc des liens HTML simples vers `/blog`, `/probleme`, `/lecon`, `/tournoi`
 et `/aide`, pour que les pages publiques soient découvertes sans passer par le seul sitemap.
+Sans réponse de l'API, que `robots.txt` interdit aux robots, le bloc du problème du jour y montre un lien vers `/probleme`
+à la place d'un échiquier vide (`puzzleOffline()`, dans `puzzle.js`).
 
 ## Blog
 
@@ -219,7 +229,7 @@ requête, aucun cookie. L'activer suppose aussi d'élargir la CSP (`script-src` 
 - `PublicSite` : adresse → `Page` (titre, description, corps, données
   structurées). `PublicData` est la lecture dont il a besoin ; `LiveData` la
   fournit avec les services du site, comme un visiteur anonyme.
-- `Language` : adresses, textes, nombres et dates d'une langue ; les textes anglais sont dans `words/en.php`.
+- `Language` : adresses, textes, nombres, dates et notation des coups (`san()`) d'une langue ; les textes anglais sont dans `words/en.php`.
 - `PageLayout` : gabarit commun. Titre `… — Le Cercle`, description, `canonical`,
   `hreflang`, Open Graph et Twitter, JSON-LD (échappé avec `JSON_HEX_TAG`,
   qui interdit toute sortie du bloc). Tout texte venu des données passe par

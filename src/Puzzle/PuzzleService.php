@@ -20,6 +20,10 @@ use LeCercle\Shared\ValidationException;
  * coups du joueur depuis la position de départ, le serveur les rejoue, répond à chacun par la défense la plus
  * tenace (la même à chaque fois, donc sans état entre deux requêtes) et ne dit « résolu » que s'il y a mat.
  * Tout le monde peut chercher ; seuls les comptes inscrits gardent leur série de jours résolus.
+ *
+ * @phpstan-import-type Solution from SolutionMemo
+ * @phpstan-type Statement array{day: string, fen: string, side: string, mateIn: int}
+ * @phpstan-type Solved array{day: string, fen: string, side: string, mateIn: int, line: list<string>, replies: int, last: string, final: string}
  */
 final class PuzzleService
 {
@@ -52,16 +56,37 @@ final class PuzzleService
         $member = $this->registered();
         $days = $member === null ? [] : $this->solves->days($member->id, self::STREAK_DAYS_READ);
 
-        return [
-            'day' => $day,
-            'fen' => $puzzle->fen,
-            'side' => $position->sideToMove() === Color::White ? 'w' : 'b',
-            'mateIn' => $puzzle->mateIn,
+        return $this->statement($day, $puzzle) + [
             'board' => $this->board($day, $position, null, []),
             'registered' => $member !== null,
             'solved' => $member !== null && \in_array($day, $days, true),
             'streak' => $member === null ? null : $this->streakOf($days, $day),
         ];
+    }
+
+    /**
+     * Pour la page publique : l'énoncé du jour, et celui de la veille avec sa solution. Aucun paramètre de jour : la
+     * solution du problème du jour ne peut pas être demandée ici. Un catalogue d'un seul problème, le même hier et
+     * aujourd'hui, ne donne pas de veille.
+     *
+     * @return array{today: Statement, yesterday: Solved|null}
+     */
+    public function published(SolutionMemo $memo): array
+    {
+        $day = $this->day();
+        $before = (new \DateTimeImmutable($day . ' 00:00:00', new \DateTimeZone('UTC')))->modify('-1 day')->format('Y-m-d');
+        $today = $this->puzzleOf($day);
+        $past = $this->puzzleOf($before);
+        if ($past->fen === $today->fen) {
+            return ['today' => $this->statement($day, $today), 'yesterday' => null];
+        }
+        $solution = $memo->recall($past);
+        if ($solution === null) {
+            $solution = $this->solve($past);
+            $memo->keep($past, $solution);
+        }
+
+        return ['today' => $this->statement($day, $today), 'yesterday' => $this->statement($before, $past) + $solution];
     }
 
     /**
@@ -131,9 +156,32 @@ final class PuzzleService
      */
     public function solution(string $day): array
     {
-        $puzzle = $this->puzzleFor($day);
+        return ['line' => $this->solve($this->puzzleFor($day))['line']];
+    }
+
+    /** @return Statement */
+    private function statement(string $day, Puzzle $puzzle): array
+    {
+        return [
+            'day' => $day,
+            'fen' => $puzzle->fen,
+            'side' => Position::fromFen($puzzle->fen)->sideToMove() === Color::White ? 'w' : 'b',
+            'mateIn' => $puzzle->mateIn,
+        ];
+    }
+
+    /**
+     * `line` : coup clé, défense la plus tenace, mat ; `replies` : nombre de réponses possibles au coup clé ; `last` et
+     * `final` : dernier coup (UCI) et position du mat.
+     *
+     * @return Solution
+     */
+    private function solve(Puzzle $puzzle): array
+    {
         $position = Position::fromFen($puzzle->fen);
         $line = [];
+        $replies = 0;
+        $last = '';
         for ($remaining = $puzzle->mateIn; $remaining >= 1; --$remaining) {
             $keys = $this->solver->keyMoves($position, $remaining);
             if ($keys === []) {
@@ -143,6 +191,8 @@ final class PuzzleService
             usort($keys, static fn(Move $a, Move $b): int => $a->toUci() <=> $b->toUci());
             $line[] = $this->san->format($position, $keys[0]);
             $position = $position->apply($keys[0]);
+            $last = $keys[0]->toUci();
+            $replies = $remaining === $puzzle->mateIn ? \count($this->moves->legalMoves($position)) : $replies;
             if ($remaining === 1 || $this->solver->isMate($position)) {
                 break;
             }
@@ -154,7 +204,7 @@ final class PuzzleService
             $position = $position->apply($reply);
         }
 
-        return ['line' => $line];
+        return ['line' => $line, 'replies' => $replies, 'last' => $last, 'final' => $position->toFen()];
     }
 
     /** @return array<string, mixed> */
@@ -208,7 +258,8 @@ final class PuzzleService
         return $member === null || $member->guest || $member->suspended ? null : $member;
     }
 
-    private function day(): string
+    /** Le jour courant (UTC), qui est aussi celui du problème. */
+    public function day(): string
     {
         return $this->clock->now()->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d');
     }

@@ -367,6 +367,10 @@ header :is(.account-btn,.top-icon,.top-online,.mainnav a) { color: var(--lc-text
   background: var(--lc-primary); color: var(--lc-on-primary); font-weight: 650; text-decoration: none;
 }
 .pz-next.main .pz-play:hover { background: var(--lc-primary-hover); }
+.pz-link[hidden] { display: none; }
+/* Aucun problème reçu : le titre et le lien vers la page publique, sans cadre vide. */
+.pz-off { display: block; }
+.pz-off > .board-frame, .pz-off [data-pz]:not([data-pz="mate"],[data-pz="title"],[data-pz="offline"]), .pz-off .pz-link:not([data-pz]) { display: none; }
 .home-puzzle { padding: clamp(32px,5vw,72px) var(--inset); }
 .home-puzzle .board { --cell: min(52px,calc((100vw - 2*var(--inset) - 380px)/8)); }
 .home-puzzle + .home-modes { border-top: 1px solid var(--lc-border); }

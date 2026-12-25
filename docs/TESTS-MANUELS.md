@@ -250,6 +250,11 @@ tel quel. Aucune réponse 500.
    « Tu l'as déjà résolu aujourd'hui. » L'accueil dit la même chose.
 5. Le lendemain (ou en avançant l'horloge), un autre problème s'affiche ; le résoudre donne 2 jours. Sauter un jour
    remet la série en cours à 0 mais garde la meilleure.
+6. Ouvrir `/probleme`, puis `/en/puzzle`, déconnecté.
+   - Attendu : la position du jour sans la solution, celle de la veille résolue (coups dans la notation de la langue, position
+     du mat), puis **Chercher le mat** ouvre le problème dans l'application.
+7. Bloquer `/api/` dans les outils du navigateur et recharger l'accueil.
+   - Attendu : ni échiquier vide ni message d'erreur au problème du jour ; un lien mène à `/probleme`.
 
 ### 3 quinquies. Analyse de partie
 

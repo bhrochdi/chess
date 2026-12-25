@@ -416,6 +416,9 @@ résolution compte une fois par jour ; un invité, un visiteur ou un compte susp
 **Code :** `src/Puzzle/`, `src/Infra/Puzzle/`, `api/puzzles.php` ; `public/js/views/puzzle.js`,
 `public/js/core/streak.js`.
 
+Hors de l'application, `/probleme` montre la même position à tout visiteur, avec la solution de la veille ; celle du jour
+n'y paraît que le lendemain.
+
 **Détail :** [Problème du jour](probleme-du-jour.md).
 
 ## UC15 — Analyser une partie terminée

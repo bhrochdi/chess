@@ -8,6 +8,8 @@ use LeCercle\Academy\Lesson;
 use LeCercle\Academy\LessonFrames;
 use LeCercle\Academy\LessonLibrary;
 use LeCercle\Game\GameService;
+use LeCercle\Puzzle\PuzzleService;
+use LeCercle\Puzzle\SolutionMemo;
 use LeCercle\Shared\NotFoundException;
 use LeCercle\Tournament\TournamentService;
 
@@ -22,6 +24,8 @@ final readonly class LiveData implements PublicData
         private TournamentService $tournaments,
         private GameService $games,
         private LessonLibrary $lessons,
+        private PuzzleService $puzzles,
+        private SolutionMemo $solutions,
         private string $helpHtmlFile,
         private BlogLibrary $blog,
         private ?string $helpWordsFile = null,
@@ -103,6 +107,16 @@ final readonly class LiveData implements PublicData
         $lessons = $this->lessons->in($this->lang->value)->all();
 
         return $this->lang === Language::French ? $lessons : array_values(array_filter($lessons, static fn(Lesson $l): bool => $l->slug !== null));
+    }
+
+    public function puzzle(): array
+    {
+        return $this->puzzles->published($this->solutions);
+    }
+
+    public function puzzleDay(): string
+    {
+        return $this->puzzles->day();
     }
 
     public function faq(): array
