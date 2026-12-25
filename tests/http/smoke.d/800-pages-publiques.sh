@@ -31,6 +31,12 @@ grep -q 'href="/blog/mat-du-berger-et-comment-se-defendre"' <<<"$lesson_page" ||
 article_page=$(curl -s "$base/blog/mat-du-berger-et-comment-se-defendre")
 grep -q 'class="diagram"' <<<"$article_page" || fail "GET /blog/mat-du-berger-et-comment-se-defendre : diagramme absent"
 grep -q 'data-fen' <<<"$article_page" && fail "GET /blog/mat-du-berger-et-comment-se-defendre : diagramme non dessiné"
+for article in "/blog/mat-en-2-coups-exercices 10" "/en/blog/mate-in-2-chess-puzzles 10" "/blog/pieges-d-ouverture-aux-echecs 10" "/en/blog/chess-opening-traps 10" \
+    "/blog/tactique-fourchette-clouage-enfilade 4" "/en/blog/chess-tactics-fork-pin-skewer 4"; do
+    read -r path boards <<<"$article"
+    expect_status 200 GET "$path"
+    [[ $(curl -s "$base$path" | grep -o '<svg class="board"' | wc -l) -eq $boards ]] || fail "GET $path : $boards échiquiers attendus"
+done
 
 # Le problème du jour : son énoncé, la veille résolue, et rien de la solution du jour. La page et le plan du site changent à minuit UTC.
 puzzle_day=$(date -u +%F)
@@ -38,6 +44,7 @@ for path in /probleme /en/puzzle; do
     puzzle_page=$(curl -s -D - "$base$path" | tr -d '\r')
     grep -q "<time datetime=\"$puzzle_day\">" <<<"$puzzle_page" || fail "GET $path : date du jour absente"
     grep -qE '<p class="moves">1(\.|…) ' <<<"$puzzle_page" || fail "GET $path : solution de la veille absente"
+    grep -qE 'href="(/blog/mat-en-2-coups-exercices|/en/blog/mate-in-2-chess-puzzles)"' <<<"$puzzle_page" || fail "GET $path : article des dix mats absent"
     [[ $(grep -o '<svg class="board"' <<<"$puzzle_page" | wc -l) -eq 3 ]] || fail "GET $path : trois échiquiers attendus (le jour, la veille, le mat)"
     max_age=$(grep -i '^Cache-Control:' <<<"$puzzle_page" | grep -o '[0-9]\+')
     ((max_age >= 1 && max_age <= 300)) || fail "GET $path : cache de « $max_age » s au lieu de 300 au plus"

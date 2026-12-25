@@ -361,6 +361,9 @@ final readonly class PublicSite
     /** Leçons qui montrent un mat courant, proposées sous le problème du jour. */
     private const MATE_LESSONS = ['mat-du-couloir', 'le-mat-a-l-etouffee', 'le-mat-de-l-escalier'];
 
+    /** Article qui prolonge le problème du jour, sous son nom français. */
+    private const MATE_ARTICLE = 'mat-en-2-coups-exercices';
+
     /** Le problème du jour, à chercher dans l'application. Sa solution ne paraît que le lendemain, avec le problème suivant. */
     private function puzzle(): Page
     {
@@ -380,11 +383,18 @@ final readonly class PublicSite
             }
         }
 
+        $more = '';
+        foreach ($this->data->articles() as $article) {
+            if (($article['alternates'][Language::French->value] ?? $article['slug']) === self::MATE_ARTICLE) {
+                $more = '<h2>' . $tx('Dix autres mats en 2 coups') . '</h2><p>' . $tx('Pour t’entraîner sans attendre demain : dix positions de la plus facile à la plus difficile, avec leurs solutions commentées.') . '</p><ul class="rows">' . $this->articleRow($article) . '</ul>';
+            }
+        }
+
         return new Page(
             (string) $this->lang->path('probleme'),
             $title,
             $tx('Un nouveau problème d’échecs chaque jour, le même pour tous : trouve le mat en {0} coups sans compte. Avec la solution de la veille et une méthode.', $today['mateIn']),
-            '<article class="lesson"><div class="lesson-head"><p class="kicker">' . strtr($tx('Problème du {0}'), ['{0}' => $day($today['day'])]) . '</p><h1>' . $title . '</h1></div>'
+            '<article class="lesson"><div class="lesson-head"><p class="kicker">' . strtr($tx('Problème du {0}'), ['{0}' => $day($today['day'])]) . '</p><h1>' . $this->text($title) . '</h1></div>'
             . '<div class="lesson-board">' . BoardDiagram::svg($today['fen'], null, $today['side'] === 'b', $this->lang) . '</div>'
             . '<div class="lesson-text"><p class="lesson-step">' . $rule . '</p>'
             . '<p class="lead">' . $tx('Un seul premier coup force le mat. Joue-le sur l’échiquier : l’adversaire répond, et tu conclus.') . '</p>'
@@ -396,7 +406,7 @@ final readonly class PublicSite
             . '<li>' . $tx('Repère les cases où le roi peut fuir, et cherche quelle pièce peut les contrôler ou les boucher.') . '</li>'
             . '<li>' . $tx('Pour chaque coup, imagine la réponse la plus gênante, pas celle qui t’arrange : le mat doit venir contre toutes.') . '</li>'
             . '<li>' . $tx('Si aucun échec ne suffit, cherche un coup tranquille : il ne donne pas échec, mais il menace un mat que l’adversaire ne peut plus éviter.') . '</li>'
-            . '<li>' . $tx('Avant de jouer, vérifie qu’une prise, une pièce interposée ou une case oubliée ne sauve pas le roi.') . '</li></ol>'
+            . '<li>' . $tx('Avant de jouer, vérifie qu’une prise, une pièce interposée ou une case oubliée ne sauve pas le roi.') . '</li></ol>' . $more
             . ($mates === '' ? '' : '<h2>' . $tx('Des mats à reconnaître') . '</h2><p>' . $tx('Connaître le dessin final aide à trouver le premier coup. Ces leçons en montrent un chacune.') . '</p><ul class="rows">' . $mates . '</ul>')
             . '</div>',
             image: $this->siteImage(),
@@ -547,7 +557,7 @@ final readonly class PublicSite
         return $sans === [] ? '' : '<p class="moves">' . $this->line($sans, ($fields[1] ?? 'w') === 'b', max(1, (int) ($fields[5] ?? 1))) . '</p>';
     }
 
-    /** Texte d'une leçon, prêt pour la page. */
+    /** Texte sans balise (leçon, titre d'article), prêt pour la page : en français, une ligne ne commence pas par « : ». */
     private function text(string $text): string
     {
         return $this->lang === Language::French ? self::typography(PageLayout::e($text)) : PageLayout::e($text);
@@ -577,8 +587,8 @@ final readonly class PublicSite
     /** @param array{slug: string, title: string, description: string, ...} $a */
     private function articleRow(array $a): string
     {
-        return '<li><a href="' . $this->lang->path('blog/' . $a['slug']) . '">' . PageLayout::e($a['title']) . '</a>'
-            . '<span class="meta">' . PageLayout::e($a['description']) . '</span></li>';
+        return '<li><a href="' . $this->lang->path('blog/' . $a['slug']) . '">' . $this->text($a['title']) . '</a>'
+            . '<span class="meta">' . $this->text($a['description']) . '</span></li>';
     }
 
     private function article(string $slug): ?Page
@@ -606,7 +616,7 @@ final readonly class PublicSite
             $path,
             $a['title'],
             $a['description'],
-            '<div class="post"><article class="prose"><p class="crumbs"><a href="' . $this->lang->path('blog') . '">' . $tx('Blog') . '</a></p><h1>' . $e($a['title']) . '</h1>'
+            '<div class="post"><article class="prose"><p class="crumbs"><a href="' . $this->lang->path('blog') . '">' . $tx('Blog') . '</a></p><h1>' . $this->text($a['title']) . '</h1>'
             . '<p class="meta">' . $dates . '</p>' . BoardDiagram::inArticle($body, $this->lang) . $cta
             . ShareLinks::row($this->site->to($path), $a['title'] . ' — Le Cercle', $tx('Partager cet article'), $this->lang) . '</article>'
             . $this->linkedLesson($a['lesson']) . '</div>',

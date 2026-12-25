@@ -39,7 +39,7 @@ limite de débit n'est posée, un visiteur n'ayant pas d'identité à limiter.
 
 ## Page publique
 
-`/probleme` (`/en/puzzle`) montre l'énoncé du jour et le problème de la veille résolu ([Pages publiques](pages-publiques.md)).
+`/probleme` (`/en/puzzle`) montre l'énoncé du jour et le problème de la veille résolu, et mène à l'article des dix mats en 2, dont aucune position n'est au catalogue ([Pages publiques](pages-publiques.md)).
 `PuzzleService::published()` lit les deux en une fois, sans paramètre de jour : `solution` garde son refus (409) pour tout
 autre jour que le jour courant, et la page ne reçoit jamais la solution en cours. Si le problème d'hier est encore celui du
 jour (catalogue d'une seule entrée), il n'y a pas de veille.

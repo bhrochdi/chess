@@ -16,7 +16,7 @@ m'inscris » mène à `/#/tournoi/<id>`).
 |---------|---------|---------|
 | `/blog` | liste des articles | `content/blog/catalogue.json` |
 | `/blog/<slug>` | article complet avec ses échiquiers, appel à jouer, leçon liée ; données `BlogPosting` | `content/blog/<slug>.html` |
-| `/probleme` | problème du jour (position, sans la solution), problème de la veille résolu, méthode pour chercher un mat en 2, leçons sur les mats | `PuzzleService::published()` |
+| `/probleme` | problème du jour (position, sans la solution), problème de la veille résolu, méthode pour chercher un mat en 2, article des dix mats, leçons sur les mats | `PuzzleService::published()`, `BlogLibrary` |
 | `/tournoi` | liste des tournois, puis les règles : formats, points, inscription | `TournamentService::list()` |
 | `/tournoi/<id>` | fiche : format, cadence, état, joueurs, date de début, classement ; données `Event` une fois le tournoi lancé | `TournamentService::get()` |
 | `/partie/<id>` | une partie en ligne (défi, en cours, terminée) : joueurs, cadence, résultat, coups ; bouton vers l'application, partage ; **`noindex`** | `GameService::get()` (parties en ligne seulement) |
@@ -190,7 +190,14 @@ Les articles sont des fichiers du dépôt, relus comme le reste du code : `conte
 et un fragment `<slug>.html` par article (titres `h2`/`h3`, paragraphes, listes, liens, échiquiers ; le `h1` est le titre du catalogue). Ils tutoient le lecteur. `BlogLibrary` les lit ; une entrée sans fichier,
 au slug ou à la date invalides est ignorée. Le HTML n'est jamais saisi par un visiteur : il est servi tel quel,
 et `BlogTest` interdit scripts, attributs `on…` et balises hors liste, vérifie que chaque lien interne mène à
-une page ou à une leçon existante, et que chaque article fait au moins 800 mots.
+une page ou à une leçon existante, que chaque article fait au moins 800 mots, et qu'un autre article y mène.
+
+**Aucun coup n'est écrit de mémoire.** `ArticleMovesTest` lit les coups de chaque article, dans les deux langues, et les
+rejoue par le moteur : une suite numérotée doit se jouer depuis le départ ou depuis un échiquier de la même section, avec
+son échec et son mat ; un échiquier légendé par des coups doit être leur position. Les mats et les gains annoncés sont
+comptés, les dix mats en 2 ont une solution unique et ne sont pas au catalogue des problèmes du jour, et une traduction
+cite les mêmes coups que l'original. Un article qui suit une seule partie d'un titre à l'autre s'ajoute à `ONE_STORY`,
+une suite qu'il résume sans numéros à `LINES`, un mat ou un gain à `RESULTS`.
 
 Un échiquier s'écrit avec sa position, et le serveur le dessine en SVG (`BoardDiagram`), sans script ni image :
 

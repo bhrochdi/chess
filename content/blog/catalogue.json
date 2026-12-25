@@ -4,13 +4,14 @@
     "title": "Les règles des échecs expliquées simplement",
     "description": "Échiquier, mouvement des pièces, échec et mat, roque, prise en passant, promotion et parties nulles : toutes les règles des échecs pour débuter.",
     "published": "2026-12-09",
-    "modified": "2026-12-23",
+    "modified": "2026-12-25",
     "lesson": "mat-du-couloir",
     "en": {
       "slug": "chess-rules-for-beginners",
       "title": "The rules of chess, simply explained",
       "description": "The board, how the pieces move, check and checkmate, castling, en passant, promotion and draws: all the rules of chess for beginners.",
-      "published": "2026-12-24"
+      "published": "2026-12-24",
+      "modified": "2026-12-25"
     }
   },
   {
@@ -18,13 +19,14 @@
     "title": "Les meilleures ouvertures d'échecs pour débutants",
     "description": "Quelles ouvertures jouer quand on débute aux échecs ? Principes à suivre, coups à connaître avec les Blancs et les Noirs, erreurs à éviter.",
     "published": "2026-12-09",
-    "modified": "2026-12-23",
+    "modified": "2026-12-25",
     "lesson": "piege-de-legal",
     "en": {
       "slug": "best-chess-openings-for-beginners",
       "title": "The best chess openings for beginners",
       "description": "Which chess openings should a beginner play? Principles to follow, moves to know with White and Black, and mistakes to avoid.",
-      "published": "2026-12-24"
+      "published": "2026-12-24",
+      "modified": "2026-12-25"
     }
   },
   {
@@ -32,13 +34,14 @@
     "title": "Le mat du berger et comment s'en défendre",
     "description": "Le mat du berger gagne en quatre coups contre un joueur distrait. Comment le jouer, comment le parer simplement et que faire après.",
     "published": "2026-12-09",
-    "modified": "2026-12-23",
+    "modified": "2026-12-25",
     "lesson": "le-coup-du-berger",
     "en": {
       "slug": "scholars-mate-and-how-to-stop-it",
       "title": "The scholar’s mate and how to stop it",
       "description": "The scholar’s mate wins in four moves against a careless player. How to play it, three simple ways to stop it, and what to do next.",
-      "published": "2026-12-24"
+      "published": "2026-12-24",
+      "modified": "2026-12-25"
     }
   },
   {
@@ -46,13 +49,14 @@
     "title": "Comment progresser aux échecs : une méthode pas à pas",
     "description": "Tactique, finales, ouvertures, analyse de ses parties : une méthode simple et régulière pour progresser aux échecs quand on débute.",
     "published": "2026-12-09",
-    "modified": "2026-12-23",
+    "modified": "2026-12-25",
     "lesson": "la-fourchette",
     "en": {
       "slug": "how-to-get-better-at-chess",
       "title": "How to get better at chess: a step-by-step method",
       "description": "Tactics, endgames, openings and analysing your games: a simple, steady method to get better at chess when you are starting out.",
-      "published": "2026-12-24"
+      "published": "2026-12-24",
+      "modified": "2026-12-25"
     }
   },
   {
@@ -60,13 +64,53 @@
     "title": "Les finales de base aux échecs à connaître",
     "description": "Mat avec roi et dame, avec roi et tour, opposition, règle du carré, finales de pions : les finales indispensables pour transformer un avantage.",
     "published": "2026-12-09",
-    "modified": "2026-12-23",
+    "modified": "2026-12-25",
     "lesson": "la-regle-du-carre",
     "en": {
       "slug": "basic-chess-endgames",
       "title": "Basic chess endgames you should know",
       "description": "Mate with king and queen or king and rook, the opposition, the rule of the square, pawn endgames: the endgames that win games.",
-      "published": "2026-12-24"
+      "published": "2026-12-24",
+      "modified": "2026-12-25"
+    }
+  },
+  {
+    "slug": "mat-en-2-coups-exercices",
+    "title": "Mat en 2 coups : 10 exercices avec solutions",
+    "description": "Dix mats en 2 coups à résoudre sur l'échiquier, du plus facile au plus difficile, avec un indice pour chacun et les solutions commentées à la fin.",
+    "published": "2026-12-25",
+    "lesson": "le-mat-a-l-etouffee",
+    "en": {
+      "slug": "mate-in-2-chess-puzzles",
+      "title": "Mate in 2: 10 chess puzzles with solutions",
+      "description": "Ten mate-in-2 chess puzzles, from the easiest to the hardest, each with a board and a hint. The solutions are explained at the end.",
+      "published": "2026-12-25"
+    }
+  },
+  {
+    "slug": "tactique-fourchette-clouage-enfilade",
+    "title": "Tactique aux échecs : fourchette, clouage, enfilade",
+    "description": "Fourchette, clouage, enfilade, attaque à la découverte : une définition, un échiquier, comment repérer chaque motif et comment t'en défendre.",
+    "published": "2026-12-25",
+    "lesson": "la-fourchette",
+    "en": {
+      "slug": "chess-tactics-fork-pin-skewer",
+      "title": "Chess tactics: the fork, the pin and the skewer",
+      "description": "Fork, pin, skewer and discovered attack: one clear definition and one board for each, how to spot the pattern and how to defend against it.",
+      "published": "2026-12-25"
+    }
+  },
+  {
+    "slug": "pieges-d-ouverture-aux-echecs",
+    "title": "10 pièges d'ouverture aux échecs à connaître",
+    "description": "Du coup du berger au gambit Englund : dix pièges d'ouverture avec leurs coups, l'erreur qui perd et la bonne réponse à jouer à la place.",
+    "published": "2026-12-25",
+    "lesson": "piege-de-l-elephant",
+    "en": {
+      "slug": "chess-opening-traps",
+      "title": "10 chess opening traps you should know",
+      "description": "From the scholar’s mate to the Englund Gambit: ten chess opening traps, with the moves, the losing mistake and the right answer to each.",
+      "published": "2026-12-25"
     }
   }
 ]

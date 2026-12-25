@@ -1,0 +1,95 @@
+<p>A mate in 2 has three parts: you move, your opponent answers, you give checkmate. And it has to work against every answer: if a single defence holds, the solution is wrong. Here are ten positions taken from games our computer played against itself, after openings picked at random, so don’t be surprised if they look wild. None of them has ever been a puzzle of the day, and the site’s chess engine has checked them all: in each one, only one first move forces mate in 2. They go from the easiest to the hardest. The solutions, with explanations, are at the end.</p>
+
+<h2>How to look for the mate</h2>
+<ol>
+  <li><strong>Draw the cage.</strong> Go through the squares around the enemy king one by one. Which are taken up by its own pieces? Which are controlled by yours? There are often one or two left, and that is where everything happens.</li>
+  <li><strong>Try every check</strong>, even the ones that seem to give a piece away. Seven of the ten solutions start like that. None starts with a capture.</li>
+  <li><strong>If no check works, look for a quiet move</strong>: one that takes away the king’s last square, or prepares a mate that nothing can stop. Puzzles 8, 9 and 10 are like this.</li>
+  <li><strong>Check every answer</strong>, not just the one you are hoping for.</li>
+</ol>
+
+<h2>Seven mates that start with a check</h2>
+
+<h3>Puzzle 1</h3>
+<figure data-fen="5bk1/r1pQ4/3p4/p7/2pNN3/2BB4/P4PPP/1K1R3R w - - 0 1"><figcaption>White to play and mate in 2.</figcaption></figure>
+<p>Hint: a piece that gives check can also open a line behind it.</p>
+
+<h3>Puzzle 2</h3>
+<figure data-fen="r1b1kb2/1p2np1p/2p1pQ2/8/2q2P2/8/1K6/8 b q - 0 1" data-side="black"><figcaption>Black to play and mate in 2.</figcaption></figure>
+<p>Hint: the queen is already well placed. Which piece should give the first check?</p>
+
+<h3>Puzzle 3</h3>
+<figure data-fen="6k1/1pp3p1/8/5Q2/4p3/6P1/Pq1BNP2/R3KB1R w KQ - 0 1"><figcaption>White to play and mate in 2.</figcaption></figure>
+<p>Hint: the rook on h1 hasn’t moved, yet it already takes two squares from the king.</p>
+
+<h3>Puzzle 4</h3>
+<figure data-fen="k7/pp6/5nNp/3nQP2/3P4/qP1B2P1/2PB3P/2R1R1K1 w - - 0 1"><figcaption>White to play and mate in 2.</figcaption></figure>
+<p>Hint: only one black piece guards the e8 square.</p>
+
+<h3>Puzzle 5</h3>
+<figure data-fen="1rb2R2/pppp4/5Q1p/3k4/8/3B2K1/PPP5/1R6 w - - 0 1"><figcaption>White to play and mate in 2.</figcaption></figure>
+<p>Hint: the queen has nine checks. None of them is the right move.</p>
+
+<h3>Puzzle 6</h3>
+<figure data-fen="rk1r4/p2b1pp1/4p2p/8/1N1PN3/1Q6/P5PP/3R2KR w - - 0 1"><figcaption>White to play and mate in 2.</figcaption></figure>
+<p>Hint: look at what is waiting behind the knight on b4.</p>
+
+<h3>Puzzle 7</h3>
+<figure data-fen="r1b2rk1/2p3pp/p2b4/1p6/2P1p3/4nnP1/PP1qNK1P/1R3B1R b - - 0 1" data-side="black"><figcaption>Black to play and mate in 2.</figcaption></figure>
+<p>Hint: every move by the knight on f3 gives check. Only one of them cuts a white line.</p>
+
+<h2>Three mates that start with a quiet move</h2>
+
+<h3>Puzzle 8</h3>
+<figure data-fen="7k/8/1p6/3Q4/2PPB2p/p7/P1P2PPP/RK2R3 w - - 0 1"><figcaption>White to play and mate in 2.</figcaption></figure>
+<p>Hint: shut the king in before you check it, and keep stalemate in mind.</p>
+
+<h3>Puzzle 9</h3>
+<figure data-fen="r3kb1r/p4pp1/1p2p3/7p/1p6/3P4/Pq3PPP/3K1B1R b kq - 0 1" data-side="black"><figcaption>Black to play and mate in 2.</figcaption></figure>
+<p>Hint: the queen can’t mate alone. Which piece can join her in one move?</p>
+
+<h3>Puzzle 10</h3>
+<figure data-fen="5b2/r1p5/4B1k1/8/p3N3/1NB4Q/P4PPP/1K1R3R w - - 0 1"><figcaption>White to play and mate in 2.</figcaption></figure>
+<p>Hint: the black king already has no squares left. What you need is a check that sticks.</p>
+
+<h2>The solutions explained</h2>
+
+<h3>Solution 1: 1. Nf6+ Kh8 2. Qh7#</h3>
+<p>The knight does three things at once: it gives check, it covers h7, and it opens the diagonal that takes the bishop on d3 there too. The king only has h8, and the queen gives mate, protected twice. Trying 1. Qh7+ first is too early: the knight still blocks the diagonal, and 1... Kxh7 wins the queen.</p>
+
+<h3>Solution 2: 1... Ra2+ 2. Kb1 Qc2#</h3>
+<p>The queen protects the rook, so the king can’t take it. She also covers b3, c1, c2 and c3, and the rook holds the a-file: only b1 is left. On the next move they swap roles, and the rook protects the queen. After 1... Qa2+ instead, the queen leaves the c-file and the king slips out through c1 or c3.</p>
+
+<h3>Solution 3: 1. Qe6+ Kf8 2. Rh8#</h3>
+<p>The rook covers h7 and h8, the queen covers f7: the king has to go to f8. The rook then checks along the back rank while the queen holds e7 and f7. This is how <a href="/en/lesson/ladder-mate">the ladder mate</a> works: one piece closes a rank, the other mates on the next. In the wrong order, 1. Rh8+ Kxh8 gives the rook away for nothing.</p>
+
+<h3>Solution 4: 1. Qe8+ Nxe8 2. Rxe8#</h3>
+<p>The king on a8 is shut in behind its pawns on a7 and b7: it is ripe for a <a href="/en/lesson/back-rank-mate">back-rank mate</a>. Only the knight on f6 guards the way in. The queen sacrifices herself there, the knight is forced to take, and the rook recaptures. The other sacrifice fails because it leaves the knight at its post: 1. Qb8+ Kxb8 2. Re8+ Nxe8.</p>
+
+<h3>Solution 5: 1. c4+ Kc5 2. b4#</h3>
+<p>The queen on f6 closes the whole sixth rank and covers d4 and e5. The bishop protects the pawn on c4. So the king only has c5, where the second pawn gives mate: the rook on b1 protects that pawn, and the one on c4 covers b5 and d5. When your queen already holds the king in its cage, leave her there and see who else can give check.</p>
+
+<h3>Solution 6: 1. Na6+ Kc8 2. Nd6#</h3>
+<p>This is a double check: the knight attacks the king, and it has just opened the b-file for the queen. Only the king can answer, and it only has c8. The second knight finishes the job: the rook on d8 and the bishop on d7 block their own king’s escape, as in <a href="/en/lesson/smothered-mate">the smothered mate</a>. 1. Nc6+ opens the same file but doesn’t cover c7, and the king gets out that way.</p>
+
+<h3>Solution 7: 1... Ne1+ 2. Kg1 Rxf1#</h3>
+<p>By stepping aside, the knight opens the f-file for the rook. But why e1? Because there it stands between the rook on b1 and the f1 square. After 1... Ng5+ 2. Kg1 Rxf1+, White simply plays 3. Rxf1. Here nobody can recapture: the knight on e3 protects the rook from the king.</p>
+
+<h3>Solution 8: 1. Qf7, then 2. Qh7# or 2. Qf8#</h3>
+<p>The queen takes g7, g8 and h7 away from the king. It is shut in without being in check: that would be stalemate if Black had no pawns left. But Black can still play 1... b5 or 1... h3, and the queen mates on the next move with the help of the bishop on e4. An immediate check sets the king free: 1. Qd8+ Kg7.</p>
+
+<h3>Solution 9: 1... Rc8, then 2... Rc1#</h3>
+<p>The queen on b2 takes c1, c2, d2 and e2 away from the white king. Only e1 is left, and the rook’s check from c1 covers that square too. No white piece can defend c1: 2. Ke1 Rc1#, or 2. Be2 Rc1#. If the queen rushes in with 1... Qc1+, the king takes her: 2. Kxc1.</p>
+
+<h3>Solution 10: 1. Rd5, then 2. Qh5# or 2. Rg5#</h3>
+<p>Without support, 1. Qh5+ loses the queen: 1... Kxh5. So the rook goes to d5, where it protects h5 from a distance and aims at g5. Black has fifteen answers, and none of them stops both threats. After 1... a3, for example, both checks are mate. 1... Ra5 and 1... Be7 watch g5 but not h5: 2. Qh5#. 1... Bh6 blocks the h-file and would give the king h7 after a check on h5; this time it is 2. Qf5# that mates. Two other preparing moves only just fail: 1. Rd7 because of 1... Be7, and 1. f4 because of 1... Ra5.</p>
+
+<h2>What these ten mates have in common</h2>
+<ul>
+  <li><strong>The king is often a prisoner of its own pieces</strong>: its pawns in puzzle 4, its rook and bishop in puzzle 6, its rook and pawn in puzzle 7. Look for those blocked squares first.</li>
+  <li><strong>The strongest piece isn’t always the one to move.</strong> In puzzles 2, 5, 9 and 10, the queen guards the squares and another piece makes the first move.</li>
+  <li><strong>Move order matters.</strong> In puzzles 1, 3, 9 and 10, the most obvious check, played too early, gives away a queen or a rook for nothing.</li>
+</ul>
+
+<h2>What next?</h2>
+<p>There is a new mate in 2 every day, with the solution to yesterday’s: that is <a href="/en/puzzle">the puzzle of the day</a>. If the double check or the sacrifice in puzzle 4 caught you out, read our article on <a href="/en/blog/chess-tactics-fork-pin-skewer">the fork, the pin, the skewer and the discovered attack</a>. And to see positions like these come about, play <a href="/?lang=en#/jouer/ordinateur">against the computer</a>: it produced them all.</p>

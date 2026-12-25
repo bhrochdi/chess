@@ -252,7 +252,8 @@ tel quel. Aucune réponse 500.
    remet la série en cours à 0 mais garde la meilleure.
 6. Ouvrir `/probleme`, puis `/en/puzzle`, déconnecté.
    - Attendu : la position du jour sans la solution, celle de la veille résolue (coups dans la notation de la langue, position
-     du mat), puis **Chercher le mat** ouvre le problème dans l'application.
+     du mat), puis **Chercher le mat** ouvre le problème dans l'application. Sous la méthode, un lien mène à l'article des
+     dix mats en 2 coups : ceux où les Noirs jouent ont l'échiquier de leur côté, et aucune solution n'est visible avant la fin.
 7. Bloquer `/api/` dans les outils du navigateur et recharger l'accueil.
    - Attendu : ni échiquier vide ni message d'erreur au problème du jour ; un lien mène à `/probleme`.
 

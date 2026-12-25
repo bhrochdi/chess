@@ -118,15 +118,15 @@ final class BlogTest extends TestCase
         }
     }
 
-    public function testTheFiveArticlesAreComplete(): void
+    public function testTheEightArticlesAreComplete(): void
     {
         $library = new BlogLibrary(self::DIR);
         $slugs = array_column($library->articles(), 'slug');
         sort($slugs);
 
         self::assertSame([
-            'comment-progresser-aux-echecs', 'finales-de-base-aux-echecs', 'mat-du-berger-et-comment-se-defendre',
-            'ouvertures-pour-debutants', 'regles-des-echecs',
+            'comment-progresser-aux-echecs', 'finales-de-base-aux-echecs', 'mat-du-berger-et-comment-se-defendre', 'mat-en-2-coups-exercices',
+            'ouvertures-pour-debutants', 'pieges-d-ouverture-aux-echecs', 'regles-des-echecs', 'tactique-fourchette-clouage-enfilade',
         ], $slugs);
         foreach ($library->articles() as $meta) {
             $article = $library->find($meta['slug']);
@@ -162,7 +162,7 @@ final class BlogTest extends TestCase
                 } elseif (preg_match('#\A/lecon/([a-z0-9-]+)\z#', $href, $m) === 1) {
                     self::assertStringContainsString("'" . $m[1] . "'", $lessons, "$slug : leçon $href");
                 } else {
-                    self::assertContains($href, ['/lecon', '/tournoi', '/#/probleme', '/#/jouer/ordinateur', '/#/jouer/ordinateur/debutant', '/#/jouer/en-ligne', '/#/jouer/a-deux'], "$slug : lien $href");
+                    self::assertContains($href, ['/lecon', '/tournoi', '/probleme', '/#/probleme', '/#/jouer/ordinateur', '/#/jouer/ordinateur/debutant', '/#/jouer/en-ligne', '/#/jouer/a-deux'], "$slug : lien $href");
                 }
             }
         }
@@ -211,9 +211,26 @@ final class BlogTest extends TestCase
                 } elseif (preg_match('#\A/en/lesson/([a-z0-9-]+)\z#', $href, $m) === 1) {
                     self::assertContains($m[1], $lessons, "$slug : leçon $href");
                 } else {
-                    self::assertContains($href, ['/en/lesson', '/en/tournament', '/?lang=en#/probleme', '/?lang=en#/jouer/ordinateur', '/?lang=en#/jouer/ordinateur/debutant', '/?lang=en#/jouer/en-ligne', '/?lang=en#/jouer/a-deux'], "$slug : lien $href");
+                    self::assertContains($href, ['/en/lesson', '/en/tournament', '/en/puzzle', '/?lang=en#/probleme', '/?lang=en#/jouer/ordinateur', '/?lang=en#/jouer/ordinateur/debutant', '/?lang=en#/jouer/en-ligne', '/?lang=en#/jouer/a-deux'], "$slug : lien $href");
                 }
             }
+        }
+    }
+
+    /** Un article ne reste pas isolé : chacun est cité par un autre au moins, et le problème du jour mène aux dix mats. */
+    public function testEveryArticleIsLinkedFromAnother(): void
+    {
+        foreach ([[Language::French, '/blog/'], [Language::English, '/en/blog/']] as [$lang, $prefix]) {
+            $library = new BlogLibrary(self::DIR, $lang);
+            $slugs = array_column($library->articles(), 'slug');
+            foreach ($slugs as $slug) {
+                $from = array_filter($slugs, static fn(string $other): bool => $other !== $slug && str_contains($library->find($other)['body'] ?? '', "href=\"$prefix$slug\""));
+                self::assertNotSame([], $from, "$slug : aucun article n'y mène");
+            }
+            $page = (new PublicSite(new ArrayPublicData(articles: array_map(static fn(array $a): array => $a + ['body' => ''], $library->articles())), new SiteUrl('https://le-cercle.space'), lang: $lang))->page('probleme');
+            self::assertNotNull($page);
+            self::assertSame(1, preg_match_all('#<li><a href="(' . $prefix . '[^"]+)"#', $page->bodyHtml, $links));
+            self::assertSame($lang === Language::French ? '/blog/mat-en-2-coups-exercices' : '/en/blog/mate-in-2-chess-puzzles', $links[1][0]);
         }
     }
 

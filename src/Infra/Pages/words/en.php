@@ -88,6 +88,9 @@ return [
         => 'If no check is enough, look for a quiet move: it doesn’t give check, but it threatens a mate your opponent can no longer avoid.',
     'Avant de jouer, vérifie qu’une prise, une pièce interposée ou une case oubliée ne sauve pas le roi.'
         => 'Before you play, make sure that a capture, a piece in between or a forgotten square doesn’t save the king.',
+    'Dix autres mats en 2 coups' => 'Ten more mates in 2',
+    'Pour t’entraîner sans attendre demain : dix positions de la plus facile à la plus difficile, avec leurs solutions commentées.'
+        => 'To practise without waiting for tomorrow: ten positions from the easiest to the hardest, with their solutions explained.',
     'Des mats à reconnaître' => 'Mates worth recognising',
     'Connaître le dessin final aide à trouver le premier coup. Ces leçons en montrent un chacune.'
         => 'Knowing the final pattern helps you find the first move. Each of these lessons shows one.',

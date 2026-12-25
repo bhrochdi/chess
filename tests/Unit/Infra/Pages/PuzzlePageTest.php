@@ -105,6 +105,7 @@ final class PuzzlePageTest extends TestCase
         $english = self::html($service, Language::English);
 
         self::assertStringContainsString('<title>Problème d’échecs du jour : mat en 2 coups — Le Cercle</title>', $french);
+        self::assertStringContainsString("<h1>Problème d’échecs du jour\u{A0}: mat en 2 coups</h1>", $french, 'pas de « : » en début de ligne');
         self::assertStringContainsString('<title>Chess puzzle of the day: mate in 2 — Le Cercle</title>', $english);
         self::assertStringContainsString('<a class="btn" href="/#/probleme">', $french);
         self::assertStringContainsString('<a class="btn" href="/?lang=en#/probleme">', $english);
@@ -130,5 +131,6 @@ final class PuzzlePageTest extends TestCase
         self::assertStringNotContainsString('La solution du problème d’hier', $page->bodyHtml);
         self::assertStringContainsString('Comment chercher un mat en 2 coups', $page->bodyHtml);
         self::assertStringNotContainsString('Des mats à reconnaître', $page->bodyHtml, 'aucune leçon publiée');
+        self::assertStringNotContainsString('Dix autres mats', $page->bodyHtml, 'article absent');
     }
 }
