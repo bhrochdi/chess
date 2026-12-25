@@ -18,7 +18,8 @@ final class MateSolver
 
     public function isMate(Position $p): bool
     {
-        return $this->moves->legalMoves($p) === [] && $this->moves->isInCheck($p);
+        // L'échec d'abord : bien moins long à calculer, il écarte presque tous les coups.
+        return $this->moves->isInCheck($p) && $this->moves->legalMoves($p) === [];
     }
 
     /**
