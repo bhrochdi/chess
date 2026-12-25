@@ -130,5 +130,6 @@ final class PuzzlePageTest extends TestCase
         self::assertStringNotContainsString('La solution du problème d’hier', $page->bodyHtml);
         self::assertStringContainsString('Comment chercher un mat en 2 coups', $page->bodyHtml);
         self::assertStringNotContainsString('Des mats à reconnaître', $page->bodyHtml, 'aucune leçon publiée');
+        self::assertStringNotContainsString('Dix autres mats', $page->bodyHtml, 'article absent');
     }
 }

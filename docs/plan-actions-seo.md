@@ -21,7 +21,16 @@ externes. Détail technique : `docs/architecture/pages-publiques.md`.
    jours à quelques semaines ; rien à faire de plus.
 6. Après une mise en ligne qui crée ou refait des pages : renvoyer le sitemap,
    puis demander l'indexation des adresses nouvelles, dans l'ordre d'importance
-   (Google limite le nombre de demandes par jour).
+   (Google limite le nombre de demandes par jour). Après la refonte de décembre
+   2026, demander, dans cet ordre :
+   1. `/`, `/probleme`, `/en/puzzle` ;
+   2. `/blog/mat-en-2-coups-exercices`, `/blog/pieges-d-ouverture-aux-echecs`,
+      `/blog/tactique-fourchette-clouage-enfilade` ;
+   3. `/en/blog/mate-in-2-chess-puzzles`, `/en/blog/chess-opening-traps`,
+      `/en/blog/chess-tactics-fork-pin-skewer` ;
+   4. `/lecon`, `/en/lesson`, `/tournoi`, `/en/tournament` ;
+   5. les leçons, dix par jour au plus, en commençant par celles que les articles
+      citent. Le sitemap amène les autres sans demande.
 
 ## 2. Bing Webmaster Tools (5 minutes)
 
@@ -47,6 +56,10 @@ développement, seulement les balises (`og:*`, `twitter:*`) et l'image.
   publie alors les données structurées « Event » que Google peut afficher.
 - Publier régulièrement : chaque article ajouté à `content/blog/` (fichier
   `.html` + entrée dans `catalogue.json`) entre automatiquement dans le sitemap.
+  Le relier à un article existant : les tests refusent un article que rien ne cite.
+- **Leçons, problème du jour et articles se citent entre eux.** Avant d'écrire un
+  nouvel article, regarder dans Search Console les recherches qui affichent déjà
+  une page du site, et répondre à l'une d'elles.
 
 ## 5. Présenter le dépôt GitHub
 

@@ -14,7 +14,7 @@ final class ArrayPublicData implements PublicData
      * @param array<string, array<string, mixed>> $details
      * @param list<array{id: string, slug?: string, kind: string, title: string, summary: string, modified?: string|null, steps?: non-empty-list<array{text: string, start: string, played: list<string>, fen: string, last: string|null, answer: list<string>, others: list<string>}>, end?: array{fen: string, last: string}, previous?: array{slug: string, title: string}, next?: array{slug: string, title: string}, alternates?: array<string, string>}> $lessons
      * @param list<array{q: string, a: string}> $faq
-     * @param list<array{slug: string, title: string, description: string, published: string, modified?: string|null, lesson: string|null, body: string}> $articles
+     * @param list<array{slug: string, title: string, description: string, published: string, modified?: string|null, lesson: string|null, alternates?: array<string, string>, body: string}> $articles
      * @param array<string, array<string, mixed>> $games
      * @param array<string, string> $legal
      * @param array{today: array{day: string, fen: string, side: string, mateIn: int}, yesterday: array{day: string, fen: string, side: string, mateIn: int, line: list<string>, replies: int, last: string, final: string}|null}|null $puzzle
@@ -100,7 +100,7 @@ final class ArrayPublicData implements PublicData
     {
         return array_map(static fn(array $a): array => [
             'slug' => $a['slug'], 'title' => $a['title'], 'description' => $a['description'], 'published' => $a['published'], 'modified' => $a['modified'] ?? null, 'lesson' => $a['lesson'],
-        ], $this->articles);
+        ] + (isset($a['alternates']) ? ['alternates' => $a['alternates']] : []), $this->articles);
     }
 
     public function article(string $slug): ?array

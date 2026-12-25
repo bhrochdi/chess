@@ -361,6 +361,9 @@ final readonly class PublicSite
     /** Leçons qui montrent un mat courant, proposées sous le problème du jour. */
     private const MATE_LESSONS = ['mat-du-couloir', 'le-mat-a-l-etouffee', 'le-mat-de-l-escalier'];
 
+    /** Article qui prolonge le problème du jour, sous son nom français. */
+    private const MATE_ARTICLE = 'mat-en-2-coups-exercices';
+
     /** Le problème du jour, à chercher dans l'application. Sa solution ne paraît que le lendemain, avec le problème suivant. */
     private function puzzle(): Page
     {
@@ -380,6 +383,13 @@ final readonly class PublicSite
             }
         }
 
+        $more = '';
+        foreach ($this->data->articles() as $article) {
+            if (($article['alternates'][Language::French->value] ?? $article['slug']) === self::MATE_ARTICLE) {
+                $more = '<h2>' . $tx('Dix autres mats en 2 coups') . '</h2><p>' . $tx('Pour t’entraîner sans attendre demain : dix positions de la plus facile à la plus difficile, avec leurs solutions commentées.') . '</p><ul class="rows">' . $this->articleRow($article) . '</ul>';
+            }
+        }
+
         return new Page(
             (string) $this->lang->path('probleme'),
             $title,
@@ -396,7 +406,7 @@ final readonly class PublicSite
             . '<li>' . $tx('Repère les cases où le roi peut fuir, et cherche quelle pièce peut les contrôler ou les boucher.') . '</li>'
             . '<li>' . $tx('Pour chaque coup, imagine la réponse la plus gênante, pas celle qui t’arrange : le mat doit venir contre toutes.') . '</li>'
             . '<li>' . $tx('Si aucun échec ne suffit, cherche un coup tranquille : il ne donne pas échec, mais il menace un mat que l’adversaire ne peut plus éviter.') . '</li>'
-            . '<li>' . $tx('Avant de jouer, vérifie qu’une prise, une pièce interposée ou une case oubliée ne sauve pas le roi.') . '</li></ol>'
+            . '<li>' . $tx('Avant de jouer, vérifie qu’une prise, une pièce interposée ou une case oubliée ne sauve pas le roi.') . '</li></ol>' . $more
             . ($mates === '' ? '' : '<h2>' . $tx('Des mats à reconnaître') . '</h2><p>' . $tx('Connaître le dessin final aide à trouver le premier coup. Ces leçons en montrent un chacune.') . '</p><ul class="rows">' . $mates . '</ul>')
             . '</div>',
             image: $this->siteImage(),

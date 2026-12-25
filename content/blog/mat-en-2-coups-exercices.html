@@ -1,0 +1,95 @@
+<p>Un mat en 2 coups tient en trois temps : tu joues, l'adversaire répond, tu mates. Et cela quoi qu'il réponde : si une seule défense tient, la solution est fausse. Voici dix positions tirées de parties que notre ordinateur a jouées contre lui-même, après des débuts tirés au hasard : ne t'étonne pas si elles ont l'air sauvages. Elles n'ont jamais servi au problème du jour, et le moteur d'échecs du site les a vérifiées : dans chacune, un seul premier coup force le mat en 2. Elles vont de la plus facile à la plus difficile. Les solutions commentées sont à la fin.</p>
+
+<h2>Comment chercher</h2>
+<ol>
+  <li><strong>Dessine la cage.</strong> Regarde une par une les cases autour du roi adverse. Lesquelles sont prises par ses propres pièces ? Lesquelles sont contrôlées par les tiennes ? Il en reste souvent une ou deux, et c'est là que tout se joue.</li>
+  <li><strong>Essaie tous les échecs</strong>, même ceux qui ont l'air de donner une pièce. Sept des dix solutions commencent ainsi. Aucune ne commence par une prise.</li>
+  <li><strong>Si aucun échec ne marche, cherche un coup tranquille</strong> : il enlève au roi sa dernière case, ou il prépare un mat que rien n'empêche. C'est le cas des exercices 8, 9 et 10.</li>
+  <li><strong>Vérifie toutes les réponses</strong>, pas seulement celle que tu espères.</li>
+</ol>
+
+<h2>Sept mats qui commencent par un échec</h2>
+
+<h3>Exercice 1</h3>
+<figure data-fen="5bk1/r1pQ4/3p4/p7/2pNN3/2BB4/P4PPP/1K1R3R w - - 0 1"><figcaption>Les Blancs jouent et matent en 2 coups.</figcaption></figure>
+<p>Indice : une pièce qui donne échec peut aussi ouvrir une ligne derrière elle.</p>
+
+<h3>Exercice 2</h3>
+<figure data-fen="r1b1kb2/1p2np1p/2p1pQ2/8/2q2P2/8/1K6/8 b q - 0 1" data-side="black"><figcaption>Les Noirs jouent et matent en 2 coups.</figcaption></figure>
+<p>Indice : la dame est déjà bien placée. Qui doit donner le premier échec ?</p>
+
+<h3>Exercice 3</h3>
+<figure data-fen="6k1/1pp3p1/8/5Q2/4p3/6P1/Pq1BNP2/R3KB1R w KQ - 0 1"><figcaption>Les Blancs jouent et matent en 2 coups.</figcaption></figure>
+<p>Indice : la tour h1 n'a pas bougé, et pourtant elle prend déjà deux cases au roi.</p>
+
+<h3>Exercice 4</h3>
+<figure data-fen="k7/pp6/5nNp/3nQP2/3P4/qP1B2P1/2PB3P/2R1R1K1 w - - 0 1"><figcaption>Les Blancs jouent et matent en 2 coups.</figcaption></figure>
+<p>Indice : une seule pièce noire surveille la case e8.</p>
+
+<h3>Exercice 5</h3>
+<figure data-fen="1rb2R2/pppp4/5Q1p/3k4/8/3B2K1/PPP5/1R6 w - - 0 1"><figcaption>Les Blancs jouent et matent en 2 coups.</figcaption></figure>
+<p>Indice : la dame dispose de neuf échecs. Aucun n'est le bon.</p>
+
+<h3>Exercice 6</h3>
+<figure data-fen="rk1r4/p2b1pp1/4p2p/8/1N1PN3/1Q6/P5PP/3R2KR w - - 0 1"><figcaption>Les Blancs jouent et matent en 2 coups.</figcaption></figure>
+<p>Indice : regarde ce qui attend derrière le cavalier b4.</p>
+
+<h3>Exercice 7</h3>
+<figure data-fen="r1b2rk1/2p3pp/p2b4/1p6/2P1p3/4nnP1/PP1qNK1P/1R3B1R b - - 0 1" data-side="black"><figcaption>Les Noirs jouent et matent en 2 coups.</figcaption></figure>
+<p>Indice : tous les départs du cavalier f3 donnent échec. Un seul coupe une ligne aux Blancs.</p>
+
+<h2>Trois mats qui commencent par un coup tranquille</h2>
+
+<h3>Exercice 8</h3>
+<figure data-fen="7k/8/1p6/3Q4/2PPB2p/p7/P1P2PPP/RK2R3 w - - 0 1"><figcaption>Les Blancs jouent et matent en 2 coups.</figcaption></figure>
+<p>Indice : enferme le roi avant de lui donner échec, sans oublier le pat.</p>
+
+<h3>Exercice 9</h3>
+<figure data-fen="r3kb1r/p4pp1/1p2p3/7p/1p6/3P4/Pq3PPP/3K1B1R b kq - 0 1" data-side="black"><figcaption>Les Noirs jouent et matent en 2 coups.</figcaption></figure>
+<p>Indice : la dame seule ne mate pas. Quelle pièce peut la rejoindre en un coup ?</p>
+
+<h3>Exercice 10</h3>
+<figure data-fen="5b2/r1p5/4B1k1/8/p3N3/1NB4Q/P4PPP/1K1R3R w - - 0 1"><figcaption>Les Blancs jouent et matent en 2 coups.</figcaption></figure>
+<p>Indice : le roi noir n'a déjà plus aucune case. Il te manque un échec qui tienne.</p>
+
+<h2>Les solutions commentées</h2>
+
+<h3>Solution 1 : 1. Cf6+ Rh8 2. Dh7#</h3>
+<p>Le cavalier fait trois choses d'un coup : il donne échec, il surveille h7 et il ouvre au fou d3 la diagonale qui y mène. Le roi n'a que h8, et la dame mate, protégée deux fois. L'essai 1. Dh7+ vient trop tôt : le cavalier bouche encore la diagonale, et 1... Rxh7 prend la dame.</p>
+
+<h3>Solution 2 : 1... Ta2+ 2. Rb1 Dc2#</h3>
+<p>La dame protège la tour, donc le roi ne peut pas la prendre. Elle garde aussi b3, c1, c2 et c3, et la tour tient la colonne a : il ne reste que b1. Au coup suivant, les rôles s'inversent, et c'est la tour qui protège la dame. Avec 1... Da2+, la dame quitte la colonne c et le roi s'échappe par c1 ou c3.</p>
+
+<h3>Solution 3 : 1. De6+ Rf8 2. Th8#</h3>
+<p>La tour garde h7 et h8, la dame garde f7 : le roi doit aller en f8. La tour donne alors échec sur la dernière rangée pendant que la dame tient e7 et f7. C'est la mécanique du <a href="/lecon/le-mat-de-l-escalier">mat de l'escalier</a> : une pièce ferme une rangée, l'autre mate sur la suivante. Dans l'ordre inverse, 1. Th8+ Rxh8 donne la tour pour rien.</p>
+
+<h3>Solution 4 : 1. De8+ Cxe8 2. Txe8#</h3>
+<p>Le roi a8 est enfermé derrière ses pions a7 et b7 : il est mûr pour un <a href="/lecon/mat-du-couloir">mat du couloir</a>. Seul le cavalier f6 garde la case d'entrée. La dame s'y sacrifie, le cavalier est forcé de la prendre, et la tour reprend. L'autre sacrifice échoue, parce qu'il laisse le cavalier à son poste : 1. Db8+ Rxb8 2. Te8+ Cxe8.</p>
+
+<h3>Solution 5 : 1. c4+ Rc5 2. b4#</h3>
+<p>La dame f6 ferme toute la sixième rangée et garde d4 et e5. Le fou protège le pion c4. Le roi n'a donc que c5, où le second pion le mate : la tour b1 protège ce pion, et celui de c4 garde b5 et d5. Quand ta dame tient déjà le roi enfermé, laisse-la en place et cherche qui d'autre peut donner échec.</p>
+
+<h3>Solution 6 : 1. Ca6+ Rc8 2. Cd6#</h3>
+<p>C'est un échec double : le cavalier attaque le roi, et il vient d'ouvrir la colonne b à la dame. Seul le roi peut répondre, et il n'a que c8. Le second cavalier conclut : la tour d8 et le fou d7 bouchent la fuite de leur propre roi, comme dans le <a href="/lecon/le-mat-a-l-etouffee">mat à l'étouffée</a>. 1. Cc6+ ouvre la même colonne, mais ne garde pas c7, et le roi s'y sauve.</p>
+
+<h3>Solution 7 : 1... Ce1+ 2. Rg1 Txf1#</h3>
+<p>En s'écartant, le cavalier ouvre la colonne f à la tour. Mais pourquoi e1 ? Parce qu'il s'y met entre la tour b1 et la case f1. Après 1... Cg5+ 2. Rg1 Txf1+, les Blancs répondent simplement 3. Txf1. Ici, plus personne ne peut reprendre : le cavalier e3 protège la tour contre le roi.</p>
+
+<h3>Solution 8 : 1. Df7, puis 2. Dh7# ou 2. Df8#</h3>
+<p>La dame prend au roi g7, g8 et h7. Il est enfermé sans être en échec : ce serait pat si les Noirs n'avaient plus de pions. Mais ils peuvent encore jouer 1... b5 ou 1... h3, et la dame mate au coup suivant, avec l'aide du fou e4. Un échec immédiat libère le roi : 1. Dd8+ Rg7.</p>
+
+<h3>Solution 9 : 1... Tc8, puis 2... Tc1#</h3>
+<p>La dame b2 prend au roi blanc c1, c2, d2 et e2. Il ne lui reste que e1, et l'échec de la tour en c1 couvre aussi cette case. Aucune pièce blanche ne peut défendre c1 : 2. Re1 Tc1#, ou 2. Fe2 Tc1#. Si la dame se précipite par 1... Dc1+, le roi la prend : 2. Rxc1.</p>
+
+<h3>Solution 10 : 1. Td5, puis 2. Dh5# ou 2. Tg5#</h3>
+<p>Sans aide, 1. Dh5+ perd la dame : 1... Rxh5. La tour vient donc en d5, d'où elle protège h5 à distance et vise g5. Les Noirs ont quinze réponses, et aucune ne pare les deux menaces. Après 1... a3, par exemple, les deux échecs matent. 1... Ta5 et 1... Fe7 surveillent g5, mais pas h5 : 2. Dh5#. 1... Fh6 barre la colonne h et rendrait h7 au roi après un échec en h5 ; c'est alors 2. Df5# qui mate. Deux autres coups de préparation échouent de peu : 1. Td7 à cause de 1... Fe7, et 1. f4 à cause de 1... Ta5.</p>
+
+<h2>Ce que ces dix mats ont en commun</h2>
+<ul>
+  <li><strong>Le roi est souvent prisonnier de ses propres pièces</strong> : ses pions dans l'exercice 4, sa tour et son fou dans le 6, sa tour et son pion dans le 7. Cherche ces cases bouchées en premier.</li>
+  <li><strong>La pièce la plus forte n'est pas toujours celle qui joue.</strong> Dans les exercices 2, 5, 9 et 10, la dame garde les cases, et le premier coup revient à une autre pièce.</li>
+  <li><strong>L'ordre des coups compte.</strong> Dans les exercices 1, 3, 9 et 10, l'échec le plus voyant, joué trop tôt, donne une dame ou une tour pour rien.</li>
+</ul>
+
+<h2>La suite</h2>
+<p>Un nouveau mat en 2 t'attend chaque jour, avec la solution de la veille : c'est <a href="/probleme">le problème du jour</a>. Si l'échec double ou le sacrifice de l'exercice 4 t'ont surpris, lis notre article sur <a href="/blog/tactique-fourchette-clouage-enfilade">la fourchette, le clouage, l'enfilade et la découverte</a>. Et pour voir naître ces positions, joue <a href="/#/jouer/ordinateur">contre l'ordinateur</a> : c'est lui qui les a produites.</p>
