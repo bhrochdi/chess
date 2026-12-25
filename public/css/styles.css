@@ -179,7 +179,7 @@ header {
   padding: 20px 22px;
   box-shadow: var(--lc-ombre);
 }
-.card h2, .scoresheet h2 {
+.card :is(h1,h2), .scoresheet h2 {
   display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
   margin-bottom: 14px;
   font-size: 18px; font-weight: 600;

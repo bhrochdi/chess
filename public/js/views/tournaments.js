@@ -49,7 +49,7 @@ async function renderTournDetail() {
   if (tournSel !== id) return;      // un autre tournoi a été ouvert entre-temps
   if (currentView === 'tournois') setTitle(T.name);
   card.hidden = false; box.innerHTML = '';
-  box.appendChild(tournamentHeader(T));
+  box.appendChild(tournamentHeader(T, 'h1'));
   if (T.status === 'inscriptions') {
     const bar = document.createElement('div'); bar.className = 'tourn-bar';
     if (!T.registrationOpen) {

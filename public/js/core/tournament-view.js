@@ -24,12 +24,13 @@ function rondeWords(T) {
   return total ? tx('{0} sur {1}', T.currentRound, total) : String(T.currentRound);
 }
 
-function tournamentHeader(T) {
+/* tag : « h1 » sur la page du tournoi, dont le nom est le titre ; « h2 » dans une carte de l'administration. */
+function tournamentHeader(T, tag) {
   const head = document.createElement('div');
   head.className = 'tourn-head';
   const facts = [[tx('Format'), formatLabelTourn(T.format)], [tx('Cadence'), tcLabelTourn(T.tc)], [tx('Inscrits'), String(T.players.length)]];
   if (rondeWords(T)) facts.push([tx('Ronde'), rondeWords(T)]);
-  head.innerHTML = '<h2>' + esc(T.name) + '</h2><p>' + statusChip(T.status) + '</p>' +
+  head.innerHTML = '<' + tag + '>' + esc(T.name) + '</' + tag + '><p>' + statusChip(T.status) + '</p>' +
     (T.description ? '<p>' + esc(T.description) + '</p>' : '') + '<p>' + formatWords(T.format) + '</p>' +
     '<dl class="facts">' + facts.map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>').join('') + '</dl>';
   return head;

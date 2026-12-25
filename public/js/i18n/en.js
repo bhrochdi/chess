@@ -3,7 +3,7 @@
    <1>…</1> de la clé se retrouvent dans la traduction, dans l'ordre voulu. Ni guillemet droit, ni & : le texte peut
    entrer dans du HTML. Contrôle : node tests/front/check-i18n.mjs (docs/architecture/langues.md). */
 defineCatalog('en', {
-  'Le Cercle – Club d’échecs en ligne et tournois': 'Le Cercle – Online chess club and tournaments',
+  'Jouer aux échecs en ligne, sans inscription – Le Cercle': 'Play chess online, no sign-up – Le Cercle',
   'Retour à l\'accueil': 'Back to the home page',
   'Le Cercle': 'Le Cercle',
   'Navigation principale': 'Main navigation',

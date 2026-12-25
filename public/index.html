@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Le Cercle – Club d’échecs en ligne et tournois</title>
-<meta name="description" content="Joue aux échecs en ligne, défie l’ordinateur ou partage un échiquier à deux. Rejoins les tournois du Cercle et suis les parties du club en direct.">
+<title>Jouer aux échecs en ligne, sans inscription – Le Cercle</title>
+<meta name="description" content="Joue tout de suite contre l’ordinateur, sans compte, ou envoie un lien à un ami. Un problème par jour, des leçons et des tournois. Gratuit.">
 <link rel="canonical" href="https://le-cercle.space/">
 <link rel="alternate" hreflang="fr" href="https://le-cercle.space/">
 <link rel="alternate" hreflang="en" href="https://le-cercle.space/en">
@@ -51,10 +51,10 @@
 
 <!-- Barre supérieure : marque, navigation, présence. Icônes : Lucide (ISC), en ligne. -->
 <header>
-  <h1 class="brand"><a class="brand-link" href="#/jouer" title="Retour à l'accueil">
+  <div class="brand"><a class="brand-link" href="#/jouer" title="Retour à l'accueil">
     <img class="club-logo" src="img/logo.svg" alt="Le Cercle" width="162" height="44">
     <img class="club-logo club-logo-night" src="img/logo-blanc.svg" alt="Le Cercle" width="162" height="44">
-  </a></h1>
+  </a></div>
 
   <nav class="mainnav" aria-label="Navigation principale">
     <a href="#/jouer" data-nav="jouer"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg><span class="nav-lbl">Jouer</span></a>
@@ -118,6 +118,8 @@
   <a href="#/tournois" data-club="tournois">Tournois</a>
 </nav>
 
+<!-- Les vues : une seule est affichée (navigation.js), et chacune a son titre principal (h1). -->
+<main>
 <!-- ================= JOUER (#/jouer) : accueil du site ================= -->
 <div class="view active" id="view-play" data-nav="jouer">
   <div class="stack">
@@ -126,7 +128,7 @@
     <section class="home-hero" aria-label="Commencer">
       <div class="hero-copy" id="welcomeCard">
         <p class="kicker" id="welcomeKicker">Club d’échecs en ligne, gratuit</p>
-        <h2 id="welcomeTitle">Joue aux échecs, tout de suite.</h2>
+        <h1 id="welcomeTitle">Joue aux échecs, tout de suite.</h1>
         <p class="hero-text" id="welcomeText">Une partie contre l’ordinateur en un clic, sans compte. Puis un problème
           chaque jour, des amis à défier et des leçons pour progresser.</p>
         <div class="hero-actions">
@@ -138,7 +140,7 @@
       </div>
       <div class="hero-copy" id="resumeHero" hidden>
         <p class="kicker named" id="resumeKicker"></p>
-        <h2 id="resumeTitle"></h2>
+        <h1 id="resumeTitle"></h1>
         <p class="hero-text" id="resumeText"></p>
         <div class="hero-actions">
           <button class="primary" id="btnResume">Reprendre la partie</button>
@@ -231,7 +233,7 @@
   <div class="game-layout puzzle-grid">
     <div class="puzzle-head">
       <p class="kicker">Problème du jour <span class="pz-chip" data-pz="mate">mat en 2</span> <span class="pz-date" data-pz="date"></span></p>
-      <h2 data-pz="title">Un mat en 2 à trouver.</h2>
+      <h1 data-pz="title">Un mat en 2 à trouver.</h1>
     </div>
     <div class="board-frame">
       <div class="ranks"></div>
@@ -262,7 +264,7 @@
     <div class="pf-head">
       <span class="pf-avatar" id="profileAvatar" aria-hidden="true"></span>
       <div>
-        <h2 id="profileName">Mon profil</h2>
+        <h1 id="profileName">Mon profil</h1>
         <p id="profileSince"></p>
       </div>
       <div class="pf-actions" id="profileActions" hidden>
@@ -330,7 +332,7 @@
   <div class="lobby">
     <section class="lobby-create" aria-labelledby="lobbyTitle">
       <p class="kicker">Jouer en ligne</p>
-      <h2 id="lobbyTitle">Défie un ami.</h2>
+      <h1 id="lobbyTitle">Défie un ami.</h1>
       <div class="choice">
         <label class="opt" for="newTc">Cadence</label>
         <select id="newTc" class="visually-hidden">
@@ -389,7 +391,7 @@
     </div>
     <div class="side">
       <div class="card game-panel" id="localPanel">
-        <h2 id="localTitle">Contre l'ordinateur</h2>
+        <h1 id="localTitle">Contre l'ordinateur</h1>
         <div class="status-line" id="localStatus" role="status"></div>
         <p class="small" id="localGuestNote" hidden>Tu joues sans compte : rien à remplir.</p>
         <div class="toolbar">
@@ -479,7 +481,7 @@
 <div class="view" id="view-online" data-title="Partie">
   <p id="onlineLoading" class="small" role="status" hidden>Chargement de la partie…</p>
   <div class="card" id="onlineEmpty" style="display:none">
-    <h2>Partie introuvable</h2>
+    <h1>Partie introuvable</h1>
     <p class="small">Elle a pu être supprimée, ou le défi retiré par son auteur. Vérifie l'adresse, ou retrouve les
       <a href="#/regarder">parties en cours</a>.</p>
   </div>
@@ -497,7 +499,7 @@
     </div>
     <div class="side">
       <div class="card game-panel" id="onlinePanel">
-        <h2 id="onlineTitle">Partie</h2>
+        <h1 id="onlineTitle">Partie</h1>
         <div class="status-line" id="onlineStatus" role="status"></div>
         <!-- Revanche, action principale de la fin : à proposer, proposée ou à accepter (renderRematch, online.js) -->
         <div class="rematch" id="rematchBox" hidden>
@@ -607,7 +609,7 @@
 <!-- ================= CLUB : parties en cours (#/regarder) et parties terminées du joueur ================= -->
 <div class="view" id="view-watch" data-title="Parties en cours" data-nav="club" data-club="regarder">
   <div class="club">
-    <h2>Parties en cours</h2>
+    <h1>Parties en cours</h1>
     <div class="list" id="liveGames"></div>
     <div class="empty" id="watchEmpty" hidden>
       <span class="empty-ring" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>
@@ -628,7 +630,7 @@
 <!-- ================= CLUB : classement (#/classement), les 50 meilleurs comptes par classement Elo ================= -->
 <div class="view" id="view-leaderboard" data-title="Classement" data-nav="club" data-club="classement">
   <div class="club">
-    <h2>Classement</h2>
+    <h1>Classement</h1>
     <p class="club-intro">Seules comptent les parties en ligne entre inscrits ; chacun commence à 1200. Touche un nom pour
       ouvrir son profil.</p>
     <div class="empty" id="leaderboardEmpty" hidden>
@@ -650,7 +652,7 @@
 <!-- ================= CLUB : salons, messages, joueurs en ligne (#/club/salons, #/club/messages, #/club/joueurs) ================= -->
 <div class="view" id="view-club" data-title="Club" data-nav="club">
   <div class="club" id="club-salons">
-    <h2>Salons</h2>
+    <h1>Salons</h1>
     <p class="club-intro">Des discussions publiques : tout le monde peut lire, les joueurs peuvent écrire.</p>
     <div class="rooms">
       <ul id="salonRooms" aria-label="Liste des salons"></ul>
@@ -676,7 +678,7 @@
   </div>
 
   <div class="club" id="club-messages" hidden>
-    <h2>Messages</h2>
+    <h1>Messages</h1>
     <p class="club-intro">Lus par vous deux seulement, mais pas chiffrés : n’y écris rien de secret.</p>
     <div class="empty" id="dmVisitor" hidden>
       <span class="empty-ring" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
@@ -714,7 +716,7 @@
   </div>
 
   <div class="club" id="club-joueurs" hidden>
-    <h2>Joueurs en ligne</h2>
+    <h1>Joueurs en ligne</h1>
     <div class="list players" id="playersList"></div>
     <div class="empty" id="playersEmpty" hidden>
       <span class="empty-ring" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
@@ -730,7 +732,7 @@
 <!-- ================= CLUB : tournois (#/tournois, #/tournoi/<id>) ================= -->
 <div class="view" id="view-tournois" data-title="Tournois" data-nav="club" data-club="tournois">
   <div class="club" id="tournListCard">
-    <h2>Tournois</h2>
+    <h1>Tournois</h1>
     <p class="club-intro">En ligne, entre inscrits à l’e-mail confirmé : toutes rondes, système suisse ou élimination directe.</p>
     <div class="list" id="tournList"></div>
     <div class="empty" id="tournEmpty" hidden>
@@ -752,6 +754,7 @@
      Contenu statique. Chaque chiffre (limites, cadences, délais) est garanti par le serveur et décrit dans
      docs/architecture/ : une règle qui change là change aussi ici. -->
 <div class="view" id="view-aide" data-title="Aide">
+  <h1 class="visually-hidden">Aide</h1>
   <div class="help-layout">
     <aside class="card help-toc" aria-label="Sommaire de l'aide">
       <p class="help-toc-title">Sommaire</p>
@@ -1093,7 +1096,7 @@
 <div class="view" id="view-contact" data-title="Contact">
   <div class="stack contact-wrap">
     <section class="card" aria-labelledby="contactTitle">
-      <h2 id="contactTitle">Nous contacter</h2>
+      <h1 id="contactTitle">Nous contacter</h1>
       <p class="small">Une question, un problème, une idée de tournoi ? Écris-nous : la réponse arrive à l'adresse
         e-mail que tu indiques. Tu peux aussi écrire directement à
         <a href="mailto:contact@le-cercle.space">contact@le-cercle.space</a>.</p>
@@ -1142,7 +1145,7 @@
     <div class="acad-top">
       <div>
         <p class="kicker">Apprendre</p>
-        <h2>L’Académie : <span id="acadTotal">des</span> leçons pas à pas.</h2>
+        <h1>L’Académie : <span id="acadTotal">des</span> leçons pas à pas.</h1>
         <p>On lit une position, puis on joue le coup sur l’échiquier. Cours, parties de maîtres commentées, pièges
           d’ouverture.</p>
       </div>
@@ -1186,7 +1189,7 @@
   <div class="puzzle-grid acad-lesson" id="acadLesson" hidden>
     <div class="puzzle-head acad-lesson-head">
       <p class="kicker" id="acadPlace"></p>
-      <h2 id="acadTitle"></h2>
+      <h1 id="acadTitle"></h1>
       <ol class="acad-bar" id="acadBar" aria-hidden="true"></ol>
       <p class="acad-step" id="acadStep"></p>
     </div>
@@ -1216,6 +1219,7 @@
 
 <!-- ================= ADMINISTRATION ================= -->
 <div class="view" id="view-admin" data-title="Administration" data-nav="admin">
+  <h1 class="visually-hidden">Administration</h1>
   <div class="stack">
     <div class="card" id="adminDenied">
       <h2>Administration</h2>
@@ -1369,7 +1373,7 @@
   <div class="stack">
     <div class="card">
       <p class="small" style="margin-bottom:12px"><a href="#/admin/lecons">← Leçons de l'Académie</a></p>
-      <h2 id="lessonEdHeading">Leçon</h2>
+      <h1 id="lessonEdHeading">Leçon</h1>
       <div class="lesson-ed-fields">
         <label>Titre<input type="text" id="lessonEdTitle" maxlength="120"></label>
         <label>Genre
@@ -1401,6 +1405,8 @@
     </div>
   </div>
 </div>
+
+</main>
 
 <aside id="cookiePanel" class="card" aria-labelledby="cookieHeading" hidden>
   <h2 id="cookieHeading" class="visually-hidden">Tes cookies, ton choix</h2>
